@@ -73,3 +73,20 @@ func LoadTruth() (Truth, error) {
 	err = json.Unmarshal(b, &t)
 	return t, err
 }
+
+// DocsPresent reports whether the Markdown fixtures under testdata/corpus/docs
+// exist. They are kept out of the public repository, so a fresh clone has none.
+func DocsPresent() bool {
+	_, err := os.Stat(filepath.Join(Dir(), "docs", "brd.md"))
+	return err == nil
+}
+
+// RunOrSkip is for TestMain: it runs the package's tests when the Markdown
+// fixtures are present and otherwise reports that they were skipped.
+func RunOrSkip(m interface{ Run() int }) int {
+	if !DocsPresent() {
+		println("SKIP: testdata/corpus/docs is local-only and absent; no corpus-based test ran")
+		return 0
+	}
+	return m.Run()
+}

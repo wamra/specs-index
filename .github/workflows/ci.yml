@@ -43,12 +43,12 @@ jobs:
       - name: Stage a one-binary plugin tree
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/plugin/bin" "$RUNNER_TEMP/project/docs"
+          mkdir -p "$RUNNER_TEMP/plugin/bin" "$RUNNER_TEMP/project/features"
           CGO_ENABLED=0 go build -o "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" ./cmd/specs-index
           cp scripts/plugin-launcher.sh "$RUNNER_TEMP/plugin/bin/specs-index"
-          cp testdata/corpus/docs/*.md "$RUNNER_TEMP/project/docs/"
+          cp testdata/corpus/features/*.feature "$RUNNER_TEMP/project/features/"
           cd "$RUNNER_TEMP/project"
-          SPECS_INDEX_EMBED_PROVIDER=none "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" add docs --root .
+          SPECS_INDEX_EMBED_PROVIDER=none "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" add features --root .
           SPECS_INDEX_EMBED_PROVIDER=none "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" index --root .
       - name: Start specs-index mcp through sh and the launcher, send initialize
         shell: pwsh
@@ -84,10 +84,10 @@ jobs:
       - name: Start the MCP server from the staged tree
         run: |
           mkdir -p "$RUNNER_TEMP/project"
-          cp -R testdata/corpus/docs testdata/corpus/features "$RUNNER_TEMP/project/"
+          cp -R testdata/corpus/features "$RUNNER_TEMP/project/"
           cd "$RUNNER_TEMP/project"
           export SPECS_INDEX_EMBED_PROVIDER=none
-          "$RUNNER_TEMP/plugin/bin/specs-index" add docs features --root .
+          "$RUNNER_TEMP/plugin/bin/specs-index" add features --root .
           "$RUNNER_TEMP/plugin/bin/specs-index" index --root .
           cd "$GITHUB_WORKSPACE"
           node scripts/mcp-smoke.js "$RUNNER_TEMP/plugin" "$RUNNER_TEMP/project"
