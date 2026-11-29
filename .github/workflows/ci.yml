@@ -24,8 +24,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - run: go vet ./...
@@ -36,8 +36,8 @@ jobs:
   mcp-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: Stage a one-binary plugin tree
@@ -60,8 +60,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: THIRD_PARTY_NOTICES.md is current
@@ -70,7 +70,7 @@ jobs:
           scripts/gen-notices.sh "$RUNNER_TEMP/notices.md"
           diff THIRD_PARTY_NOTICES.md "$RUNNER_TEMP/notices.md"
       - run: scripts/build-release.sh
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: specs-index-dist
           path: dist/
@@ -103,10 +103,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # the push below passes the token itself
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: Build and check the plugin tree
@@ -115,10 +115,12 @@ jobs:
           scripts/check-plugin.sh "$RUNNER_TEMP/plugin" "${GITHUB_SHA::7}"
       - name: Push the plugin branch
         working-directory: ${{ runner.temp }}/plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git init -q -b plugin
           git config user.name "wamra"
           git config user.email "wamra@users.noreply.github.com"
           git add -A
           git commit -q -m "Plugin build of ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" plugin
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" plugin
