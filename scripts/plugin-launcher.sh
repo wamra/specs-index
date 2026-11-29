@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the specs-index binary bundled for this OS and CPU; else specs-index from PATH.
-# Exit 127 when neither can run, so callers can fall back or report it.
+# Runs the specs-index binary bundled for this OS and CPU.
+# Exit 127 with a message when the plugin holds no binary for this platform.
 dir=$(cd "$(dirname "$0")" && pwd)
 case "$(uname -s)" in
   Darwin) os=darwin ;;
@@ -22,15 +22,5 @@ if [ -n "$os" ] && [ -n "$arch" ]; then
     [ -x "$bin" ] && exec "$bin" "$@"
   fi
 fi
-# This directory is on PATH too (plugin bin/), so skip it or the launcher would run itself.
-oldifs=$IFS; IFS=:
-for p in $PATH; do
-  [ -n "$p" ] || continue
-  [ "$(cd "$p" 2>/dev/null && pwd)" = "$dir" ] && continue
-  for c in "$p/specs-index" "$p/specs-index.exe"; do
-    if [ -f "$c" ] && [ -x "$c" ]; then IFS=$oldifs; exec "$c" "$@"; fi
-  done
-done
-IFS=$oldifs
-echo "specs-index: no usable binary for ${os:-unknown}/${arch:-unknown} in $dir and none on PATH" >&2
+echo "specs-index: no bundled binary for ${os:-unknown}/${arch:-unknown} in $dir. Reinstall the plugin: claude plugin uninstall specs-index, then claude plugin install specs-index@wammy-plugins." >&2
 exit 127
