@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Regenerate THIRD_PARTY_NOTICES.md: every Go module linked into ./cmd/specs-index, with the license
+# Regenerate THIRD_PARTY_LICENSES.txt: every Go module linked into ./cmd/specs-index, with the license
 # text copied from the module cache, plus the components the SQLite wrapper embeds.
 # Needs the modules in the Go module cache (go mod download). A module without a license file
 # is listed as UNKNOWN and reported on stderr; the script never guesses a license.
-# Usage: scripts/gen-notices.sh [OUTPUT]   (default: THIRD_PARTY_NOTICES.md at the repository root)
+# Usage: scripts/gen-notices.sh [OUTPUT]   (default: THIRD_PARTY_LICENSES.txt at the repository root)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="${1:-$ROOT/THIRD_PARTY_NOTICES.md}"
+OUT="${1:-$ROOT/THIRD_PARTY_LICENSES.txt}"
 cd "$ROOT"
 
 hash() { if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d' ' -f1; else shasum -a 256 | cut -d' ' -f1; fi; }

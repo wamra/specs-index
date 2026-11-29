@@ -64,11 +64,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: THIRD_PARTY_NOTICES.md is current
+      - name: THIRD_PARTY_LICENSES.txt is current
         run: |
           go mod download
           scripts/gen-notices.sh "$RUNNER_TEMP/notices.md"
-          diff THIRD_PARTY_NOTICES.md "$RUNNER_TEMP/notices.md"
+          diff THIRD_PARTY_LICENSES.txt "$RUNNER_TEMP/notices.md"
       - run: scripts/build-release.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
