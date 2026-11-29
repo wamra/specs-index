@@ -10,32 +10,71 @@ for t in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64 windows-amd64.exe win
 done
 [ -f "$OUT/bin/specs-index" ] || fail "missing the launcher"
 [ -z "$(find "$OUT/bin" -type f ! -perm -u+x)" ] || fail "a file in bin/ is not executable"
-for c in add index search trace coverage status; do
-  [ -f "$OUT/commands/$c.md" ] || fail "missing commands/$c.md"
+[ ! -e "$OUT/plugins" ] || fail "nested plugins/ must not be shipped"
+[ -z "$(find "$OUT" -name plugin.json -not -path "$OUT/.claude-plugin/plugin.json")" ] || fail "more than one plugin.json: the tree must hold one plugin"
+[ ! -e "$OUT/.claude-plugin/marketplace.json" ] || fail "the plugin tree must not hold marketplace.json"
+for c in add index search trace coverage status specs-search; do
+  [ -s "$OUT/skills/$c/SKILL.md" ] || fail "missing skills/$c/SKILL.md"
 done
-[ -f "$OUT/skills/specs-search/SKILL.md" ] || fail "missing skills/specs-search/SKILL.md"
-for f in LICENSE THIRD_PARTY_LICENSES.txt; do
+for f in LICENSE README.md THIRD_PARTY_LICENSES.txt; do
   [ -s "$OUT/$f" ] || fail "missing or empty $f"
 done
 grep -q "MIT License" "$OUT/LICENSE" || fail "LICENSE is not the MIT license text"
 grep -q "Apache-2.0" "$OUT/THIRD_PARTY_LICENSES.txt" || fail "THIRD_PARTY_LICENSES.txt lists no Apache-2.0 modules"
 ! grep -q "UNKNOWN: no license file" "$OUT/THIRD_PARTY_LICENSES.txt" || fail "THIRD_PARTY_LICENSES.txt has a module without a license"
+stray="$(find "$OUT" -name '*.md' ! -name README.md ! -name SKILL.md ! -path "$OUT/agents/*")"
+[ -z "$stray" ] || fail "markdown files that do not belong in the plugin: $stray"
 [ "$(du -sk "$OUT" | cut -f1)" -lt 120000 ] || fail "tree is larger than 120 MB"
-node - "$OUT" <<'JS' || fail "manifest check failed"
-const fs = require('fs'), out = process.argv[2]
-const plugin = JSON.parse(fs.readFileSync(`${out}/.claude-plugin/plugin.json`, 'utf8'))
+# With no bundled binary the launcher must exit 127 with a clear message, not loop or hang.
+iso="$(mktemp -d)"; cp "$OUT/bin/specs-index" "$iso/"; code=0
+msg="$(PATH="$iso:/usr/bin:/bin" "$iso/specs-index" version 2>&1 >/dev/null)" || code=$?
+rm -rf "$iso"
+[ "$code" = 127 ] || fail "launcher without a binary exited $code, not 127"
+case "$msg" in *"no bundled binary"*) ;; *) fail "launcher without a binary printed no clear message: $msg" ;; esac
+got="$("$OUT/bin/specs-index" version)" || fail "launcher could not run the bundled binary"
+[ -z "$WANT" ] || case "$got" in *"$WANT"*) ;; *) fail "version '$got' does not contain '$WANT'" ;; esac
+proj="$(mktemp -d)"
+SPECS_INDEX_EMBED_PROVIDER=none CLAUDE_PROJECT_DIR="$proj" node - "$OUT" <<'JS' || { rm -rf "$proj"; fail "manifest or tool-name check failed"; }
+const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process')
+const out = process.argv[2]
+const read = (p) => JSON.parse(fs.readFileSync(path.join(out, p), 'utf8'))
+const plugin = read('.claude-plugin/plugin.json')
 if ('version' in plugin) throw new Error('plugin.json pins a version')
 if (plugin.name !== 'specs-index') throw new Error(`plugin name is ${plugin.name}, not specs-index`)
-const mcp = JSON.parse(fs.readFileSync(`${out}/.mcp.json`, 'utf8'))
+const desc = plugin.description || ''
+if (/on PATH/i.test(desc) || !/bundled/i.test(desc)) throw new Error('plugin.json description must say the binaries are bundled and must not ask for one on PATH')
+const mcp = read('.mcp.json')
 const s = mcp.mcpServers && mcp.mcpServers['specs-index']
 if (!s || s.command !== 'sh') throw new Error('.mcp.json has no specs-index server started through sh')
 if (JSON.stringify(s.args) !== JSON.stringify(['${CLAUDE_PLUGIN_ROOT}/bin/specs-index', 'mcp'])) throw new Error('.mcp.json does not point at the launcher')
+// hooks: the plugin ships none today; when hooks/hooks.json appears it must have a documented shape.
+const hp = path.join(out, 'hooks/hooks.json')
+if (fs.existsSync(hp)) {
+  const h = JSON.parse(fs.readFileSync(hp, 'utf8'))
+  if (!h.hooks && !h.modules) throw new Error('hooks.json has neither "hooks" nor "modules"')
+  for (const m of h.modules || []) if (!fs.existsSync(path.join(out, 'hooks', m))) throw new Error(`hooks.json module ${m} is missing`)
+  const cmds = Object.values(h.hooks || {}).flat().flatMap((g) => g.hooks.filter((x) => x.type === 'command').map((x) => x.command))
+  for (const c of cmds) if (!c.includes('"${CLAUDE_PLUGIN_ROOT}/bin/specs-index"') || !c.endsWith('|| true')) throw new Error(`hook command is not the quoted bundled launcher ending in "|| true": ${c}`)
+}
+// Tool names in the skills must match what the bundled server lists.
+const input = [
+  { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'check-plugin', version: '0' } } },
+  { jsonrpc: '2.0', method: 'notifications/initialized' },
+  { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
+].map((m) => JSON.stringify(m)).join('\n') + '\n'
+const r = spawnSync('sh', [path.join(out, 'bin/specs-index'), 'mcp'], { input, encoding: 'utf8', timeout: 60000 })
+const list = r.stdout.split('\n').filter(Boolean).map((l) => JSON.parse(l)).find((m) => m.id === 2)
+const tools = ((list && list.result && list.result.tools) || []).map((t) => t.name)
+if (tools.length === 0) throw new Error('the bundled server listed no tools')
+const skillText = (n) => fs.readFileSync(path.join(out, 'skills', n, 'SKILL.md'), 'utf8')
+const main = skillText('specs-search')
+for (const t of tools) if (!main.includes('`' + t + '`')) throw new Error(`skills/specs-search does not mention tool ${t}`)
+for (const d of fs.readdirSync(path.join(out, 'skills'))) {
+  for (const m of skillText(d).matchAll(/MCP tool `([a-z_]+)`/g)) if (!tools.includes(m[1])) throw new Error(`skills/${d} names tool ${m[1]}, which the server does not list`)
+}
+const listed = main.match(/MCP tools \(([^)]*)\)/)
+if (!listed) throw new Error('skills/specs-search has no list of MCP tools')
+for (const m of listed[1].matchAll(/`([a-z_]+)`/g)) if (!tools.includes(m[1])) throw new Error(`skills/specs-search lists ${m[1]}, which the server does not list`)
 JS
-# With no bundled binary and nothing on PATH the launcher must exit 127, not loop or hang.
-iso="$(mktemp -d)"; cp "$OUT/bin/specs-index" "$iso/"; code=0
-( PATH="$iso:/usr/bin:/bin" "$iso/specs-index" version >/dev/null 2>&1 ) || code=$?
-rm -rf "$iso"
-[ "$code" = 127 ] || fail "launcher without a binary exited $code, not 127"
-got="$("$OUT/bin/specs-index" version)" || fail "launcher could not run the bundled binary"
-[ -z "$WANT" ] || case "$got" in *"$WANT"*) ;; *) fail "version '$got' does not contain '$WANT'" ;; esac
+rm -rf "$proj"
 echo "check-plugin: ok ($got)"
