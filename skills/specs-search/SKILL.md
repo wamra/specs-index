@@ -5,7 +5,7 @@ description: Search, trace and check the coverage of a project's requirement doc
 
 # specs-search
 
-`specs-index` keeps one SQLite index per project at `<project>/.Wammy/specs.sqlite`, built from Markdown requirement/design documents and Gherkin `.feature` files. Every answer names the source file and lines. The same tools are available as MCP tools (`add_source`, `remove_source`, `index`, `search`, `show`, `trace`, `coverage`, `status`) and as slash commands (`/specs-index:add`, `:index`, `:search`, `:trace`, `:coverage`, `:status`). The project root is the nearest ancestor of the working directory that has a `.git`; for the MCP server it is `CLAUDE_PROJECT_DIR`.
+`specs-index` keeps one SQLite index per project at `<project>/.Wammy/specs.sqlite`, built from Markdown requirement/design documents and Gherkin `.feature` files. Every answer names the source file and lines. The same tools are available as MCP tools (`add_source`, `remove_source`, `index`, `search`, `show`, `trace`, `coverage`, `status`) and as slash skills (`/specs-index:add`, `:index`, `:search`, `:trace`, `:coverage`, `:status`). The project root is the nearest ancestor of the working directory that has a `.git`; for the MCP server it is `CLAUDE_PROJECT_DIR`.
 
 **Source files are never edited.** The tool only reads them; its only writes are under `.Wammy/` (and one `.Wammy/` line in the repository's `info/exclude`). Change requirements by editing the documents yourself, then run `index`.
 
