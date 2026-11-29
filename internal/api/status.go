@@ -154,8 +154,17 @@ type DoctorResult struct {
 // answer a query, the row counts of chunks and chunk_fts (and of embedded
 // chunks and chunk_vec) agree, and the embedder answers. An unreachable
 // embedder is a warning; a cloud embedder that is not allowed is not contacted.
-// probeTimeout bounds the embedder probe.
+// probeTimeout bounds the embedder probe. A final read-only check warns about
+// copies left by older install routes and never touches them.
 func Doctor(ctx context.Context, root string, cfg config.Config, allowCloud bool, probeTimeout time.Duration) DoctorResult {
+	r := doctorIndex(ctx, root, cfg, allowCloud, probeTimeout)
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		r.Checks = append(r.Checks, Leftovers(home, claudeConfigDir(home))...)
+	}
+	return r
+}
+
+func doctorIndex(ctx context.Context, root string, cfg config.Config, allowCloud bool, probeTimeout time.Duration) DoctorResult {
 	r := DoctorResult{OK: true, Checks: []DoctorCheck{}}
 	add := func(name, status, format string, a ...any) {
 		if status == CheckFail {
