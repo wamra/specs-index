@@ -114,12 +114,13 @@ jobs:
           go-version-file: go.mod
       - name: Build and check the plugin tree
         run: |
-          # A tag build reports the tag (v1.2.3); a manual build reports the commit.
-          version="${GITHUB_SHA::7}"
-          if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"; fi
+          # A tag build reports the tag (v1.2.3); a manual build reports the commit
+          # and ships plugin.json without a version.
+          version="${GITHUB_SHA::7}"; tag=""
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"; tag="$version"; fi
           echo "PLUGIN_VERSION=$version" >> "$GITHUB_ENV"
-          scripts/build-plugin.sh "$RUNNER_TEMP/plugin" "$version"
-          scripts/check-plugin.sh "$RUNNER_TEMP/plugin" "$version"
+          scripts/build-plugin.sh "$RUNNER_TEMP/plugin" "$version" "$tag"
+          scripts/check-plugin.sh "$RUNNER_TEMP/plugin" "$version" "$tag"
       - name: Push the plugin branch
         working-directory: ${{ runner.temp }}/plugin
         env:

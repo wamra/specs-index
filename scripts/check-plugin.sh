@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Gate for a staged plugin tree: CI runs it before publishing, so a bad build never replaces the
-# good plugin branch. Usage: scripts/check-plugin.sh OUT [EXPECTED_VERSION_TEXT]
+# good plugin branch. Usage: scripts/check-plugin.sh OUT [EXPECTED_VERSION_TEXT [TAG]]
 set -euo pipefail
-OUT="${1:?usage: check-plugin.sh OUT [EXPECTED_VERSION_TEXT]}"; WANT="${2:-}"
+OUT="${1:?usage: check-plugin.sh OUT [EXPECTED_VERSION_TEXT]}"; WANT="${2:-}"; TAG="${3:-}"
 fail() { echo "check-plugin: $*" >&2; exit 1; }
 for t in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64 windows-amd64.exe windows-arm64.exe; do
   f="$OUT/bin/specs-index-$t"; [ -f "$f" ] || fail "missing $f"
@@ -37,12 +37,17 @@ proj="$(mktemp -d)"
 # Settings come from the config file only, so the check runs under its own home.
 mkdir -p "$proj/h/.config/specs-index"
 echo '{"provider":{"embed":"none"}}' > "$proj/h/.config/specs-index/config.json"
-HOME="$proj/h" USERPROFILE="$proj/h" CLAUDE_PROJECT_DIR="$proj" node - "$OUT" <<'JS' || { rm -rf "$proj"; fail "manifest or tool-name check failed"; }
+HOME="$proj/h" USERPROFILE="$proj/h" CLAUDE_PROJECT_DIR="$proj" TAG="$TAG" node - "$OUT" <<'JS' || { rm -rf "$proj"; fail "manifest or tool-name check failed"; }
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process')
 const out = process.argv[2]
 const read = (p) => JSON.parse(fs.readFileSync(path.join(out, p), 'utf8'))
 const plugin = read('.claude-plugin/plugin.json')
-if ('version' in plugin) throw new Error('plugin.json pins a version')
+const tag = process.env.TAG || ''
+if (tag) {
+  const m = /^v(\d+\.\d+\.\d+)$/.exec(tag)
+  if (!m) throw new Error(`tag ${tag} is not vX.Y.Z`)
+  if (plugin.version !== m[1]) throw new Error(`plugin.json version is ${JSON.stringify(plugin.version)}, want ${m[1]}`)
+} else if ('version' in plugin) throw new Error('plugin.json pins a version without a tag')
 if (plugin.name !== 'specs-index') throw new Error(`plugin name is ${plugin.name}, not specs-index`)
 const desc = plugin.description || ''
 if (/on PATH/i.test(desc) || !/bundled/i.test(desc)) throw new Error('plugin.json description must say the binaries are bundled and must not ask for one on PATH')
