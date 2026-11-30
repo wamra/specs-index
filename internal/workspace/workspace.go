@@ -373,8 +373,8 @@ func Prepare(root string) error {
 			return fmt.Errorf("move the index from %s to %s: %w", src, target, err)
 		}
 		_ = os.Remove(src + ".lock")
-		if filepath.Base(filepath.Dir(src)) == LegacyStateDir {
-			_ = os.Remove(filepath.Dir(src)) // only succeeds when empty
+		if d := filepath.Dir(src); d != filepath.Dir(target) && (d == filepath.Join(root, StateDir) || d == filepath.Join(root, LegacyStateDir)) {
+			_ = os.Remove(d) // only succeeds when empty
 		}
 		_ = EnsureExcluded(root)
 		remember()

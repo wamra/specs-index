@@ -341,6 +341,28 @@ func TestPrepareMovesDefaultIndexToConfiguredPlace(t *testing.T) {
 		if _, err := os.Stat(def); err == nil {
 			t.Errorf("%s: the default index is still there", v)
 		}
+		_, err := os.Stat(filepath.Join(root, StateDir))
+		if inside := filepath.Dir(target) == filepath.Join(root, StateDir); inside && err != nil {
+			t.Errorf("%s: the state directory in use was removed", v)
+		} else if !inside && err == nil {
+			t.Errorf("%s: the emptied state directory was left behind", v)
+		}
+	}
+}
+
+func TestPrepareKeepsStateDirWithOtherFiles(t *testing.T) {
+	root := t.TempDir()
+	def := filepath.Join(root, StateDir, DefaultDBName)
+	os.MkdirAll(filepath.Dir(def), 0o700)
+	os.WriteFile(def, []byte("db"), 0o644)
+	other := filepath.Join(root, StateDir, "code.db")
+	os.WriteFile(other, []byte("x"), 0o644)
+	withConfigured(t, "data/specs.db")
+	if err := Prepare(root); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(other); err != nil {
+		t.Error("another tool's file in the state directory was removed")
 	}
 }
 
