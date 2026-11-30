@@ -68,7 +68,7 @@ const metaVersionKey = "io.modelcontextprotocol/protocolVersion"
 const serverInstructions = "specs-index searches, traces and checks coverage over the project's Markdown requirement and design documents and Gherkin .feature files. " +
 	"Register sources with add_source, then run index (and again after sources or files change, or when results are marked stale). " +
 	"Use search to find an entity, show to read one with its edges, trace to follow links between requirements, designs and scenarios, coverage to list gaps. " +
-	"Source files are never modified; the index lives under .index/."
+	"Source files are never modified; the index lives under .index/ unless the user configured another place."
 
 type request struct {
 	JSONRPC string          `json:"jsonrpc"`

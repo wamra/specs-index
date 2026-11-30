@@ -23,13 +23,13 @@ claude plugin disable specs-index
 claude plugin uninstall specs-index
 ```
 
-The plugin declares no options, so `claude plugin configure specs-index` has nothing to set. Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index.
+The plugin declares no options, so `claude plugin configure specs-index` has nothing to set. Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index. `specs-index config init` writes a commented config file, where `paths.db` sets the name or location of the index database (for all projects or one).
 
 ## What stays after uninstall
 
 Uninstalling removes the plugin folder only. These remain until you delete them:
 
-- `<project>/.index/specs.sqlite` and its `-wal`, `-shm` and `.lock` files in each project you indexed (earlier releases used `.Wammy/`), and the `.index/` line in `.git/info/exclude`. `.index/` may also hold other tools' files; delete only the specs files if so.
+- `<project>/.index/specs.sqlite` (or the database you configured) and its `-wal`, `-shm` and `.lock` files in each project you indexed (earlier releases used `.Wammy/`), and the `.index/` line in `.git/info/exclude`. `.index/` may also hold other tools' files; delete only the specs files if so.
 - `~/.config/specs-index/config.json`, if you ran `specs-index config init`.
 
 ## License

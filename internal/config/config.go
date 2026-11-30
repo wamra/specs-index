@@ -63,6 +63,24 @@ type Config struct {
 	// BRD=requirement, FDS=design, AC=acceptance; a prefix with no mapping
 	// is a requirement.
 	Types map[string]string `json:"types,omitempty"`
+	// Paths holds the index database location; Repos overrides it for one
+	// project, keyed by the project root.
+	Paths Paths           `json:"paths"`
+	Repos map[string]Repo `json:"repos,omitempty"`
+}
+
+// Paths is the "paths" section. DB is the index database of a project: empty
+// means <root>/.index/specs.sqlite; a bare file name ("myindex.sqlite") is a
+// file inside <root>/.index/; any other value is a path, where "~" is the home
+// directory, "{root}" the project root and a relative path is relative to the
+// project root. SPECS_INDEX_DB overrides it and is always read as a path.
+type Paths struct {
+	DB string `json:"db,omitempty"`
+}
+
+// Repo is one entry of "repos": the settings of the project at that root.
+type Repo struct {
+	Paths Paths `json:"paths"`
 }
 
 // EnvVar describes one environment variable the tools read.
@@ -79,12 +97,17 @@ func EnvVars() []EnvVar {
 		{"SPECS_INDEX_EMBED_PROFILE", "AWS shared-config profile for the bedrock provider"},
 		{"SPECS_INDEX_EMBED_DIMS", "vector size override, a positive integer"},
 		{"SPECS_INDEX_ALLOW_CLOUD", "true allows non-local embedding providers (same as --allow-cloud)"},
-		{"SPECS_INDEX_DB", "path of the index database"},
+		{"SPECS_INDEX_DB", "path of the index database; overrides paths.db of the config file"},
+		{"SPECS_INDEX_CONFIG", "path of the config file (default ~/.config/specs-index/config.json)"},
 	}
 }
 
-// Path returns the config file path, ~/.config/specs-index/config.json.
+// Path returns the config file path: $SPECS_INDEX_CONFIG, else
+// ~/.config/specs-index/config.json.
 func Path() (string, error) {
+	if p := os.Getenv("SPECS_INDEX_CONFIG"); p != "" {
+		return p, nil
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
@@ -187,4 +210,57 @@ func merge(c *Config, o Config) {
 		}
 		c.Types[k] = v
 	}
+}
+
+// ConfiguredDB returns the paths.db value the config file sets for the project
+// at root: the entry of "repos" whose key is root, else the top-level paths.db,
+// else "". It reads only those two sections, so a mistake elsewhere in the
+// file cannot move the database; a file that is not valid JSON is an error. A
+// "repos" key may start with "~"; keys are compared after resolving symbolic
+// links.
+func ConfiguredDB(root string) (string, error) {
+	p, err := Path()
+	if err != nil {
+		return "", err
+	}
+	b, err := os.ReadFile(p)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("read %s: %w", p, err)
+	}
+	var f struct {
+		Paths Paths           `json:"paths"`
+		Repos map[string]Repo `json:"repos"`
+	}
+	if err := json.Unmarshal(b, &f); err != nil {
+		return "", fmt.Errorf("parse %s: %w", p, err)
+	}
+	want := canonical(root)
+	for k, r := range f.Repos {
+		if r.Paths.DB != "" && canonical(expandHome(k)) == want {
+			return r.Paths.DB, nil
+		}
+	}
+	return f.Paths.DB, nil
+}
+
+func expandHome(p string) string {
+	if p == "~" || strings.HasPrefix(p, "~/") || strings.HasPrefix(p, `~\`) {
+		if home, err := os.UserHomeDir(); err == nil {
+			return filepath.Join(home, p[1:])
+		}
+	}
+	return p
+}
+
+func canonical(p string) string {
+	if abs, err := filepath.Abs(p); err == nil {
+		p = abs
+	}
+	if r, err := filepath.EvalSymlinks(p); err == nil {
+		p = r
+	}
+	return filepath.Clean(p)
 }

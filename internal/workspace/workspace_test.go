@@ -294,3 +294,76 @@ func TestPrepareIgnoresOverride(t *testing.T) {
 		t.Error("moved although SPECS_INDEX_DB is set")
 	}
 }
+
+func withConfigured(t *testing.T, v string) {
+	t.Helper()
+	old := Configured
+	Configured = func(string) (string, error) { return v, nil }
+	t.Cleanup(func() { Configured = old })
+}
+
+func TestDBPathFollowsConfiguredValue(t *testing.T) {
+	root := t.TempDir()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("SPECS_INDEX_DB", "")
+	cases := []struct{ v, want string }{
+		{"", filepath.Join(root, ".index", "specs.sqlite")},
+		{"myindex.sqlite", filepath.Join(root, ".index", "myindex.sqlite")},
+		{"{root}/data/specs.db", filepath.Join(root, "data", "specs.db")},
+		{"data/specs.db", filepath.Join(root, "data", "specs.db")},
+		{"~/indexes/portal.sqlite", filepath.Join(home, "indexes", "portal.sqlite")},
+		{"CON", filepath.Join(root, ".index", "specs.sqlite")}, // unusable name: the default, and CheckState reports it
+	}
+	for _, c := range cases {
+		withConfigured(t, c.v)
+		if got := DBPath(root); got != c.want {
+			t.Errorf("paths.db %q: DBPath = %s, want %s", c.v, got, c.want)
+		}
+	}
+	withConfigured(t, "CON")
+	if err := CheckState(root); err == nil {
+		t.Error("CheckState accepted the device name CON")
+	}
+	withConfigured(t, "dir/")
+	if err := CheckState(root); err == nil {
+		t.Error("CheckState accepted a directory as paths.db")
+	}
+	// the environment variable wins and is read as a path
+	withConfigured(t, "myindex.sqlite")
+	env := filepath.Join(t.TempDir(), "e.sqlite")
+	t.Setenv("SPECS_INDEX_DB", env)
+	if got := DBPath(root); got != env {
+		t.Errorf("SPECS_INDEX_DB: DBPath = %s, want %s", got, env)
+	}
+}
+
+func TestPrepareMovesDefaultIndexToConfiguredPlace(t *testing.T) {
+	for _, v := range []string{"myindex.sqlite", "data/specs.db"} {
+		root := t.TempDir()
+		def := filepath.Join(root, StateDir, DefaultDBName)
+		if err := os.MkdirAll(filepath.Dir(def), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		for suffix, body := range map[string]string{"": "db", "-wal": "wal"} {
+			if err := os.WriteFile(def+suffix, []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		withConfigured(t, v)
+		if err := Prepare(root); err != nil {
+			t.Fatalf("%s: %v", v, err)
+		}
+		target := DBPath(root)
+		if b, err := os.ReadFile(target); err != nil || string(b) != "db" {
+			t.Errorf("%s: index not moved to %s: %v", v, target, err)
+		}
+		if b, err := os.ReadFile(target + "-wal"); err != nil || string(b) != "wal" {
+			t.Errorf("%s: -wal not moved: %v", v, err)
+		}
+		if _, err := os.Stat(def); err == nil {
+			t.Errorf("%s: the default index is still there", v)
+		}
+	}
+}

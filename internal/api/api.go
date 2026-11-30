@@ -59,7 +59,7 @@ func OpenForWrite(root string) (*store.Store, error) {
 	if err := workspace.Prepare(root); err != nil {
 		return nil, err
 	}
-	if os.Getenv("SPECS_INDEX_DB") == "" {
+	if workspace.InStateDir(root) {
 		if err := os.MkdirAll(filepath.Join(root, workspace.StateDir), workspace.StateDirMode); err != nil {
 			return nil, err
 		}

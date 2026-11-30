@@ -1,6 +1,7 @@
 package config
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -106,7 +107,7 @@ func TestOtherEnvVars(t *testing.T) {
 func TestEnvVarsList(t *testing.T) {
 	want := []string{"SPECS_INDEX_EMBED_PROVIDER", "SPECS_INDEX_EMBED_MODEL", "SPECS_INDEX_EMBED_BASE_URL",
 		"SPECS_INDEX_EMBED_API_KEY_ENV", "SPECS_INDEX_EMBED_REGION", "SPECS_INDEX_EMBED_PROFILE", "SPECS_INDEX_EMBED_DIMS",
-		"SPECS_INDEX_ALLOW_CLOUD", "SPECS_INDEX_DB"}
+		"SPECS_INDEX_ALLOW_CLOUD", "SPECS_INDEX_DB", "SPECS_INDEX_CONFIG"}
 	got := map[string]string{}
 	for _, v := range EnvVars() {
 		got[v.Name] = v.Description
@@ -202,5 +203,35 @@ func TestConfigHasNoCommandSettings(t *testing.T) {
 		if strings.Contains(n, "command") || strings.Contains(n, "exec") {
 			t.Errorf("env var %s looks like a command setting", v.Name)
 		}
+	}
+}
+
+func TestConfiguredDBReadsPathsAndRepos(t *testing.T) {
+	dir := t.TempDir()
+	rootA, rootB := t.TempDir(), t.TempDir()
+	file := filepath.Join(dir, "c.json")
+	t.Setenv("SPECS_INDEX_CONFIG", file)
+	if v, err := ConfiguredDB(rootA); err != nil || v != "" {
+		t.Fatalf("missing file: %q, %v", v, err)
+	}
+	body, _ := json.Marshal(map[string]any{
+		"model": 12, // a mistake elsewhere must not matter here
+		"paths": map[string]string{"db": "shared.sqlite"},
+		"repos": map[string]any{rootB: map[string]any{"paths": map[string]string{"db": "~/idx/b.sqlite"}}},
+	})
+	if err := os.WriteFile(file, body, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := ConfiguredDB(rootA); err != nil || v != "shared.sqlite" {
+		t.Errorf("rootA: %q, %v", v, err)
+	}
+	if v, err := ConfiguredDB(rootB); err != nil || v != "~/idx/b.sqlite" {
+		t.Errorf("rootB: %q, %v", v, err)
+	}
+	if err := os.WriteFile(file, []byte("{not json"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ConfiguredDB(rootA); err == nil {
+		t.Error("invalid JSON was accepted")
 	}
 }

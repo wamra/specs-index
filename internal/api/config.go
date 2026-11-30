@@ -11,6 +11,7 @@ import (
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/markdown"
 	"github.com/wamra/specs-index/internal/provider"
+	"github.com/wamra/specs-index/internal/workspace"
 )
 
 // ConfigResult is the effective configuration. Types is the Markdown ID
@@ -21,6 +22,8 @@ import (
 type ConfigResult struct {
 	File        string            `json:"file"`
 	FileExists  bool              `json:"file_exists"`
+	DB          string            `json:"db"`
+	DBSource    string            `json:"db_source"`
 	Provider    string            `json:"provider"`
 	Model       string            `json:"model"`
 	BaseURL     string            `json:"base_url"`
@@ -97,6 +100,15 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 	if cfg.APIKeyEnv != "" {
 		r.APIKeySet = os.Getenv(cfg.APIKeyEnv) != ""
 	}
+	r.DB = DisplayPath(root, workspace.DBPath(root))
+	switch v, _ := config.ConfiguredDB(root); {
+	case os.Getenv("SPECS_INDEX_DB") != "":
+		r.DBSource = "SPECS_INDEX_DB"
+	case v != "":
+		r.DBSource = "config file (paths.db)"
+	default:
+		r.DBSource = "default"
+	}
 	r.Environment = EnvInfo(root)
 	return r, nil
 }
@@ -139,7 +151,7 @@ func ConfigInit() (ConfigInitResult, error) {
 
 func exampleConfig() string {
 	ex := []struct{ k, v any }{
-		{"_comment", "specs-index embedding settings. Delete this file to use the defaults. Environment variables override these values."},
+		{"_comment", "specs-index settings. Delete this file to use the defaults. Environment variables override these values."},
 		{"provider", map[string]string{"embed": config.DefaultProvider}},
 		{"_comment_provider", "embed: ollama (local, default), openai (any OpenAI-compatible endpoint), bedrock (cloud), or none for full text search only."},
 		{"model", config.DefaultModel},
@@ -148,6 +160,10 @@ func exampleConfig() string {
 		{"_comment_base_url", "Endpoint override. A host other than this machine counts as cloud."},
 		{"allow_cloud", false},
 		{"_comment_allow_cloud", "Must be true (or pass --allow-cloud) before document text is sent to a cloud provider."},
+		{"paths", map[string]string{"db": ""}},
+		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.sqlite. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. SPECS_INDEX_DB overrides it. An existing index at the default location is moved to the new one."},
+		{"repos", map[string]any{}},
+		{"_comment_repos", "Per-project override, keyed by the project root. Example: {\"~/work/portal\": {\"paths\": {\"db\": \"~/indexes/portal.sqlite\"}}}."},
 		{"types", map[string]string{}},
 		{"_comment_types", "Markdown ID prefix to entity type (requirement, design or acceptance), merged over BRD=requirement, FDS=design, AC=acceptance; any other prefix is a requirement. Example: {\"SRS\": \"requirement\", \"SDD\": \"design\"}."},
 	}

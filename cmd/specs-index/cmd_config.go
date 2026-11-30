@@ -50,6 +50,7 @@ func cmdConfig(args []string, out, errw io.Writer) int {
 		exists = "found"
 	}
 	fmt.Fprintf(out, "config file: %s (%s)\n", r.File, exists)
+	fmt.Fprintf(out, "database:    %s (%s)\n", r.DB, r.DBSource)
 	fmt.Fprintf(out, "provider:    %s\n", r.Provider)
 	fmt.Fprintf(out, "model:       %s\n", r.Model)
 	fmt.Fprintf(out, "base url:    %s\n", r.BaseURL)

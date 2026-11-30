@@ -15,6 +15,7 @@ import (
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/store"
+	"github.com/wamra/specs-index/internal/workspace"
 )
 
 // version is set at release time with -ldflags "-X main.version=...".
@@ -70,6 +71,7 @@ func usage(w io.Writer) {
 }
 
 func run(args []string, out, errw io.Writer) int {
+	workspace.Configured = config.ConfiguredDB
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		usage(errw)
 		if len(args) == 0 {
