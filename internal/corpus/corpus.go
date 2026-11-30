@@ -17,15 +17,14 @@ var (
 	dir  string
 )
 
-// sourceDir is the tracked fixture tree, testdata/corpus. The Markdown
-// fixtures are stored there as docs/*.md.txt so that no .md file is tracked.
+// sourceDir is the tracked fixture tree, testdata/corpus (features and truth.json).
 func sourceDir() string {
 	_, file, _, _ := runtime.Caller(0)
 	return filepath.Join(filepath.Dir(file), "..", "..", "testdata", "corpus")
 }
 
 // Dir returns the absolute path of the fixture corpus as the tests use it: a
-// temporary copy of testdata/corpus in which docs/*.md.txt are named *.md.
+// temporary copy of testdata/corpus plus docs/*.md written from docFiles.
 // The copy is removed by Main when the package's tests end.
 func Dir() string {
 	once.Do(func() {
@@ -42,15 +41,23 @@ func Dir() string {
 			if e.IsDir() {
 				return os.MkdirAll(filepath.Join(tmp, rel), 0o755)
 			}
-			if strings.HasSuffix(rel, ".md") { // an ignored local copy; the .md.txt file is the source
+			if strings.HasSuffix(rel, ".md") { // never tracked; ignore a stray local copy
 				return nil
 			}
 			b, err := os.ReadFile(p)
 			if err != nil {
 				return err
 			}
-			return os.WriteFile(filepath.Join(tmp, strings.TrimSuffix(rel, ".txt")), b, 0o644)
+			return os.WriteFile(filepath.Join(tmp, rel), b, 0o644)
 		})
+		if err == nil {
+			err = os.MkdirAll(filepath.Join(tmp, "docs"), 0o755)
+		}
+		for name, body := range docFiles {
+			if err == nil {
+				err = os.WriteFile(filepath.Join(tmp, filepath.FromSlash(name)), []byte(body), 0o644)
+			}
+		}
 		if err != nil {
 			panic(err)
 		}

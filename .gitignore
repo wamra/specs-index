@@ -1,4 +1,2 @@
 .index/
 dist/
-# Markdown test fixtures stay local; only README.md files, SKILL.md and agents/*.md are tracked.
-testdata/corpus/docs/*.md

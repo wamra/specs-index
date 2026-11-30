@@ -7,7 +7,7 @@ invented.
 
 ## Layout
 
-- `docs/brd.md`: 25 requirements, heading form (`## BRD-nnn Title`), field
+- `docs/brd.md` (the three docs files are written by `internal/corpus` from `docs_fixture.go`, never tracked as Markdown): 25 requirements, heading form (`## BRD-nnn Title`), field
   lines `Status`/`Priority`/`Parent`/`Depends on`/`Conflicts with`.
 - `docs/fds.md`: 15 designs as a table (`Mapped BRDs`); FDS-003, 005, 008 and
   010 are also `###` headings with bodies.
