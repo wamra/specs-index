@@ -55,7 +55,7 @@ func TestFindWithoutGitReturnsStart(t *testing.T) {
 func TestDBPath(t *testing.T) {
 	t.Setenv("SPECS_INDEX_DB", "")
 	root := filepath.FromSlash("/x/proj")
-	want := filepath.Join(root, ".index", "specs.sqlite")
+	want := filepath.Join(root, ".index", "specs.db")
 	if got := DBPath(root); got != want {
 		t.Fatalf("DBPath = %q, want %q", got, want)
 	}
@@ -241,7 +241,7 @@ func TestPrepareMovesLegacyIndexOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, body := range map[string]string{"specs.sqlite": "db", "specs.sqlite-wal": "wal", "specs.sqlite-shm": "shm"} {
-		b, err := os.ReadFile(filepath.Join(root, StateDir, name))
+		b, err := os.ReadFile(filepath.Join(root, StateDir, strings.Replace(name, "specs.sqlite", "specs.db", 1)))
 		if err != nil || string(b) != body {
 			t.Errorf("%s not moved: %v %q", name, err, b)
 		}
@@ -259,8 +259,8 @@ func TestPrepareMovesLegacyIndexOnce(t *testing.T) {
 	if err := Prepare(root); err != nil {
 		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(filepath.Join(root, StateDir, "specs.sqlite")); string(b) != "db" {
-		t.Error("an existing .index/specs.sqlite was overwritten")
+	if b, _ := os.ReadFile(filepath.Join(root, StateDir, "specs.db")); string(b) != "db" {
+		t.Error("an existing .index/specs.db was overwritten")
 	}
 }
 
@@ -309,12 +309,12 @@ func TestDBPathFollowsConfiguredValue(t *testing.T) {
 	t.Setenv("USERPROFILE", home)
 	t.Setenv("SPECS_INDEX_DB", "")
 	cases := []struct{ v, want string }{
-		{"", filepath.Join(root, ".index", "specs.sqlite")},
+		{"", filepath.Join(root, ".index", "specs.db")},
 		{"myindex.sqlite", filepath.Join(root, ".index", "myindex.sqlite")},
 		{"{root}/data/specs.db", filepath.Join(root, "data", "specs.db")},
 		{"data/specs.db", filepath.Join(root, "data", "specs.db")},
 		{"~/indexes/portal.sqlite", filepath.Join(home, "indexes", "portal.sqlite")},
-		{"CON", filepath.Join(root, ".index", "specs.sqlite")}, // unusable name: the default, and CheckState reports it
+		{"CON", filepath.Join(root, ".index", "specs.db")}, // unusable name: the default, and CheckState reports it
 	}
 	for _, c := range cases {
 		withConfigured(t, c.v)
@@ -365,5 +365,53 @@ func TestPrepareMovesDefaultIndexToConfiguredPlace(t *testing.T) {
 		if _, err := os.Stat(def); err == nil {
 			t.Errorf("%s: the default index is still there", v)
 		}
+	}
+}
+
+func TestPrepareMovesFromLastSeenPlace(t *testing.T) {
+	root := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "old.sqlite")
+	if err := os.WriteFile(outside, []byte("db"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	last := outside
+	oldL, oldR := LastDB, RecordDB
+	LastDB = func(string) string { return last }
+	RecordDB = func(_, db string) { last = db }
+	t.Cleanup(func() { LastDB, RecordDB = oldL, oldR })
+	withConfigured(t, "data/new.db")
+	if err := Prepare(root); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(root, "data", "new.db")
+	if b, err := os.ReadFile(target); err != nil || string(b) != "db" {
+		t.Fatalf("index not moved from the last seen place: %v", err)
+	}
+	if last != target {
+		t.Errorf("remembered %q, want %q", last, target)
+	}
+	// back to the default: the index returns and the memory is cleared
+	withConfigured(t, "")
+	if err := Prepare(root); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, StateDir, DefaultDBName)); err != nil {
+		t.Errorf("index not moved back to the default: %v", err)
+	}
+	if last != "" {
+		t.Errorf("memory not cleared: %q", last)
+	}
+}
+
+func TestPrepareRenamesEarlierDefaultName(t *testing.T) {
+	root := t.TempDir()
+	old := filepath.Join(root, StateDir, LegacyDBName)
+	os.MkdirAll(filepath.Dir(old), 0o700)
+	os.WriteFile(old, []byte("db"), 0o644)
+	if err := Prepare(root); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(filepath.Join(root, StateDir, DefaultDBName)); err != nil || string(b) != "db" {
+		t.Errorf("specs.sqlite was not renamed to specs.db: %v", err)
 	}
 }

@@ -70,7 +70,7 @@ type Config struct {
 }
 
 // Paths is the "paths" section. DB is the index database of a project: empty
-// means <root>/.index/specs.sqlite; a bare file name ("myindex.sqlite") is a
+// means <root>/.index/specs.db; a bare file name ("myindex.sqlite") is a
 // file inside <root>/.index/; any other value is a path, where "~" is the home
 // directory, "{root}" the project root and a relative path is relative to the
 // project root. SPECS_INDEX_DB overrides it and is always read as a path.
@@ -263,4 +263,65 @@ func canonical(p string) string {
 		p = r
 	}
 	return filepath.Clean(p)
+}
+
+// locationsPath is the file that remembers, per project root, an index kept
+// outside the default place: locations.json next to the config file.
+func locationsPath() (string, error) {
+	p, err := Path()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(filepath.Dir(p), "locations.json"), nil
+}
+
+func readLocations() map[string]string {
+	m := map[string]string{}
+	if p, err := locationsPath(); err == nil {
+		if b, err := os.ReadFile(p); err == nil {
+			_ = json.Unmarshal(b, &m)
+		}
+	}
+	return m
+}
+
+// LastDB returns where the index of root was last seen outside the default
+// place, or "".
+func LastDB(root string) string { return readLocations()[canonical(root)] }
+
+// RecordDB remembers db as the index location of root; "" forgets it. The
+// file is written only when something changes, and removed when it is empty.
+// Failures are ignored: the memory only helps to move an index after paths.db
+// changed.
+func RecordDB(root, db string) {
+	p, err := locationsPath()
+	if err != nil {
+		return
+	}
+	m := readLocations()
+	key := canonical(root)
+	if m[key] == db {
+		return
+	}
+	if db == "" {
+		delete(m, key)
+	} else {
+		m[key] = db
+	}
+	if len(m) == 0 {
+		_ = os.Remove(p)
+		return
+	}
+	b, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		return
+	}
+	tmp := p + ".tmp"
+	if err := os.WriteFile(tmp, append(b, '\n'), 0o600); err != nil {
+		return
+	}
+	_ = os.Rename(tmp, p)
 }

@@ -72,6 +72,7 @@ func usage(w io.Writer) {
 
 func run(args []string, out, errw io.Writer) int {
 	workspace.Configured = config.ConfiguredDB
+	workspace.LastDB, workspace.RecordDB = config.LastDB, config.RecordDB
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		usage(errw)
 		if len(args) == 0 {

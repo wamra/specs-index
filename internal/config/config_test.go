@@ -235,3 +235,20 @@ func TestConfiguredDBReadsPathsAndRepos(t *testing.T) {
 		t.Error("invalid JSON was accepted")
 	}
 }
+
+func TestRecordDBRemembersAndForgets(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("SPECS_INDEX_CONFIG", filepath.Join(dir, "c.json"))
+	root := t.TempDir()
+	if got := LastDB(root); got != "" {
+		t.Fatalf("LastDB with no file = %q", got)
+	}
+	RecordDB(root, "/x/y.db")
+	if got := LastDB(root); got != "/x/y.db" {
+		t.Errorf("LastDB = %q", got)
+	}
+	RecordDB(root, "")
+	if _, err := os.Stat(filepath.Join(dir, "locations.json")); err == nil {
+		t.Error("an empty locations.json was left behind")
+	}
+}

@@ -13,6 +13,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/workspace"
@@ -54,6 +55,41 @@ func ResolveRoot(dir string) (string, error) {
 	return abs, nil
 }
 
+// ErrOtherProject is returned when the index file belongs to another project.
+var ErrOtherProject = errors.New("this index database belongs to another project")
+
+const metaRoot = "root"
+
+// checkOwner keeps one database per project. The database records the root it
+// was built for. A database inside the project follows the project when the
+// directory is moved or renamed; one outside it is refused for any other
+// root, which is what a paths.db without {root} shared by several projects
+// would otherwise cause. write says whether a changed root may be recorded; an
+// index with no recorded root is claimed on any use.
+func checkOwner(st *store.Store, root string, write bool) error {
+	owner, err := st.Meta(metaRoot)
+	if err != nil {
+		return err
+	}
+	if owner == root {
+		return nil
+	}
+	inside := false
+	if rel, err := filepath.Rel(root, workspace.DBPath(root)); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		inside = true
+	}
+	if owner != "" && !inside {
+		return fmt.Errorf("%w: paths.db names one file for every project; use a bare file name, a path with {root}, or a repos entry for this project", ErrOtherProject)
+	}
+	if write {
+		return st.SetMeta(metaRoot, root)
+	}
+	if owner == "" {
+		_ = st.SetMeta(metaRoot, root) // an index built before roots were recorded: claim it on first use
+	}
+	return nil
+}
+
 // OpenForWrite opens (creating if needed) the index of root.
 func OpenForWrite(root string) (*store.Store, error) {
 	if err := workspace.Prepare(root); err != nil {
@@ -64,7 +100,15 @@ func OpenForWrite(root string) (*store.Store, error) {
 			return nil, err
 		}
 	}
-	return store.Open(workspace.DBPath(root))
+	st, err := store.Open(workspace.DBPath(root))
+	if err != nil {
+		return nil, err
+	}
+	if err := checkOwner(st, root, true); err != nil {
+		st.Close()
+		return nil, err
+	}
+	return st, nil
 }
 
 // OpenExisting opens the existing index of root for reading. It returns an
@@ -77,7 +121,15 @@ func OpenExisting(root string) (*store.Store, error) {
 	if _, err := os.Stat(p); err != nil {
 		return nil, fmt.Errorf("%w for this project (looked for %s); run `specs-index add PATH` then `specs-index index`", ErrNoIndex, DisplayPath(root, p))
 	}
-	return store.Open(p)
+	st, err := store.Open(p)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkOwner(st, root, false); err != nil {
+		st.Close()
+		return nil, err
+	}
+	return st, nil
 }
 
 // DisplayPath renders p root-relative with forward slashes when it is inside

@@ -17,7 +17,7 @@ import (
 
 // StateDir is the per-project directory that holds the index. It is shared by
 // name with other tools that keep their index there; specs-index owns only
-// specs.sqlite and its -wal, -shm and .lock companions.
+// its database (specs.db by default) and the -wal, -shm and .lock companions.
 const StateDir = ".index"
 
 // LegacyStateDir held the index in earlier releases; Prepare moves the files.
@@ -49,7 +49,18 @@ func Find(start string) (string, error) {
 }
 
 // DefaultDBName is the index file name inside the state directory.
-const DefaultDBName = "specs.sqlite"
+const DefaultDBName = "specs.db"
+
+// LegacyDBName was the index file name in earlier releases; Prepare renames it.
+const LegacyDBName = "specs.sqlite"
+
+// LastDB returns where the index of root was last seen when that was not the
+// default place ("" when unknown), and RecordDB remembers it ("" forgets).
+// The commands set both (config.LastDB, config.RecordDB); nil means no memory.
+var (
+	LastDB   func(root string) string
+	RecordDB func(root, db string)
+)
 
 // Configured returns the paths.db value configured for root: "" for the
 // default. The commands set it (config.ConfiguredDB); nil means no config.
@@ -63,7 +74,7 @@ func configured(root string) (string, error) {
 }
 
 // DBPath returns the index file for root: $SPECS_INDEX_DB, else the configured
-// paths.db, else <root>/.index/specs.sqlite.
+// paths.db, else <root>/.index/specs.db.
 //
 // The configured value is one of two things. A bare name (IsBareName:
 // "myindex.sqlite", no path separator, no "~", no "{root}") names a file inside
@@ -298,13 +309,14 @@ func refuseLink(p string) error {
 }
 
 // Prepare checks the index location (CheckState) and then, once, moves an
-// existing index to where the index file now is: from the legacy .Wammy
-// directory, or from the default <root>/.index/specs.sqlite after paths.db was
-// set. Only the database and its -wal and -shm files move; anything else stays,
-// and an emptied legacy directory is removed. Nothing moves when
-// SPECS_INDEX_DB is set, when the index file already exists, when a source is
-// not a regular file, or while a running index holds the source's lock (the
-// next command retries).
+// existing index to where the index file now is. It looks, in this order, at
+// the place the index was last seen (after paths.db changed), the default
+// <root>/.index/specs.db, the earlier name .index/specs.sqlite and the legacy
+// .Wammy/specs.sqlite. Only the database and its -wal and -shm files move;
+// anything else stays, and an emptied legacy directory is removed. Nothing
+// moves when SPECS_INDEX_DB is set, when the index file already exists, when a
+// source is not a regular file, or while a running index holds the source's
+// lock (the next command retries).
 func Prepare(root string) error {
 	if err := CheckState(root); err != nil {
 		return err
@@ -313,10 +325,31 @@ func Prepare(root string) error {
 		return nil
 	}
 	target := DBPath(root)
+	def := filepath.Join(root, StateDir, DefaultDBName)
+	remember := func() {
+		if RecordDB == nil {
+			return
+		}
+		want := ""
+		if target != def {
+			want = target
+		}
+		if LastDB == nil || LastDB(root) != want {
+			RecordDB(root, want)
+		}
+	}
 	if _, err := os.Lstat(target); err == nil {
+		remember()
 		return nil
 	}
-	for _, src := range []string{filepath.Join(root, StateDir, DefaultDBName), filepath.Join(root, LegacyStateDir, DefaultDBName)} {
+	var sources []string
+	if LastDB != nil {
+		if last := LastDB(root); last != "" {
+			sources = append(sources, last)
+		}
+	}
+	sources = append(sources, def, filepath.Join(root, StateDir, LegacyDBName), filepath.Join(root, LegacyStateDir, LegacyDBName))
+	for _, src := range sources {
 		if src == target {
 			continue
 		}
@@ -356,6 +389,7 @@ func Prepare(root string) error {
 			_ = os.Remove(filepath.Dir(src)) // only succeeds when empty
 		}
 		_ = EnsureExcluded(root)
+		remember()
 		return nil
 	}
 	return nil

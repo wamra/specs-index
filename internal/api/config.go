@@ -161,7 +161,7 @@ func exampleConfig() string {
 		{"allow_cloud", false},
 		{"_comment_allow_cloud", "Must be true (or pass --allow-cloud) before document text is sent to a cloud provider."},
 		{"paths", map[string]string{"db": ""}},
-		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.sqlite. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. SPECS_INDEX_DB overrides it. An existing index at the default location is moved to the new one."},
+		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.db. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. SPECS_INDEX_DB overrides it. An existing index at the default location is moved to the new one."},
 		{"repos", map[string]any{}},
 		{"_comment_repos", "Per-project override, keyed by the project root. Example: {\"~/work/portal\": {\"paths\": {\"db\": \"~/indexes/portal.sqlite\"}}}."},
 		{"types", map[string]string{}},
