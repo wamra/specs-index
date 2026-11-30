@@ -14,9 +14,11 @@ import (
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/configtest"
 	"github.com/wamra/specs-index/internal/corpus"
 	"github.com/wamra/specs-index/internal/embedtest"
 	"github.com/wamra/specs-index/internal/filelock"
+	"github.com/wamra/specs-index/internal/workspace"
 )
 
 type testRPCError struct {
@@ -36,23 +38,11 @@ type rpcMsg struct {
 // so no test reaches a network or the real home.
 func setHome(t *testing.T) {
 	t.Helper()
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("USERPROFILE", home)
-	for _, kv := range os.Environ() { // a developer shell must not change results
-		if k, _, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "SPECS_INDEX_") {
-			t.Setenv(k, "") // registers the restore
-			os.Unsetenv(k)
-		}
-	}
-	t.Setenv("SPECS_INDEX_EMBED_PROVIDER", "none")
-	dir := filepath.Join(home, ".config", "specs-index")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte(`{"provider":{"embed":"none"}}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	configtest.Home(t)
+	configtest.Set(t, "provider.embed", "none")
+	// the command wires these in; the server tests call the package directly
+	workspace.Configured = config.ConfiguredDB
+	workspace.LastDB, workspace.RecordDB = config.LastDB, config.RecordDB
 }
 
 func copyTree(t *testing.T, src, dst string) {
@@ -85,7 +75,7 @@ func newRoot(t *testing.T) string {
 	root := filepath.Join(tmp, "ws")
 	copyTree(t, corpus.Dir(), root)
 	root, _ = filepath.EvalSymlinks(root)
-	t.Setenv("SPECS_INDEX_DB", filepath.Join(tmp, "db", "specs.sqlite"))
+	configtest.Set(t, "paths.db", filepath.Join(tmp, "db", "specs.sqlite"))
 	return root
 }
 
@@ -453,7 +443,7 @@ func TestAddSourceOutsideRootRefused(t *testing.T) {
 		}
 	}
 	// A refusal must leave no trace: no index file was even created.
-	if _, err := os.Stat(os.Getenv("SPECS_INDEX_DB")); err == nil {
+	if _, err := os.Stat(configtest.Get(t, "paths.db")); err == nil {
 		t.Error("a refused add_source created the index file")
 	}
 	if _, err := api.OpenExisting(root); !errors.Is(err, api.ErrNoIndex) {
@@ -705,13 +695,13 @@ func TestAnnotationsFollowTheNegotiatedRevision(t *testing.T) {
 func TestStatusRedactsURLCredentialsAndDBPath(t *testing.T) {
 	root := newRoot(t)
 	indexed(t, root)
-	t.Setenv("SPECS_INDEX_EMBED_BASE_URL", "http://user:s3cr3tpw@127.0.0.1:1")
+	configtest.Set(t, "base_url", "http://user:s3cr3tpw@127.0.0.1:1")
 	text := result(t, byID(t, serve(t, root, call(1, "status", "")), "1")).Content[0].Text
 	if strings.Contains(text, "s3cr3tpw") {
 		t.Errorf("status handed the URL password to the model:\n%s", text)
 	}
-	if db := os.Getenv("SPECS_INDEX_DB"); strings.Contains(text, db) {
-		t.Errorf("status exposed the absolute SPECS_INDEX_DB value:\n%s", text)
+	if db := configtest.Get(t, "paths.db"); strings.Contains(text, db) {
+		t.Errorf("status exposed the absolute database path:\n%s", text)
 	}
 }
 
@@ -719,12 +709,12 @@ func TestIndexAfterModelChangeIsNotAnError(t *testing.T) {
 	root := newRoot(t)
 	srv := embedtest.New(16, "fake", "other")
 	defer srv.Close()
-	t.Setenv("SPECS_INDEX_EMBED_PROVIDER", "ollama")
-	t.Setenv("SPECS_INDEX_EMBED_BASE_URL", srv.URL)
-	t.Setenv("SPECS_INDEX_EMBED_DIMS", "16")
-	t.Setenv("SPECS_INDEX_EMBED_MODEL", "fake")
+	configtest.Set(t, "provider.embed", "ollama")
+	configtest.Set(t, "base_url", srv.URL)
+	configtest.Set(t, "dims", 16)
+	configtest.Set(t, "model", "fake")
 	indexed(t, root)
-	t.Setenv("SPECS_INDEX_EMBED_MODEL", "other")
+	configtest.Set(t, "model", "other")
 	r := result(t, byID(t, serve(t, root, call(1, "index", "")), "1"))
 	if r.IsError || !strings.Contains(r.Content[0].Text, `"state": "mismatch"`) || !strings.Contains(r.Content[0].Text, "index --reembed") {
 		t.Errorf("index after a model change: isError %v\n%s", r.IsError, r.Content[0].Text)
@@ -752,7 +742,7 @@ func TestStatusListsSourcePaths(t *testing.T) {
 func TestIndexWhileLockedIsAToolError(t *testing.T) {
 	root := newRoot(t)
 	indexed(t, root)
-	l, err := filelock.Try(os.Getenv("SPECS_INDEX_DB") + ".lock")
+	l, err := filelock.Try(configtest.Get(t, "paths.db") + ".lock")
 	if err != nil {
 		t.Fatal(err)
 	}

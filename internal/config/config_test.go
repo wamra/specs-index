@@ -4,20 +4,15 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
-// isolate points HOME at an empty dir and clears every SPECS_INDEX_* variable.
+// isolate points HOME at an empty dir, so the config file is the test's own.
 func isolate(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	for _, v := range EnvVars() {
-		t.Setenv(v.Name, "")
-		os.Unsetenv(v.Name)
-	}
 	return home
 }
 
@@ -43,25 +38,49 @@ func TestDefaults(t *testing.T) {
 	}
 }
 
-func TestFileThenEnvOverrides(t *testing.T) {
+func TestFileSetsEverySetting(t *testing.T) {
 	home := isolate(t)
-	writeConfig(t, home, `{"provider":{"embed":"openai"},"model":"m1","base_url":"http://localhost:1234","allow_cloud":true}`)
+	writeConfig(t, home, `{"provider":{"embed":"openai"},"model":"m1","base_url":"http://localhost:1234","allow_cloud":true,
+"api_key_env":"MY_KEY","region":"eu-west-1","profile":"work","dims":384}`)
 	c, err := Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Provider.Embed != "openai" || c.Model != "m1" || c.BaseURL != "http://localhost:1234" || !c.AllowCloud {
+	if c.Provider.Embed != "openai" || c.Model != "m1" || c.BaseURL != "http://localhost:1234" || !c.AllowCloud ||
+		c.APIKeyEnv != "MY_KEY" || c.Region != "eu-west-1" || c.Profile != "work" || c.Dims != 384 {
 		t.Fatalf("file config = %+v", c)
 	}
-	t.Setenv("SPECS_INDEX_EMBED_PROVIDER", "none")
-	t.Setenv("SPECS_INDEX_EMBED_MODEL", "m2")
-	t.Setenv("SPECS_INDEX_ALLOW_CLOUD", "false")
-	c, err = Load()
+}
+
+// The config file is the only source of settings: a SPECS_INDEX_* variable
+// left in a shell changes nothing.
+func TestEnvironmentIsNotAConfigSource(t *testing.T) {
+	home := isolate(t)
+	writeConfig(t, home, `{"provider":{"embed":"none"},"model":"m1"}`)
+	other := filepath.Join(t.TempDir(), "other.json")
+	if err := os.WriteFile(other, []byte(`{"model":"m3"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for k, v := range map[string]string{
+		"EMBED_PROVIDER": "openai", "EMBED_MODEL": "m2", "EMBED_BASE_URL": "http://localhost:9",
+		"EMBED_API_KEY_ENV": "MY_KEY", "EMBED_REGION": "eu-west-1", "EMBED_PROFILE": "work", "EMBED_DIMS": "384",
+		"ALLOW_CLOUD": "true", "DB": filepath.Join(home, "x.db"), "CONFIG": other,
+	} {
+		t.Setenv("SPECS"+"_INDEX_"+k, v)
+	}
+	c, err := Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Provider.Embed != "none" || c.Model != "m2" || c.AllowCloud || c.BaseURL != "http://localhost:1234" {
-		t.Fatalf("env did not override the file: %+v", c)
+	if c.Provider.Embed != "none" || c.Model != "m1" || c.BaseURL != "" || c.AllowCloud || c.APIKeyEnv != "" ||
+		c.Region != "" || c.Profile != "" || c.Dims != 0 {
+		t.Fatalf("the environment changed the config: %+v", c)
+	}
+	if v, err := ConfiguredDB(home); err != nil || v != "" {
+		t.Fatalf("the environment set the database: %q, %v", v, err)
+	}
+	if p, _ := Path(); p != filepath.Join(home, ".config", "specs-index", "config.json") {
+		t.Fatalf("the environment moved the config file: %s", p)
 	}
 }
 
@@ -75,50 +94,11 @@ func TestInvalidInputsAreErrors(t *testing.T) {
 	if _, err := Load(); err == nil {
 		t.Error("unknown provider accepted")
 	}
-	writeConfig(t, home, `{}`)
-	t.Setenv("SPECS_INDEX_ALLOW_CLOUD", "maybe")
-	if _, err := Load(); err == nil {
-		t.Error("non-boolean SPECS_INDEX_ALLOW_CLOUD accepted")
-	}
-}
-
-func TestOtherEnvVars(t *testing.T) {
-	isolate(t)
-	t.Setenv("SPECS_INDEX_EMBED_BASE_URL", "http://localhost:9")
-	t.Setenv("SPECS_INDEX_EMBED_API_KEY_ENV", "MY_KEY")
-	t.Setenv("SPECS_INDEX_EMBED_REGION", "eu-west-1")
-	t.Setenv("SPECS_INDEX_EMBED_PROFILE", "work")
-	t.Setenv("SPECS_INDEX_EMBED_DIMS", "384")
-	c, err := Load()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c.BaseURL != "http://localhost:9" || c.APIKeyEnv != "MY_KEY" || c.Region != "eu-west-1" || c.Profile != "work" || c.Dims != 384 {
-		t.Fatalf("env config = %+v", c)
-	}
-	for _, bad := range []string{"0", "-3", "abc"} {
-		t.Setenv("SPECS_INDEX_EMBED_DIMS", bad)
+	for _, bad := range []string{`{"allow_cloud":"maybe"}`, `{"dims":-3}`, `{"dims":"abc"}`} {
+		writeConfig(t, home, bad)
 		if _, err := Load(); err == nil {
-			t.Errorf("SPECS_INDEX_EMBED_DIMS=%q accepted", bad)
+			t.Errorf("%s accepted", bad)
 		}
-	}
-}
-
-func TestEnvVarsList(t *testing.T) {
-	want := []string{"SPECS_INDEX_EMBED_PROVIDER", "SPECS_INDEX_EMBED_MODEL", "SPECS_INDEX_EMBED_BASE_URL",
-		"SPECS_INDEX_EMBED_API_KEY_ENV", "SPECS_INDEX_EMBED_REGION", "SPECS_INDEX_EMBED_PROFILE", "SPECS_INDEX_EMBED_DIMS",
-		"SPECS_INDEX_ALLOW_CLOUD", "SPECS_INDEX_DB", "SPECS_INDEX_CONFIG"}
-	got := map[string]string{}
-	for _, v := range EnvVars() {
-		got[v.Name] = v.Description
-	}
-	for _, n := range want {
-		if got[n] == "" {
-			t.Errorf("EnvVars lacks %s (or has no description)", n)
-		}
-	}
-	if len(got) != len(want) {
-		t.Errorf("EnvVars has %d entries, want %d", len(got), len(want))
 	}
 }
 
@@ -141,7 +121,7 @@ func TestTypesMergeAndValidate(t *testing.T) {
 }
 
 // A document repository can ship a .index/ directory. Nothing in it is a
-// config source: only the global file, the environment and flags are. This
+// config source: only the global file and flags are. This
 // pins that: hostile files in the working tree change nothing.
 func TestRepoLocalFilesAreNotConfigSources(t *testing.T) {
 	isolate(t)
@@ -198,19 +178,15 @@ func TestConfigHasNoCommandSettings(t *testing.T) {
 	if c.Provider.Embed != DefaultProvider || c.AllowCloud {
 		t.Errorf("unknown keys changed the config: %+v", c)
 	}
-	for _, v := range EnvVars() {
-		n := strings.ToLower(v.Name)
-		if strings.Contains(n, "command") || strings.Contains(n, "exec") {
-			t.Errorf("env var %s looks like a command setting", v.Name)
-		}
-	}
 }
 
 func TestConfiguredDBReadsPathsAndRepos(t *testing.T) {
-	dir := t.TempDir()
+	home := isolate(t)
 	rootA, rootB := t.TempDir(), t.TempDir()
-	file := filepath.Join(dir, "c.json")
-	t.Setenv("SPECS_INDEX_CONFIG", file)
+	file := filepath.Join(home, ".config", "specs-index", "config.json")
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if v, err := ConfiguredDB(rootA); err != nil || v != "" {
 		t.Fatalf("missing file: %q, %v", v, err)
 	}
@@ -237,8 +213,7 @@ func TestConfiguredDBReadsPathsAndRepos(t *testing.T) {
 }
 
 func TestRecordDBRemembersAndForgets(t *testing.T) {
-	dir := t.TempDir()
-	t.Setenv("SPECS_INDEX_CONFIG", filepath.Join(dir, "c.json"))
+	dir := filepath.Join(isolate(t), ".config", "specs-index")
 	root := t.TempDir()
 	if got := LastDB(root); got != "" {
 		t.Fatalf("LastDB with no file = %q", got)

@@ -47,7 +47,6 @@ type StatusResult struct {
 	EmbeddedChunks  int            `json:"embedded_chunks"`
 	IndexedAt       string         `json:"indexed_at"`
 	Embedder        EmbedderInfo   `json:"embedder"`
-	Environment     []EnvVarInfo   `json:"environment"`
 }
 
 func embedderInfo(cfg config.Config, allowCloud bool) EmbedderInfo {
@@ -124,7 +123,6 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 	if r.Embedder.Fingerprint, r.Embedder.Dims, err = embed.Stored(ctx, st); err != nil {
 		return r, err
 	}
-	r.Environment = EnvInfo(root)
 	return r, nil
 }
 

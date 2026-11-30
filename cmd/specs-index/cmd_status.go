@@ -54,6 +54,9 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 	if e.Model != "" {
 		fmt.Fprintf(out, " %s", e.Model)
 	}
+	if e.BaseURL != "" {
+		fmt.Fprintf(out, " at %s", e.BaseURL)
+	}
 	if e.Cloud {
 		fmt.Fprintf(out, " (cloud, allowed: %t)", e.CloudAllow)
 	}
@@ -63,14 +66,6 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 	}
 	if e.Fingerprint != "" {
 		fmt.Fprintf(out, "  index embedded with: %s (%d dimensions)\n", e.Fingerprint, e.Dims)
-	}
-	fmt.Fprintln(out, "environment variables:")
-	for _, v := range r.Environment {
-		cur := "not set"
-		if v.Set {
-			cur = "set to " + v.Value
-		}
-		fmt.Fprintf(out, "  %s (%s)  %s\n", v.Name, cur, v.Description)
 	}
 	return 0
 }

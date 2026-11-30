@@ -56,7 +56,6 @@ func TestIndexOpenersRefuseSymlinkedStateDir(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("symlinks need privileges on windows")
 	}
-	t.Setenv("SPECS_INDEX_DB", "")
 	root := tempRoot(t)
 	outside := tempRoot(t)
 	if err := os.Symlink(outside, filepath.Join(root, workspace.StateDir)); err != nil {
@@ -81,7 +80,6 @@ func TestIndexOpenersRefuseSymlinkedDBFile(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("symlinks need privileges on windows")
 	}
-	t.Setenv("SPECS_INDEX_DB", "")
 	root := tempRoot(t)
 	outside := tempRoot(t)
 	if err := os.MkdirAll(filepath.Join(root, workspace.StateDir), 0o755); err != nil {

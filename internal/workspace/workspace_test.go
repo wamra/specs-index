@@ -53,15 +53,15 @@ func TestFindWithoutGitReturnsStart(t *testing.T) {
 }
 
 func TestDBPath(t *testing.T) {
-	t.Setenv("SPECS_INDEX_DB", "")
 	root := filepath.FromSlash("/x/proj")
 	want := filepath.Join(root, ".index", "specs.db")
 	if got := DBPath(root); got != want {
 		t.Fatalf("DBPath = %q, want %q", got, want)
 	}
-	t.Setenv("SPECS_INDEX_DB", "/elsewhere/db.sqlite")
-	if got := DBPath(root); got != "/elsewhere/db.sqlite" {
-		t.Fatalf("override ignored: %q", got)
+	elsewhere := filepath.Join(t.TempDir(), "db.sqlite")
+	withConfigured(t, elsewhere)
+	if got := DBPath(root); got != elsewhere {
+		t.Fatalf("configured path ignored: %q", got)
 	}
 }
 
@@ -169,7 +169,6 @@ func TestCheckStateRefusesSymlinkedStateDir(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("symlinks need privileges on windows")
 	}
-	t.Setenv("SPECS_INDEX_DB", "")
 	root := evalDir(t, t.TempDir())
 	outside := evalDir(t, t.TempDir())
 	if err := CheckState(root); err != nil {
@@ -187,7 +186,6 @@ func TestCheckStateRefusesSymlinkedDBFiles(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("symlinks need privileges on windows")
 	}
-	t.Setenv("SPECS_INDEX_DB", "")
 	for _, suffix := range []string{"", "-wal", "-shm", ".lock"} {
 		root := evalDir(t, t.TempDir())
 		outside := filepath.Join(evalDir(t, t.TempDir()), "target")
@@ -203,7 +201,7 @@ func TestCheckStateRefusesSymlinkedDBFiles(t *testing.T) {
 	}
 }
 
-func TestCheckStateEnvOverrideChecksFilesOnly(t *testing.T) {
+func TestCheckStateConfiguredPathChecksFilesOnly(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("symlinks need privileges on windows")
 	}
@@ -214,9 +212,9 @@ func TestCheckStateEnvOverrideChecksFilesOnly(t *testing.T) {
 	if err := os.Symlink(real, linkDir); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("SPECS_INDEX_DB", filepath.Join(linkDir, "x.sqlite"))
+	withConfigured(t, filepath.Join(linkDir, "x.sqlite"))
 	if err := CheckState(root); err != nil {
-		t.Fatalf("linked directory with SPECS_INDEX_DB: %v", err)
+		t.Fatalf("linked directory in paths.db: %v", err)
 	}
 	if err := os.Symlink(filepath.Join(real, "elsewhere"), filepath.Join(real, "x.sqlite")); err != nil {
 		t.Fatal(err)
@@ -281,20 +279,6 @@ func TestPrepareLeavesEmptyLegacyDirOut(t *testing.T) {
 	}
 }
 
-func TestPrepareIgnoresOverride(t *testing.T) {
-	root := t.TempDir()
-	t.Setenv("SPECS_INDEX_DB", filepath.Join(t.TempDir(), "x.sqlite"))
-	old := filepath.Join(root, LegacyStateDir)
-	os.MkdirAll(old, 0o755)
-	os.WriteFile(filepath.Join(old, "specs.sqlite"), []byte("db"), 0o644)
-	if err := Prepare(root); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(filepath.Join(old, "specs.sqlite")); err != nil {
-		t.Error("moved although SPECS_INDEX_DB is set")
-	}
-}
-
 func withConfigured(t *testing.T, v string) {
 	t.Helper()
 	old := Configured
@@ -307,7 +291,6 @@ func TestDBPathFollowsConfiguredValue(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	t.Setenv("SPECS_INDEX_DB", "")
 	cases := []struct{ v, want string }{
 		{"", filepath.Join(root, ".index", "specs.db")},
 		{"myindex.sqlite", filepath.Join(root, ".index", "myindex.sqlite")},
@@ -329,13 +312,6 @@ func TestDBPathFollowsConfiguredValue(t *testing.T) {
 	withConfigured(t, "dir/")
 	if err := CheckState(root); err == nil {
 		t.Error("CheckState accepted a directory as paths.db")
-	}
-	// the environment variable wins and is read as a path
-	withConfigured(t, "myindex.sqlite")
-	env := filepath.Join(t.TempDir(), "e.sqlite")
-	t.Setenv("SPECS_INDEX_DB", env)
-	if got := DBPath(root); got != env {
-		t.Errorf("SPECS_INDEX_DB: DBPath = %s, want %s", got, env)
 	}
 }
 

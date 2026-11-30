@@ -10,7 +10,6 @@ import (
 )
 
 func TestOneDatabaseServesOneProject(t *testing.T) {
-	t.Setenv("SPECS_INDEX_DB", "")
 	shared := filepath.Join(t.TempDir(), "all.db")
 	old := workspace.Configured
 	workspace.Configured = func(string) (string, error) { return shared, nil }
@@ -36,7 +35,6 @@ func TestOneDatabaseServesOneProject(t *testing.T) {
 }
 
 func TestDatabaseInsideProjectFollowsARename(t *testing.T) {
-	t.Setenv("SPECS_INDEX_DB", "")
 	parent, _ := filepath.EvalSymlinks(t.TempDir())
 	a := filepath.Join(parent, "a")
 	os.MkdirAll(a, 0o755)

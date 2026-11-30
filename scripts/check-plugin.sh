@@ -34,7 +34,10 @@ case "$msg" in *"no bundled binary"*) ;; *) fail "launcher without a binary prin
 got="$("$OUT/bin/specs-index" version)" || fail "launcher could not run the bundled binary"
 [ -z "$WANT" ] || case "$got" in *"$WANT"*) ;; *) fail "version '$got' does not contain '$WANT'" ;; esac
 proj="$(mktemp -d)"
-SPECS_INDEX_EMBED_PROVIDER=none CLAUDE_PROJECT_DIR="$proj" node - "$OUT" <<'JS' || { rm -rf "$proj"; fail "manifest or tool-name check failed"; }
+# Settings come from the config file only, so the check runs under its own home.
+mkdir -p "$proj/h/.config/specs-index"
+echo '{"provider":{"embed":"none"}}' > "$proj/h/.config/specs-index/config.json"
+HOME="$proj/h" USERPROFILE="$proj/h" CLAUDE_PROJECT_DIR="$proj" node - "$OUT" <<'JS' || { rm -rf "$proj"; fail "manifest or tool-name check failed"; }
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process')
 const out = process.argv[2]
 const read = (p) => JSON.parse(fs.readFileSync(path.join(out, p), 'utf8'))

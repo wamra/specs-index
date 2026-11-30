@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/wamra/specs-index/internal/api"
-	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/configtest"
 	"github.com/wamra/specs-index/internal/corpus"
 	"github.com/wamra/specs-index/internal/embedtest"
 	"github.com/wamra/specs-index/internal/filelock"
@@ -29,24 +29,27 @@ func setHome(t *testing.T) string {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	for _, kv := range os.Environ() { // a developer shell must not change results
-		if k, _, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "SPECS_INDEX_") {
-			t.Setenv(k, "") // registers the restore
-			os.Unsetenv(k)
-		}
-	}
 	writeConfig(t, home, `{"provider":{"embed":"none"}}`)
 	return home
 }
 
+// writeConfig replaces the config file with body, keeping the database
+// location the workspace helper set (paths) unless body sets its own.
 func writeConfig(t *testing.T, home, body string) {
 	t.Helper()
+	db := configtest.Get(t, "paths.db")
 	dir := filepath.Join(home, ".config", "specs-index")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
+	}
+	var m map[string]any
+	if json.Unmarshal([]byte(body), &m) == nil && db != "" {
+		if _, has := m["paths"]; !has {
+			configtest.Set(t, "paths.db", db)
+		}
 	}
 }
 
@@ -80,7 +83,7 @@ func newWorkspace(t *testing.T) string {
 	root := filepath.Join(tmp, "ws")
 	copyTree(t, corpus.Dir(), root)
 	root, _ = filepath.EvalSymlinks(root)
-	t.Setenv("SPECS_INDEX_DB", filepath.Join(tmp, "db", "specs.sqlite"))
+	configtest.Set(t, "paths.db", filepath.Join(tmp, "db", "specs.sqlite"))
 	return root
 }
 
@@ -149,10 +152,10 @@ func TestAddIndexSearchTraceCoverageEndToEnd(t *testing.T) {
 	out = mustOK(t, "doctor", "--root", root)
 	contains(t, out, "integrity", "chunk_fts")
 
-	// the root holds no .index when SPECS_INDEX_DB points elsewhere, and the
+	// the root holds no .index when paths.db points elsewhere, and the
 	// sources were not modified
 	if _, err := os.Stat(filepath.Join(root, ".index")); err == nil {
-		t.Error(".index created although SPECS_INDEX_DB was set")
+		t.Error(".index created although paths.db points elsewhere")
 	}
 }
 
@@ -345,7 +348,7 @@ func TestIndexWithoutSourcesExplains(t *testing.T) {
 	if code != 1 || !strings.Contains(errw, "add") || !strings.Contains(errw, "no sources") {
 		t.Fatalf("exit %d, stderr %q", code, errw)
 	}
-	if _, err := os.Stat(os.Getenv("SPECS_INDEX_DB")); err == nil {
+	if _, err := os.Stat(configtest.Get(t, "paths.db")); err == nil {
 		t.Error("index without sources created the database")
 	}
 	if _, err := os.Stat(filepath.Join(root, ".index")); err == nil {
@@ -520,34 +523,12 @@ func TestSearchByWholeEntityKey(t *testing.T) {
 	}
 }
 
-func TestStatusAndConfigListEnvironmentVariables(t *testing.T) {
-	root := indexed(t)
-	t.Setenv("SPECS_INDEX_ALLOW_CLOUD", "false")
-	for _, args := range [][]string{{"config"}, {"status"}} {
-		out := mustOK(t, append(args, "--root", root)...)
-		contains(t, out, "SPECS_INDEX_EMBED_PROVIDER", "SPECS_INDEX_ALLOW_CLOUD", "SPECS_INDEX_DB")
-	}
-	var r struct {
-		Environment []struct {
-			Name, Description, Value string
-			Set                      bool
-		}
-	}
-	if err := json.Unmarshal([]byte(mustOK(t, "config", "--root", root, "--json")), &r); err != nil || len(r.Environment) < 8 {
-		t.Fatalf("%v %+v", err, r)
-	}
-}
-
 func TestProviderNoneMakesNoRequests(t *testing.T) {
 	root := newWorkspace(t)
 	srv := embedtest.New(8, "fake")
 	defer srv.Close()
 	// every provider base URL points at the server; provider none must never use it
-	for _, v := range config.EnvVars() {
-		if strings.HasSuffix(v.Name, "BASE_URL") {
-			t.Setenv(v.Name, srv.URL)
-		}
-	}
+	configtest.Set(t, "base_url", srv.URL)
 	mustOK(t, "add", "--root", root, filepath.Join(root, "docs"), filepath.Join(root, "features"))
 	for _, args := range [][]string{
 		{"index"}, {"index", "--infer"}, {"search", "upload"}, {"search", "--mode", "fts", "upload"},
@@ -582,10 +563,10 @@ func TestStatusAndConfigJSONKeys(t *testing.T) {
 	root := indexed(t)
 	requireKeys(t, "status", jsonKeys(t, "status", "--root", root, "--json"),
 		"db", "sources", "documents", "failed_documents", "documents_by_type", "entities", "entities_by_type",
-		"edges_explicit", "edges_inferred", "chunks", "embedded_chunks", "indexed_at", "embedder", "environment")
+		"edges_explicit", "edges_inferred", "chunks", "embedded_chunks", "indexed_at", "embedder")
 	requireKeys(t, "config", jsonKeys(t, "config", "--root", root, "--json"),
 		"file", "file_exists", "provider", "model", "base_url", "allow_cloud", "dims", "api_key_env", "api_key_set",
-		"region", "profile", "types", "environment")
+		"region", "profile", "types")
 	var emb map[string]json.RawMessage
 	json.Unmarshal(jsonKeys(t, "status", "--root", root, "--json")["embedder"], &emb)
 	requireKeys(t, "status.embedder", emb, "provider", "model", "base_url", "cloud", "cloud_allowed", "api_key_env",
@@ -719,8 +700,9 @@ func TestShowScenarioAndStaleness(t *testing.T) {
 
 func TestStatusAndConfigRedactURLCredentialsAndDBPath(t *testing.T) {
 	root := indexed(t)
-	dbAbs := os.Getenv("SPECS_INDEX_DB")
-	t.Setenv("SPECS_INDEX_EMBED_BASE_URL", "http://user:s3cr3tpw@127.0.0.1:1")
+	dbAbs := configtest.Get(t, "paths.db")
+	configtest.Set(t, "provider.embed", "ollama")
+	configtest.Set(t, "base_url", "http://user:s3cr3tpw@127.0.0.1:1")
 	for _, args := range [][]string{{"status"}, {"status", "--json"}, {"config"}, {"config", "--json"}} {
 		code, out, errw := cli(t, append(args, "--root", root)...)
 		if code != 0 {
@@ -730,7 +712,7 @@ func TestStatusAndConfigRedactURLCredentialsAndDBPath(t *testing.T) {
 			t.Errorf("%v printed the URL password:\n%s", args, out)
 		}
 		if strings.Contains(out+errw, dbAbs) {
-			t.Errorf("%v printed the absolute SPECS_INDEX_DB value:\n%s", args, out)
+			t.Errorf("%v printed the absolute database path:\n%s", args, out)
 		}
 		contains(t, out, "127.0.0.1:1")
 	}
@@ -893,7 +875,7 @@ func TestRefusedAddCreatesNothing(t *testing.T) {
 
 func TestSecondIndexWaitsThenFails(t *testing.T) {
 	root := indexed(t)
-	l, err := filelock.Try(os.Getenv("SPECS_INDEX_DB") + ".lock")
+	l, err := filelock.Try(configtest.Get(t, "paths.db") + ".lock")
 	if err != nil {
 		t.Fatal(err)
 	}

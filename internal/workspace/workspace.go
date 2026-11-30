@@ -73,23 +73,16 @@ func configured(root string) (string, error) {
 	return Configured(root)
 }
 
-// DBPath returns the index file for root: $SPECS_INDEX_DB, else the configured
-// paths.db, else <root>/.index/specs.db.
+// DBPath returns the index file for root: the configured paths.db, else
+// <root>/.index/specs.db.
 //
 // The configured value is one of two things. A bare name (IsBareName:
 // "myindex.sqlite", no path separator, no "~", no "{root}") names a file inside
 // <root>/.index/. Any other value is a path: it may start with "~" (home) and
 // contain "{root}", and a relative one is relative to root. An unusable value
 // (see ValidateDB, which CheckState reports) yields the default path here.
-//
-// $SPECS_INDEX_DB is never read as a name: "~" and "{root}" are expanded and
-// the result is used as given, so a relative one is relative to the working
-// directory.
 func DBPath(root string) string {
 	home, _ := os.UserHomeDir()
-	if p := os.Getenv("SPECS_INDEX_DB"); p != "" {
-		return expand(p, root, home)
-	}
 	def := filepath.Join(root, StateDir, DefaultDBName)
 	v, err := configured(root)
 	if err != nil || v == "" || ValidateDB(v) != nil {
@@ -278,14 +271,12 @@ var ErrStateSymlink = errors.New("index location is a symbolic link")
 // or write files outside the project. A location elsewhere was chosen by the
 // user, so only its files are checked, not its directories.
 func CheckState(root string) error {
-	if os.Getenv("SPECS_INDEX_DB") == "" {
-		v, err := configured(root)
-		if err != nil {
-			return err
-		}
-		if err := ValidateDB(v); err != nil {
-			return err
-		}
+	v, err := configured(root)
+	if err != nil {
+		return err
+	}
+	if err := ValidateDB(v); err != nil {
+		return err
 	}
 	db := DBPath(root)
 	if InStateDir(root) {
@@ -314,15 +305,12 @@ func refuseLink(p string) error {
 // <root>/.index/specs.db, the earlier name .index/specs.sqlite and the legacy
 // .Wammy/specs.sqlite. Only the database and its -wal and -shm files move;
 // anything else stays, and an emptied legacy directory is removed. Nothing
-// moves when SPECS_INDEX_DB is set, when the index file already exists, when a
+// moves when the index file already exists, when a
 // source is not a regular file, or while a running index holds the source's
 // lock (the next command retries).
 func Prepare(root string) error {
 	if err := CheckState(root); err != nil {
 		return err
-	}
-	if os.Getenv("SPECS_INDEX_DB") != "" {
-		return nil
 	}
 	target := DBPath(root)
 	def := filepath.Join(root, StateDir, DefaultDBName)

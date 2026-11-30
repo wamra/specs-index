@@ -47,13 +47,14 @@ jobs:
           CGO_ENABLED=0 go build -o "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" ./cmd/specs-index
           cp scripts/plugin-launcher.sh "$RUNNER_TEMP/plugin/bin/specs-index"
           cp testdata/corpus/features/*.feature "$RUNNER_TEMP/project/features/"
+          home="${USERPROFILE:-$HOME}"
+          mkdir -p "$home/.config/specs-index"
+          echo '{"provider":{"embed":"none"}}' > "$home/.config/specs-index/config.json"
           cd "$RUNNER_TEMP/project"
-          SPECS_INDEX_EMBED_PROVIDER=none "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" add features --root .
-          SPECS_INDEX_EMBED_PROVIDER=none "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" index --root .
+          "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" add features --root .
+          "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" index --root .
       - name: Start specs-index mcp through sh and the launcher, send initialize
         shell: pwsh
-        env:
-          SPECS_INDEX_EMBED_PROVIDER: none
         run: node scripts/mcp-smoke.js "$env:RUNNER_TEMP/plugin" "$env:RUNNER_TEMP/project"
 
   # Cross-builds the six release archives and keeps them for a week.
@@ -86,7 +87,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/project"
           cp -R testdata/corpus/features "$RUNNER_TEMP/project/"
           cd "$RUNNER_TEMP/project"
-          export SPECS_INDEX_EMBED_PROVIDER=none
+          home="${USERPROFILE:-$HOME}"
+          mkdir -p "$home/.config/specs-index"
+          echo '{"provider":{"embed":"none"}}' > "$home/.config/specs-index/config.json"
           "$RUNNER_TEMP/plugin/bin/specs-index" add features --root .
           "$RUNNER_TEMP/plugin/bin/specs-index" index --root .
           cd "$GITHUB_WORKSPACE"

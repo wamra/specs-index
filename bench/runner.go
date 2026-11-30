@@ -33,6 +33,7 @@ import (
 	"github.com/wamra/specs-index/internal/corpus"
 	"github.com/wamra/specs-index/internal/provider"
 	"github.com/wamra/specs-index/internal/store"
+	"github.com/wamra/specs-index/internal/workspace"
 )
 
 // Result statuses.
@@ -442,7 +443,7 @@ func embedderConfig(o options) config.Config {
 }
 
 // buildIndex builds the index of the corpus in tmp (a fresh directory), with
-// SPECS_INDEX_DB pointing inside tmp. embedding says whether to embed.
+// the index database inside tmp. embedding says whether to embed.
 func buildIndex(ctx context.Context, o options, tmp string, embedding bool) (*built, error) {
 	root := filepath.Join(tmp, "root")
 	if err := os.MkdirAll(root, 0o755); err != nil {
@@ -452,9 +453,7 @@ func buildIndex(ctx context.Context, o options, tmp string, embedding bool) (*bu
 		return nil, fmt.Errorf("copy corpus: %w", err)
 	}
 	dbPath := filepath.Join(tmp, "bench-index.sqlite")
-	if err := os.Setenv("SPECS_INDEX_DB", dbPath); err != nil {
-		return nil, err
-	}
+	workspace.Configured = func(string) (string, error) { return dbPath, nil }
 	root, err := api.ResolveRoot(root)
 	if err != nil {
 		return nil, err
