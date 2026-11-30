@@ -3,6 +3,7 @@ package api
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -35,7 +36,11 @@ func TestLeftoversEmpty(t *testing.T) {
 func TestLeftoversWarnsAndWritesNothing(t *testing.T) {
 	home := t.TempDir()
 	claude := filepath.Join(home, "cfg")
-	bin := filepath.Join(home, ".local", "bin", "specs-index")
+	name := "specs-index"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	bin := filepath.Join(home, ".local", "bin", name)
 	skill := filepath.Join(claude, "skills", "specs-search")
 	for _, d := range []string{filepath.Dir(bin), skill} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
