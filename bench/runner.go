@@ -161,7 +161,7 @@ func parseFlags(args []string, errw io.Writer) (options, error) {
 	fs := flag.NewFlagSet("bench", flag.ContinueOnError)
 	fs.SetOutput(errw)
 	fs.StringVar(&o.config, "config", "", "A, B, C or baseline")
-	fs.StringVar(&o.corpus, "corpus", "testdata/corpus", "corpus directory (docs/ and features/ are indexed)")
+	fs.StringVar(&o.corpus, "corpus", "", "corpus directory (docs/ and features/ are indexed); default: the fixture corpus, testdata/corpus")
 	fs.StringVar(&o.queries, "queries", "bench/queries.json", "labelled queries")
 	fs.StringVar(&o.out, "out", "", "results file to write (required)")
 	fs.IntVar(&o.repeats, "repeats", 20, "timed passes over all queries (config A defaults to 1: each query pass is a paid call per query)")
@@ -177,6 +177,9 @@ func parseFlags(args []string, errw io.Writer) (options, error) {
 	fs.BoolVar(&o.child, "child", false, "internal: run the measured workload in this process")
 	if err := fs.Parse(args); err != nil {
 		return o, err
+	}
+	if o.corpus == "" {
+		o.corpus = corpus.Dir()
 	}
 	repeatsSet := false
 	fs.Visit(func(f *flag.Flag) { repeatsSet = repeatsSet || f.Name == "repeats" })

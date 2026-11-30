@@ -7,5 +7,5 @@ import (
 	"github.com/wamra/specs-index/internal/corpus"
 )
 
-// The corpus Markdown fixtures are local-only; without them these tests are skipped.
-func TestMain(m *testing.M) { os.Exit(corpus.RunOrSkip(m)) }
+// Removes the temporary corpus copy when the tests end.
+func TestMain(m *testing.M) { os.Exit(corpus.Main(m)) }

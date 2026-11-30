@@ -4,15 +4,68 @@ package corpus
 
 import (
 	"encoding/json"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
+	"sync"
 )
 
-// Dir returns the absolute path of testdata/corpus.
-func Dir() string {
+var (
+	once sync.Once
+	dir  string
+)
+
+// sourceDir is the tracked fixture tree, testdata/corpus. The Markdown
+// fixtures are stored there as docs/*.md.txt so that no .md file is tracked.
+func sourceDir() string {
 	_, file, _, _ := runtime.Caller(0)
 	return filepath.Join(filepath.Dir(file), "..", "..", "testdata", "corpus")
+}
+
+// Dir returns the absolute path of the fixture corpus as the tests use it: a
+// temporary copy of testdata/corpus in which docs/*.md.txt are named *.md.
+// The copy is removed by Main when the package's tests end.
+func Dir() string {
+	once.Do(func() {
+		tmp, err := os.MkdirTemp("", "specs-corpus-")
+		if err != nil {
+			panic(err)
+		}
+		src := sourceDir()
+		err = filepath.WalkDir(src, func(p string, e fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			rel, _ := filepath.Rel(src, p)
+			if e.IsDir() {
+				return os.MkdirAll(filepath.Join(tmp, rel), 0o755)
+			}
+			if strings.HasSuffix(rel, ".md") { // an ignored local copy; the .md.txt file is the source
+				return nil
+			}
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			return os.WriteFile(filepath.Join(tmp, strings.TrimSuffix(rel, ".txt")), b, 0o644)
+		})
+		if err != nil {
+			panic(err)
+		}
+		dir, _ = filepath.EvalSymlinks(tmp)
+	})
+	return dir
+}
+
+// Main is for TestMain: it runs the package's tests and removes the corpus copy.
+func Main(m interface{ Run() int }) int {
+	code := m.Run()
+	if dir != "" {
+		os.RemoveAll(dir)
+	}
+	return code
 }
 
 // TruthEntity is one entity expected from the corpus. Paths are relative to
@@ -72,21 +125,4 @@ func LoadTruth() (Truth, error) {
 	}
 	err = json.Unmarshal(b, &t)
 	return t, err
-}
-
-// DocsPresent reports whether the Markdown fixtures under testdata/corpus/docs
-// exist. They are kept out of the public repository, so a fresh clone has none.
-func DocsPresent() bool {
-	_, err := os.Stat(filepath.Join(Dir(), "docs", "brd.md"))
-	return err == nil
-}
-
-// RunOrSkip is for TestMain: it runs the package's tests when the Markdown
-// fixtures are present and otherwise reports that they were skipped.
-func RunOrSkip(m interface{ Run() int }) int {
-	if !DocsPresent() {
-		println("SKIP: testdata/corpus/docs is local-only and absent; no corpus-based test ran")
-		return 0
-	}
-	return m.Run()
 }

@@ -5,5 +5,5 @@ import (
 	"testing"
 )
 
-// The corpus Markdown fixtures are local-only; without them these tests are skipped.
-func TestMain(m *testing.M) { os.Exit(RunOrSkip(m)) }
+// Removes the temporary corpus copy when the tests end.
+func TestMain(m *testing.M) { os.Exit(Main(m)) }
