@@ -4,7 +4,7 @@ A Claude Code plugin that indexes a project's Markdown requirement and design do
 
 - **No model needed.** Exact IDs, full-text search, filters, trace and coverage work offline. Embeddings for meaning search are optional.
 - **Every answer cites its source:** file and line numbers for each hit.
-- **Read-only on your documents.** The only writes are `<project>/.Wammy/` and one `.Wammy/` line in `.git/info/exclude`.
+- **Read-only on your documents.** The only writes are `<project>/.index/` and one `.index/` line in `.git/info/exclude`.
 - **One SQLite file per project,** with the binaries for macOS, Linux and Windows (amd64 and arm64) bundled in the plugin. Nothing to put on `PATH`.
 - **Eight MCP tools and seven skills:** `/specs-index:add`, `index`, `search`, `trace`, `coverage`, `status` and the `specs-search` skill.
 
@@ -29,7 +29,7 @@ The plugin declares no options, so `claude plugin configure specs-index` has not
 
 Uninstalling removes the plugin folder only. These remain until you delete them:
 
-- `<project>/.Wammy/` in each project you indexed (the index and its `-wal`, `-shm` and `.lock` files), and its line in `.git/info/exclude`.
+- `<project>/.index/specs.sqlite` and its `-wal`, `-shm` and `.lock` files in each project you indexed (earlier releases used `.Wammy/`), and the `.index/` line in `.git/info/exclude`. `.index/` may also hold other tools' files; delete only the specs files if so.
 - `~/.config/specs-index/config.json`, if you ran `specs-index config init`.
 
 ## License

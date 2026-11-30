@@ -9,7 +9,7 @@ import (
 	"github.com/wamra/specs-index/internal/workspace"
 )
 
-// excludeState keeps .Wammy/ out of git; a failure is only a warning.
+// excludeState keeps .index/ out of git; a failure is only a warning.
 func excludeState(root string, errw io.Writer) {
 	if err := workspace.EnsureExcluded(root); err != nil {
 		fmt.Fprintf(errw, "specs-index: warning: could not update the git exclude file: %v\n", err)

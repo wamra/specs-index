@@ -11,10 +11,20 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/wamra/specs-index/internal/filelock"
 )
 
-// StateDir is the per-project directory that holds the index.
-const StateDir = ".Wammy"
+// StateDir is the per-project directory that holds the index. It is shared by
+// name with other tools that keep their index there; specs-index owns only
+// specs.sqlite and its -wal, -shm and .lock companions.
+const StateDir = ".index"
+
+// LegacyStateDir held the index in earlier releases; Prepare moves the files.
+const LegacyStateDir = ".Wammy"
+
+// StateDirMode is the permission of the state directory when specs-index creates it.
+const StateDirMode = 0o700
 
 // Find returns the nearest ancestor of start (start included) that contains a
 // .git entry, or start itself when there is none.
@@ -69,7 +79,7 @@ func Rel(root, path string) (string, error) {
 	return filepath.ToSlash(rel), nil
 }
 
-// EnsureExcluded appends ".Wammy/" to <gitdir>/info/exclude once. Without git
+// EnsureExcluded appends ".index/" to <gitdir>/info/exclude once. Without git
 // or without a git dir it does nothing.
 func EnsureExcluded(root string) error {
 	git, err := exec.LookPath("git")
@@ -123,7 +133,7 @@ func EnsureExcluded(root string) error {
 var ErrStateSymlink = errors.New("index location is a symbolic link")
 
 // CheckState refuses an index location that a document repository could have
-// redirected with a symbolic link: the .Wammy directory under root (when the
+// redirected with a symbolic link: the .index directory under root (when the
 // default location is in use) and the database file with its -wal, -shm and
 // .lock companions. Following such a link would create or write files outside
 // the project. A SPECS_INDEX_DB override names a location the user chose, so
@@ -147,5 +157,56 @@ func refuseLink(p string) error {
 	if fi, err := os.Lstat(p); err == nil && fi.Mode()&os.ModeSymlink != 0 {
 		return fmt.Errorf("%w: %s", ErrStateSymlink, filepath.Base(p))
 	}
+	return nil
+}
+
+// Prepare checks the index location (CheckState) and then, once, moves an
+// index left in the legacy .Wammy directory into .index. Only specs.sqlite and
+// its -wal and -shm files move; anything else in .Wammy stays, and the empty
+// legacy directory is removed. Nothing moves when SPECS_INDEX_DB is set, when
+// .index/specs.sqlite exists, when a legacy path is a symbolic link, or while
+// a running index holds the legacy lock (the next command retries).
+func Prepare(root string) error {
+	if err := CheckState(root); err != nil {
+		return err
+	}
+	if os.Getenv("SPECS_INDEX_DB") != "" {
+		return nil
+	}
+	old := filepath.Join(root, LegacyStateDir)
+	nu := filepath.Join(root, StateDir)
+	if fi, err := os.Lstat(old); err != nil || !fi.IsDir() {
+		return nil
+	}
+	oldDB := filepath.Join(old, "specs.sqlite")
+	if fi, err := os.Lstat(oldDB); err != nil || !fi.Mode().IsRegular() {
+		return nil
+	}
+	if _, err := os.Lstat(filepath.Join(nu, "specs.sqlite")); err == nil {
+		return nil
+	}
+	l, err := filelock.Try(oldDB + ".lock")
+	if err != nil {
+		return nil // an index run holds it; try again next time
+	}
+	defer l.Release()
+	if err := os.MkdirAll(nu, StateDirMode); err != nil {
+		return err
+	}
+	if err := refuseLink(nu); err != nil {
+		return err
+	}
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		if _, err := os.Lstat(oldDB + suffix); err != nil {
+			continue
+		}
+		if err := os.Rename(oldDB+suffix, filepath.Join(nu, "specs.sqlite"+suffix)); err != nil {
+			return fmt.Errorf("move %s to %s: %w", LegacyStateDir, StateDir, err)
+		}
+	}
+	l.Release()
+	_ = os.Remove(oldDB + ".lock")
+	_ = os.Remove(old) // only succeeds when empty
+	_ = EnsureExcluded(root)
 	return nil
 }

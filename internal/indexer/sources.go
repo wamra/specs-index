@@ -95,7 +95,7 @@ func ListSources(st *store.Store) ([]Source, error) {
 
 // skippedDir reports directories that are never walked.
 func skippedDir(name string) bool {
-	return strings.EqualFold(name, ".git") || strings.EqualFold(name, workspace.StateDir)
+	return strings.EqualFold(name, ".git") || strings.EqualFold(name, workspace.StateDir) || strings.EqualFold(name, workspace.LegacyStateDir)
 }
 
 func hasSkippedComponent(rel string) bool {

@@ -55,7 +55,7 @@ func TestFindWithoutGitReturnsStart(t *testing.T) {
 func TestDBPath(t *testing.T) {
 	t.Setenv("SPECS_INDEX_DB", "")
 	root := filepath.FromSlash("/x/proj")
-	want := filepath.Join(root, ".Wammy", "specs.sqlite")
+	want := filepath.Join(root, ".index", "specs.sqlite")
 	if got := DBPath(root); got != want {
 		t.Fatalf("DBPath = %q, want %q", got, want)
 	}
@@ -120,8 +120,8 @@ func TestEnsureExcludedIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := strings.Count(string(b), ".Wammy/"); n != 1 {
-		t.Fatalf(".Wammy/ appears %d times:\n%s", n, b)
+	if n := strings.Count(string(b), ".index/"); n != 1 {
+		t.Fatalf(".index/ appears %d times:\n%s", n, b)
 	}
 }
 
@@ -160,7 +160,7 @@ func TestEnsureExcludedWorktree(t *testing.T) {
 		gd = filepath.Join(wt, gd)
 	}
 	b, err := os.ReadFile(filepath.Join(gd, "info", "exclude"))
-	if err != nil || !strings.Contains(string(b), ".Wammy/") {
+	if err != nil || !strings.Contains(string(b), ".index/") {
 		t.Fatalf("worktree exclude missing entry: %v\n%s", err, b)
 	}
 }
@@ -179,7 +179,7 @@ func TestCheckStateRefusesSymlinkedStateDir(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := CheckState(root); !errors.Is(err, ErrStateSymlink) {
-		t.Fatalf("symlinked .Wammy: err = %v, want ErrStateSymlink", err)
+		t.Fatalf("symlinked .index: err = %v, want ErrStateSymlink", err)
 	}
 }
 
@@ -223,5 +223,74 @@ func TestCheckStateEnvOverrideChecksFilesOnly(t *testing.T) {
 	}
 	if err := CheckState(root); !errors.Is(err, ErrStateSymlink) {
 		t.Fatalf("linked db file: err = %v, want ErrStateSymlink", err)
+	}
+}
+
+func TestPrepareMovesLegacyIndexOnce(t *testing.T) {
+	root := t.TempDir()
+	old := filepath.Join(root, LegacyStateDir)
+	if err := os.MkdirAll(old, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, body := range map[string]string{"specs.sqlite": "db", "specs.sqlite-wal": "wal", "specs.sqlite-shm": "shm", "other.txt": "keep"} {
+		if err := os.WriteFile(filepath.Join(old, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := Prepare(root); err != nil {
+		t.Fatal(err)
+	}
+	for name, body := range map[string]string{"specs.sqlite": "db", "specs.sqlite-wal": "wal", "specs.sqlite-shm": "shm"} {
+		b, err := os.ReadFile(filepath.Join(root, StateDir, name))
+		if err != nil || string(b) != body {
+			t.Errorf("%s not moved: %v %q", name, err, b)
+		}
+		if _, err := os.Stat(filepath.Join(old, name)); err == nil {
+			t.Errorf("%s still in %s", name, LegacyStateDir)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(old, "other.txt")); err != nil {
+		t.Error("an unrelated file in the legacy directory was touched")
+	}
+	// a second run, with the new index present, moves nothing
+	if err := os.WriteFile(filepath.Join(old, "specs.sqlite"), []byte("newer"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Prepare(root); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(root, StateDir, "specs.sqlite")); string(b) != "db" {
+		t.Error("an existing .index/specs.sqlite was overwritten")
+	}
+}
+
+func TestPrepareLeavesEmptyLegacyDirOut(t *testing.T) {
+	root := t.TempDir()
+	old := filepath.Join(root, LegacyStateDir)
+	if err := os.MkdirAll(old, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(old, "specs.sqlite"), []byte("db"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Prepare(root); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(old); err == nil {
+		t.Error("the emptied legacy directory was not removed")
+	}
+}
+
+func TestPrepareIgnoresOverride(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("SPECS_INDEX_DB", filepath.Join(t.TempDir(), "x.sqlite"))
+	old := filepath.Join(root, LegacyStateDir)
+	os.MkdirAll(old, 0o755)
+	os.WriteFile(filepath.Join(old, "specs.sqlite"), []byte("db"), 0o644)
+	if err := Prepare(root); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(old, "specs.sqlite")); err != nil {
+		t.Error("moved although SPECS_INDEX_DB is set")
 	}
 }

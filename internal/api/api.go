@@ -56,8 +56,13 @@ func ResolveRoot(dir string) (string, error) {
 
 // OpenForWrite opens (creating if needed) the index of root.
 func OpenForWrite(root string) (*store.Store, error) {
-	if err := workspace.CheckState(root); err != nil {
+	if err := workspace.Prepare(root); err != nil {
 		return nil, err
+	}
+	if os.Getenv("SPECS_INDEX_DB") == "" {
+		if err := os.MkdirAll(filepath.Join(root, workspace.StateDir), workspace.StateDirMode); err != nil {
+			return nil, err
+		}
 	}
 	return store.Open(workspace.DBPath(root))
 }
@@ -65,7 +70,7 @@ func OpenForWrite(root string) (*store.Store, error) {
 // OpenExisting opens the existing index of root for reading. It returns an
 // error wrapping ErrNoIndex when there is none.
 func OpenExisting(root string) (*store.Store, error) {
-	if err := workspace.CheckState(root); err != nil {
+	if err := workspace.Prepare(root); err != nil {
 		return nil, err
 	}
 	p := workspace.DBPath(root)

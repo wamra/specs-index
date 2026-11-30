@@ -542,7 +542,7 @@ func TestDuplicateIDThreeWayPromotion(t *testing.T) {
 	}
 }
 
-func TestWammyDirExcludedAndNeverIndexed(t *testing.T) {
+func TestStateDirExcludedAndNeverIndexed(t *testing.T) {
 	root := evalDir(t, t.TempDir())
 	if _, err := exec.LookPath("git"); err != nil {
 		t.Skip("git not installed")
@@ -551,9 +551,9 @@ func TestWammyDirExcludedAndNeverIndexed(t *testing.T) {
 		t.Fatalf("git init: %v\n%s", err, out)
 	}
 	write(t, filepath.Join(root, "docs", "a.md"), "## BRD-001 A\n")
-	write(t, filepath.Join(root, ".Wammy", "note.md"), "## BRD-998 Hidden\n")
+	write(t, filepath.Join(root, ".index", "note.md"), "## BRD-998 Hidden\n")
 	write(t, filepath.Join(root, ".git", "x.md"), "## BRD-999 Hidden\n")
-	write(t, filepath.Join(root, "sub", ".Wammy", "n.md"), "## BRD-997 Hidden\n")
+	write(t, filepath.Join(root, "sub", ".index", "n.md"), "## BRD-997 Hidden\n")
 	st := openStore(t, root)
 	if err := AddSource(st, root, "."); err != nil {
 		t.Fatal(err)
@@ -562,11 +562,11 @@ func TestWammyDirExcludedAndNeverIndexed(t *testing.T) {
 	if rep.Scanned != 1 {
 		t.Fatalf("scanned %d, want 1", rep.Scanned)
 	}
-	if n := count(t, st, `SELECT count(*) FROM documents WHERE path LIKE '.Wammy%' OR path LIKE '.git%' OR path LIKE '%/.Wammy/%'`); n != 0 {
+	if n := count(t, st, `SELECT count(*) FROM documents WHERE path LIKE '.index%' OR path LIKE '.git%' OR path LIKE '%/.index/%'`); n != 0 {
 		t.Fatalf("internal dirs indexed")
 	}
-	// an explicit source inside .Wammy is also never walked
-	AddSource(st, root, ".Wammy")
+	// an explicit source inside .index is also never walked
+	AddSource(st, root, ".index")
 	rep = runIdx(t, st, root)
 	if n := count(t, st, `SELECT count(*) FROM entities WHERE key IN ('BRD-998','BRD-999','BRD-997')`); n != 0 {
 		t.Fatalf("hidden entities indexed: %+v", rep)

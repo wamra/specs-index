@@ -149,10 +149,10 @@ func TestAddIndexSearchTraceCoverageEndToEnd(t *testing.T) {
 	out = mustOK(t, "doctor", "--root", root)
 	contains(t, out, "integrity", "chunk_fts")
 
-	// the root holds no .Wammy when SPECS_INDEX_DB points elsewhere, and the
+	// the root holds no .index when SPECS_INDEX_DB points elsewhere, and the
 	// sources were not modified
-	if _, err := os.Stat(filepath.Join(root, ".Wammy")); err == nil {
-		t.Error(".Wammy created although SPECS_INDEX_DB was set")
+	if _, err := os.Stat(filepath.Join(root, ".index")); err == nil {
+		t.Error(".index created although SPECS_INDEX_DB was set")
 	}
 }
 
@@ -186,7 +186,7 @@ func TestIndexExcludesStateDirInGitRepo(t *testing.T) {
 	}
 	mustOK(t, "add", "--root", root, filepath.Join(root, "docs"))
 	b, err := os.ReadFile(filepath.Join(root, ".git", "info", "exclude"))
-	if err != nil || !strings.Contains(string(b), ".Wammy/") {
+	if err != nil || !strings.Contains(string(b), ".index/") {
 		t.Fatalf("exclude file: %v %q", err, b)
 	}
 }
@@ -348,8 +348,8 @@ func TestIndexWithoutSourcesExplains(t *testing.T) {
 	if _, err := os.Stat(os.Getenv("SPECS_INDEX_DB")); err == nil {
 		t.Error("index without sources created the database")
 	}
-	if _, err := os.Stat(filepath.Join(root, ".Wammy")); err == nil {
-		t.Error("index without sources created .Wammy")
+	if _, err := os.Stat(filepath.Join(root, ".index")); err == nil {
+		t.Error("index without sources created .index")
 	}
 }
 
@@ -877,17 +877,17 @@ func TestRefusedAddCreatesNothing(t *testing.T) {
 	if code != 1 || !strings.Contains(errw, "outside") {
 		t.Fatalf("exit %d %s", code, errw)
 	}
-	if _, err := os.Stat(filepath.Join(root, ".Wammy")); !os.IsNotExist(err) {
-		t.Errorf(".Wammy created by a refused add (%v)", err)
+	if _, err := os.Stat(filepath.Join(root, ".index")); !os.IsNotExist(err) {
+		t.Errorf(".index created by a refused add (%v)", err)
 	}
-	if b, _ := os.ReadFile(filepath.Join(root, ".git", "info", "exclude")); strings.Contains(string(b), ".Wammy") {
+	if b, _ := os.ReadFile(filepath.Join(root, ".git", "info", "exclude")); strings.Contains(string(b), ".index") {
 		t.Errorf("exclude written by a refused add")
 	}
 	if code, _, errw := cli(t, "add", "--root", root, filepath.Join(root, "missing")); code != 1 {
 		t.Errorf("missing path: exit %d %s", code, errw)
 	}
-	if _, err := os.Stat(filepath.Join(root, ".Wammy")); !os.IsNotExist(err) {
-		t.Errorf(".Wammy created by an add of a missing path")
+	if _, err := os.Stat(filepath.Join(root, ".index")); !os.IsNotExist(err) {
+		t.Errorf(".index created by an add of a missing path")
 	}
 }
 

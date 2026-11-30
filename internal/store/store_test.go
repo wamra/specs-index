@@ -14,7 +14,7 @@ import (
 
 func openTemp(t *testing.T) (*Store, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "sub", ".Wammy", "specs.sqlite")
+	path := filepath.Join(t.TempDir(), "sub", ".index", "specs.sqlite")
 	s, err := Open(path)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
