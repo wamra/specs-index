@@ -46,6 +46,8 @@ type IndexInfo struct {
 	AutoDeadlineS  int      `json:"auto_deadline_s"`
 	AutoEmbed      bool     `json:"auto_embed"`
 	AutoCreate     bool     `json:"auto_create"`
+	AutoSteps      []string `json:"auto_steps"`
+	AutoWorkS      int      `json:"auto_work_s"`
 }
 
 // RedactURL hides any password in a URL shown to the user; see
@@ -80,7 +82,7 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 	}
 	x := cfg.IndexFor(root)
 	r.Index = IndexInfo{Include: nonNil(x.Include), Ignore: nonNil(x.Ignore), Auto: x.Auto,
-		AutoDebounceMS: x.Debounce, AutoDeadlineS: x.Deadline, AutoEmbed: x.Embed, AutoCreate: x.Create}
+		AutoDebounceMS: x.Debounce, AutoDeadlineS: x.Deadline, AutoEmbed: x.Embed, AutoCreate: x.Create, AutoSteps: nonNil(x.Steps), AutoWorkS: x.Work}
 	r.DB = DisplayPath(root, workspace.DBPath(root))
 	switch v, _ := config.ConfiguredDB(root); {
 	case v != "":
@@ -141,8 +143,8 @@ func exampleConfig() string {
 		{"paths", map[string]string{"db": ""}},
 		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.db. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. An existing index at the default location is moved to the new one."},
 		{"index", map[string]any{"include": config.DefaultInclude, "ignore": config.DefaultIgnore, "auto": config.DefaultAuto,
-			"auto_debounce_ms": config.DefaultAutoDebounceMS, "auto_deadline_s": config.DefaultAutoDeadlineS, "auto_embed": true, "auto_create": true}},
-		{"_comment_index", "include: files of a project that are indexed without `add`, as patterns relative to the project root (** matches any number of directories, matching is case-sensitive); ignore: files and directories left out. A missing key means these defaults, an empty list means none. Word and PDF files are matched but not read yet. auto: off, session (index when a Claude Code session starts) or edit (also after a file edit); only changed files are parsed. auto_debounce_ms: least gap between automatic runs of one project. auto_deadline_s: time limit of one automatic run. auto_embed: automatic runs also embed. auto_create: an automatic run may build the first index of a git repository."},
+			"auto_debounce_ms": config.DefaultAutoDebounceMS, "auto_deadline_s": config.DefaultAutoDeadlineS, "auto_embed": true, "auto_create": true, "auto_steps": config.KnownSteps, "auto_work_s": config.DefaultAutoWorkS}},
+		{"_comment_index", "include: files of a project that are indexed without `add`, as patterns relative to the project root (** matches any number of directories, matching is case-sensitive); a pattern starting with re: is a regular expression searched for in the path, for example \"re:(?i)(brd|fds).*\\\\.md$\"; ignore: files and directories left out. A missing key means these defaults, an empty list means none. Word and PDF files are matched but not read yet. auto: off, session (index when a Claude Code session starts) or edit (also after a file edit); only changed files are parsed. auto_debounce_ms: least gap between automatic runs of one project. auto_deadline_s: time limit of one automatic run. auto_steps: the follow-up steps a background worker runs after the text index is current (embed: embed the chunks that wait for a vector; a run that stops early continues next time). auto_work_s: time limit of one worker run. auto_embed: false takes the embed step out. auto_create: an automatic run may build the first index of a git repository."},
 		{"repos", map[string]any{}},
 		{"_comment_repos", "Per-project settings, keyed by the project root. paths.db replaces the top-level one; index.include and index.ignore are added to the top-level ones (`specs-index add PATTERN` writes index.include here). Example: {\"~/work/portal\": {\"paths\": {\"db\": \"~/indexes/portal.sqlite\"}, \"index\": {\"include\": [\"specs/**/*SRS*.md\"]}}}."},
 		{"types", map[string]string{}},

@@ -65,7 +65,7 @@ var tools = []tool{
 			"or save a file-name pattern such as \"**/*BRD*.md\" for this project in the user's config file. " +
 			"A path must be inside the project root. Run index afterwards; sources are only read, never modified.",
 		writes:   true,
-		props:    map[string]any{"path": str("File or directory to register, relative to the project root (or absolute, but inside it), for example \"docs\" or \"features\"; or a glob pattern relative to the project root, where ** matches any number of directories.")},
+		props:    map[string]any{"path": str("File or directory to register, relative to the project root (or absolute, but inside it), for example \"docs\" or \"features\"; or a pattern relative to the project root: a glob, where ** matches any number of directories, or re: followed by a regular expression.")},
 		required: []string{"path"},
 		run:      toolAddSource,
 	},

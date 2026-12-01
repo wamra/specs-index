@@ -1,6 +1,6 @@
 ---
 name: status
-description: Show the registered sources and patterns, index counts, the last automatic run and the configured embedder
+description: Show the registered sources and patterns, index counts, the last automatic run with its follow-up steps, and the configured embedder
 disable-model-invocation: true
 ---
 

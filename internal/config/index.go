@@ -8,6 +8,8 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -23,7 +25,18 @@ const (
 	DefaultAuto           = AutoEdit
 	DefaultAutoDebounceMS = 10000
 	DefaultAutoDeadlineS  = 120
+	DefaultAutoWorkS      = 900
 )
+
+// RegexPrefix marks an include or ignore pattern as a regular expression.
+const RegexPrefix = "re:"
+
+// StepEmbed is the follow-up step that embeds the chunks waiting for a vector.
+const StepEmbed = "embed"
+
+// KnownSteps are the follow-up steps an automatic run can start, in the
+// order they run. A new step is added here and in the worker's table.
+var KnownSteps = []string{StepEmbed}
 
 // DefaultInclude are the index.include patterns used when the file sets none:
 // every Markdown and Gherkin file, and Word and PDF files whose name carries
@@ -50,6 +63,11 @@ type Index struct {
 	AutoDeadlineS  int      `json:"auto_deadline_s,omitempty"`  // wall-clock bound of one automatic run
 	AutoEmbed      *bool    `json:"auto_embed,omitempty"`       // automatic runs also embed (default true)
 	AutoCreate     *bool    `json:"auto_create,omitempty"`      // an automatic run may build the first index of a git repository (default true)
+	// AutoSteps are the follow-up steps a background worker runs after the
+	// text index is current (default: every known step). AutoWorkS bounds
+	// one worker run in seconds.
+	AutoSteps []string `json:"auto_steps"`
+	AutoWorkS int      `json:"auto_work_s,omitempty"`
 }
 
 // RepoIndex is the "index" section of one "repos" entry: patterns added to
@@ -66,12 +84,25 @@ type IndexSettings struct {
 	Debounce        int // milliseconds
 	Deadline        int // seconds
 	Embed, Create   bool
+	Steps           []string // follow-up steps, in running order
+	Work            int      // seconds one worker run may take
 }
 
-// ValidPattern checks one include or ignore pattern: forward slashes, relative
-// to the project root, no ".." and a valid glob in every segment. "**" as a
-// whole segment matches any number of directories.
+// ValidPattern checks one include or ignore pattern. A glob uses forward
+// slashes, is relative to the project root, has no ".." and a valid glob in
+// every segment; "**" as a whole segment matches any number of directories.
+// A pattern that starts with "re:" is a regular expression (RE2 syntax),
+// searched for in the root-relative path.
 func ValidPattern(p string) error {
+	if expr, ok := strings.CutPrefix(p, RegexPrefix); ok {
+		if strings.TrimSpace(expr) == "" {
+			return fmt.Errorf("pattern %q: empty regular expression", p)
+		}
+		if _, err := regexp.Compile(expr); err != nil {
+			return fmt.Errorf("pattern %q: %v", p, err)
+		}
+		return nil
+	}
 	switch {
 	case strings.TrimSpace(p) == "":
 		return errors.New("empty pattern")
@@ -116,6 +147,14 @@ func (c Config) validateIndex() error {
 	}
 	if x.AutoDeadlineS < 0 {
 		return fmt.Errorf("index.auto_deadline_s %d: must not be negative", x.AutoDeadlineS)
+	}
+	if x.AutoWorkS < 0 {
+		return fmt.Errorf("index.auto_work_s %d: must not be negative", x.AutoWorkS)
+	}
+	for _, s := range x.AutoSteps {
+		if !slices.Contains(KnownSteps, s) {
+			return fmt.Errorf("index.auto_steps: unknown step %q (known: %s)", s, strings.Join(KnownSteps, ", "))
+		}
 	}
 	if err := validPatterns("index.include", x.Include); err != nil {
 		return err
@@ -174,6 +213,15 @@ func (c Config) IndexFor(root string) IndexSettings {
 	}
 	if x.AutoCreate != nil {
 		s.Create = *x.AutoCreate
+	}
+	if s.Work = x.AutoWorkS; s.Work == 0 {
+		s.Work = DefaultAutoWorkS
+	}
+	// The steps run in the order of KnownSteps, whatever order the file lists.
+	for _, k := range KnownSteps {
+		if (x.AutoSteps == nil || slices.Contains(x.AutoSteps, k)) && (k != StepEmbed || s.Embed) {
+			s.Steps = append(s.Steps, k)
+		}
 	}
 	want := canonical(root)
 	for k, r := range c.Repos {

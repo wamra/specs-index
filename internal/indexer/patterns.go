@@ -6,7 +6,9 @@ import (
 	"io/fs"
 	"path"
 	"path/filepath"
+	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/wamra/specs-index/internal/store"
 )
@@ -15,7 +17,8 @@ import (
 // sources. Both lists hold root-relative globs with forward slashes; "**" as a
 // whole segment matches any number of directories and a pattern without a
 // slash matches the file name at any depth. Matching is case-sensitive. An
-// Ignore pattern without a slash also matches any directory on the way.
+// Ignore pattern without a slash also matches any directory on the way. A
+// pattern with the "re:" prefix is a regular expression instead.
 type Patterns struct {
 	Include, Ignore []string
 }
@@ -41,8 +44,31 @@ func matchSegs(pat, segs []string) bool {
 	return len(segs) == 0
 }
 
-// Match reports whether the root-relative path rel matches pattern.
+// regexPrefix marks a pattern as a regular expression; see config.RegexPrefix.
+const regexPrefix = "re:"
+
+var compiled sync.Map // expression -> *regexp.Regexp, nil when invalid
+
+func regex(expr string) *regexp.Regexp {
+	if v, ok := compiled.Load(expr); ok {
+		re, _ := v.(*regexp.Regexp)
+		return re
+	}
+	re, err := regexp.Compile(expr)
+	if err != nil {
+		re = nil // refused when the config file is loaded; matches nothing here
+	}
+	compiled.Store(expr, re)
+	return re
+}
+
+// Match reports whether the root-relative path rel matches pattern: a glob,
+// or with the "re:" prefix a regular expression searched for in rel.
 func Match(pattern, rel string) bool {
+	if expr, ok := strings.CutPrefix(pattern, regexPrefix); ok {
+		re := regex(expr)
+		return re != nil && re.MatchString(rel)
+	}
 	if !strings.Contains(pattern, "/") {
 		ok, _ := path.Match(pattern, path.Base(rel))
 		return ok
@@ -54,6 +80,12 @@ func Match(pattern, rel string) bool {
 func (p Patterns) Ignored(rel string) bool {
 	segs := strings.Split(rel, "/")
 	for _, ig := range p.Ignore {
+		if strings.HasPrefix(ig, regexPrefix) {
+			if Match(ig, rel) {
+				return true
+			}
+			continue
+		}
 		if !strings.Contains(ig, "/") {
 			for _, s := range segs {
 				if ok, _ := path.Match(ig, s); ok {

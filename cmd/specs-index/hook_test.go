@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/configtest"
+	"github.com/wamra/specs-index/internal/embedtest"
 	"github.com/wamra/specs-index/internal/workspace"
 )
 
@@ -20,6 +22,13 @@ func hookRepo(t *testing.T) string {
 	t.Helper()
 	setHome(t)
 	t.Setenv("CLAUDE_PROJECT_DIR", "")
+	// the worker runs in this process, at once
+	old := spawnWork
+	spawnWork = func(root, dbPath string) error {
+		cmdWork([]string{"--root", root}, io.Discard, io.Discard)
+		return nil
+	}
+	t.Cleanup(func() { spawnWork = old })
 	configtest.Set(t, "index", map[string]any{"auto_debounce_ms": 1})
 	root, _ := filepath.EvalSymlinks(t.TempDir())
 	if git, err := exec.LookPath("git"); err == nil {
@@ -256,5 +265,94 @@ func TestAddAndRemovePatternEditTheConfigFile(t *testing.T) {
 	}
 	if code, _, _ := cli(t, "remove", "**/*SRS*.md", "--root", root); code == 0 {
 		t.Error("removing a pattern twice succeeded")
+	}
+}
+
+func embeddedChunks(t *testing.T, root string) (chunks, embedded int) {
+	t.Helper()
+	var r struct {
+		Chunks   int `json:"chunks"`
+		Embedded int `json:"embedded_chunks"`
+	}
+	if err := json.Unmarshal([]byte(mustOK(t, "status", "--root", root, "--json")), &r); err != nil {
+		t.Fatal(err)
+	}
+	return r.Chunks, r.Embedded
+}
+
+// The hook only keeps the text index current; the worker embeds afterwards,
+// and what it could not embed waits for the next run.
+func TestHookLeavesEmbeddingToTheWorkerAndItRecovers(t *testing.T) {
+	root := hookRepo(t)
+	srv := embedtest.New(16, "fake")
+	configtest.Set(t, "provider.embed", "ollama")
+	configtest.Set(t, "model", "fake")
+	configtest.Set(t, "dims", 16)
+	configtest.Set(t, "base_url", srv.URL)
+
+	// the worker is not started yet: the hook alone embeds nothing
+	started := 0
+	spawnWork = func(root, dbPath string) error { started++; return nil }
+	out, _ := hook(t, sessionStart(root))
+	contains(t, out, "follow-up steps started: embed")
+	if c, e := embeddedChunks(t, root); c != 1 || e != 0 || started != 1 {
+		t.Fatalf("after the hook alone: %d chunks, %d embedded, %d workers started", c, e, started)
+	}
+	if api.WorkRequest(workspace.DBPath(root)) == "" {
+		t.Error("the hook left no work request")
+	}
+	// the embedder goes away: the worker records the step as pending
+	srv.Close()
+	out = mustOK(t, "work", "--root", root, "--status")
+	contains(t, out, "embed pending")
+	if _, e := embeddedChunks(t, root); e != 0 {
+		t.Errorf("%d chunks embedded with the embedder down", e)
+	}
+	contains(t, mustOK(t, "status", "--root", root), "step embed: pending")
+	// it comes back: the next worker run embeds what was left
+	srv = embedtest.New(16, "fake")
+	defer srv.Close()
+	configtest.Set(t, "base_url", srv.URL)
+	out = mustOK(t, "work", "--root", root, "--status")
+	contains(t, out, "embed ok: 1 chunk(s) embedded")
+	if c, e := embeddedChunks(t, root); c != 1 || e != 1 {
+		t.Errorf("after recovery: %d chunks, %d embedded", c, e)
+	}
+	// nothing left: a further run embeds nothing and says so
+	contains(t, mustOK(t, "work", "--root", root, "--status"), "embed ok: 0 chunk(s) embedded")
+	st, ok := api.ReadWorkState(workspace.DBPath(root))
+	if !ok || len(st.Steps) != 1 || st.Steps[0].Outcome != api.StepOK {
+		t.Errorf("work state = %+v, %v", st, ok)
+	}
+}
+
+func TestWorkerDoesNothingWithoutStepsOrIndex(t *testing.T) {
+	root := hookRepo(t)
+	if code, out, _ := cli(t, "work", "--root", root, "--status"); code != 0 || out != "" {
+		t.Errorf("work without an index: exit %d, %q", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".index")); err == nil {
+		t.Error("the worker created an index")
+	}
+	configtest.Set(t, "index.auto_steps", []string{})
+	started := 0
+	spawnWork = func(root, dbPath string) error { started++; return nil }
+	out, _ := hook(t, sessionStart(root))
+	if strings.Contains(out, "follow-up") || started != 0 {
+		t.Errorf("a worker was started with no steps configured: %s", out)
+	}
+	// the embedder is off in this configuration: the step is a quiet skip
+	configtest.Set(t, "index.auto_steps", []string{"embed"})
+	contains(t, mustOK(t, "work", "--root", root, "--status"), "embed skipped: no embedder configured")
+}
+
+func TestRegexPatternIsSavedAndUsed(t *testing.T) {
+	root := hookRepo(t)
+	configtest.Set(t, "index.include", []string{})
+	putFile(t, root, "specs/portal-srs.md", "# SRS\n\n## SRS-001 Search\n\nUsers search.\n")
+	contains(t, mustOK(t, "add", `re:(?i)srs.*\.md$`, "--root", root), `added re:(?i)srs.*\.md$`)
+	contains(t, mustOK(t, "index", "--root", root), "scanned 1 files: 1 parsed")
+	if code, _, errw := cli(t, "add", "re:(", "--root", root); code == 0 {
+		t.Errorf("an invalid expression was saved: %s", errw)
 	}
 }

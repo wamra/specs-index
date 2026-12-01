@@ -63,6 +63,9 @@ jobs:
             CLAUDE_PROJECT_DIR="$w" sh "$RUNNER_TEMP/plugin/bin/specs-index" index --hook --stdin-hook)"
           test -z "$out"
           test -f "$proj/.index/specs.db"
+          # the hook starts a detached worker for the follow-up steps: wait for its report
+          i=0; while [ ! -f "$proj/.index/specs.db.work.json" ] && [ "$i" -lt 100 ]; do sleep 0.2; i=$((i + 1)); done
+          test -f "$proj/.index/specs.db.work.json"
       - name: Start specs-index mcp through sh and the launcher, send initialize
         shell: pwsh
         run: node scripts/mcp-smoke.js "$env:RUNNER_TEMP/plugin" "$env:RUNNER_TEMP/project"

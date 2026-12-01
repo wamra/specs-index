@@ -101,5 +101,9 @@ hout="$(printf '{"hook_event_name":"PostToolUse","cwd":"%s","tool_name":"Write",
   HOME="$proj/h" USERPROFILE="$proj/h" CLAUDE_PROJECT_DIR="$repo" CLAUDE_PLUGIN_ROOT="$OUT" sh -c "$cmd")" || { rm -rf "$proj"; fail "the hook command failed"; }
 [ -z "$hout" ] || { rm -rf "$proj"; fail "the hook command printed on stdout: $hout"; }
 [ -f "$repo/.index/specs.db" ] || { rm -rf "$proj"; fail "the hook command built no index"; }
+# The hook starts a detached worker for the follow-up steps: wait for its report.
+i=0; while [ ! -f "$repo/.index/specs.db.work.json" ] && [ "$i" -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
+[ -f "$repo/.index/specs.db.work.json" ] || { rm -rf "$proj"; fail "the detached worker left no report"; }
+sleep 0.3 # let the worker release its lock before the directory goes
 rm -rf "$proj"
 echo "check-plugin: ok ($got)"

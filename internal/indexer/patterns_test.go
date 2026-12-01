@@ -124,3 +124,29 @@ func TestPatternsDoNotFollowLinksOrLeaveTheRoot(t *testing.T) {
 		t.Errorf("a pattern followed a link: %+v, %v", rep, err)
 	}
 }
+
+func TestRegexPatterns(t *testing.T) {
+	cases := []struct {
+		pat, rel string
+		want     bool
+	}{
+		{`re:(?i)(brd|fds).*\.md$`, "docs/portal-brd-v2.md", true},
+		{`re:(?i)(brd|fds).*\.md$`, "docs/Portal FDS.md", true},
+		{`re:(?i)(brd|fds).*\.md$`, "docs/notes.md", false},
+		{`re:^specs/[^/]+\.feature$`, "specs/pay.feature", true},
+		{`re:^specs/[^/]+\.feature$`, "specs/deep/pay.feature", false},
+		{`re:(`, "anything", false}, // invalid: matches nothing (the config loader refuses it)
+	}
+	for _, c := range cases {
+		if got := Match(c.pat, c.rel); got != c.want {
+			t.Errorf("Match(%q, %q) = %v, want %v", c.pat, c.rel, got, c.want)
+		}
+	}
+	p := Patterns{Include: []string{`re:\.md$`}, Ignore: []string{`re:^(drafts|archive)/`}}
+	if !p.Wanted("docs/a.md") || p.Wanted("drafts/a.md") || p.Wanted("archive/x/a.md") || p.Wanted("docs/a.txt") {
+		t.Error("regular expressions in include and ignore do not combine as expected")
+	}
+	if !p.Ignored("drafts/sub") {
+		t.Error("an ignore expression did not stop the walk at a directory")
+	}
+}

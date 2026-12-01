@@ -60,6 +60,9 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 		fmt.Fprintf(out, " (last run %s: %s)", r.Auto.LastOutcome, r.Auto.LastSummary)
 	}
 	fmt.Fprintln(out)
+	for _, s := range r.Auto.StepResults {
+		fmt.Fprintf(out, "  step %s: %s (%s)\n", s.Name, s.Outcome, s.Summary)
+	}
 	e := r.Embedder
 	fmt.Fprintf(out, "embedder:   %s", e.Provider)
 	if e.Model != "" {

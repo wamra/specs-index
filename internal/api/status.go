@@ -63,6 +63,10 @@ type AutoInfo struct {
 	LastOutcome  string `json:"last_outcome"`
 	LastSummary  string `json:"last_summary"`
 	LastFinished string `json:"last_finished"`
+	// Steps are the follow-up steps a background worker runs after an
+	// automatic run; StepResults is what its last run did.
+	Steps       []string     `json:"steps"`
+	StepResults []StepResult `json:"step_results"`
 }
 
 func embedderInfo(cfg config.Config, allowCloud bool) EmbedderInfo {
@@ -139,7 +143,11 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 	if v, _ := st.Meta(indexer.MetaNoReader); v != "" {
 		r.NoReader, _ = strconv.Atoi(v)
 	}
-	r.Auto.Mode = cfg.IndexFor(root).Auto
+	x := cfg.IndexFor(root)
+	r.Auto.Mode, r.Auto.Steps, r.Auto.StepResults = x.Auto, nonNil(x.Steps), []StepResult{}
+	if w, ok := ReadWorkState(workspace.DBPath(root)); ok {
+		r.Auto.StepResults = nonNil(w.Steps)
+	}
 	if a, ok := ReadAutoState(workspace.DBPath(root)); ok {
 		r.Auto.LastOutcome, r.Auto.LastSummary = a.Outcome, a.Summary
 		if a.FinishedMS > 0 {

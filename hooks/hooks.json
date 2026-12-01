@@ -1,5 +1,5 @@
 {
-  "description": "Keeps the specs-index of a project current: indexes when a session starts and after a file edit. Only changed files are parsed. Steered by index.auto in ~/.config/specs-index/config.json.",
+  "description": "Keeps the specs-index of a project current: indexes when a session starts and after a file edit. Only changed files are parsed; embedding and other follow-up steps run in a detached worker. Steered by index.auto and index.auto_steps in ~/.config/specs-index/config.json.",
   "hooks": {
     "SessionStart": [
       {

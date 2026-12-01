@@ -329,9 +329,10 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 	}
 	defer runLock.Release()
 
-	// AllowCloud stays false: an automatic run sends text to a cloud
-	// embedder only when the config file itself allows it.
-	r, err := api.Index(ctx, st, root, cfg, api.IndexOptions{NoEmbed: !x.Embed})
+	// The hook keeps the text index current and nothing else: embedding and
+	// the other follow-up steps can take long, so a detached worker does
+	// them (see cmdWork) and this run returns.
+	r, err := api.Index(ctx, st, root, cfg, api.IndexOptions{NoEmbed: true})
 	switch {
 	case errors.Is(err, api.ErrNoSources):
 		return finish("skipped", "nothing to index: no source and no include pattern")
@@ -344,11 +345,18 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 	if r.NoReader > 0 {
 		summary += fmt.Sprintf(", %d matched with no reader yet", r.NoReader)
 	}
-	switch e := r.Embedding; {
-	case e.Note != "":
-		summary += "; " + e.Note
-	case e.State == api.EmbedOK:
-		summary += fmt.Sprintf("; %d chunk(s) embedded", e.Embedded)
+	if len(x.Steps) > 0 {
+		// The request is written before the worker starts: a worker that is
+		// already running sees it and runs the steps once more.
+		werr := api.RequestWork(dbPath)
+		if werr == nil {
+			werr = spawnWork(root, dbPath)
+		}
+		if werr != nil {
+			fmt.Fprintf(errw, "index --hook: could not start the worker: %v\n", werr)
+		} else {
+			summary += "; follow-up steps started: " + strings.Join(x.Steps, ", ")
+		}
 	}
 	outcome := "ok"
 	if r.Failed > 0 {

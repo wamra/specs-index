@@ -34,6 +34,9 @@ type SourcesResult struct {
 // IsPattern reports whether an argument of add or remove is a glob pattern
 // and not a path: it holds *, ? or [ and names no existing file.
 func IsPattern(root, base, p string) bool {
+	if strings.HasPrefix(p, config.RegexPrefix) {
+		return true
+	}
 	if !strings.ContainsAny(p, "*?[") {
 		return false
 	}

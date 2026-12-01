@@ -20,10 +20,10 @@ Run `status`. In a git repository the plugin builds the index by itself when a s
 ```
 specs-index index                # build the index from the files matching the patterns
 specs-index add docs features    # also register directories the patterns do not cover (inside the project root)
-specs-index add '**/*SRS*.md'    # or save another pattern for this project in the config file
+specs-index add '**/*SRS*.md'    # or save another pattern for this project in the config file (re:EXPR for a regular expression)
 ```
 
-Run `index` yourself when files changed outside Claude Code or a hit is stale. It is incremental: unchanged files are skipped. Word and PDF files can match a pattern but are not read yet; `status` counts them.
+After an automatic run a background worker embeds the new text; `status` shows what it did (`step embed: ...`), and until it has finished meaning search may miss the newest text. Run `index` yourself when files changed outside Claude Code or a hit is stale. It is incremental: unchanged files are skipped. Word and PDF files can match a pattern but are not read yet; `status` counts them.
 
 **When a hit is marked `stale`, run `index` first.** Stale means the file changed after it was indexed, so line numbers and text may be out of date. Read the file before trusting them.
 

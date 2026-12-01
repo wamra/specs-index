@@ -105,3 +105,33 @@ func TestEditRepoIncludeKeepsTheRestOfTheFile(t *testing.T) {
 		t.Error("a temporary file was left behind")
 	}
 }
+
+func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
+	home := isolate(t)
+	writeConfig(t, home, `{"index":{"include":["re:(?i)brd.*\\.md$"],"ignore":["re:^drafts/"],"auto_steps":["embed"],"auto_work_s":30}}`)
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	x := c.IndexFor(t.TempDir())
+	if len(x.Steps) != 1 || x.Steps[0] != StepEmbed || x.Work != 30 {
+		t.Errorf("steps = %v, work = %d", x.Steps, x.Work)
+	}
+	for _, bad := range []string{`{"index":{"include":["re:("]}}`, `{"index":{"include":["re:"]}}`, `{"index":{"auto_steps":["summarize"]}}`, `{"index":{"auto_work_s":-1}}`} {
+		writeConfig(t, home, bad)
+		if _, err := Load(); err == nil {
+			t.Errorf("%s accepted", bad)
+		}
+	}
+	// no steps, and auto_embed false, both leave the worker nothing to do
+	for _, off := range []string{`{"index":{"auto_steps":[]}}`, `{"index":{"auto_embed":false}}`} {
+		writeConfig(t, home, off)
+		if c, err = Load(); err != nil || len(c.IndexFor(home).Steps) != 0 {
+			t.Errorf("%s: steps = %v, %v", off, c.IndexFor(home).Steps, err)
+		}
+	}
+	writeConfig(t, home, `{}`)
+	if c, _ = Load(); len(c.IndexFor(home).Steps) != len(KnownSteps) || c.IndexFor(home).Work != DefaultAutoWorkS {
+		t.Errorf("defaults: %+v", c.IndexFor(home))
+	}
+}
