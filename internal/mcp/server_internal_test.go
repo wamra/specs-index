@@ -20,7 +20,7 @@ func sourcesOf(t *testing.T, root string) int {
 		return 0
 	}
 	defer st.Close()
-	r, _ := api.Sources(st)
+	r, _ := api.Sources(st, root)
 	return len(r.Sources)
 }
 

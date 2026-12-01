@@ -5,10 +5,12 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/embed"
+	"github.com/wamra/specs-index/internal/indexer"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/vector"
 	"github.com/wamra/specs-index/internal/workspace"
@@ -47,6 +49,20 @@ type StatusResult struct {
 	EmbeddedChunks  int            `json:"embedded_chunks"`
 	IndexedAt       string         `json:"indexed_at"`
 	Embedder        EmbedderInfo   `json:"embedder"`
+	// Patterns are the include patterns in effect; NoReader counts the files
+	// they matched in the last run that cannot be parsed yet (Word, PDF).
+	Patterns []string `json:"patterns"`
+	NoReader int      `json:"no_reader"`
+	Auto     AutoInfo `json:"auto"`
+}
+
+// AutoInfo describes the automatic runs: Mode is index.auto (off, session or
+// edit); the Last* fields describe the last one, empty when none ran.
+type AutoInfo struct {
+	Mode         string `json:"mode"`
+	LastOutcome  string `json:"last_outcome"`
+	LastSummary  string `json:"last_summary"`
+	LastFinished string `json:"last_finished"`
 }
 
 func embedderInfo(cfg config.Config, allowCloud bool) EmbedderInfo {
@@ -101,7 +117,7 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 		return r, err
 	}
 	var failed, embedded sql.NullInt64
-	srcs, err := Sources(st)
+	srcs, err := Sources(st, root)
 	if err != nil {
 		return r, err
 	}
@@ -118,6 +134,17 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 	r.FailedDocs, r.EmbeddedChunks = int(failed.Int64), int(embedded.Int64)
 	if r.IndexedAt, err = st.Meta("indexed_at"); err != nil {
 		return r, err
+	}
+	r.Patterns = srcs.Patterns
+	if v, _ := st.Meta(indexer.MetaNoReader); v != "" {
+		r.NoReader, _ = strconv.Atoi(v)
+	}
+	r.Auto.Mode = cfg.IndexFor(root).Auto
+	if a, ok := ReadAutoState(workspace.DBPath(root)); ok {
+		r.Auto.LastOutcome, r.Auto.LastSummary = a.Outcome, a.Summary
+		if a.FinishedMS > 0 {
+			r.Auto.LastFinished = time.UnixMilli(a.FinishedMS).UTC().Format(time.RFC3339)
+		}
 	}
 	r.Embedder = embedderInfo(cfg, false)
 	if r.Embedder.Fingerprint, r.Embedder.Dims, err = embed.Stored(ctx, st); err != nil {

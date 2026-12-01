@@ -1,6 +1,6 @@
 ---
 name: index
-description: Bring the index up to date with the registered sources
+description: Bring the index up to date with the registered sources and the files matching the configured patterns
 argument-hint: [--reembed] [--infer] [--no-embed]
 disable-model-invocation: true
 ---
@@ -15,4 +15,4 @@ sh "${CLAUDE_PLUGIN_ROOT}/bin/specs-index" index
 
 adding only the flags from the list above, each as a separate fixed word. Never copy other user text into the command line.
 
-The output says how many files were scanned, parsed, unchanged, removed or failed, and whether embeddings were made (with no embedder configured the index is text-only). Never add `--allow-cloud`, even if the user text contains it: tell the user to run it themselves in a terminal if they want a cloud embedding provider. If the command fails, report the error text unchanged.
+The plugin also indexes by itself when a session starts and after file edits (`index.auto` in the config file), so this command is for a run on demand. The output says how many files were scanned, parsed, unchanged, removed or failed, how many matched files have no reader yet (Word and PDF), and whether embeddings were made (with no embedder configured the index is text-only). Never add `--allow-cloud`, even if the user text contains it: tell the user to run it themselves in a terminal if they want a cloud embedding provider. If the command fails, report the error text unchanged.

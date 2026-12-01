@@ -66,6 +66,9 @@ type Config struct {
 	// project, keyed by the project root.
 	Paths Paths           `json:"paths"`
 	Repos map[string]Repo `json:"repos,omitempty"`
+	// Index chooses the files indexed by pattern and steers the automatic
+	// runs; see Index.
+	Index Index `json:"index"`
 }
 
 // Paths is the "paths" section. DB is the index database of a project: empty
@@ -79,7 +82,8 @@ type Paths struct {
 
 // Repo is one entry of "repos": the settings of the project at that root.
 type Repo struct {
-	Paths Paths `json:"paths"`
+	Paths Paths     `json:"paths"`
+	Index RepoIndex `json:"index"`
 }
 
 // Path returns the config file path, ~/.config/specs-index/config.json.
@@ -134,6 +138,9 @@ func Load() (Config, error) {
 		}
 		c.Types[k] = v
 	}
+	if err := c.validateIndex(); err != nil {
+		return c, err
+	}
 	return c, nil
 }
 
@@ -163,6 +170,7 @@ func merge(c *Config, o Config) {
 	if o.Profile != "" {
 		c.Profile = o.Profile
 	}
+	c.Index, c.Repos, c.Paths = o.Index, o.Repos, o.Paths
 	for k, v := range o.Types {
 		if c.Types == nil {
 			c.Types = map[string]string{}

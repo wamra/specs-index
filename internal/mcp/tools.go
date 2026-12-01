@@ -61,16 +61,17 @@ func str(desc string) map[string]any { return map[string]any{"type": "string", "
 var tools = []tool{
 	{
 		name: "add_source",
-		description: "Register a file or directory of Markdown requirement/design documents or Gherkin .feature files as a source of the index. " +
-			"The path must be inside the project root. Run index afterwards; sources are only read, never modified.",
+		description: "Register a file or directory of Markdown requirement/design documents or Gherkin .feature files as a source of the index, " +
+			"or save a file-name pattern such as \"**/*BRD*.md\" for this project in the user's config file. " +
+			"A path must be inside the project root. Run index afterwards; sources are only read, never modified.",
 		writes:   true,
-		props:    map[string]any{"path": str("File or directory to register, relative to the project root (or absolute, but inside it), for example \"docs\" or \"features\".")},
+		props:    map[string]any{"path": str("File or directory to register, relative to the project root (or absolute, but inside it), for example \"docs\" or \"features\"; or a glob pattern relative to the project root, where ** matches any number of directories.")},
 		required: []string{"path"},
 		run:      toolAddSource,
 	},
 	{
 		name: "remove_source",
-		description: "Unregister a source added with add_source and drop the indexed documents that no remaining source covers. " +
+		description: "Unregister a source, or delete a pattern, added with add_source and drop the indexed documents that no remaining source or pattern covers. " +
 			"The files on disk are not touched.",
 		writes:   true,
 		props:    map[string]any{"path": str("The source path to unregister, as listed by status or add_source (relative to the project root).")},
@@ -79,7 +80,7 @@ var tools = []tool{
 	},
 	{
 		name: "index",
-		description: "Bring the index up to date with the registered sources and embed new text for semantic search when an embedder is configured. " +
+		description: "Bring the index up to date with the registered sources and the files matching the configured patterns, and embed new text for semantic search when an embedder is configured. " +
 			"Run it after add_source or remove_source, and whenever search or show results are marked stale; without an embedder the index is text-only and the result says so.",
 		writes:    true,
 		openWorld: true,
@@ -333,6 +334,9 @@ func toolAddSource(ctx context.Context, s *server, raw json.RawMessage) (any, er
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	if api.IsPattern(s.root, s.root, p) {
+		return patternResult(s, func(st *store.Store) ([]string, error) { return api.AddPatterns(s.root, []string{p}) })
+	}
 	// Refuse before anything is created on disk; api.Add checks again.
 	if err := api.CheckSources(s.root, s.root, []string{p}); err != nil {
 		return nil, err
@@ -357,12 +361,43 @@ func toolRemoveSource(ctx context.Context, s *server, raw json.RawMessage) (any,
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	if api.IsPattern(s.root, s.root, p) {
+		return patternResult(s, func(st *store.Store) ([]string, error) { return api.RemovePatterns(st, s.root, []string{p}) })
+	}
 	return s.withRead(func(st *store.Store) (any, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
 		return api.Remove(st, s.root, s.root, []string{p})
 	})
+}
+
+// patternResult runs edit, which changes the include patterns of the project
+// in the config file, and returns the sources and patterns then in effect.
+// The index is opened only when it exists: a pattern needs none.
+func patternResult(s *server, edit func(st *store.Store) ([]string, error)) (any, error) {
+	st, err := api.OpenExisting(s.root)
+	if err != nil && !errors.Is(err, api.ErrNoIndex) {
+		return nil, err
+	}
+	if st != nil {
+		defer st.Close()
+	}
+	changed, err := edit(st)
+	if err != nil {
+		return nil, err
+	}
+	var r api.SourcesResult
+	if st != nil {
+		r, err = api.Sources(st, s.root)
+	} else {
+		r, err = api.PatternList(s.root)
+	}
+	if err != nil {
+		return nil, err
+	}
+	r.Changed = append(r.Changed, changed...)
+	return r, nil
 }
 
 func toolIndex(ctx context.Context, s *server, raw json.RawMessage) (any, error) {

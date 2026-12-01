@@ -69,7 +69,7 @@ func openStore(t *testing.T, root string) *store.Store {
 
 func runIdx(t *testing.T, st *store.Store, root string) Report {
 	t.Helper()
-	rep, err := Run(context.Background(), st, root, nil)
+	rep, err := Run(context.Background(), st, root, nil, Patterns{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -325,7 +325,7 @@ func TestRemoveSourceRemovesItsDocuments(t *testing.T) {
 	AddSource(st, root, "docs")
 	AddSource(st, root, "features")
 	runIdx(t, st, root)
-	if err := RemoveSource(st, root, "features"); err != nil {
+	if err := RemoveSource(st, root, "features", Patterns{}); err != nil {
 		t.Fatal(err)
 	}
 	if n := count(t, st, `SELECT count(*) FROM documents WHERE path LIKE 'features/%'`); n != 0 {
@@ -341,7 +341,7 @@ func TestRemoveSourceRemovesItsDocuments(t *testing.T) {
 	}
 	// removing the file's source when still covered by a directory source keeps the file
 	AddSource(st, root, "docs/brd.md")
-	RemoveSource(st, root, "docs/brd.md")
+	RemoveSource(st, root, "docs/brd.md", Patterns{})
 	if n := count(t, st, `SELECT count(*) FROM documents WHERE path='docs/brd.md'`); n != 1 {
 		t.Fatalf("brd.md dropped though docs still covers it")
 	}
@@ -599,7 +599,7 @@ func interrupted(t *testing.T, st *store.Store, root string) {
 	defer cancel()
 	afterDoc = cancel
 	defer func() { afterDoc = nil }()
-	if _, err := Run(ctx, st, root, nil); err == nil {
+	if _, err := Run(ctx, st, root, nil, Patterns{}); err == nil {
 		t.Fatal("expected the interrupted run to fail")
 	}
 }
@@ -768,14 +768,14 @@ func TestTypesMappingAppliesAndChangesReparse(t *testing.T) {
 		st.DB().QueryRow(`SELECT type FROM entities WHERE key = ?`, key).Scan(&typ)
 		return typ
 	}
-	if _, err := Run(context.Background(), st, root, map[string]string{"ZZ": "design"}); err != nil {
+	if _, err := Run(context.Background(), st, root, map[string]string{"ZZ": "design"}, Patterns{}); err != nil {
 		t.Fatal(err)
 	}
 	if typeOf("ZZ-001") != "design" || typeOf("QQ-001") != "requirement" {
 		t.Fatalf("first run: ZZ %q QQ %q", typeOf("ZZ-001"), typeOf("QQ-001"))
 	}
 	// unchanged file, changed mapping: the file is parsed again
-	rep, err := Run(context.Background(), st, root, map[string]string{"ZZ": "acceptance"})
+	rep, err := Run(context.Background(), st, root, map[string]string{"ZZ": "acceptance"}, Patterns{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -789,13 +789,13 @@ func TestTypesMappingAppliesAndChangesReparse(t *testing.T) {
 	// a prune-only run (remove) that promotes a duplicate re-parses it with
 	// the stored mapping
 	write(t, filepath.Join(root, "b.md"), "## ZZ-001 Dup\n")
-	if err := RemoveSource(st, root, "."); err != nil {
+	if err := RemoveSource(st, root, ".", Patterns{}); err != nil {
 		t.Fatal(err)
 	}
 	AddSource(st, root, "a.md")
 	AddSource(st, root, "b.md")
 	runTypes(t, st, root, map[string]string{"ZZ": "acceptance"})
-	if err := RemoveSource(st, root, "a.md"); err != nil {
+	if err := RemoveSource(st, root, "a.md", Patterns{}); err != nil {
 		t.Fatal(err)
 	}
 	var owner string
@@ -807,7 +807,7 @@ func TestTypesMappingAppliesAndChangesReparse(t *testing.T) {
 
 func runTypes(t *testing.T, st *store.Store, root string, types map[string]string) Report {
 	t.Helper()
-	rep, err := Run(context.Background(), st, root, types)
+	rep, err := Run(context.Background(), st, root, types, Patterns{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -824,7 +824,7 @@ func TestInterruptedMappingChangeThenRevert(t *testing.T) {
 	// a run with another mapping stops after the first document
 	ctx, cancel := context.WithCancel(context.Background())
 	afterDoc = cancel
-	_, err := Run(ctx, st, root, map[string]string{"ZZ": "acceptance"})
+	_, err := Run(ctx, st, root, map[string]string{"ZZ": "acceptance"}, Patterns{})
 	afterDoc = nil
 	cancel()
 	if err == nil {

@@ -14,8 +14,9 @@ import (
 	"github.com/wamra/specs-index/internal/vector"
 )
 
-// ErrNoSources is returned by Index when no source is registered.
-var ErrNoSources = errors.New("no sources registered: run `specs-index add PATH` first (for example `specs-index add docs features`)")
+// ErrNoSources is returned by Index when no source is registered and no
+// include pattern is configured.
+var ErrNoSources = errors.New("nothing to index: no source is registered and index.include in the config file is empty; run `specs-index add PATH` first (for example `specs-index add docs features`)")
 
 // IndexOptions are the flags of index.
 type IndexOptions struct {
@@ -50,7 +51,21 @@ type IndexResult struct {
 	Entities  int            `json:"entities"`
 	Edges     int            `json:"edges"`
 	Failures  []IndexFailure `json:"failures"`
-	Embedding EmbedSummary   `json:"embedding"`
+	// NoReader counts the files a pattern matched that cannot be parsed yet
+	// (Word, PDF); NoReaderFiles lists the first MaxNoReaderFiles of them. They
+	// are not failures.
+	NoReader      int          `json:"no_reader"`
+	NoReaderFiles []string     `json:"no_reader_files"`
+	Embedding     EmbedSummary `json:"embedding"`
+}
+
+// MaxNoReaderFiles bounds NoReaderFiles; NoReader is always the full count.
+const MaxNoReaderFiles = 20
+
+// PatternsFor returns the include and ignore patterns of the project at root.
+func PatternsFor(cfg config.Config, root string) indexer.Patterns {
+	x := cfg.IndexFor(root)
+	return indexer.Patterns{Include: x.Include, Ignore: x.Ignore}
 }
 
 // Index brings the index in step with the sources, then embeds the chunks that
@@ -66,10 +81,11 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 	if err != nil {
 		return IndexResult{}, err
 	}
-	if len(srcs) == 0 {
+	pats := PatternsFor(cfg, root)
+	if len(srcs) == 0 && len(pats.Include) == 0 {
 		return IndexResult{}, ErrNoSources
 	}
-	rep, err := indexer.Run(ctx, st, root, cfg.Types)
+	rep, err := indexer.Run(ctx, st, root, cfg.Types, pats)
 	if err != nil {
 		return IndexResult{}, err
 	}
@@ -77,6 +93,10 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 		Scanned: rep.Scanned, Parsed: rep.Parsed, Unchanged: rep.Unchanged, Removed: rep.Removed,
 		Failed: rep.Failed, Entities: rep.Entities, Edges: rep.Edges,
 		Failures: make([]IndexFailure, 0, len(rep.Failures)),
+		NoReader: len(rep.NoReader), NoReaderFiles: nonNil(rep.NoReader),
+	}
+	if len(res.NoReaderFiles) > MaxNoReaderFiles {
+		res.NoReaderFiles = res.NoReaderFiles[:MaxNoReaderFiles]
 	}
 	for _, f := range rep.Failures {
 		res.Failures = append(res.Failures, IndexFailure{Path: f.Path, Reason: f.Reason})

@@ -17,9 +17,25 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 	fs.BoolVar(&o.Infer, "infer", false, "after embedding, store suggested implements/verified_by links (never counted as coverage)")
 	fs.BoolVar(&o.AllowCloud, "allow-cloud", false, "allow a cloud embedding provider for this run")
 	fs.BoolVar(&o.NoEmbed, "no-embed", false, "index text only; do not embed")
+	hook := fs.Bool("hook", false, "automatic run: quiet, debounced, bounded, never fails the caller (see index.auto in the config file)")
+	stdinHook := fs.Bool("stdin-hook", false, "with --hook: read the Claude Code hook JSON from stdin (cwd, event, edited file)")
+	event := fs.String("event", eventSession, "with --hook: what triggered the run, session or edit (--stdin-hook takes it from the hook JSON)")
+	status := fs.Bool("status", false, "with --hook: print what was done on stdout")
+	if hookArgsPresent(args) {
+		fs.SetOutput(io.Discard) // a hook never fails the host over its own arguments
+	}
 	pos, code := parseInterspersed(fs, args)
 	if code >= 0 {
+		if hookArgsPresent(args) {
+			return 0
+		}
 		return code
+	}
+	if *hook {
+		return cmdIndexHook(pos, *stdinHook, *event, *status, out, errw)
+	}
+	if *stdinHook || *status {
+		return usageErr(errw, "index: --stdin-hook and --status need --hook")
 	}
 	if len(pos) != 0 {
 		return usageErr(errw, "index takes no arguments (it indexes the registered sources; see `add`)")
@@ -35,11 +51,15 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 	if err != nil {
 		return fail(errw, err)
 	}
-	// Without an index there are no sources either: explain before creating
-	// the database or touching the git exclude file.
+	// Without an index there are no sources either: unless a pattern is
+	// configured, explain before creating the database or touching the git
+	// exclude file.
 	st, err := api.OpenExisting(root)
 	if errors.Is(err, api.ErrNoIndex) {
-		return fail(errw, api.ErrNoSources)
+		if len(api.PatternsFor(cfg, root).Include) == 0 {
+			return fail(errw, api.ErrNoSources)
+		}
+		st, err = api.OpenForWrite(root)
 	}
 	if err != nil {
 		return fail(errw, err)
@@ -62,6 +82,9 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 	fmt.Fprintf(out, "%d entities, %d edges\n", r.Entities, r.Edges)
 	for _, f := range r.Failures {
 		fmt.Fprintf(out, "  failed: %s: %s\n", f.Path, f.Reason)
+	}
+	if r.NoReader > 0 {
+		fmt.Fprintf(out, "matched, no reader yet: %d files (Word and PDF are not read yet; they are not failures)\n", r.NoReader)
 	}
 	e := r.Embedding
 	switch {

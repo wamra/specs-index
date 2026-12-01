@@ -1,0 +1,31 @@
+{
+  "description": "Keeps the specs-index of a project current: indexes when a session starts and after a file edit. Only changed files are parsed. Steered by index.auto in ~/.config/specs-index/config.json.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/specs-index\" index --hook --stdin-hook || true",
+            "async": true,
+            "timeout": 180
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/specs-index\" index --hook --stdin-hook || true",
+            "async": true,
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -46,10 +46,15 @@ func writeConfig(t *testing.T, home, body string) {
 		t.Fatal(err)
 	}
 	var m map[string]any
-	if json.Unmarshal([]byte(body), &m) == nil && db != "" {
-		if _, has := m["paths"]; !has {
-			configtest.Set(t, "paths.db", db)
-		}
+	if json.Unmarshal([]byte(body), &m) != nil {
+		return
+	}
+	if _, has := m["paths"]; !has && db != "" {
+		configtest.Set(t, "paths.db", db)
+	}
+	// Tests name their sources; the pattern tests set index.include themselves.
+	if _, has := m["index"]; !has {
+		configtest.Set(t, "index.include", []string{})
 	}
 }
 
@@ -345,7 +350,7 @@ func TestUsageErrorsExit2(t *testing.T) {
 func TestIndexWithoutSourcesExplains(t *testing.T) {
 	root := newWorkspace(t)
 	code, _, errw := cli(t, "index", "--root", root)
-	if code != 1 || !strings.Contains(errw, "add") || !strings.Contains(errw, "no sources") {
+	if code != 1 || !strings.Contains(errw, "add") || !strings.Contains(errw, "nothing to index") {
 		t.Fatalf("exit %d, stderr %q", code, errw)
 	}
 	if _, err := os.Stat(configtest.Get(t, "paths.db")); err == nil {

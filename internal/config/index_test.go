@@ -1,0 +1,107 @@
+package config
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestIndexDefaultsAndRepoPatterns(t *testing.T) {
+	home := isolate(t)
+	root := t.TempDir()
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	x := c.IndexFor(root)
+	if !reflect.DeepEqual(x.Include, DefaultInclude) || !reflect.DeepEqual(x.Ignore, DefaultIgnore) ||
+		x.Auto != AutoEdit || x.Debounce != DefaultAutoDebounceMS || x.Deadline != DefaultAutoDeadlineS || !x.Embed || !x.Create {
+		t.Fatalf("defaults = %+v", x)
+	}
+	body, _ := json.Marshal(map[string]any{
+		"index": map[string]any{"include": []string{}, "auto": "session", "auto_embed": false, "auto_debounce_ms": 5},
+		"repos": map[string]any{root: map[string]any{"index": map[string]any{"include": []string{"specs/**/*.md"}, "ignore": []string{"drafts"}}}},
+	})
+	writeConfig(t, home, string(body))
+	if c, err = Load(); err != nil {
+		t.Fatal(err)
+	}
+	x = c.IndexFor(root)
+	if !reflect.DeepEqual(x.Include, []string{"specs/**/*.md"}) || x.Auto != AutoSession || x.Embed || x.Debounce != 5 {
+		t.Errorf("project settings = %+v", x)
+	}
+	if got := x.Ignore[len(x.Ignore)-1]; got != "drafts" || len(x.Ignore) != len(DefaultIgnore)+1 {
+		t.Errorf("ignore = %v", x.Ignore)
+	}
+	if other := c.IndexFor(t.TempDir()); len(other.Include) != 0 {
+		t.Errorf("an empty include list did not mean none: %v", other.Include)
+	}
+}
+
+func TestIndexSectionIsValidated(t *testing.T) {
+	home := isolate(t)
+	for _, bad := range []string{
+		`{"index":{"auto":"always"}}`, `{"index":{"auto_debounce_ms":-1}}`, `{"index":{"auto_deadline_s":-1}}`,
+		`{"index":{"include":["/etc/*.md"]}}`, `{"index":{"include":["../x/*.md"]}}`, `{"index":{"include":["a\\b"]}}`,
+		`{"index":{"ignore":["[a"]}}`, `{"index":{"include":[""]}}`, `{"repos":{"/x":{"index":{"include":["~/a.md"]}}}}`,
+	} {
+		writeConfig(t, home, bad)
+		if _, err := Load(); err == nil {
+			t.Errorf("%s accepted", bad)
+		}
+	}
+}
+
+func TestEditRepoIncludeKeepsTheRestOfTheFile(t *testing.T) {
+	home := isolate(t)
+	root := t.TempDir()
+	file := filepath.Join(home, ".config", "specs-index", "config.json")
+	// no file yet: it is created with just the entry
+	if changed, err := EditRepoInclude(root, []string{"**/*SRS*.md"}, nil); err != nil || len(changed) != 1 {
+		t.Fatalf("first add: %v, %v", changed, err)
+	}
+	writeConfig(t, home, `{"_comment":"mine","model":"m1","unknown":{"k":[1,2]},"paths":{"db":"x.db"},
+"repos":{"/other":{"paths":{"db":"o.db"}}}}`)
+	if changed, err := EditRepoInclude(root, []string{"**/*SRS*.md", "specs/**"}, nil); err != nil || len(changed) != 2 {
+		t.Fatalf("add: %v, %v", changed, err)
+	}
+	if changed, _ := EditRepoInclude(root, []string{"specs/**"}, nil); len(changed) != 0 {
+		t.Errorf("adding a pattern twice reported a change: %v", changed)
+	}
+	var m map[string]any
+	b, _ := os.ReadFile(file)
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	if m["_comment"] != "mine" || m["model"] != "m1" || m["unknown"] == nil || m["paths"].(map[string]any)["db"] != "x.db" ||
+		m["repos"].(map[string]any)["/other"] == nil {
+		t.Errorf("other keys were lost:\n%s", b)
+	}
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	inc := c.IndexFor(root).Include
+	if inc[len(inc)-2] != "**/*SRS*.md" || inc[len(inc)-1] != "specs/**" {
+		t.Errorf("include = %v", inc)
+	}
+	if _, err := EditRepoInclude(root, []string{"/abs/*.md"}, nil); err == nil {
+		t.Error("an absolute pattern was saved")
+	}
+	if _, err := EditRepoInclude(root, nil, []string{"**/*.md"}); err == nil {
+		t.Error("removing a pattern the entry does not hold was accepted")
+	}
+	if _, err := EditRepoInclude(root, nil, []string{"**/*SRS*.md", "specs/**"}); err != nil {
+		t.Fatal(err)
+	}
+	b, _ = os.ReadFile(file)
+	json.Unmarshal(b, &m)
+	if len(m["repos"].(map[string]any)) != 1 {
+		t.Errorf("the emptied entry was left behind:\n%s", b)
+	}
+	if _, err := os.Stat(file + ".tmp"); err == nil {
+		t.Error("a temporary file was left behind")
+	}
+}

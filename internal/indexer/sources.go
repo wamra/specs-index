@@ -53,9 +53,9 @@ func AddSource(st *store.Store, root, p string) error {
 	return err
 }
 
-// RemoveSource unregisters p and drops every document no remaining source
-// covers.
-func RemoveSource(st *store.Store, root, p string) error {
+// RemoveSource unregisters p and drops every document that no remaining
+// source and none of the patterns covers.
+func RemoveSource(st *store.Store, root, p string, pats Patterns) error {
 	rel, err := workspace.Rel(root, p)
 	if err != nil {
 		// the path may be gone from disk; accept an already-relative form
@@ -71,7 +71,7 @@ func RemoveSource(st *store.Store, root, p string) error {
 	if n, _ := res.RowsAffected(); n == 0 {
 		return fmt.Errorf("source %q is not registered", rel)
 	}
-	_, err = run(context.Background(), st, root, true, nil)
+	_, err = run(context.Background(), st, root, true, nil, pats)
 	return err
 }
 
@@ -115,12 +115,13 @@ func supported(name string) bool {
 	return false
 }
 
-// discover lists the root-relative files under the registered sources, sorted
-// and de-duplicated, plus failures for entries that were skipped.
-func discover(ctx context.Context, st *store.Store, root string) ([]string, []Failure, error) {
+// discover lists the root-relative files under the registered sources and
+// the files the patterns want, sorted and de-duplicated, plus failures for
+// entries that were skipped and the pattern matches no reader exists for.
+func discover(ctx context.Context, st *store.Store, root string, pats Patterns) ([]string, []Failure, []string, error) {
 	srcs, err := ListSources(st)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	set := map[string]bool{}
 	links := map[string]string{} // symlink path -> root-relative real target
@@ -134,7 +135,7 @@ func discover(ctx context.Context, st *store.Store, root string) ([]string, []Fa
 	}
 	for _, s := range srcs {
 		if err := ctx.Err(); err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		abs := filepath.Join(root, filepath.FromSlash(s.Path))
 		if _, err := workspace.Rel(root, abs); err != nil {
@@ -208,9 +209,21 @@ func discover(ctx context.Context, st *store.Store, root string) ([]string, []Fa
 			return nil
 		})
 		if walkErr != nil {
-			return nil, nil, walkErr
+			return nil, nil, nil, walkErr
 		}
 	}
+	var noReader []string
+	if err := walkPatterns(ctx, root, pats, func(rel string) error {
+		if supported(rel) {
+			set[rel] = true
+		} else {
+			noReader = append(noReader, rel)
+		}
+		return nil
+	}); err != nil {
+		return nil, nil, nil, err
+	}
+	sort.Strings(noReader)
 	// A symlink to a file that is also found directly is the same file: index
 	// the real path only.
 	for link, target := range links {
@@ -223,5 +236,5 @@ func discover(ctx context.Context, st *store.Store, root string) ([]string, []Fa
 		files = append(files, f)
 	}
 	sort.Strings(files)
-	return files, fails, nil
+	return files, fails, noReader, nil
 }

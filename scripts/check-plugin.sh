@@ -55,13 +55,21 @@ const mcp = read('.mcp.json')
 const s = mcp.mcpServers && mcp.mcpServers['specs-index']
 if (!s || s.command !== 'sh') throw new Error('.mcp.json has no specs-index server started through sh')
 if (JSON.stringify(s.args) !== JSON.stringify(['${CLAUDE_PLUGIN_ROOT}/bin/specs-index', 'mcp'])) throw new Error('.mcp.json does not point at the launcher')
-// hooks: the plugin ships none today; when hooks/hooks.json appears it must have a documented shape.
+// hooks: session start and file edits start an automatic run, in the background, through the bundled launcher.
 const hp = path.join(out, 'hooks/hooks.json')
-if (fs.existsSync(hp)) {
+if (!fs.existsSync(hp)) throw new Error('hooks/hooks.json is missing')
+{
   const h = JSON.parse(fs.readFileSync(hp, 'utf8'))
   if (!h.hooks && !h.modules) throw new Error('hooks.json has neither "hooks" nor "modules"')
   for (const m of h.modules || []) if (!fs.existsSync(path.join(out, 'hooks', m))) throw new Error(`hooks.json module ${m} is missing`)
   const cmds = Object.values(h.hooks || {}).flat().flatMap((g) => g.hooks.filter((x) => x.type === 'command').map((x) => x.command))
+  for (const ev of ['SessionStart', 'PostToolUse']) if (!(h.hooks || {})[ev]) throw new Error(`hooks.json has no ${ev} hook`)
+  const extra = Object.keys(h.hooks || {}).filter((e) => e !== 'SessionStart' && e !== 'PostToolUse')
+  if (extra.length) throw new Error(`hooks.json hooks unexpected events: ${extra}`)
+  for (const x of Object.values(h.hooks).flat().flatMap((g) => g.hooks)) {
+    if (x.type !== 'command' || x.async !== true) throw new Error('every hook must be an async command hook, so that it never delays the session')
+    if (!x.command.includes(' index --hook --stdin-hook ')) throw new Error(`hook command does not run index --hook --stdin-hook: ${x.command}`)
+  }
   for (const c of cmds) if (!c.includes('"${CLAUDE_PLUGIN_ROOT}/bin/specs-index"') || !c.endsWith('|| true')) throw new Error(`hook command is not the quoted bundled launcher ending in "|| true": ${c}`)
 }
 // Tool names in the skills must match what the bundled server lists.
@@ -84,5 +92,14 @@ const listed = main.match(/MCP tools \(([^)]*)\)/)
 if (!listed) throw new Error('skills/specs-search has no list of MCP tools')
 for (const m of listed[1].matchAll(/`([a-z_]+)`/g)) if (!tools.includes(m[1])) throw new Error(`skills/specs-search lists ${m[1]}, which the server does not list`)
 JS
+# The hook command must build the index from an edit event, print nothing and exit 0.
+repo="$proj/repo"; mkdir -p "$repo/docs"
+git -C "$repo" init -q 2>/dev/null || mkdir -p "$repo/.git"
+printf '# BRD\n\n## BRD-001 Login\n\nUsers log in.\n' > "$repo/docs/brd.md"
+cmd="$(node -e 'process.stdout.write(require(process.argv[1]).hooks.PostToolUse[0].hooks[0].command)' "$OUT/hooks/hooks.json")"
+hout="$(printf '{"hook_event_name":"PostToolUse","cwd":"%s","tool_name":"Write","tool_input":{"file_path":"%s/docs/brd.md"}}' "$repo" "$repo" |
+  HOME="$proj/h" USERPROFILE="$proj/h" CLAUDE_PROJECT_DIR="$repo" CLAUDE_PLUGIN_ROOT="$OUT" sh -c "$cmd")" || { rm -rf "$proj"; fail "the hook command failed"; }
+[ -z "$hout" ] || { rm -rf "$proj"; fail "the hook command printed on stdout: $hout"; }
+[ -f "$repo/.index/specs.db" ] || { rm -rf "$proj"; fail "the hook command built no index"; }
 rm -rf "$proj"
 echo "check-plugin: ok ($got)"

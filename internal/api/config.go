@@ -34,6 +34,18 @@ type ConfigResult struct {
 	Region     string            `json:"region"`
 	Profile    string            `json:"profile"`
 	Types      map[string]string `json:"types"`
+	Index      IndexInfo         `json:"index"`
+}
+
+// IndexInfo is the index section in effect for the project.
+type IndexInfo struct {
+	Include        []string `json:"include"`
+	Ignore         []string `json:"ignore"`
+	Auto           string   `json:"auto"`
+	AutoDebounceMS int      `json:"auto_debounce_ms"`
+	AutoDeadlineS  int      `json:"auto_deadline_s"`
+	AutoEmbed      bool     `json:"auto_embed"`
+	AutoCreate     bool     `json:"auto_create"`
 }
 
 // RedactURL hides any password in a URL shown to the user; see
@@ -66,6 +78,9 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 	if cfg.APIKeyEnv != "" {
 		r.APIKeySet = os.Getenv(cfg.APIKeyEnv) != ""
 	}
+	x := cfg.IndexFor(root)
+	r.Index = IndexInfo{Include: nonNil(x.Include), Ignore: nonNil(x.Ignore), Auto: x.Auto,
+		AutoDebounceMS: x.Debounce, AutoDeadlineS: x.Deadline, AutoEmbed: x.Embed, AutoCreate: x.Create}
 	r.DB = DisplayPath(root, workspace.DBPath(root))
 	switch v, _ := config.ConfiguredDB(root); {
 	case v != "":
@@ -125,8 +140,11 @@ func exampleConfig() string {
 		{"_comment_allow_cloud", "Must be true (or pass --allow-cloud) before document text is sent to a cloud provider."},
 		{"paths", map[string]string{"db": ""}},
 		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.db. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. An existing index at the default location is moved to the new one."},
+		{"index", map[string]any{"include": config.DefaultInclude, "ignore": config.DefaultIgnore, "auto": config.DefaultAuto,
+			"auto_debounce_ms": config.DefaultAutoDebounceMS, "auto_deadline_s": config.DefaultAutoDeadlineS, "auto_embed": true, "auto_create": true}},
+		{"_comment_index", "include: files of a project that are indexed without `add`, as patterns relative to the project root (** matches any number of directories, matching is case-sensitive); ignore: files and directories left out. A missing key means these defaults, an empty list means none. Word and PDF files are matched but not read yet. auto: off, session (index when a Claude Code session starts) or edit (also after a file edit); only changed files are parsed. auto_debounce_ms: least gap between automatic runs of one project. auto_deadline_s: time limit of one automatic run. auto_embed: automatic runs also embed. auto_create: an automatic run may build the first index of a git repository."},
 		{"repos", map[string]any{}},
-		{"_comment_repos", "Per-project override, keyed by the project root. Example: {\"~/work/portal\": {\"paths\": {\"db\": \"~/indexes/portal.sqlite\"}}}."},
+		{"_comment_repos", "Per-project settings, keyed by the project root. paths.db replaces the top-level one; index.include and index.ignore are added to the top-level ones (`specs-index add PATTERN` writes index.include here). Example: {\"~/work/portal\": {\"paths\": {\"db\": \"~/indexes/portal.sqlite\"}, \"index\": {\"include\": [\"specs/**/*SRS*.md\"]}}}."},
 		{"types", map[string]string{}},
 		{"_comment_types", "Markdown ID prefix to entity type (requirement, design or acceptance), merged over BRD=requirement, FDS=design, AC=acceptance; any other prefix is a requirement. Example: {\"SRS\": \"requirement\", \"SDD\": \"design\"}."},
 	}

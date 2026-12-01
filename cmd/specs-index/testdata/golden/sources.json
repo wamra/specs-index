@@ -9,5 +9,15 @@
       "path": "features",
       "kind": "dir"
     }
+  ],
+  "patterns": [],
+  "ignore": [
+    ".*",
+    "node_modules",
+    "vendor",
+    "dist",
+    "build",
+    "__pycache__",
+    "target"
   ]
 }

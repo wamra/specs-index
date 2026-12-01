@@ -40,6 +40,7 @@ func setHome(t *testing.T) {
 	t.Helper()
 	configtest.Home(t)
 	configtest.Set(t, "provider.embed", "none")
+	configtest.Set(t, "index.include", []string{}) // tests name their sources
 	// the command wires these in; the server tests call the package directly
 	workspace.Configured = config.ConfiguredDB
 	workspace.LastDB, workspace.RecordDB = config.LastDB, config.RecordDB
@@ -297,7 +298,7 @@ func TestToolsMirrorAPI(t *testing.T) {
 	ctx := context.Background()
 	cov, _ := api.Coverage(ctx, st, api.CoverageOptions{Types: cfg.Types})
 	stat, _ := api.Status(ctx, st, root, cfg)
-	srcs, _ := api.Sources(st)
+	srcs, _ := api.Sources(st, root)
 	st.Close()
 	msgs := serve(t, root, call(1, "coverage", ""), call(2, "status", ""))
 	if got := result(t, byID(t, msgs, "1")).Content[0].Text + "\n"; got != cliJSON(t, cov) {
@@ -755,5 +756,31 @@ func TestIndexWhileLockedIsAToolError(t *testing.T) {
 	}
 	if r := result(t, byID(t, msgs, "2")); r.IsError {
 		t.Errorf("status while locked: %s", r.Content[0].Text)
+	}
+}
+
+func TestAddSourceSavesAPatternInTheConfigFile(t *testing.T) {
+	root := newRoot(t)
+	r := result(t, byID(t, serve(t, root, call(1, "add_source", `{"path":"docs/brd*.md"}`)), "1"))
+	if r.IsError || !strings.Contains(r.Content[0].Text, "docs/brd*.md") {
+		t.Fatalf("add_source with a pattern: isError %v\n%s", r.IsError, r.Content[0].Text)
+	}
+	if b, _ := os.ReadFile(configtest.File(t)); !strings.Contains(string(b), "docs/brd*.md") {
+		t.Errorf("the pattern is not in the config file:\n%s", b)
+	}
+	if _, err := api.OpenExisting(root); !errors.Is(err, api.ErrNoIndex) {
+		t.Errorf("a pattern created an index: %v", err)
+	}
+	// index needs no registered source now
+	r = result(t, byID(t, serve(t, root, call(1, "index", "")), "1"))
+	if r.IsError || !strings.Contains(r.Content[0].Text, `"parsed": 1`) {
+		t.Errorf("index with only a pattern: isError %v\n%s", r.IsError, r.Content[0].Text)
+	}
+	r = result(t, byID(t, serve(t, root, call(1, "remove_source", `{"path":"docs/brd*.md"}`)), "1"))
+	if r.IsError {
+		t.Errorf("remove_source with a pattern:\n%s", r.Content[0].Text)
+	}
+	if r = result(t, byID(t, serve(t, root, call(1, "add_source", `{"path":"../*.md"}`)), "1")); !r.IsError {
+		t.Error("a pattern leaving the root was accepted")
 	}
 }

@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -36,6 +37,9 @@ type Report struct {
 	Scanned, Parsed, Unchanged, Removed, Failed int
 	Entities, Edges                             int
 	Failures                                    []Failure
+	// NoReader lists the files a pattern matched that cannot be parsed yet
+	// (Word, PDF). They are not failures.
+	NoReader []string
 }
 
 // afterDoc, when set by a test, runs after each document of the main pass.
@@ -51,12 +55,17 @@ const (
 // Markdown documents were last parsed with (JSON, keys sorted).
 const metaTypes = "markdown_types"
 
-// Run brings the index in step with the files under the registered sources.
+// MetaNoReader is the meta key holding the number of pattern matches the
+// last run found no reader for.
+const MetaNoReader = "no_reader"
+
+// Run brings the index in step with the files under the registered sources
+// and the files the patterns want.
 // types maps Markdown ID prefixes to entity types over markdown.DefaultTypes.
 // When it differs from the mapping of the previous run, every Markdown
 // document is parsed again.
-func Run(ctx context.Context, st *store.Store, root string, types map[string]string) (Report, error) {
-	return run(ctx, st, root, false, types)
+func Run(ctx context.Context, st *store.Store, root string, types map[string]string, pats Patterns) (Report, error) {
+	return run(ctx, st, root, false, types, pats)
 }
 
 type docRow struct {
@@ -79,8 +88,8 @@ type runner struct {
 	types     map[string]string // merged prefix -> type mapping for markdown.Parse
 }
 
-func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, types map[string]string) (Report, error) {
-	files, discFails, err := discover(ctx, st, root)
+func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, types map[string]string, pats Patterns) (Report, error) {
+	files, discFails, noReader, err := discover(ctx, st, root, pats)
 	if err != nil {
 		return Report{}, err
 	}
@@ -171,7 +180,7 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, type
 		}
 	}
 
-	rep := Report{Scanned: len(files), Removed: len(r.removed), Failures: r.failures}
+	rep := Report{Scanned: len(files), Removed: len(r.removed), Failures: r.failures, NoReader: noReader}
 	rep.Failed = len(r.failures)
 	touched := 0
 	for _, f := range files {
@@ -198,6 +207,9 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, type
 	}
 	if !pruneOnly {
 		if err := st.SetMeta("indexed_at", time.Now().UTC().Format(time.RFC3339)); err != nil {
+			return rep, err
+		}
+		if err := st.SetMeta(MetaNoReader, strconv.Itoa(len(noReader))); err != nil {
 			return rep, err
 		}
 	}

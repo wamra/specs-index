@@ -53,6 +53,16 @@ jobs:
           cd "$RUNNER_TEMP/project"
           "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" add features --root .
           "$RUNNER_TEMP/plugin/bin/specs-index-windows-amd64.exe" index --root .
+      - name: Run the edit hook through the launcher
+        shell: bash
+        run: |
+          proj="$RUNNER_TEMP/hookproj"; mkdir -p "$proj/docs"; git -C "$proj" init -q
+          printf '# BRD\n\n## BRD-001 Login\n\nUsers log in.\n' > "$proj/docs/brd.md"
+          w="$(cygpath -m "$proj")"
+          out="$(printf '{"hook_event_name":"PostToolUse","cwd":"%s","tool_name":"Write","tool_input":{"file_path":"%s/docs/brd.md"}}' "$w" "$w" |
+            CLAUDE_PROJECT_DIR="$w" sh "$RUNNER_TEMP/plugin/bin/specs-index" index --hook --stdin-hook)"
+          test -z "$out"
+          test -f "$proj/.index/specs.db"
       - name: Start specs-index mcp through sh and the launcher, send initialize
         shell: pwsh
         run: node scripts/mcp-smoke.js "$env:RUNNER_TEMP/plugin" "$env:RUNNER_TEMP/project"

@@ -73,6 +73,9 @@ func cmdConfig(args []string, out, errw io.Writer) int {
 		fmt.Fprintf(out, "profile:     %s\n", r.Profile)
 	}
 	fmt.Fprintf(out, "types:       %s\n", typesLine(r.Types))
+	fmt.Fprintf(out, "include:     %s\n", strings.Join(r.Index.Include, "  "))
+	fmt.Fprintf(out, "ignore:      %s\n", strings.Join(r.Index.Ignore, "  "))
+	fmt.Fprintf(out, "auto:        %s (debounce %d ms, deadline %d s, embed %t, create %t)\n", r.Index.Auto, r.Index.AutoDebounceMS, r.Index.AutoDeadlineS, r.Index.AutoEmbed, r.Index.AutoCreate)
 	return 0
 }
 

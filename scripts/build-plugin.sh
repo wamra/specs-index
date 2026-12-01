@@ -32,7 +32,7 @@ if [ -n "$TAG" ]; then
 fi
 cp "$ROOT/.mcp.json" "$OUT/"
 for d in "$ROOT"/skills/*/; do mkdir -p "$OUT/skills/$(basename "$d")" && cp "$d/SKILL.md" "$OUT/skills/$(basename "$d")/"; done
-# The plugin has no agents or hooks today; stage them when they appear.
+# The plugin has no agents today; stage them when they appear.
 [ -d "$ROOT/agents" ] && { mkdir -p "$OUT/agents" && cp "$ROOT"/agents/*.md "$OUT/agents/"; }
 [ -d "$ROOT/hooks" ] && cp -R "$ROOT/hooks" "$OUT/hooks"
 cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_LICENSES.txt" "$ROOT/README.md" "$OUT/"

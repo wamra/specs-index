@@ -42,6 +42,12 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 	for _, src := range r.SourcePaths {
 		fmt.Fprintf(out, "  %s  %s\n", src.Path, src.Kind)
 	}
+	if len(r.Patterns) > 0 {
+		fmt.Fprintf(out, "patterns:   %s\n", strings.Join(r.Patterns, "  "))
+	}
+	if r.NoReader > 0 {
+		fmt.Fprintf(out, "no reader:  %d matched files wait for a reader (Word and PDF are not read yet)\n", r.NoReader)
+	}
 	fmt.Fprintf(out, "documents:  %d (%d failed)  %s\n", r.Documents, r.FailedDocs, byType(r.DocumentsByType))
 	fmt.Fprintf(out, "entities:   %d  %s\n", r.Entities, byType(r.EntitiesByType))
 	fmt.Fprintf(out, "edges:      %d explicit, %d inferred\n", r.EdgesExplicit, r.EdgesInferred)
@@ -49,6 +55,11 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 	if r.IndexedAt != "" {
 		fmt.Fprintf(out, "indexed at: %s\n", r.IndexedAt)
 	}
+	fmt.Fprintf(out, "auto:       %s", r.Auto.Mode)
+	if r.Auto.LastOutcome != "" {
+		fmt.Fprintf(out, " (last run %s: %s)", r.Auto.LastOutcome, r.Auto.LastSummary)
+	}
+	fmt.Fprintln(out)
 	e := r.Embedder
 	fmt.Fprintf(out, "embedder:   %s", e.Provider)
 	if e.Model != "" {
