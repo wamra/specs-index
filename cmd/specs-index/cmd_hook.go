@@ -21,6 +21,9 @@ import (
 	"github.com/wamra/specs-index/internal/workspace"
 )
 
+// afterPass, when set by a test, runs after each text pass of a hook run.
+var afterPass func(pass int)
+
 // hookStdin is where --stdin-hook reads the hook JSON (replaced by tests).
 var hookStdin io.Reader = os.Stdin
 
@@ -265,6 +268,11 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 	}
 	dbPath := workspace.DBPath(root)
 
+	// The request is recorded before the lock is tried: when another run
+	// holds it, that run sees the request and makes one more pass, so a file
+	// written while it was walking is not left for the next event.
+	_ = api.RequestAuto(dbPath)
+
 	// <db>.auto.lock serializes the decision (debounce check and state
 	// write) and the run across processes; a second caller returns at once.
 	lock, err := filelock.Try(api.AutoLockPath(dbPath))
@@ -332,7 +340,21 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 	// The hook keeps the text index current and nothing else: embedding and
 	// the other follow-up steps can take long, so a detached worker does
 	// them (see cmdWork) and this run returns.
-	r, err := api.Index(ctx, st, root, cfg, api.IndexOptions{NoEmbed: true})
+	var r api.IndexResult
+	parsed, removed, passes := 0, 0, 0
+	for {
+		seen := api.AutoRequest(dbPath)
+		r, err = api.Index(ctx, st, root, cfg, api.IndexOptions{NoEmbed: true})
+		passes++
+		parsed, removed = parsed+r.Parsed, removed+r.Removed
+		if afterPass != nil {
+			afterPass(passes)
+		}
+		// a hook fired during this pass: look again
+		if err != nil || ctx.Err() != nil || api.AutoRequest(dbPath) == seen {
+			break
+		}
+	}
 	switch {
 	case errors.Is(err, api.ErrNoSources):
 		return finish("skipped", "nothing to index: no source and no include pattern")
@@ -341,7 +363,10 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 	case err != nil:
 		return finish("failed", err.Error())
 	}
-	summary := fmt.Sprintf("indexed %d file(s), %d unchanged, %d removed, %d failed", r.Parsed, r.Unchanged, r.Removed, r.Failed)
+	summary := fmt.Sprintf("indexed %d file(s), %d unchanged, %d removed, %d failed", parsed, r.Scanned-parsed-r.Failed, removed, r.Failed)
+	if passes > 1 {
+		summary += fmt.Sprintf(" (%d passes: files changed during the run)", passes)
+	}
 	if r.NoReader > 0 {
 		summary += fmt.Sprintf(", %d matched with no reader yet", r.NoReader)
 	}

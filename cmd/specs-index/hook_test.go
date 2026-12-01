@@ -356,3 +356,31 @@ func TestRegexPatternIsSavedAndUsed(t *testing.T) {
 		t.Errorf("an invalid expression was saved: %s", errw)
 	}
 }
+
+// A file written while a run is walking, whose own hook returned at once
+// because the run held the lock, is indexed by one more pass of that run.
+func TestHookRunLooksAgainWhenAFileChangesDuringIt(t *testing.T) {
+	root := hookRepo(t)
+	afterPass = func(pass int) {
+		if pass != 1 {
+			return
+		}
+		f := putFile(t, root, "features/late.feature", "Feature: Late\n\n  Scenario: Late\n    Given a late file\n")
+		// the second hook: the lock is held, so it only leaves its request
+		out, _ := hook(t, edit(root, f))
+		contains(t, out, "another automatic run is in progress")
+	}
+	defer func() { afterPass = nil }()
+	out, _ := hook(t, sessionStart(root))
+	contains(t, out, "indexed 2 file(s), 0 unchanged")
+	contains(t, out, "2 passes")
+	if n := docCount(t, root); n != 2 {
+		t.Errorf("%d documents, want 2: the file written during the run was missed", n)
+	}
+	// a quiet run makes one pass
+	afterPass = nil
+	out, _ = hook(t, sessionStart(root))
+	if strings.Contains(out, "passes") {
+		t.Errorf("a run with no change during it made more than one pass: %s", out)
+	}
+}

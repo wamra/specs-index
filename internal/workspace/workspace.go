@@ -284,7 +284,7 @@ func CheckState(root string) error {
 			return err
 		}
 	}
-	for _, suffix := range []string{"", "-wal", "-shm", ".lock", ".auto.json", ".auto.json.tmp", ".auto.lock", ".work.json", ".work.json.tmp", ".work.lock", ".work.req", ".work.log"} {
+	for _, suffix := range []string{"", "-wal", "-shm", ".lock", ".auto.json", ".auto.json.tmp", ".auto.lock", ".auto.req", ".work.json", ".work.json.tmp", ".work.lock", ".work.req", ".work.log"} {
 		if err := refuseLink(db + suffix); err != nil {
 			return err
 		}
@@ -372,7 +372,7 @@ func Prepare(root string) error {
 		if err != nil {
 			return fmt.Errorf("move the index from %s to %s: %w", src, target, err)
 		}
-		for _, suffix := range []string{".lock", ".auto.json", ".auto.lock", ".work.json", ".work.lock", ".work.req", ".work.log"} {
+		for _, suffix := range []string{".lock", ".auto.json", ".auto.lock", ".auto.req", ".work.json", ".work.lock", ".work.req", ".work.log"} {
 			_ = os.Remove(src + suffix)
 		}
 		if d := filepath.Dir(src); d != filepath.Dir(target) && (d == filepath.Join(root, StateDir) || d == filepath.Join(root, LegacyStateDir)) {

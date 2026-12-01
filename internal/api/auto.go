@@ -3,6 +3,8 @@ package api
 import (
 	"encoding/json"
 	"os"
+	"strconv"
+	"time"
 )
 
 // AutoState is <db>.auto.json: what the last automatic run (index --hook)
@@ -45,4 +47,19 @@ func WriteAutoState(dbPath string, s AutoState) error {
 		return err
 	}
 	return nil
+}
+
+// AutoReqPath names the file a hook writes to ask for a text pass: a run that
+// is already working sees the change and makes one more pass.
+func AutoReqPath(dbPath string) string { return dbPath + ".auto.req" }
+
+// RequestAuto records that the text index should be brought up to date.
+func RequestAuto(dbPath string) error {
+	return os.WriteFile(AutoReqPath(dbPath), []byte(strconv.FormatInt(time.Now().UnixNano(), 10)+"\n"), 0o600)
+}
+
+// AutoRequest returns the current request token, "" when there is none.
+func AutoRequest(dbPath string) string {
+	b, _ := os.ReadFile(AutoReqPath(dbPath))
+	return string(b)
 }
