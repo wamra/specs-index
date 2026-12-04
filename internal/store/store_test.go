@@ -27,7 +27,7 @@ func TestOpenCreatesSchema(t *testing.T) {
 	s, _ := openTemp(t)
 	for _, name := range []string{
 		"sources", "documents", "entities", "steps", "edges", "chunks",
-		"meta", "findings", "chunk_fts", "id_fts", "chunk_vec",
+		"meta", "findings", "chunk_fts", "id_fts", "chunk_vec", "sections", "blocks", "cells",
 	} {
 		var got string
 		err := s.DB().QueryRow(`SELECT name FROM sqlite_master WHERE name = ?`, name).Scan(&got)
@@ -35,7 +35,7 @@ func TestOpenCreatesSchema(t *testing.T) {
 			t.Errorf("table %s missing: %v", name, err)
 		}
 	}
-	for key, want := range map[string]string{"schema_version": "1", "contract_version": "1"} {
+	for key, want := range map[string]string{"schema_version": "2", "contract_version": "1"} {
 		got, err := s.Meta(key)
 		if err != nil || got != want {
 			t.Errorf("Meta(%s) = %q, %v; want %q", key, got, err, want)

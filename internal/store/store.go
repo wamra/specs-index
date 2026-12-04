@@ -2,6 +2,7 @@
 package store
 
 import (
+	"context"
 	"database/sql"
 	_ "embed"
 	"errors"
@@ -9,7 +10,9 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
+	"time"
 
 	"github.com/ncruces/go-sqlite3"
 	"github.com/ncruces/go-sqlite3/driver"
@@ -47,6 +50,25 @@ func initConn(c *sqlite3.Conn) error {
 	return nil
 }
 
+// openWithRetry retries openDB while another process holds the lock that
+// switching a new database to WAL needs: that pragma does not wait for
+// busy_timeout, so two processes creating the same database at once can see
+// "database is locked" on the first open.
+func openWithRetry(path string, q url.Values) (*sql.DB, error) {
+	var err error
+	for i := 0; i < 100; i++ {
+		var db *sql.DB
+		if db, err = openDB(path, q); err == nil {
+			return db, nil
+		}
+		if !strings.Contains(err.Error(), "locked") && !strings.Contains(err.Error(), "busy") {
+			return nil, err
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	return nil, err
+}
+
 func openDB(path string, q url.Values) (*sql.DB, error) {
 	db, err := driver.Open(dsn(path, q), initConn)
 	if err != nil {
@@ -60,7 +82,9 @@ func openDB(path string, q url.Values) (*sql.DB, error) {
 }
 
 // Open opens (creating if needed) the index at path, creating parent
-// directories, and applies the schema.
+// directories, and brings the schema up to SchemaVersion with forward-only
+// migrations (see migrate.go). A database made by a newer build is refused
+// with a *NewerSchemaError and left unchanged.
 func Open(path string) (*Store, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, err
@@ -68,13 +92,13 @@ func Open(path string) (*Store, error) {
 	q := url.Values{}
 	q.Add("_pragma", "busy_timeout(30000)")
 	q.Add("_pragma", "journal_mode(wal)")
-	db, err := openDB(path, q)
+	db, err := openWithRetry(path, q)
 	if err != nil {
 		return nil, fmt.Errorf("open %s: %w", path, err)
 	}
-	if _, err := db.Exec(schemaSQL); err != nil {
+	if err := migrate(context.Background(), db, path); err != nil {
 		db.Close()
-		return nil, fmt.Errorf("apply schema: %w", err)
+		return nil, err
 	}
 	return &Store{db: db}, nil
 }
