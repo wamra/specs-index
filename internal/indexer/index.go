@@ -17,9 +17,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/wamra/specs-index/internal/gherkin"
 	"github.com/wamra/specs-index/internal/markdown"
 	"github.com/wamra/specs-index/internal/model"
+	"github.com/wamra/specs-index/internal/readers"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -129,6 +129,25 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, type
 			// makes an interrupted run's documents parse again, and a later
 			// revert to the old mapping must still see a change.
 			if err := st.SetMeta(metaTypes, typesJSON); err != nil {
+				return Report{}, err
+			}
+		}
+	}
+	if !pruneOnly {
+		// Block trees made by another reader version (or none, as in an index
+		// from before trees existed) are rebuilt: forget every document's file
+		// state so this run, or the next one if this one stops, parses it
+		// again. Entities, edges and chunks come out the same and keep their
+		// rows, so nothing is embedded twice.
+		stored, err := st.Meta(metaReaderVersion)
+		if err != nil {
+			return Report{}, err
+		}
+		if want := readerVersionCurrent(); stored != want {
+			if _, err := r.db.ExecContext(ctx, `UPDATE documents SET sha256 = NULL, mtime = NULL, size = NULL`); err != nil {
+				return Report{}, err
+			}
+			if err := st.SetMeta(metaReaderVersion, want); err != nil {
 				return Report{}, err
 			}
 		}
@@ -259,8 +278,8 @@ func (r *runner) inTx(fn func(tx *sql.Tx) error) error {
 }
 
 func docKind(rel string) string {
-	if strings.EqualFold(filepath.Ext(rel), ".feature") {
-		return "feature"
+	if rd, ok := readers.For(rel); ok {
+		return rd.Kind()
 	}
 	return "document"
 }
@@ -305,21 +324,29 @@ func (r *runner) process(rel string, force bool) error {
 		_, err := r.db.Exec(`UPDATE documents SET size = ?, mtime = ? WHERE id = ?`, fi.Size(), fi.ModTime().UnixNano(), row.id)
 		return err
 	}
-	var doc model.Doc
-	if docKind(rel) == "feature" {
-		doc, err = gherkin.Parse(rel, src)
-	} else {
-		doc, err = markdown.Parse(rel, src, r.types)
+	rd, ok := readers.For(rel)
+	if !ok { // discovery only lists files with a reader; the registry may have changed since
+		return r.fail(rel, exists, row, fi, "no reader for this file type")
 	}
+	doc, err := rd.Entities(rel, src, r.types)
 	if err != nil {
 		return r.fail(rel, exists, row, fi, "parse: "+err.Error())
+	}
+	// The block tree is additive: a reader that cannot produce one leaves the
+	// document without tree rows and never turns it into a failure.
+	tree, terr := rd.Read(rel, src)
+	if terr != nil {
+		tree = nil
 	}
 	err = r.inTx(func(tx *sql.Tx) error {
 		id, err := upsertDoc(tx, rel, doc, fi, sha, statusOK, "")
 		if err != nil {
 			return err
 		}
-		return r.storeDoc(tx, id, rel, doc)
+		if err := r.storeDoc(tx, id, rel, doc); err != nil {
+			return err
+		}
+		return storeTree(tx, id, tree)
 	})
 	if err != nil {
 		return fmt.Errorf("index %s: %w", rel, err)
@@ -427,6 +454,9 @@ func (r *runner) clearDoc(tx *sql.Tx, docID int64) ([]string, error) {
 		return nil, err
 	}
 	if _, err := tx.Exec(`DELETE FROM findings WHERE doc_id = ?`, docID); err != nil {
+		return nil, err
+	}
+	if err := deleteTree(tx, docID); err != nil {
 		return nil, err
 	}
 	return keys, nil

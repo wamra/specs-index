@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/wamra/specs-index/internal/readers"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/workspace"
 )
@@ -107,13 +108,9 @@ func hasSkippedComponent(rel string) bool {
 	return false
 }
 
-func supported(name string) bool {
-	switch strings.ToLower(filepath.Ext(name)) {
-	case ".md", ".feature":
-		return true
-	}
-	return false
-}
+// supported reports whether a reader is registered for the file; the registry
+// (internal/readers) is the only place that knows the formats.
+func supported(name string) bool { return readers.Supported(name) }
 
 // discover lists the root-relative files under the registered sources and
 // the files the patterns want, sorted and de-duplicated, plus failures for
