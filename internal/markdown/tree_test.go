@@ -227,7 +227,7 @@ func TestLegacyEntitiesLandOnBlocks(t *testing.T) {
 func TestRowCellsMatchSplitRow(t *testing.T) {
 	for _, line := range []string{"| a | b |", "a | b", "|a|b|c|", "| x \\| y | z |", "|  |  |", "| a |", "  | a | b |  "} {
 		want, _ := splitRow(line)
-		got := rowCells(blocks.Line{No: 1, Start: 0, End: len(line), Text: line})
+		got := blocks.PipeCells(blocks.Line{No: 1, Start: 0, End: len(line), Text: line})
 		if len(got) != len(want) {
 			t.Errorf("%q: %d cells, splitRow has %d", line, len(got), len(want))
 			continue

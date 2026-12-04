@@ -338,7 +338,7 @@ func (r *treeReader) table(i, parent int) int {
 		}
 		r.add(blocks.Block{Kind: blocks.TableRow, Level: row, Attr: attr, Text: strings.TrimSpace(l.Text), Parent: tseq,
 			StartLine: l.No, EndLine: l.No, Start: l.Start + lws, End: trimRightEnd(l), TextStart: l.Start + lws,
-			Cells: rowCells(l)})
+			Cells: blocks.PipeCells(l)})
 		row++
 	}
 	return n
@@ -346,47 +346,4 @@ func (r *treeReader) table(i, parent int) int {
 
 func trimRightEnd(l blocks.Line) int {
 	return l.Start + len(strings.TrimRight(l.Text, " \t"))
-}
-
-// rowCells splits a pipe-table row like splitRow does, but keeps the byte
-// span of every trimmed cell.
-func rowCells(l blocks.Line) []blocks.Cell {
-	s := l.Text
-	lo, hi := 0, len(s)
-	for lo < hi && (s[lo] == ' ' || s[lo] == '\t' || s[lo] == '\r' || s[lo] == '\n') {
-		lo++
-	}
-	for hi > lo && (s[hi-1] == ' ' || s[hi-1] == '\t' || s[hi-1] == '\r' || s[hi-1] == '\n') {
-		hi--
-	}
-	if lo < hi && s[lo] == '|' {
-		lo++
-	}
-	if hi > lo && s[hi-1] == '|' {
-		hi--
-	}
-	var cells []blocks.Cell
-	cs := lo
-	emit := func(end int) {
-		a, b := cs, end
-		for a < b && (s[a] == ' ' || s[a] == '\t') {
-			a++
-		}
-		for b > a && (s[b-1] == ' ' || s[b-1] == '\t') {
-			b--
-		}
-		cells = append(cells, blocks.Cell{Col: len(cells), Text: strings.ReplaceAll(s[a:b], `\|`, "|"),
-			Start: l.Start + a, End: l.Start + b})
-	}
-	for i := lo; i < hi; i++ {
-		switch {
-		case s[i] == '\\' && i+1 < hi && s[i+1] == '|':
-			i++
-		case s[i] == '|':
-			emit(i)
-			cs = i + 1
-		}
-	}
-	emit(hi)
-	return cells
 }
