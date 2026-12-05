@@ -35,7 +35,7 @@ func TestOpenCreatesSchema(t *testing.T) {
 			t.Errorf("table %s missing: %v", name, err)
 		}
 	}
-	for key, want := range map[string]string{"schema_version": "4", "contract_version": "1"} {
+	for key, want := range map[string]string{"schema_version": "5", "contract_version": "1"} {
 		got, err := s.Meta(key)
 		if err != nil || got != want {
 			t.Errorf("Meta(%s) = %q, %v; want %q", key, got, err, want)

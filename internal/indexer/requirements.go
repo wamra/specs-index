@@ -114,7 +114,7 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 	for _, p := range project {
 		proj[p] = true
 	}
-	res := reqparse.Analyze(tree, src, reqparse.Options{Settings: r.settings, Project: proj})
+	res := reqparse.Analyze(tree, src, reqparse.Options{Settings: r.settings, Project: proj, TypeOf: r.typeOf})
 	for _, s := range res.Schemes {
 		doc.Schemes = append(doc.Schemes, model.Scheme{Prefix: s.Prefix, Shape: s.Shape, Evidence: s.Evidence, Count: s.Count})
 	}
@@ -257,7 +257,7 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 		edges = append(edges, e)
 	}
 	doc.MentionUsed, doc.MentionMissed = sortedKeys(usedPfx), sortedKeys(missedPfx)
-	doc.Edges = dedupeEdges(append(edges, newEdges...))
+	doc.Edges = dedupeEdges(r.applyLinks(&doc, append(edges, newEdges...), res, keyOf, ents, tree, src))
 	// A repeated heading is now an entity of its own, with the duplicate
 	// finding the store writes for it.
 	var repeats []model.Repeat

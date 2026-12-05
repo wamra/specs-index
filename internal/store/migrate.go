@@ -18,6 +18,9 @@ var requirementsSQL string
 //go:embed migrations/004_identity.sql
 var identitySQL string
 
+//go:embed migrations/005_links.sql
+var linksSQL string
+
 // A migration is one forward-only step. Step n takes a database at schema
 // version n-1 to version n. SQL scripts and Go functions both run inside the
 // step's transaction, which also records the new version, so a step is applied
@@ -36,10 +39,11 @@ var migrations = []migration{
 	{version: 2, name: "sections and blocks", sql: sectionsSQL},
 	{version: 3, name: "requirements", sql: requirementsSQL},
 	{version: 4, name: "identity", sql: identitySQL},
+	{version: 5, name: "links", sql: linksSQL},
 }
 
 // SchemaVersion is the schema version this build creates and understands.
-const SchemaVersion = 4
+const SchemaVersion = 5
 
 // metaSchemaVersion is the meta key holding the applied schema version.
 const metaSchemaVersion = "schema_version"

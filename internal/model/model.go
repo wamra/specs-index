@@ -78,6 +78,28 @@ type Edge struct {
 	Line           int
 	Explicit       bool
 	Origin         string
+
+	// Evidence of an edge a document states: the confidence of the reading
+	// (0 when none is recorded), the phrase, field key or column header that
+	// gave the relation, the kind of target written (id, section, external),
+	// and the verbatim source span with its text. HasEvidence is false for
+	// edges without one (tags, inferred edges, edges of an unparsed reading).
+	Confidence   float64
+	Phrase       string
+	TargetKind   string
+	HasEvidence  bool
+	Evidence     Span
+	EvidenceText string
+}
+
+// Unresolved is a link whose target the index cannot point at. Reason is
+// unknown_section or external_artifact (written with the document);
+// undefined_id rows are derived from the edges after a run.
+type Unresolved struct {
+	Src, Target, Rel, Origin, Phrase, Reason string
+	Confidence                               float64
+	Evidence                                 Span
+	EvidenceText                             string
 }
 
 // Repeat is a later definition of a key already defined earlier in the same
@@ -94,6 +116,7 @@ type Doc struct {
 	Entities            []Entity
 	Edges               []Edge
 	Repeats             []Repeat
+	Unresolved          []Unresolved
 	Schemes             []Scheme
 	// MentionUsed and MentionMissed are the prefixes the document's mentions
 	// depended on; see reqparse.Result.

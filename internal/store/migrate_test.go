@@ -104,8 +104,8 @@ func TestV1DatabaseOpensWithDataIntact(t *testing.T) {
 	}
 	defer s.Close()
 	db := s.DB()
-	if v := metaOf(t, db, "schema_version"); v != "4" {
-		t.Errorf("schema_version = %q; want 4", v)
+	if v := metaOf(t, db, "schema_version"); v != "5" {
+		t.Errorf("schema_version = %q; want 5", v)
 	}
 	if v := metaOf(t, db, "contract_version"); v != "1" {
 		t.Errorf("contract_version = %q; want 1 (unchanged)", v)
@@ -155,7 +155,7 @@ func TestMigrationIsIdempotentAndKeepsNewRows(t *testing.T) {
 		if n := tableCount(t, s.DB(), "sections"); n != 1 {
 			t.Errorf("sections rows after reopen = %d; want 1", n)
 		}
-		if v := metaOf(t, s.DB(), "schema_version"); v != "4" {
+		if v := metaOf(t, s.DB(), "schema_version"); v != "5" {
 			t.Errorf("schema_version = %q", v)
 		}
 		s.Close()
@@ -164,8 +164,8 @@ func TestMigrationIsIdempotentAndKeepsNewRows(t *testing.T) {
 
 func TestFreshDatabaseReachesCurrentVersion(t *testing.T) {
 	s, _ := openTemp(t)
-	if v := metaOf(t, s.DB(), "schema_version"); v != "4" {
-		t.Errorf("schema_version = %q; want 4", v)
+	if v := metaOf(t, s.DB(), "schema_version"); v != "5" {
+		t.Errorf("schema_version = %q; want 5", v)
 	}
 	if SchemaVersion != migrations[len(migrations)-1].version {
 		t.Errorf("SchemaVersion %d is not the last migration %d", SchemaVersion, migrations[len(migrations)-1].version)
@@ -276,7 +276,7 @@ func TestConcurrentOpenMigratesOnce(t *testing.T) {
 		t.Errorf("concurrent Open: %v", err)
 	}
 	for s := range stores {
-		if v := metaOf(t, s.DB(), "schema_version"); v != "4" {
+		if v := metaOf(t, s.DB(), "schema_version"); v != "5" {
 			t.Errorf("schema_version = %q", v)
 		}
 		if got := tableCount(t, s.DB(), "chunks"); got != 1 {
@@ -397,7 +397,7 @@ func TestPhaseOneDatabaseUpgrades(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := metaOf(t, s.DB(), "schema_version"); v != "4" {
+	if v := metaOf(t, s.DB(), "schema_version"); v != "5" {
 		t.Errorf("schema_version = %q", v)
 	}
 	if n := tableCount(t, s.DB(), "sections"); n != 1 {
@@ -423,6 +423,14 @@ func TestSchemaVersionThreeUpgradesToFour(t *testing.T) {
 	s, path := openTemp(t)
 	db := s.DB()
 	for _, q := range []string{
+		`DROP TABLE unresolved_links`,
+		`ALTER TABLE edges DROP COLUMN evidence_start_line`,
+		`ALTER TABLE edges DROP COLUMN evidence_end_line`,
+		`ALTER TABLE edges DROP COLUMN evidence_start_byte`,
+		`ALTER TABLE edges DROP COLUMN evidence_end_byte`,
+		`ALTER TABLE edges DROP COLUMN evidence_text`,
+		`ALTER TABLE edges DROP COLUMN phrase`,
+		`ALTER TABLE edges DROP COLUMN target_kind`,
 		`DROP TABLE key_aliases`,
 		`ALTER TABLE entities DROP COLUMN first_seen`,
 		`ALTER TABLE entities DROP COLUMN last_changed`,
@@ -438,10 +446,49 @@ func TestSchemaVersionThreeUpgradesToFour(t *testing.T) {
 		t.Fatalf("upgrade from 3: %v", err)
 	}
 	defer s2.Close()
-	if v := metaOf(t, s2.DB(), "schema_version"); v != "4" {
+	if v := metaOf(t, s2.DB(), "schema_version"); v != "5" {
 		t.Fatalf("schema_version = %q", v)
 	}
 	if _, err := s2.DB().Exec(`INSERT INTO key_aliases(alias, key) VALUES ('a', 'b')`); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSchemaVersionFourUpgradesToFive(t *testing.T) {
+	s, path := openTemp(t)
+	db := s.DB()
+	for _, q := range []string{
+		`DROP TABLE unresolved_links`,
+		`ALTER TABLE edges DROP COLUMN evidence_start_line`,
+		`ALTER TABLE edges DROP COLUMN evidence_end_line`,
+		`ALTER TABLE edges DROP COLUMN evidence_start_byte`,
+		`ALTER TABLE edges DROP COLUMN evidence_end_byte`,
+		`ALTER TABLE edges DROP COLUMN evidence_text`,
+		`ALTER TABLE edges DROP COLUMN phrase`,
+		`ALTER TABLE edges DROP COLUMN target_kind`,
+		`UPDATE meta SET value = '4' WHERE key = 'schema_version'`,
+		`INSERT INTO documents(id, path, type) VALUES (1, 'a.md', 'brd')`,
+		`INSERT INTO edges(src_key, dst_key, kind, doc_id, line, explicit, origin) VALUES ('A-1', 'A-2', 'implements', 1, 3, 1, 'field')`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	s.Close()
+	s2, err := Open(path)
+	if err != nil {
+		t.Fatalf("upgrade from 4: %v", err)
+	}
+	defer s2.Close()
+	if v := metaOf(t, s2.DB(), "schema_version"); v != "5" {
+		t.Fatalf("schema_version = %q", v)
+	}
+	var n int
+	var ev sql.NullInt64
+	if err := s2.DB().QueryRow(`SELECT count(*), max(evidence_start_line) FROM edges`).Scan(&n, &ev); err != nil || n != 1 || ev.Valid {
+		t.Errorf("edge row kept with NULL evidence: n=%d ev=%v err=%v", n, ev, err)
+	}
+	if _, err := s2.DB().Exec(`INSERT INTO unresolved_links(doc_id, src_key, target_text, rel, origin, reason) VALUES (1, 'A-1', 'B-9', 'references', 'prose', 'undefined_id')`); err != nil {
 		t.Fatal(err)
 	}
 }

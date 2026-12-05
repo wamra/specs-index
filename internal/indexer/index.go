@@ -195,6 +195,20 @@ func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, 
 				return Report{}, err
 			}
 		}
+		// Edges made before link evidence existed are read again, so every
+		// stated link carries its evidence.
+		lv, err := st.Meta(metaLinkVersion)
+		if err != nil {
+			return Report{}, err
+		}
+		if lv != linkVersionCurrent {
+			if _, err := r.db.ExecContext(ctx, `UPDATE documents SET sha256 = NULL, mtime = NULL, size = NULL`); err != nil {
+				return Report{}, err
+			}
+			if err := st.SetMeta(metaLinkVersion, linkVersionCurrent); err != nil {
+				return Report{}, err
+			}
+		}
 	}
 	for _, f := range files {
 		r.cands[f] = true
@@ -273,6 +287,9 @@ func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, 
 		}
 	}
 	rep.Unchanged = len(files) - touched
+	if err := r.finishLinks(); err != nil {
+		return rep, err
+	}
 	// Inferred edges have no document, so clearDoc never removes them: drop
 	// those whose end no longer exists.
 	if _, err := r.db.ExecContext(ctx, `DELETE FROM edges WHERE explicit = 0 AND
@@ -543,6 +560,9 @@ func (r *runner) clearDoc(tx *sql.Tx, docID int64) ([]string, error) {
 	if _, err := tx.Exec(`DELETE FROM edges WHERE doc_id = ?`, docID); err != nil {
 		return nil, err
 	}
+	if _, err := tx.Exec(`DELETE FROM unresolved_links WHERE doc_id = ?`, docID); err != nil {
+		return nil, err
+	}
 	if _, err := tx.Exec(`DELETE FROM findings WHERE doc_id = ?`, docID); err != nil {
 		return nil, err
 	}
@@ -665,6 +685,9 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) er
 	if _, err := tx.Exec(`DELETE FROM edges WHERE doc_id = ?`, docID); err != nil {
 		return err
 	}
+	if _, err := tx.Exec(`DELETE FROM unresolved_links WHERE doc_id = ?`, docID); err != nil {
+		return err
+	}
 	if _, err := tx.Exec(`DELETE FROM findings WHERE doc_id = ?`, docID); err != nil {
 		return err
 	}
@@ -755,12 +778,12 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) er
 		}
 	}
 	for _, e := range doc.Edges {
-		explicit := 0
-		if e.Explicit {
-			explicit = 1
+		if err := insertEdge(tx, docID, e); err != nil {
+			return err
 		}
-		if _, err := tx.Exec(`INSERT INTO edges(src_key, dst_key, kind, doc_id, line, explicit, origin) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			e.Src, e.Dst, e.Kind, docID, e.Line, explicit, e.Origin); err != nil {
+	}
+	for _, u := range doc.Unresolved {
+		if err := insertUnresolved(tx, docID, u); err != nil {
 			return err
 		}
 	}

@@ -191,6 +191,11 @@ func (r *runner) applyLedger(rel string, doc *model.Doc, plans []keyPlan, cands 
 				doc.Edges[k].Dst = n
 			}
 		}
+		for k := range doc.Unresolved {
+			if n, ok := remap[doc.Unresolved[k].Src]; ok {
+				doc.Unresolved[k].Src = n
+			}
+		}
 	}
 	return out
 }
