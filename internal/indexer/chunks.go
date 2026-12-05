@@ -78,7 +78,10 @@ func fileName(rel string) string {
 // body, the steps the body does not already hold, the attributes the document
 // states that the body does not, and the tags. Status and priority are left
 // out: they change often, are filters rather than text, and are kept beside
-// the vector, where a change costs no new embedding.
+// the vector, where a change costs no new embedding. Link attributes (parent,
+// depends on, traces) are left out too: they are edges of the graph, which
+// trace follows, and a line of other requirements' IDs says nothing about what
+// this one asks for while it pulls its vector away from its own words.
 func entityContent(e model.Entity) string {
 	parts := []string{e.Body}
 	for _, s := range e.Steps {
@@ -89,7 +92,8 @@ func entityContent(e model.Entity) string {
 	}
 	said := strings.ToLower(e.Body + "\n" + e.Title)
 	for _, a := range e.Attrs {
-		if a.Name == reqparse.AttrStatus || a.Name == reqparse.AttrPriority {
+		switch a.Name {
+		case reqparse.AttrStatus, reqparse.AttrPriority, reqparse.AttrParent, reqparse.AttrDepends, reqparse.AttrTraces:
 			continue
 		}
 		if a.Provenance == reqparse.ProvExplicit && a.Raw != "" && !strings.Contains(said, strings.ToLower(a.Raw)) {

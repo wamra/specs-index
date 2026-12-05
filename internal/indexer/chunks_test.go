@@ -14,7 +14,7 @@ import (
 func harbourDoc() string {
 	var b strings.Builder
 	b.WriteString("# Harbour operations\n\nThe dockmaster reviews the crane roster every Monday.\n\n## Berthing\n\n")
-	b.WriteString("## HB-1 Berth planning\nStatus: draft    Priority: P1\nRationale: two vessels once met at one quay\n\n")
+	b.WriteString("## HB-1 Berth planning\nStatus: draft    Priority: P1\nDepends on: HB-2\nRationale: two vessels once met at one quay\n\n")
 	for i := range 90 {
 		fmt.Fprintf(&b, "The planner shall record manoeuvre %d for the vessel before it enters the basin.\n", i)
 	}
@@ -78,6 +78,9 @@ func TestLongRequirementHasWindowsWithItsContext(t *testing.T) {
 	}
 	if strings.Contains(all, "priority: P1") {
 		t.Error("priority is a filter, not chunk text")
+	}
+	if strings.Contains(strings.ToLower(all), "depends on") || strings.Contains(all, "HB-2") {
+		t.Error("a link is an edge, not chunk text")
 	}
 }
 
