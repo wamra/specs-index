@@ -1,0 +1,11 @@
+# Allotment Water Metering
+
+## How the site works
+
+The site has forty plots fed from two mains, and most of them were fitted with meters years ago by a firm that has since closed. The older meters sit in zone B. The collector shall read every meter in the zone once an hour. Readings travel by radio to a box in the tool shed, which has a screen nobody looks at. A reading takes about 5 sec. The collector must discard a reading that arrives with a bad checksum. The shed also holds the strimmers.
+
+Billing has always been a sore point among tenants, especially after the dry summer. The project register should list every meter with its plot number and the date it was fitted. Some of those dates are guesses. The tenant portal will show each plot its use for the current quarter. Tenants asked for graphs, which pleased the treasurer.
+
+Radio cover behind the polytunnels is poor, and a farmer next door runs equipment on a nearby band. The collector should try a silent meter again after ten minutes. The portal should send the treasurer a notice as soon as a leak is suspected. The box should flag a meter when a reading takes longer than 30 seconds to arrive. Replacing the radios outright costs more than the site earns in a year.
+
+Frost damaged three meters last January. Each meter record shall note frost damage against the plot. eBilling came up at the annual meeting and was dropped. The collector shall store ninety days of readings. iPads are not used on site.

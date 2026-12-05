@@ -14080,6 +14080,402 @@
      }
     }
    ]
+  },
+  {
+   "name": "gen/g37_obligation_forms.txt",
+   "covers": [
+    "is to be and are to be followed by a participle as obligations, beside aims, scheduling and RFC 2119 boilerplate",
+    "If/then sentences without a modal about a system, beside ones about people",
+    "user stories with I'd like, without a comma, and as In order to, the X needs",
+    "may view but may not edit pairs"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "functional",
+     "section": [
+      "Harbour Fuel Depot",
+      "Storage"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 34,
+     "end_byte": 101,
+     "text": "Every delivery is to be recorded against the tank that received it."
+    },
+    {
+     "ref": "a2",
+     "kind": "functional",
+     "section": [
+      "Harbour Fuel Depot",
+      "Storage"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 103,
+     "end_byte": 165,
+     "text": "Dip readings are to be taken before the first sale of the day."
+    },
+    {
+     "ref": "a3",
+     "kind": "constraint",
+     "section": [
+      "Harbour Fuel Depot",
+      "Storage"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 167,
+     "end_byte": 215,
+     "text": "The bund drain is not to be left open overnight."
+    },
+    {
+     "ref": "a4",
+     "kind": "functional",
+     "section": [
+      "Harbour Fuel Depot",
+      "Storage"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 217,
+     "end_byte": 289,
+     "text": "Spill kits are to be automatically listed for restocking after each use."
+    },
+    {
+     "ref": "a5",
+     "kind": "functional",
+     "author_id": "HF-1",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 291,
+      "end_byte": 295,
+      "text": "HF-1"
+     },
+     "section": [
+      "Harbour Fuel Depot",
+      "Storage"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 297,
+     "end_byte": 344,
+     "text": "The transfer log is to be kept for seven years."
+    },
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "section": [
+      "Harbour Fuel Depot",
+      "Alarms"
+     ],
+     "start_line": 21,
+     "end_line": 21,
+     "start_byte": 582,
+     "end_byte": 668,
+     "text": "If a tank level passes the high mark, then the pump controller closes the inlet valve."
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "section": [
+      "Harbour Fuel Depot",
+      "Alarms"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 670,
+     "end_byte": 740,
+     "text": "If the vapour sensor loses power, then the panel shows a fault banner."
+    },
+    {
+     "ref": "b3",
+     "kind": "functional",
+     "section": [
+      "Harbour Fuel Depot",
+      "Alarms"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 742,
+     "end_byte": 816,
+     "text": "If a card is reported stolen, the dispenser is to be locked for that card."
+    },
+    {
+     "ref": "c1",
+     "kind": "story",
+     "section": [
+      "Harbour Fuel Depot",
+      "Stories"
+     ],
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 968,
+     "end_byte": 1047,
+     "text": "As a skipper, I'd like a receipt on my phone so that I can claim the duty back."
+    },
+    {
+     "ref": "c2",
+     "kind": "story",
+     "section": [
+      "Harbour Fuel Depot",
+      "Stories"
+     ],
+     "start_line": 33,
+     "end_line": 33,
+     "start_byte": 1049,
+     "end_byte": 1123,
+     "text": "As a night attendant I want the forecourt lights to follow the tide table."
+    },
+    {
+     "ref": "c3",
+     "kind": "story",
+     "section": [
+      "Harbour Fuel Depot",
+      "Stories"
+     ],
+     "start_line": 35,
+     "end_line": 35,
+     "start_byte": 1125,
+     "end_byte": 1195,
+     "text": "As the depot clerk, I’d like to export a month of sales as one file."
+    },
+    {
+     "ref": "c4",
+     "kind": "story",
+     "section": [
+      "Harbour Fuel Depot",
+      "Stories"
+     ],
+     "start_line": 37,
+     "end_line": 37,
+     "start_byte": 1197,
+     "end_byte": 1289,
+     "text": "In order to plan the next tanker call, the supply planner needs a seven day demand estimate."
+    },
+    {
+     "ref": "d1",
+     "kind": "constraint",
+     "section": [
+      "Harbour Fuel Depot",
+      "Access"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 43,
+     "end_line": 43,
+     "start_byte": 1426,
+     "end_byte": 1490,
+     "text": "Berth holders may view their own invoices but may not edit them."
+    },
+    {
+     "ref": "d2",
+     "kind": "constraint",
+     "section": [
+      "Harbour Fuel Depot",
+      "Access"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 45,
+     "end_line": 45,
+     "start_byte": 1492,
+     "end_byte": 1560,
+     "text": "Auditors may read the meter history but may not export card numbers."
+    },
+    {
+     "ref": "d3",
+     "kind": "constraint",
+     "section": [
+      "Harbour Fuel Depot",
+      "Access"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 47,
+     "end_line": 47,
+     "start_byte": 1562,
+     "end_byte": 1594,
+     "text": "Relief managers may open a shift"
+    },
+    {
+     "ref": "d6",
+     "kind": "constraint",
+     "section": [
+      "Harbour Fuel Depot",
+      "Access"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 47,
+     "end_line": 47,
+     "start_byte": 1596,
+     "end_byte": 1636,
+     "text": "but may not close the accounting period."
+    },
+    {
+     "ref": "d4",
+     "kind": "constraint",
+     "section": [
+      "Harbour Fuel Depot",
+      "Access"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 49,
+     "end_line": 49,
+     "start_byte": 1638,
+     "end_byte": 1672,
+     "text": "Contractors may view site drawings"
+    },
+    {
+     "ref": "d5",
+     "kind": "constraint",
+     "section": [
+      "Harbour Fuel Depot",
+      "Access"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 49,
+     "end_line": 49,
+     "start_byte": 1677,
+     "end_byte": 1699,
+     "text": "may not download them."
+    }
+   ]
+  },
+  {
+   "name": "gen/g38_buried_in_prose.txt",
+   "covers": [
+    "requirements inside long paragraphs: after a one-letter or unit abbreviation, before a lower-case product name, with weak modals whose subject only contains a word about people or plans, and with again, as soon as or takes longer in a subordinate clause"
+   ],
+   "requirements": [
+    {
+     "ref": "p1",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 212,
+     "end_byte": 274,
+     "text": "The collector shall read every meter in the zone once an hour."
+    },
+    {
+     "ref": "p2",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 392,
+     "end_byte": 462,
+     "text": "The collector must discard a reading that arrives with a bad checksum."
+    },
+    {
+     "ref": "p3",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 584,
+     "end_byte": 677,
+     "text": "The project register should list every meter with its plot number and the date it was fitted."
+    },
+    {
+     "ref": "p4",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 711,
+     "end_byte": 781,
+     "text": "The tenant portal will show each plot its use for the current quarter."
+    },
+    {
+     "ref": "p5",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 938,
+     "end_byte": 1002,
+     "text": "The collector should try a silent meter again after ten minutes."
+    },
+    {
+     "ref": "p6",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 1003,
+     "end_byte": 1080,
+     "text": "The portal should send the treasurer a notice as soon as a leak is suspected."
+    },
+    {
+     "ref": "p7",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 1081,
+     "end_byte": 1163,
+     "text": "The box should flag a meter when a reading takes longer than 30 seconds to arrive."
+    },
+    {
+     "ref": "p8",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 1278,
+     "end_byte": 1337,
+     "text": "Each meter record shall note frost damage against the plot."
+    },
+    {
+     "ref": "p9",
+     "kind": "functional",
+     "section": [
+      "Allotment Water Metering",
+      "How the site works"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 1394,
+     "end_byte": 1444,
+     "text": "The collector shall store ninety days of readings."
+    }
+   ]
   }
  ]
 }

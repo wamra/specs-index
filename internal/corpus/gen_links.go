@@ -91,3 +91,14 @@ Depends on: {{l src=p3 dst=p2 rel=depends_on}}PMP-2{{/}}
 | FR-2 | " | {{l src=m2 dst=m3 rel=references}}FR-3{{/}} |
 `),
 }
+
+// addGen adds documents of one theme to the generalisation corpus.
+func addGen(sources map[string]string, covers map[string][]string) {
+	for n, v := range sources {
+		genSources[n] = v
+	}
+	for n, v := range covers {
+		genCovers[n] = v
+		badCovers[n] = v
+	}
+}

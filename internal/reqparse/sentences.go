@@ -2,6 +2,7 @@ package reqparse
 
 import (
 	"regexp"
+	"sort"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -57,10 +58,10 @@ func segment(text string) []sent {
 		}
 		if k < len(text) {
 			r, _ := utf8.DecodeRuneInString(text[k:])
-			if unicode.IsLower(r) {
+			if unicode.IsLower(r) && !camelStart.MatchString(text[k:]) {
 				continue
 			}
-			if c == '.' && endsAbbreviation(text, i, k) {
+			if c == '.' && endsAbbreviation(text, i, k) && !breaksAfterShort(text, i, k) {
 				continue
 			}
 		}
@@ -148,14 +149,41 @@ func endsAbbreviation(text string, dot, next int) bool {
 	return abbreviations[low] && low != "no" && low != "nos"
 }
 
+// storyWant is what a story's speaker says after "I".
+const storyWant = `(?:\s+(?:want|need|wish|would\s+(?:like|love)|am\s+able|can)|['’]d\s+(?:like|love))`
+
 var (
-	modalRe  = regexp.MustCompile(`(?i)\b(shall|must|should|will|may)(\s+not)?\b`)
-	storyRe  = regexp.MustCompile(`(?is)^as\s+(?:an?|the|one)\s+.{2,120}?[, ]\s*i\s+(?:want|need|would\s+like|am\s+able|can)\b`)
-	givenRe  = regexp.MustCompile(`(?is)^given\b.+\bthen\b`)
-	whenThen = regexp.MustCompile(`(?is)^when\b.+\bthen\b`)
-	earsRe   = regexp.MustCompile(`(?i)^(while|when|where|if)\b`)
-	earsMore = regexp.MustCompile(`(?i),\s*(?:while|when|where|if)\b`)
-	labelRe  = regexp.MustCompile(`^[A-Za-z][A-Za-z ]{0,24}:\s+`)
+	// camelStart is a name that starts a sentence in lower case: eBay, iOS.
+	camelStart = regexp.MustCompile(`^[a-z][A-Z]`)
+	// sentenceOpener starts a sentence beyond doubt; names rarely do
+	sentenceOpener = regexp.MustCompile(`^(?:The|Each|Every|All|No|It|This|These|If|When|While|Where)\s`)
+	// shortWords may end a sentence as well as shorten a word: a unit, a
+	// company form or a letter naming a zone or a grade
+	shortWords = map[string]bool{"sec": true, "min": true, "max": true, "avg": true, "ext": true, "co": true,
+		"inc": true, "ltd": true, "corp": true, "dept": true, "al": true}
+)
+
+// breaksAfterShort reports whether a sentence ends at the dot of a single
+// letter or of a short word that can end a sentence: what follows opens one.
+func breaksAfterShort(text string, dot, next int) bool {
+	i := dot
+	for i > 0 && (isAlnum(text[i-1]) || text[i-1] == '.') {
+		i--
+	}
+	word := text[i:dot]
+	return (len(word) == 1 || shortWords[strings.ToLower(word)]) && sentenceOpener.MatchString(text[next:])
+}
+
+var (
+	modalRe = regexp.MustCompile(`(?i)\b(shall|must|should|will|may)(\s+not)?\b`)
+	storyRe = regexp.MustCompile(`(?is)^(?:in\s+order\s+to\s+.{3,200}?,\s*)?as\s+(?:an?|the|one)\s+.{2,120}?[, ]\s*i` + storyWant + `\b`)
+	// inOrderRe is a story told from its goal: "In order to X, the Y needs Z"
+	inOrderRe = regexp.MustCompile(`(?is)^in\s+order\s+to\s+.{3,200}?,\s*(?:the|a|an|each|every)\s+([^,.;]{2,60}?)\s+(?:needs?|requires?|wants?)\s`)
+	givenRe   = regexp.MustCompile(`(?is)^given\b.+\bthen\b`)
+	whenThen  = regexp.MustCompile(`(?is)^when\b.+\bthen\b`)
+	earsRe    = regexp.MustCompile(`(?i)^(while|when|where|if)\b`)
+	earsMore  = regexp.MustCompile(`(?i),\s*(?:while|when|where|if)\b`)
+	labelRe   = regexp.MustCompile(`^[A-Za-z][A-Za-z ]{0,24}:\s+`)
 	// subjects that make a weak modal ("will", "may", "should") prose about
 	// people or the document, not a statement about the system
 	weakSubjectRe = regexp.MustCompile(`(?i)\b(we|i|our|ours|us|team|teams|lead|leads|manager|managers|sponsor|sponsors|reader|readers|committee|board|everyone|nobody|someone|document|draft|project|section|chapter|appendix|` +
@@ -165,10 +193,16 @@ var (
 	weakPerfectRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+have\s+\w+ed\b`)
 	// verbs that make a weak modal a statement about people or a plan
 	narrativeVerbRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+(?:attend|discuss|decide|consider|notice|circulate|visit|travel|hire|be\s+(?:asked|told|invited|consulted))\b`)
-	planTimeRe      = regexp.MustCompile(`(?i)\b(?:tomorrow|yesterday|again|soon|by\s+(?:then|now)|(?:next|last)\s+(?:week|weekend|month|quarter|year|sprint|release|time)|this\s+(?:week|month|quarter|year)|` +
+	planTimeRe      = regexp.MustCompile(`(?i)\b(?:tomorrow|yesterday|soon|by\s+(?:then|now)|(?:next|last)\s+(?:week|weekend|month|quarter|year|sprint|release|time)|this\s+(?:week|month|quarter|year)|` +
 		`(?:in|by|on|during|until|from|since|after)\s+(?:early\s+|late\s+|mid\s*)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|` +
 		`(?:in|by|since)\s+(?:19|20)\d\d\b)`)
-	hedgeRe        = regexp.MustCompile(`(?i)\b(?:(?:take|takes|run|runs)\s+longer|slip|slips|than\s+(?:planned|expected|anticipated)|if\s+(?:the\s+)?budget)\b`)
+	againRe  = regexp.MustCompile(`(?i)\bagain\b`)
+	longerRe = regexp.MustCompile(`(?i)\b(?:take|takes|run|runs)\s+longer\b`)
+	hedgeRe  = regexp.MustCompile(`(?i)\b(?:slip|slips|than\s+(?:planned|expected|anticipated)|if\s+(?:the\s+)?budget)\b`)
+	// a condition that takes longer is not a hedge about a plan
+	conditionRe    = regexp.MustCompile(`(?i)\b(?:if|when|whenever|where|unless)\b`)
+	inMayRe        = regexp.MustCompile(`\b(?:[Ii]n|[Bb]y|[Dd]uring|[Uu]ntil|[Ss]ince)\s+May\b`)
+	asSoonAsRe     = regexp.MustCompile(`(?i)\bas\s+soon\s+as\b`)
 	titledPersonRe = regexp.MustCompile(`^(?:Dr|Mr|Mrs|Ms|Prof|Nurse|Captain|Director|Chair)\.?\s+[A-Z]\w+\s+(?:will|may|should)\b`)
 	planSectionRe  = regexp.MustCompile(`^(?:minutes(?:\s+of\s+.*)?|actions?|action\s+items?|attendees|schedule|plan|project\s+plan|background|history|timeline|agenda|next\s+steps|decisions?|notes|meeting\s+notes)$`)
 	subordinators  = regexp.MustCompile(`(?i)^(unless|if|when|while|where|because|so|that|which|until|after|before|once|whenever|provided|although|though|as)\b`)
@@ -177,12 +211,13 @@ var (
 
 // Rule names reported as the detection rule.
 const (
-	RuleKeywordStrong = "keyword:strong" // shall, must
-	RuleKeywordWeak   = "keyword:weak"   // should, will, may
-	RuleEARS          = "ears"
-	RuleStory         = "user-story"
-	RuleGWT           = "given-when-then"
-	RuleTableRow      = "table-row"
+	RuleKeywordStrong  = "keyword:strong"  // shall, must
+	RuleKeywordWeak    = "keyword:weak"    // should, will, may
+	RuleKeywordPassive = "keyword:passive" // is to be done, are to be done
+	RuleEARS           = "ears"
+	RuleStory          = "user-story"
+	RuleGWT            = "given-when-then"
+	RuleTableRow       = "table-row"
 )
 
 // match is how a sentence qualifies as a requirement.
@@ -198,7 +233,11 @@ type modalHit struct {
 	start, end int
 	text       string
 	strong     bool
+	passive    bool // "is to be done"
 }
+
+// obliges reports whether the keyword states an obligation outright.
+func (h modalHit) obliges() bool { return h.strong || h.passive }
 
 // labelEnd returns the offset after a short "Label: " that starts the
 // sentence (such as "Acceptance: "), or 0.
@@ -229,6 +268,9 @@ func validModals(s string) []modalHit {
 			if rest := strings.TrimLeft(s[m[1]:], " "); rest != "" && isDigit(rest[0]) {
 				continue // the month
 			}
+			if loc := inMayRe.FindAllStringIndex(s[:m[1]], -1); loc != nil && loc[len(loc)-1][1] == m[1] {
+				continue // "held in May"
+			}
 		}
 		strong := low == "shall" || low == "must"
 		after := s[m[1]:]
@@ -236,28 +278,163 @@ func validModals(s string) []modalHit {
 			continue // "must have been installed in 2009": history, not an obligation
 		}
 		if !strong {
-			if weakPerfectRe.MatchString(after) || narrativeVerbRe.MatchString(after) ||
-				planTimeRe.MatchString(s) || hedgeRe.MatchString(s) || titledPersonRe.MatchString(s) {
+			if weakPerfectRe.MatchString(after) || narrativeVerbRe.MatchString(after) || planned(s, m[1], low) {
 				continue
 			}
-		}
-		if !strong {
-			before := s[:m[0]]
-			if i := strings.LastIndexAny(before, ",;:"); i >= 0 {
-				before = before[i+1:]
-			}
-			words := strings.Fields(before)
-			if len(words) > 8 {
-				words = words[len(words)-8:]
-			}
-			if weakSubjectRe.MatchString(strings.Join(words, " ")) {
+			subject := subjectBefore(s, m[0])
+			if low == "may" && permissionRe.MatchString(s) {
+				// "may view but may not edit" grants and withholds a right,
+				// whoever holds it
+				if firstPersonRe.MatchString(subject) {
+					continue
+				}
+			} else if aboutPeople(subject) {
 				continue
 			}
 		}
 		text := strings.ToLower(strings.Join(strings.Fields(full), " "))
 		out = append(out, modalHit{start: m[0], end: m[1], text: text, strong: strong})
 	}
+	out = append(out, passiveHits(s)...)
+	sort.Slice(out, func(i, j int) bool { return out[i].start < out[j].start })
 	return out
+}
+
+// planned reports whether a weak keyword ending at end speaks of a plan, a
+// date or a named person.
+func planned(s string, end int, word string) bool {
+	if planTimeRe.MatchString(asSoonAsRe.ReplaceAllString(s, "once")) || inMayRe.MatchString(s) || hedgeRe.MatchString(s) || titledPersonRe.MatchString(s) {
+		return true
+	}
+	if word != "should" && againRe.MatchString(s) {
+		return true // "will not be migrated again"; "should try again" is behaviour
+	}
+	if loc := longerRe.FindStringIndex(s); loc != nil {
+		return loc[0] < end || !conditionRe.MatchString(s[end:loc[0]])
+	}
+	return false
+}
+
+// subjectBefore returns the words a keyword at off follows: up to eight of its
+// clause.
+func subjectBefore(s string, off int) string {
+	before := s[:off]
+	if i := strings.LastIndexAny(before, ",;:"); i >= 0 {
+		before = before[i+1:]
+	}
+	words := strings.Fields(before)
+	if len(words) > 8 {
+		words = words[len(words)-8:]
+	}
+	return strings.Join(words, " ")
+}
+
+// artefactNouns follow a word about people or plans that only says which
+// thing is meant: "the project register", "the vendor portal".
+var artefactNouns = regexp.MustCompile(`(?i)^[ -](?:register|system|service|portal|store|application|app|record|records|page|screen|module|database|dashboard|view|list|log|tool|interface|engine|api|form|panel|room)\b`)
+
+// aboutPeople reports whether a subject names people, a document or a plan.
+func aboutPeople(subject string) bool {
+	for _, loc := range weakSubjectRe.FindAllStringIndex(subject, -1) {
+		if !artefactNouns.MatchString(subject[loc[1]:]) {
+			return true
+		}
+	}
+	return false
+}
+
+var (
+	permissionRe  = regexp.MustCompile(`(?is)\bmay\s+only\b|\bmay\b.+\bmay\s+not\b`)
+	firstPersonRe = regexp.MustCompile(`(?i)\b(?:we|i|our|ours|us)\b`)
+
+	// "is to be recorded": the passive obligation of many standards
+	passiveRe = regexp.MustCompile(`(?i)\b(?:is|are)(?:\s+not)?\s+to\s+be\s+(?:(?:[a-z]+ly|always|never|also|first)\s+){0,2}([a-z]+)\b`)
+	// a clause that describes rather than obliges
+	describingRe = regexp.MustCompile(`(?i)\b(?:that|which|who|whose|what)\b`)
+	// subjects that make "is to be" a statement of intent
+	intentRe  = regexp.MustCompile(`(?i)\b(?:aim|aims|goal|goals|objective|objectives|hope|intention|ambition|idea)\s*$`)
+	keyWordRe = regexp.MustCompile(`(?i)\bkey\s*words?\b`)
+)
+
+// participles that do not end in -ed.
+var participles = wordSet("kept held sent shown given written made built run set read done taken chosen put drawn found paid sold told " +
+	"withdrawn frozen hidden known laid left lit met shut split spread worn bound fed bought brought caught sought taught dealt lent " +
+	"spent swept understood hung struck torn broken driven shaken forgotten overwritten rewritten undertaken overseen upheld withheld " +
+	"reset cut led")
+
+// openParticiples leave the matter open or express an expectation: nothing
+// is obliged ("is to be determined" is flagged tbd where it belongs to a
+// requirement).
+var openParticiples = wordSet("determined confirmed decided defined resolved agreed expected hoped welcomed regretted praised desired wished seen")
+
+func wordSet(words string) map[string]bool {
+	m := map[string]bool{}
+	for _, w := range strings.Fields(words) {
+		m[w] = true
+	}
+	return m
+}
+
+// passiveHits returns the passive obligations of s. They are filtered like
+// weak keywords: about people, plans or dates they say what will happen.
+func passiveHits(s string) []modalHit {
+	var out []modalHit
+	for _, m := range passiveRe.FindAllStringSubmatchIndex(s, -1) {
+		p := strings.ToLower(s[m[2]:m[3]])
+		if openParticiples[p] || !(participles[p] || len(p) > 3 && strings.HasSuffix(p, "ed")) {
+			continue
+		}
+		subject := subjectBefore(s, m[0])
+		if describingRe.MatchString(subject) || intentRe.MatchString(subject) || aboutPeople(subject) ||
+			p == "interpreted" && keyWordRe.MatchString(s) || planned(s, m[1], "is") {
+			continue
+		}
+		verb := "is"
+		if s[m[0]] == 'a' || s[m[0]] == 'A' {
+			verb = "are"
+		}
+		if strings.EqualFold(strings.Fields(s[m[0]:m[1]])[1], "not") {
+			verb += " not"
+		}
+		out = append(out, modalHit{start: m[0], end: m[1], text: verb + " to be", passive: true})
+	}
+	return out
+}
+
+var (
+	// "If the tank is full, then the pump stops": EARS without a keyword
+	ifThenRe = regexp.MustCompile(`(?is)^if\s+(.{3,200}?),\s*then\s+(.+)$`)
+	// the consequence has a thing for its subject
+	thingRe = regexp.MustCompile(`(?i)^(?:the|a|an|each|every|all|no|its|both)\s+`)
+	// a conditional about people, the past or a possibility is not a behaviour
+	notBehaviourRe = regexp.MustCompile(`(?i)\b(?:we|you|i|our|your|us|would|could|might|can|was|were|had)\b`)
+	presentVerbRe  = regexp.MustCompile(`(?i)^(?:is|are|does|do|[a-z]*[a-rt-z]s)$`)
+)
+
+// ifThenBehaviour reports whether a sentence states what a thing does under a
+// condition.
+func ifThenBehaviour(t string) bool {
+	m := ifThenRe.FindStringSubmatch(t)
+	if m == nil || notBehaviourRe.MatchString(t) || strings.EqualFold(strings.TrimSpace(m[1]), "so") {
+		return false
+	}
+	loc := thingRe.FindStringIndex(m[2])
+	if loc == nil {
+		return false
+	}
+	words := strings.Fields(m[2][loc[1]:])
+	if len(words) > 5 {
+		words = words[:5]
+	}
+	if aboutPeople(strings.Join(words, " ")) {
+		return false
+	}
+	for _, w := range words[min(1, len(words)):] {
+		if presentVerbRe.MatchString(strings.Trim(w, ".,;:")) {
+			return true
+		}
+	}
+	return false
 }
 
 func isDigit(b byte) bool { return b >= '0' && b <= '9' }
@@ -270,6 +447,9 @@ func classify(s string) (match, bool) {
 		return match{}, false
 	}
 	if storyRe.MatchString(t) {
+		return match{Rule: RuleStory}, true
+	}
+	if m := inOrderRe.FindStringSubmatch(t); m != nil && !aboutPeople(m[1]) {
 		return match{Rule: RuleStory}, true
 	}
 	if givenRe.MatchString(t) {
@@ -287,19 +467,31 @@ func classify(s string) (match, bool) {
 		return match{Rule: RuleGWT}, true
 	}
 	if len(ms) == 0 {
+		if ifThenBehaviour(t) {
+			return match{Rule: RuleEARS}, true
+		}
 		return match{}, false
 	}
 	first := ms[0]
 	m := match{Modal: first.text, Caps: isCaps(t[first.start:first.end]), Strong: first.strong, modals: ms}
-	if strong != nil && earsRe.MatchString(t) {
+	obliging := strong
+	for i := range ms {
+		if obliging == nil && ms[i].passive {
+			obliging = &ms[i]
+		}
+	}
+	if obliging != nil && earsRe.MatchString(t) {
 		m.Rule = RuleEARS
-		m.Modal, m.Strong = strong.text, true
-		m.Caps = isCaps(t[strong.start:strong.end])
+		m.Modal, m.Strong = obliging.text, obliging.strong
+		m.Caps = isCaps(t[obliging.start:obliging.end])
 		return m, true
 	}
-	if m.Strong {
+	switch {
+	case m.Strong:
 		m.Rule = RuleKeywordStrong
-	} else {
+	case first.passive:
+		m.Rule = RuleKeywordPassive
+	default:
 		m.Rule = RuleKeywordWeak
 	}
 	return m, true
@@ -322,7 +514,7 @@ func hasLetter(s string) bool {
 // predicate ("shall list orders and refunds") does not split.
 func clauses(s string, m match) []sent {
 	whole := []sent{{0, len(s)}}
-	if m.Rule != RuleKeywordStrong && m.Rule != RuleKeywordWeak && m.Rule != RuleEARS {
+	if m.Rule != RuleKeywordStrong && m.Rule != RuleKeywordWeak && m.Rule != RuleKeywordPassive && m.Rule != RuleEARS {
 		return whole
 	}
 	if len(m.modals) < 2 {

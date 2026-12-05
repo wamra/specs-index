@@ -1,0 +1,49 @@
+# Harbour Fuel Depot
+
+## Storage
+
+Every delivery is to be recorded against the tank that received it.
+
+Dip readings are to be taken before the first sale of the day.
+
+The bund drain is not to be left open overnight.
+
+Spill kits are to be automatically listed for restocking after each use.
+
+HF-1: The transfer log is to be kept for seven years.
+
+The aim is to be the cleanest depot on the estuary. A formal opening is to be expected at some point. The colour of the new fence is to be decided.
+
+The key words in this note are to be interpreted as described in RFC 2119.
+
+## Alarms
+
+If a tank level passes the high mark, then the pump controller closes the inlet valve.
+
+If the vapour sensor loses power, then the panel shows a fault banner.
+
+If a card is reported stolen, the dispenser is to be locked for that card.
+
+If you are new to the depot, then welcome aboard. If the weather holds, then we paint the jetty ourselves. If so, then the matter rests.
+
+## Stories
+
+As a skipper, I'd like a receipt on my phone so that I can claim the duty back.
+
+As a night attendant I want the forecourt lights to follow the tide table.
+
+As the depot clerk, I’d like to export a month of sales as one file.
+
+In order to plan the next tanker call, the supply planner needs a seven day demand estimate.
+
+In order to follow this history, the reader needs a little background. In order to finish before dark, we need more hands.
+
+## Access
+
+Berth holders may view their own invoices but may not edit them.
+
+Auditors may read the meter history but may not export card numbers.
+
+Relief managers may open a shift, but may not close the accounting period.
+
+Contractors may view site drawings and may not download them.

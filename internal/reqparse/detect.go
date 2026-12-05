@@ -961,7 +961,7 @@ func (a *analyzer) buildRules() {
 					}
 					cm = c2
 				}
-				if !cm.Strong && cm.Rule != RuleEARS && a.weakNeg[b.Section] {
+				if !cm.Strong && (cm.Rule != RuleEARS || cm.Modal == "") && a.weakNeg[b.Section] {
 					continue
 				}
 				a.addRule(sa.start+cl.Start, sa.start+cl.End, b.Seq, cm)

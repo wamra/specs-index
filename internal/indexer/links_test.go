@@ -318,3 +318,22 @@ func TestIndexFromBeforeLineDivisionIsReadAgain(t *testing.T) {
 		t.Errorf("a second run parsed %d documents; want 0", rep.Parsed)
 	}
 }
+
+// An index made by the previous reading of requirement forms is read again
+// without any change to the files.
+func TestIndexFromBeforeMoreFormsIsReadAgain(t *testing.T) {
+	root := evalDir(t, t.TempDir())
+	write(t, filepath.Join(root, "spec.md"), "# Quarry\n\nEach blast is to be logged.\n")
+	st := openStore(t, root)
+	AddSource(st, root, ".")
+	runIdx(t, st, root)
+	if _, err := st.DB().Exec(`UPDATE meta SET value = '3' WHERE key = 'link_version'`); err != nil {
+		t.Fatal(err)
+	}
+	if rep := runIdx(t, st, root); rep.Parsed != 1 {
+		t.Errorf("parsed %d documents; the unchanged one must be read again", rep.Parsed)
+	}
+	if n := count(t, st, `SELECT count(*) FROM entities WHERE detect_rule = 'keyword:passive'`); n != 1 {
+		t.Errorf("passive obligations after the re-read = %d, want 1", n)
+	}
+}
