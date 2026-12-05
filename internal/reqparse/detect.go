@@ -141,7 +141,58 @@ type analyzer struct {
 }
 
 // Analyze reads one document. src must be the bytes the tree was built from.
+// Lines that each hold a requirement are divided first (split.go); the block
+// numbers of the result are those of t.
 func Analyze(t *blocks.Tree, src []byte, o Options) Result {
+	reader := newAnalyzer(t, src, o)
+	cuts, first := reader.lineCuts()
+	for {
+		dt, orig := reader.divide(t, cuts, first)
+		a := newAnalyzer(dt, src, o)
+		a.markFieldBlocks()
+		a.collectTables()
+		a.collect()
+		schemes := a.o.Settings.accept(a.cands)
+		// a line divides a block only when its ID is accepted
+		if a.dropRejectedCuts(orig, cuts) {
+			continue
+		}
+		a.res.Schemes = schemes
+		res := a.analyze()
+		toStored(&res, orig)
+		return res
+	}
+}
+
+// dropRejectedCuts removes the cuts whose unit did not get an accepted ID, and
+// the cuts before a line without an ID under a heading with one, and reports
+// whether it removed any.
+func (a *analyzer) dropRejectedCuts(orig []int, cuts map[int][]unitCut) bool {
+	byStart := map[int]int{} // start of a unit -> its block in the divided tree
+	for i := range a.t.Blocks {
+		if a.isTextBlock(&a.t.Blocks[i]) {
+			byStart[a.t.Blocks[i].Start] = i
+		}
+	}
+	dropped := false
+	for seq, cs := range cuts {
+		kept := cs[:0]
+		for _, c := range cs {
+			if i, ok := byStart[c.line.start]; ok {
+				cc, has := a.candOf[i]
+				if c.plain && a.ownerHeading(&a.t.Blocks[i]) == nil || !c.plain && has && cc.accepted {
+					kept = append(kept, c)
+					continue
+				}
+			}
+			dropped = true
+		}
+		cuts[seq] = kept
+	}
+	return dropped
+}
+
+func newAnalyzer(t *blocks.Tree, src []byte, o Options) *analyzer {
 	a := &analyzer{t: t, src: src, str: string(src), o: o, cm: o.Settings.columnMap(), taken: map[int]bool{}, merged: map[*candidate]bool{}, fields: map[int]bool{},
 		tables: map[int]*tableInfo{}, candOf: map[int]*candidate{}, rowCand: map[int]*candidate{}}
 	a.starts = []int{0}
@@ -178,10 +229,11 @@ func Analyze(t *blocks.Tree, src []byte, o Options) Result {
 			a.neg[i] = true
 		}
 	}
-	a.markFieldBlocks()
-	a.collectTables()
-	a.collect()
-	a.res.Schemes = a.o.Settings.accept(a.cands)
+	return a
+}
+
+// analyze finds the requirements once the IDs are decided.
+func (a *analyzer) analyze() Result {
 	a.recordIDs()
 	a.buildDeclared()
 	a.buildTableRules()
@@ -413,7 +465,8 @@ func (a *analyzer) labelAt(raw string) (c candidate, after int, ok bool) {
 			}
 		}
 		if m := sepAfterToken.FindStringSubmatchIndex(raw[after:]); m != nil {
-			c.sep = c.sep || m[2] >= 0 || strings.HasPrefix(strings.TrimLeft(raw[after:after+m[1]], " \t"), ".")
+			c.sep = c.sep || m[2] >= 0 || strings.HasPrefix(strings.TrimLeft(raw[after:after+m[1]], " \t"), ".") ||
+				tabColumn(raw[after:after+m[1]], raw[after+m[1]:])
 			after += m[1]
 		}
 	} else if m := sepAfterToken.FindStringSubmatchIndex(raw[after:]); m != nil {
@@ -441,6 +494,13 @@ func (a *analyzer) labelAt(raw string) (c candidate, after int, ok bool) {
 		return c, 0, false // "INV-003 was withdrawn": the ID is the subject of a sentence, not a label
 	}
 	return c, after, true
+}
+
+// tabColumn reports whether gap, between an ID and rest, is a tab on the same
+// line followed by text that starts like a statement: an ID column.
+func tabColumn(gap, rest string) bool {
+	r, _ := utf8.DecodeRuneInString(rest)
+	return strings.Contains(gap, "\t") && !strings.ContainsAny(gap, "\r\n") && unicode.IsUpper(r)
 }
 
 // boldTitle reports whether rest is a short title closed by emphasis marks.

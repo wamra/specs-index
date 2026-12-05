@@ -1,0 +1,14 @@
+# Bakery Oven Panel
+
+## Panel
+
+PN-1: The panel shall show the deck temperature
+The panel shall show the steam level
+The panel shall show the bake timer
+The panel must beep at the end of a bake
+
+## Recipes
+
+RC-1: The oven shall store twenty recipes
+RC-2: The oven shall lock a recipe with a code
+RC-3: The oven shall copy a recipe to a stick

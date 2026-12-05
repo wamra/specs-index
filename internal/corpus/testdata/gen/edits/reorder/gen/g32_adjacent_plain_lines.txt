@@ -1,0 +1,48 @@
+﻿# Vineyard Irrigation
+
+## Valves
+
+The controller shall close the valve after the set volume
+The controller shall open a block valve when the soil is dry
+Each valve must report a jam within one minute
+Growers may override the night schedule from a phone
+
+## Pumps
+
+- The pump house shall log the flow rate every hour
+  The pump house shall stop the pump when the tank runs dry
+  A fault lamp must light within five seconds of a stall
+- Spare seals are stored in the tool shed.
+
+## Filters
+
+- IR-1: The filter shall be flushed every night
+  IR-2: The filter shall signal a clogged screen
+
+## Frost
+
+Frost protection rules:
+(a) The sprinklers shall start below one degree
+(b) The sprinklers must stop above three degrees
+
+## Probes
+
+a) VN-1: The probe shall sample the soil every ten minutes.
+b) VN-2: The probe shall report a flat battery.
+
+## Records
+
+The archive shall keep the readings of five seasons.
+The archive shall export a season as a spreadsheet.
+
+The weekly summary shall name each block in the way the
+Agronomy Office prescribes for its own reports
+
+The mobile screen shall list every Block
+Manager who must approve the plan of the week.
+
+The nightly summary shall follow the layout described in
+VN-1 for all blocks.
+
+The forecast feed shall be refreshed before the night run so that
+The Valve Plan can reflect the weather.

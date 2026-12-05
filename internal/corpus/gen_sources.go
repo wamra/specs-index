@@ -23,8 +23,8 @@ var genText = strings.NewReplacer("<NBSP>", " ", "<TAB>", "\t", "<SP>", " ")
 
 func gsrc(s string) string { return genText.Replace(strings.TrimPrefix(s, "\n")) }
 
-var genCRLF = map[string]bool{"gen/g17_nbsp_quotes_accents.txt": true}
-var genBOM = map[string]bool{"gen/g17_nbsp_quotes_accents.txt": true, "gen/g18_wrapped_items.txt": true, "gen/g07_year_style_ids.txt": true}
+var genCRLF = map[string]bool{"gen/g17_nbsp_quotes_accents.txt": true, "gen/g32_adjacent_plain_lines.txt": true}
+var genBOM = map[string]bool{"gen/g17_nbsp_quotes_accents.txt": true, "gen/g18_wrapped_items.txt": true, "gen/g07_year_style_ids.txt": true, "gen/g32_adjacent_plain_lines.txt": true}
 
 // genFlagsScored lists, per document, the quality flags beyond the ones every
 // document is scored on that its labels cover completely.
@@ -34,6 +34,11 @@ var genFlagsScored = map[string][]string{
 }
 
 var genCovers = map[string][]string{
+	"gen/g31_adjacent_id_lines.txt":       {"one requirement per line without blank lines: ID: text, ID - text, [ID], bold, tab-separated and lower-case IDs, with and without full stops", "field lines between them", "wrapped sentences whose continuation line starts with an ID mention"},
+	"gen/g32_adjacent_plain_lines.txt":    {"normative lines without IDs and full stops, also as lazy lines of a list item", "lettered lines under an intro line and with an ID behind the letter", "wrapped sentences with a capital or a modal on the continuation line", "CRLF line breaks and a byte order mark"},
+	"gen/g33_adjacent_schemes.txt":        {"adjacent story labels, dotted IDs, section numbers, dash, dot and bracket separators, bold IDs with owner lines"},
+	"gen/g34_similar_without_ids.txt":     {"identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"},
+	"gen/g35_short_lines_no_stops.txt":    {"identity of short requirements written one per line without full stops"},
 	"gen/g29_greenhouse_flags.txt":        {"quality flags: vague wording, escape clauses, TBD and TBR, compound statements, missing modal and missing verification"},
 	"gen/g30_library_flags.txt":           {"quality flags: escape clauses, vague wording, dangling reference, a retired ID used again, a duplicated ID"},
 	"gen/g25_actors_and_plans.txt":        {"weak modals with a locker, courier or role subject as requirements", "council, operator, named-person and schedule sentences as negatives", "a strong capitalised modal inside a Plan section still counts"},
@@ -550,6 +555,181 @@ The number LB-6 was retired last year and must not be used again.
 ### {{i of=b8}}LB-7{{/}} Reminders
 
 {{r ref=b8 flags=duplicate_id}}The desk shall send a reminder two days before the due date.{{/}}
+`),
+	"gen/g31_adjacent_id_lines.txt": gsrc(`
+# Ferry Ticketing
+
+## Boarding
+
+{{i of=a1}}FER-1{{/}}: {{r ref=a1 kind=functional}}The gate shall admit a passenger who holds a valid ticket.{{/}}
+{{i of=a2}}FER-2{{/}}: {{r ref=a2 kind=functional}}The gate shall refuse a ticket that was already scanned.{{/}}
+{{i of=a3}}FER-3{{/}}: {{r ref=a3 kind=functional}}The gate shall count the foot passengers on board{{/}}
+{{i of=a4}}FER-4{{/}}: {{r ref=a4 kind=functional}}The gate shall lock when the sailing is full{{/}}
+
+## Vehicles
+
+{{i of=b1}}VH-1{{/}} - {{r ref=b1 kind=functional}}The ramp shall carry a lorry of 40 tonnes.{{/}}
+{{i of=b2}}VH-2{{/}} - {{r ref=b2 kind=functional}}The ramp must stay locked while the vessel is under way.{{/}}
+{{i of=b3}}VH-3{{/}} - {{r ref=b3 kind=functional}}Ramp position shown on the bridge console{{/}}
+
+## Safety
+
+[{{i of=c1}}SF-1{{/}}] {{r ref=c1 kind=functional}}The klaxon shall sound when a bow door is open at sea{{/}}
+[{{i of=c2}}SF-2{{/}}] {{r ref=c2 kind=functional}}The klaxon shall stay on until an officer acknowledges it{{/}}
+
+## Crew
+
+**{{i of=d1}}CW-1{{/}}** {{r ref=d1 kind=functional}}The roster shall list every deck hand on duty.{{/}}
+**{{i of=d2}}CW-2{{/}}:** {{r ref=d2 kind=functional}}The roster shall warn when fewer than three hands are on duty.{{/}}
+{{i of=d3}}CW-3{{/}}<TAB>{{r ref=d3 kind=functional}}The roster shall record each change of watch.{{/}}
+{{i of=d4}}CW-4{{/}}<TAB>{{r ref=d4 kind=functional}}Handover notes for the night watch{{/}}
+
+## Weather
+
+{{i of=e1}}wx-1{{/}}: {{r ref=e1 kind=functional}}the console shall show the wind speed in knots{{/}}
+{{i of=e2}}wx-2{{/}}: {{r ref=e2 kind=functional}}the console shall raise a warning above forty knots{{/}}
+{{i of=e3}}wx-3{{/}}: {{r ref=e3 kind=functional}}the console must log each warning{{/}}
+
+## Fares
+
+{{i of=f1}}FA-1{{/}}: {{r ref=f1 kind=functional}}The kiosk shall sell a return fare.{{/}}
+Status: approved
+Priority: P1
+{{i of=f2}}FA-2{{/}}: {{r ref=f2 kind=functional}}The kiosk shall apply the islander discount to a return fare.{{/}}
+Depends on: {{l src=f2 dst=f1 rel=depends_on}}FA-1{{/}}
+{{i of=f3}}FA-3{{/}}: {{r ref=f3 kind=functional}}The kiosk shall print the fare on the ticket
+in the same wording as the fare table defined in
+{{l src=f3 dst=f1 rel=references}}FA-1{{/}} for all sailings.{{/}}
+{{i of=f4}}FA-4{{/}}: {{r ref=f4 kind=functional}}The kiosk shall purge fare quotes after the period given in
+{{l src=f4 dst=f2 rel=references}}FA-2{{/}}.{{/}}
+`),
+
+	"gen/g32_adjacent_plain_lines.txt": gsrc(`
+# Vineyard Irrigation
+
+## Valves
+
+{{r ref=a1 kind=functional}}The controller shall open a block valve when the soil is dry{{/}}
+{{r ref=a2 kind=functional}}The controller shall close the valve after the set volume{{/}}
+{{r ref=a3 kind=functional}}Each valve must report a jam within one minute{{/}}
+{{r ref=a4 kind=functional}}Growers may override the night schedule from a phone{{/}}
+
+## Pumps
+
+- {{r ref=b1 kind=functional}}The pump house shall log the flow rate every hour{{/}}
+  {{r ref=b2 kind=functional}}The pump house shall stop the pump when the tank runs dry{{/}}
+  {{r ref=b3 kind=functional}}A fault lamp must light within five seconds of a stall{{/}}
+- Spare seals are stored in the tool shed.
+
+## Filters
+
+- {{i of=c1}}IR-1{{/}}: {{r ref=c1 kind=functional}}The filter shall be flushed every night{{/}}
+  {{i of=c2}}IR-2{{/}}: {{r ref=c2 kind=functional}}The filter shall signal a clogged screen{{/}}
+
+## Frost
+
+Frost protection rules:
+(a) {{r ref=d1 kind=functional}}The sprinklers shall start below one degree{{/}}
+(b) {{r ref=d2 kind=functional}}The sprinklers must stop above three degrees{{/}}
+
+## Probes
+
+a) {{i of=e1}}VN-1{{/}}: {{r ref=e1 kind=functional}}The probe shall sample the soil every ten minutes.{{/}}
+b) {{i of=e2}}VN-2{{/}}: {{r ref=e2 kind=functional}}The probe shall report a flat battery.{{/}}
+
+## Records
+
+{{r ref=f1 kind=functional}}The archive shall keep the readings of five seasons.{{/}}
+{{r ref=f2 kind=functional}}The archive shall export a season as a spreadsheet.{{/}}
+
+{{r ref=f3 kind=functional}}The weekly summary shall name each block in the way the
+Agronomy Office prescribes for its own reports{{/}}
+
+{{r ref=f4 kind=functional}}The mobile screen shall list every Block
+Manager who must approve the plan of the week.{{/}}
+
+{{r ref=f5 kind=functional}}The nightly summary shall follow the layout described in
+{{l src=f5 dst=e1 rel=references}}VN-1{{/}} for all blocks.{{/}}
+
+{{r ref=f6 kind=functional}}The forecast feed shall be refreshed before the night run so that
+The Valve Plan can reflect the weather.{{/}}
+`),
+
+	"gen/g33_adjacent_schemes.txt": gsrc(`
+# Museum Audio Guide
+
+## Stories
+
+{{i of=a1}}Story 4{{/}}: {{r ref=a1 kind=story}}As a visitor, I want to pause a talk, so that I can look around{{/}}
+{{i of=a2}}Story 5{{/}}: {{r ref=a2 kind=story}}As a visitor, I want to replay a talk, so that I can listen again{{/}}
+
+## Handsets
+
+{{i of=b1}}MG.1.1{{/}} {{r ref=b1 kind=functional}}The handset shall start in the language of the last visitor.{{/}}
+{{i of=b2}}MG.1.2{{/}} {{r ref=b2 kind=functional}}The handset shall remember the chosen volume.{{/}}
+
+## Charging
+
+{{i of=c1}}5.1{{/}} {{r ref=c1 kind=functional}}The rack shall charge forty handsets overnight.{{/}}
+{{i of=c2}}5.2{{/}} {{r ref=c2 kind=functional}}The rack shall show a red lamp beside a faulty handset.{{/}}
+
+## Loans
+
+{{i of=d1}}AG-1{{/}} — {{r ref=d1 kind=functional}}The desk shall record the handset number of each loan{{/}}
+{{i of=d2}}AG-2{{/}} — {{r ref=d2 kind=functional}}The desk shall flag a handset that is not back at closing{{/}}
+{{i of=d3}}AG-3{{/}}. {{r ref=d3 kind=functional}}The desk shall accept a cash deposit{{/}}
+{{i of=d4}}AG-4{{/}}) {{r ref=d4 kind=functional}}The desk shall refund the deposit on return{{/}}
+
+## Labels
+
+**{{i of=e1}}LBL-1{{/}}:** {{r ref=e1 kind=functional}}Each exhibit label shall carry its talk number{{/}}
+Owner: curator
+**{{i of=e2}}LBL-2{{/}}:** {{r ref=e2 kind=functional}}Each exhibit label shall be readable at two metres{{/}}
+Owner: designer
+`),
+
+	"gen/g34_similar_without_ids.txt": gsrc(`
+# Cold Store Monitoring
+
+## Room A
+
+{{r ref=a1 kind=functional}}The sensor shall report the temperature.{{/}}
+{{r ref=a2 kind=functional}}The sensor shall report the humidity.{{/}}
+{{r ref=a3 kind=functional}}The sensor shall report the door state.{{/}}
+
+## Room B
+
+{{r ref=b1 kind=functional}}The sensor shall report the temperature.{{/}}
+{{r ref=b2 kind=functional}}The sensor shall report the humidity.{{/}}
+
+## Alarms
+
+{{r ref=c1 kind=functional}}Alarms must persist.{{/}}
+{{r ref=c2 kind=functional}}Alarms must repeat.{{/}}
+{{r ref=c3 kind=functional}}It must beep.{{/}}
+
+## Staff
+
+{{i of=d1}}OP-1{{/}}: {{r ref=d1 kind=functional flags=duplicate_id}}Staff shall log every defrost.{{/}}
+{{i of=d2}}OP-1{{/}}: {{r ref=d2 kind=functional flags=duplicate_id}}Staff shall log every restock.{{/}}
+{{i of=d3}}OP-2{{/}}: {{r ref=d3 kind=functional}}Staff shall lock the store at night.{{/}}
+`),
+
+	"gen/g35_short_lines_no_stops.txt": gsrc(`
+# Bakery Oven Panel
+
+## Panel
+
+{{r ref=a1 kind=functional}}The panel shall show the deck temperature{{/}}
+{{r ref=a2 kind=functional}}The panel shall show the steam level{{/}}
+{{r ref=a3 kind=functional}}The panel shall show the bake timer{{/}}
+{{r ref=a4 kind=functional}}The panel must beep at the end of a bake{{/}}
+
+## Recipes
+
+{{i of=b1}}RC-1{{/}}: {{r ref=b1 kind=functional}}The oven shall store twenty recipes{{/}}
+{{i of=b2}}RC-2{{/}}: {{r ref=b2 kind=functional}}The oven shall lock a recipe with a code{{/}}
+{{i of=b3}}RC-3{{/}}: {{r ref=b3 kind=functional}}The oven shall copy a recipe to a stick{{/}}
 `),
 }
 

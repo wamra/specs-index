@@ -1,0 +1,45 @@
+# Ferry Ticketing
+
+## Boarding
+
+FER-1: The gate shall admit a passenger who holds a valid ticket.
+FER-2: The gate shall refuse a ticket that was already scanned.
+FER-3: The gate shall count the foot passengers on board
+FER-4: The gate shall lock when the sailing is full
+
+## Vehicles
+
+VH-1 - The ramp shall carry a lorry of 40 tonnes.
+VH-2 - The ramp must stay locked while the vessel is under way.
+VH-3 - Ramp position shown on the bridge console
+
+## Safety
+
+[SF-1] The klaxon shall sound when a bow door is open at sea
+[SF-2] The klaxon shall stay on until an officer acknowledges it
+
+## Crew
+
+**CW-1** The roster shall list every deck hand on duty.
+**CW-2:** The roster shall warn when fewer than three hands are on duty.
+CW-3	The roster shall record each change of watch.
+CW-4	Handover notes for the night watch
+
+## Weather
+
+wx-1: the console shall show the wind speed in knots
+wx-2: the console shall raise a warning above forty knots
+wx-3: the console must log each warning
+
+## Fares
+
+FA-1: The kiosk shall sell a return fare.
+Status: approved
+Priority: P1
+FA-2: The kiosk shall apply the islander discount to a return fare.
+Depends on: FA-1
+FA-3: The kiosk shall print the fare on the ticket
+in the same wording as the fare table defined in
+FA-1 for all sailings.
+FA-4: The kiosk shall purge fare quotes after the period given in
+FA-2.

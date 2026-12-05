@@ -1,0 +1,24 @@
+# Cold Store Monitoring
+
+## Room A
+
+The sensor shall report the temperature.
+The sensor shall report the humidity.
+The sensor shall report the door state.
+
+## Room B
+
+The sensor shall report the temperature.
+The sensor shall report the humidity.
+
+## Alarms
+
+Alarms must persist.
+Alarms must repeat.
+It must beep.
+
+## Staff
+
+OP-1: Staff shall log every restock.
+OP-1: Staff shall log every defrost.
+OP-2: Staff shall lock the store at night.

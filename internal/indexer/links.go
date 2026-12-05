@@ -364,5 +364,5 @@ func (r *runner) finishLinks() error {
 // documents were parsed with; a different value parses every document again.
 const (
 	metaLinkVersion    = "link_version"
-	linkVersionCurrent = "2" // 2: quality flags are read with the links
+	linkVersionCurrent = "3" // 2: quality flags are read with the links; 3: adjacent requirement lines are divided
 )

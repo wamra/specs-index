@@ -164,6 +164,11 @@
     "Rate": 1
    }
   },
+  "StabilityFound": {
+   "Num": 151,
+   "Den": 151,
+   "Rate": 1
+  },
   "PerDoc": [
    {
     "Name": "baddocs/01_no_ids_prose.md",

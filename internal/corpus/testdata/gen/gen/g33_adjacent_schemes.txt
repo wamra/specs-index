@@ -1,0 +1,30 @@
+# Museum Audio Guide
+
+## Stories
+
+Story 4: As a visitor, I want to pause a talk, so that I can look around
+Story 5: As a visitor, I want to replay a talk, so that I can listen again
+
+## Handsets
+
+MG.1.1 The handset shall start in the language of the last visitor.
+MG.1.2 The handset shall remember the chosen volume.
+
+## Charging
+
+5.1 The rack shall charge forty handsets overnight.
+5.2 The rack shall show a red lamp beside a faulty handset.
+
+## Loans
+
+AG-1 — The desk shall record the handset number of each loan
+AG-2 — The desk shall flag a handset that is not back at closing
+AG-3. The desk shall accept a cash deposit
+AG-4) The desk shall refund the deposit on return
+
+## Labels
+
+**LBL-1:** Each exhibit label shall carry its talk number
+Owner: curator
+**LBL-2:** Each exhibit label shall be readable at two metres
+Owner: designer

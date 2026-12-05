@@ -5427,6 +5427,7778 @@
      "text": "LB-40"
     }
    ]
+  },
+  {
+   "name": "gen/g31_adjacent_id_lines.txt",
+   "covers": [
+    "one requirement per line without blank lines: ID: text, ID - text, [ID], bold, tab-separated and lower-case IDs, with and without full stops",
+    "field lines between them",
+    "wrapped sentences whose continuation line starts with an ID mention"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "functional",
+     "author_id": "FER-1",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 32,
+      "end_byte": 37,
+      "text": "FER-1"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Boarding"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 39,
+     "end_byte": 97,
+     "text": "The gate shall admit a passenger who holds a valid ticket."
+    },
+    {
+     "ref": "a2",
+     "kind": "functional",
+     "author_id": "FER-2",
+     "id_span": {
+      "start_line": 6,
+      "end_line": 6,
+      "start_byte": 98,
+      "end_byte": 103,
+      "text": "FER-2"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Boarding"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 105,
+     "end_byte": 161,
+     "text": "The gate shall refuse a ticket that was already scanned."
+    },
+    {
+     "ref": "a3",
+     "kind": "functional",
+     "author_id": "FER-3",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 162,
+      "end_byte": 167,
+      "text": "FER-3"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Boarding"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 169,
+     "end_byte": 218,
+     "text": "The gate shall count the foot passengers on board"
+    },
+    {
+     "ref": "a4",
+     "kind": "functional",
+     "author_id": "FER-4",
+     "id_span": {
+      "start_line": 8,
+      "end_line": 8,
+      "start_byte": 219,
+      "end_byte": 224,
+      "text": "FER-4"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Boarding"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 226,
+     "end_byte": 270,
+     "text": "The gate shall lock when the sailing is full"
+    },
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "author_id": "VH-1",
+     "id_span": {
+      "start_line": 12,
+      "end_line": 12,
+      "start_byte": 285,
+      "end_byte": 289,
+      "text": "VH-1"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Vehicles"
+     ],
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 292,
+     "end_byte": 334,
+     "text": "The ramp shall carry a lorry of 40 tonnes."
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "author_id": "VH-2",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 335,
+      "end_byte": 339,
+      "text": "VH-2"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Vehicles"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 342,
+     "end_byte": 398,
+     "text": "The ramp must stay locked while the vessel is under way."
+    },
+    {
+     "ref": "b3",
+     "kind": "functional",
+     "author_id": "VH-3",
+     "id_span": {
+      "start_line": 14,
+      "end_line": 14,
+      "start_byte": 399,
+      "end_byte": 403,
+      "text": "VH-3"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Vehicles"
+     ],
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 406,
+     "end_byte": 447,
+     "text": "Ramp position shown on the bridge console"
+    },
+    {
+     "ref": "c1",
+     "kind": "functional",
+     "author_id": "SF-1",
+     "id_span": {
+      "start_line": 18,
+      "end_line": 18,
+      "start_byte": 461,
+      "end_byte": 465,
+      "text": "SF-1"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Safety"
+     ],
+     "start_line": 18,
+     "end_line": 18,
+     "start_byte": 467,
+     "end_byte": 520,
+     "text": "The klaxon shall sound when a bow door is open at sea"
+    },
+    {
+     "ref": "c2",
+     "kind": "functional",
+     "author_id": "SF-2",
+     "id_span": {
+      "start_line": 19,
+      "end_line": 19,
+      "start_byte": 522,
+      "end_byte": 526,
+      "text": "SF-2"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Safety"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 528,
+     "end_byte": 585,
+     "text": "The klaxon shall stay on until an officer acknowledges it"
+    },
+    {
+     "ref": "d1",
+     "kind": "functional",
+     "author_id": "CW-1",
+     "id_span": {
+      "start_line": 23,
+      "end_line": 23,
+      "start_byte": 598,
+      "end_byte": 602,
+      "text": "CW-1"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Crew"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 605,
+     "end_byte": 651,
+     "text": "The roster shall list every deck hand on duty."
+    },
+    {
+     "ref": "d2",
+     "kind": "functional",
+     "author_id": "CW-2",
+     "id_span": {
+      "start_line": 24,
+      "end_line": 24,
+      "start_byte": 654,
+      "end_byte": 658,
+      "text": "CW-2"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Crew"
+     ],
+     "start_line": 24,
+     "end_line": 24,
+     "start_byte": 662,
+     "end_byte": 724,
+     "text": "The roster shall warn when fewer than three hands are on duty."
+    },
+    {
+     "ref": "d3",
+     "kind": "functional",
+     "author_id": "CW-3",
+     "id_span": {
+      "start_line": 25,
+      "end_line": 25,
+      "start_byte": 725,
+      "end_byte": 729,
+      "text": "CW-3"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Crew"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 730,
+     "end_byte": 775,
+     "text": "The roster shall record each change of watch."
+    },
+    {
+     "ref": "d4",
+     "kind": "functional",
+     "author_id": "CW-4",
+     "id_span": {
+      "start_line": 26,
+      "end_line": 26,
+      "start_byte": 776,
+      "end_byte": 780,
+      "text": "CW-4"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Crew"
+     ],
+     "start_line": 26,
+     "end_line": 26,
+     "start_byte": 781,
+     "end_byte": 815,
+     "text": "Handover notes for the night watch"
+    },
+    {
+     "ref": "e1",
+     "kind": "functional",
+     "author_id": "wx-1",
+     "id_span": {
+      "start_line": 30,
+      "end_line": 30,
+      "start_byte": 829,
+      "end_byte": 833,
+      "text": "wx-1"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Weather"
+     ],
+     "start_line": 30,
+     "end_line": 30,
+     "start_byte": 835,
+     "end_byte": 881,
+     "text": "the console shall show the wind speed in knots"
+    },
+    {
+     "ref": "e2",
+     "kind": "functional",
+     "author_id": "wx-2",
+     "id_span": {
+      "start_line": 31,
+      "end_line": 31,
+      "start_byte": 882,
+      "end_byte": 886,
+      "text": "wx-2"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Weather"
+     ],
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 888,
+     "end_byte": 939,
+     "text": "the console shall raise a warning above forty knots"
+    },
+    {
+     "ref": "e3",
+     "kind": "functional",
+     "author_id": "wx-3",
+     "id_span": {
+      "start_line": 32,
+      "end_line": 32,
+      "start_byte": 940,
+      "end_byte": 944,
+      "text": "wx-3"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Weather"
+     ],
+     "start_line": 32,
+     "end_line": 32,
+     "start_byte": 946,
+     "end_byte": 979,
+     "text": "the console must log each warning"
+    },
+    {
+     "ref": "f1",
+     "kind": "functional",
+     "author_id": "FA-1",
+     "id_span": {
+      "start_line": 36,
+      "end_line": 36,
+      "start_byte": 991,
+      "end_byte": 995,
+      "text": "FA-1"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Fares"
+     ],
+     "start_line": 36,
+     "end_line": 36,
+     "start_byte": 997,
+     "end_byte": 1032,
+     "text": "The kiosk shall sell a return fare."
+    },
+    {
+     "ref": "f2",
+     "kind": "functional",
+     "author_id": "FA-2",
+     "id_span": {
+      "start_line": 39,
+      "end_line": 39,
+      "start_byte": 1063,
+      "end_byte": 1067,
+      "text": "FA-2"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Fares"
+     ],
+     "start_line": 39,
+     "end_line": 39,
+     "start_byte": 1069,
+     "end_byte": 1130,
+     "text": "The kiosk shall apply the islander discount to a return fare."
+    },
+    {
+     "ref": "f3",
+     "kind": "functional",
+     "author_id": "FA-3",
+     "id_span": {
+      "start_line": 41,
+      "end_line": 41,
+      "start_byte": 1148,
+      "end_byte": 1152,
+      "text": "FA-3"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Fares"
+     ],
+     "start_line": 41,
+     "end_line": 43,
+     "start_byte": 1154,
+     "end_byte": 1270,
+     "text": "The kiosk shall print the fare on the ticket\nin the same wording as the fare table defined in\nFA-1 for all sailings."
+    },
+    {
+     "ref": "f4",
+     "kind": "functional",
+     "author_id": "FA-4",
+     "id_span": {
+      "start_line": 44,
+      "end_line": 44,
+      "start_byte": 1271,
+      "end_byte": 1275,
+      "text": "FA-4"
+     },
+     "section": [
+      "Ferry Ticketing",
+      "Fares"
+     ],
+     "start_line": 44,
+     "end_line": 45,
+     "start_byte": 1277,
+     "end_byte": 1342,
+     "text": "The kiosk shall purge fare quotes after the period given in\nFA-2."
+    }
+   ],
+   "links": [
+    {
+     "src": "f2",
+     "dst": "f1",
+     "rel": "depends_on",
+     "start_line": 40,
+     "end_line": 40,
+     "start_byte": 1143,
+     "end_byte": 1147,
+     "text": "FA-1"
+    },
+    {
+     "src": "f3",
+     "dst": "f1",
+     "rel": "references",
+     "start_line": 43,
+     "end_line": 43,
+     "start_byte": 1248,
+     "end_byte": 1252,
+     "text": "FA-1"
+    },
+    {
+     "src": "f4",
+     "dst": "f2",
+     "rel": "references",
+     "start_line": 45,
+     "end_line": 45,
+     "start_byte": 1337,
+     "end_byte": 1341,
+     "text": "FA-2"
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "e1",
+      "e2",
+      "e3",
+      "f1",
+      "f2",
+      "f3",
+      "f4"
+     ],
+     "after": {
+      "name": "gen/g31_adjacent_id_lines.txt",
+      "covers": [
+       "one requirement per line without blank lines: ID: text, ID - text, [ID], bold, tab-separated and lower-case IDs, with and without full stops",
+       "field lines between them",
+       "wrapped sentences whose continuation line starts with an ID mention"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "FER-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 32,
+         "end_byte": 37,
+         "text": "FER-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 39,
+        "end_byte": 97,
+        "text": "The gate shall admit a passenger who holds a valid ticket."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "author_id": "FER-2",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 98,
+         "end_byte": 103,
+         "text": "FER-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 105,
+        "end_byte": 161,
+        "text": "The gate shall refuse a ticket that was already scanned."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "author_id": "FER-3",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 162,
+         "end_byte": 167,
+         "text": "FER-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 169,
+        "end_byte": 216,
+        "text": "The gate shall count the foot passengers aboard"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "author_id": "FER-4",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 217,
+         "end_byte": 222,
+         "text": "FER-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 224,
+        "end_byte": 268,
+        "text": "The gate shall lock when the sailing is full"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "VH-1",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 283,
+         "end_byte": 287,
+         "text": "VH-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 290,
+        "end_byte": 332,
+        "text": "The ramp shall carry a lorry of 40 tonnes."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "VH-2",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 333,
+         "end_byte": 337,
+         "text": "VH-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 340,
+        "end_byte": 396,
+        "text": "The ramp must stay locked while the vessel is under way."
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "VH-3",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 397,
+         "end_byte": 401,
+         "text": "VH-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 404,
+        "end_byte": 445,
+        "text": "Ramp position shown on the bridge console"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "SF-1",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 459,
+         "end_byte": 463,
+         "text": "SF-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Safety"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 465,
+        "end_byte": 518,
+        "text": "The klaxon shall sound when a bow door is open at sea"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "SF-2",
+        "id_span": {
+         "start_line": 19,
+         "end_line": 19,
+         "start_byte": 520,
+         "end_byte": 524,
+         "text": "SF-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Safety"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 526,
+        "end_byte": 583,
+        "text": "The klaxon shall stay on until an officer acknowledges it"
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "CW-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 596,
+         "end_byte": 600,
+         "text": "CW-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 603,
+        "end_byte": 649,
+        "text": "The roster shall list every deck hand on duty."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "CW-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 652,
+         "end_byte": 656,
+         "text": "CW-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 660,
+        "end_byte": 722,
+        "text": "The roster shall warn when fewer than three hands are on duty."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "CW-3",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 723,
+         "end_byte": 727,
+         "text": "CW-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 25,
+        "end_line": 25,
+        "start_byte": 728,
+        "end_byte": 773,
+        "text": "The roster shall record each change of watch."
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "CW-4",
+        "id_span": {
+         "start_line": 26,
+         "end_line": 26,
+         "start_byte": 774,
+         "end_byte": 778,
+         "text": "CW-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 779,
+        "end_byte": 813,
+        "text": "Handover notes for the night watch"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "wx-1",
+        "id_span": {
+         "start_line": 30,
+         "end_line": 30,
+         "start_byte": 827,
+         "end_byte": 831,
+         "text": "wx-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 30,
+        "end_line": 30,
+        "start_byte": 833,
+        "end_byte": 879,
+        "text": "the console shall show the wind speed in knots"
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "wx-2",
+        "id_span": {
+         "start_line": 31,
+         "end_line": 31,
+         "start_byte": 880,
+         "end_byte": 884,
+         "text": "wx-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 886,
+        "end_byte": 937,
+        "text": "the console shall raise a warning above forty knots"
+       },
+       {
+        "ref": "e3",
+        "kind": "functional",
+        "author_id": "wx-3",
+        "id_span": {
+         "start_line": 32,
+         "end_line": 32,
+         "start_byte": 938,
+         "end_byte": 942,
+         "text": "wx-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 32,
+        "end_line": 32,
+        "start_byte": 944,
+        "end_byte": 977,
+        "text": "the console must log each warning"
+       },
+       {
+        "ref": "f1",
+        "kind": "functional",
+        "author_id": "FA-1",
+        "id_span": {
+         "start_line": 36,
+         "end_line": 36,
+         "start_byte": 989,
+         "end_byte": 993,
+         "text": "FA-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 36,
+        "end_line": 36,
+        "start_byte": 995,
+        "end_byte": 1030,
+        "text": "The kiosk shall sell a return fare."
+       },
+       {
+        "ref": "f2",
+        "kind": "functional",
+        "author_id": "FA-2",
+        "id_span": {
+         "start_line": 39,
+         "end_line": 39,
+         "start_byte": 1061,
+         "end_byte": 1065,
+         "text": "FA-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 39,
+        "end_line": 39,
+        "start_byte": 1067,
+        "end_byte": 1128,
+        "text": "The kiosk shall apply the islander discount to a return fare."
+       },
+       {
+        "ref": "f3",
+        "kind": "functional",
+        "author_id": "FA-3",
+        "id_span": {
+         "start_line": 41,
+         "end_line": 41,
+         "start_byte": 1146,
+         "end_byte": 1150,
+         "text": "FA-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 41,
+        "end_line": 43,
+        "start_byte": 1152,
+        "end_byte": 1268,
+        "text": "The kiosk shall print the fare on the ticket\nin the same wording as the fare table defined in\nFA-1 for all sailings."
+       },
+       {
+        "ref": "f4",
+        "kind": "functional",
+        "author_id": "FA-4",
+        "id_span": {
+         "start_line": 44,
+         "end_line": 44,
+         "start_byte": 1269,
+         "end_byte": 1273,
+         "text": "FA-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 44,
+        "end_line": 45,
+        "start_byte": 1275,
+        "end_byte": 1340,
+        "text": "The kiosk shall purge fare quotes after the period given in\nFA-2."
+       }
+      ],
+      "links": [
+       {
+        "src": "f2",
+        "dst": "f1",
+        "rel": "depends_on",
+        "start_line": 40,
+        "end_line": 40,
+        "start_byte": 1141,
+        "end_byte": 1145,
+        "text": "FA-1"
+       },
+       {
+        "src": "f3",
+        "dst": "f1",
+        "rel": "references",
+        "start_line": 43,
+        "end_line": 43,
+        "start_byte": 1246,
+        "end_byte": 1250,
+        "text": "FA-1"
+       },
+       {
+        "src": "f4",
+        "dst": "f2",
+        "rel": "references",
+        "start_line": 45,
+        "end_line": 45,
+        "start_byte": 1335,
+        "end_byte": 1339,
+        "text": "FA-2"
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "a3",
+      "a2",
+      "a1",
+      "a4",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "e1",
+      "e2",
+      "e3",
+      "f1",
+      "f2",
+      "f3",
+      "f4"
+     ],
+     "after": {
+      "name": "gen/g31_adjacent_id_lines.txt",
+      "covers": [
+       "one requirement per line without blank lines: ID: text, ID - text, [ID], bold, tab-separated and lower-case IDs, with and without full stops",
+       "field lines between them",
+       "wrapped sentences whose continuation line starts with an ID mention"
+      ],
+      "requirements": [
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "author_id": "FER-3",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 32,
+         "end_byte": 37,
+         "text": "FER-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 39,
+        "end_byte": 88,
+        "text": "The gate shall count the foot passengers on board"
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "author_id": "FER-2",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 89,
+         "end_byte": 94,
+         "text": "FER-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 96,
+        "end_byte": 152,
+        "text": "The gate shall refuse a ticket that was already scanned."
+       },
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "FER-1",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 153,
+         "end_byte": 158,
+         "text": "FER-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 160,
+        "end_byte": 218,
+        "text": "The gate shall admit a passenger who holds a valid ticket."
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "author_id": "FER-4",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 219,
+         "end_byte": 224,
+         "text": "FER-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 226,
+        "end_byte": 270,
+        "text": "The gate shall lock when the sailing is full"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "VH-1",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 285,
+         "end_byte": 289,
+         "text": "VH-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 292,
+        "end_byte": 334,
+        "text": "The ramp shall carry a lorry of 40 tonnes."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "VH-2",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 335,
+         "end_byte": 339,
+         "text": "VH-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 342,
+        "end_byte": 398,
+        "text": "The ramp must stay locked while the vessel is under way."
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "VH-3",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 399,
+         "end_byte": 403,
+         "text": "VH-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 406,
+        "end_byte": 447,
+        "text": "Ramp position shown on the bridge console"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "SF-1",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 461,
+         "end_byte": 465,
+         "text": "SF-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Safety"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 467,
+        "end_byte": 520,
+        "text": "The klaxon shall sound when a bow door is open at sea"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "SF-2",
+        "id_span": {
+         "start_line": 19,
+         "end_line": 19,
+         "start_byte": 522,
+         "end_byte": 526,
+         "text": "SF-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Safety"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 528,
+        "end_byte": 585,
+        "text": "The klaxon shall stay on until an officer acknowledges it"
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "CW-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 598,
+         "end_byte": 602,
+         "text": "CW-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 605,
+        "end_byte": 651,
+        "text": "The roster shall list every deck hand on duty."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "CW-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 654,
+         "end_byte": 658,
+         "text": "CW-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 662,
+        "end_byte": 724,
+        "text": "The roster shall warn when fewer than three hands are on duty."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "CW-3",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 725,
+         "end_byte": 729,
+         "text": "CW-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 25,
+        "end_line": 25,
+        "start_byte": 730,
+        "end_byte": 775,
+        "text": "The roster shall record each change of watch."
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "CW-4",
+        "id_span": {
+         "start_line": 26,
+         "end_line": 26,
+         "start_byte": 776,
+         "end_byte": 780,
+         "text": "CW-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 781,
+        "end_byte": 815,
+        "text": "Handover notes for the night watch"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "wx-1",
+        "id_span": {
+         "start_line": 30,
+         "end_line": 30,
+         "start_byte": 829,
+         "end_byte": 833,
+         "text": "wx-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 30,
+        "end_line": 30,
+        "start_byte": 835,
+        "end_byte": 881,
+        "text": "the console shall show the wind speed in knots"
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "wx-2",
+        "id_span": {
+         "start_line": 31,
+         "end_line": 31,
+         "start_byte": 882,
+         "end_byte": 886,
+         "text": "wx-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 888,
+        "end_byte": 939,
+        "text": "the console shall raise a warning above forty knots"
+       },
+       {
+        "ref": "e3",
+        "kind": "functional",
+        "author_id": "wx-3",
+        "id_span": {
+         "start_line": 32,
+         "end_line": 32,
+         "start_byte": 940,
+         "end_byte": 944,
+         "text": "wx-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 32,
+        "end_line": 32,
+        "start_byte": 946,
+        "end_byte": 979,
+        "text": "the console must log each warning"
+       },
+       {
+        "ref": "f1",
+        "kind": "functional",
+        "author_id": "FA-1",
+        "id_span": {
+         "start_line": 36,
+         "end_line": 36,
+         "start_byte": 991,
+         "end_byte": 995,
+         "text": "FA-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 36,
+        "end_line": 36,
+        "start_byte": 997,
+        "end_byte": 1032,
+        "text": "The kiosk shall sell a return fare."
+       },
+       {
+        "ref": "f2",
+        "kind": "functional",
+        "author_id": "FA-2",
+        "id_span": {
+         "start_line": 39,
+         "end_line": 39,
+         "start_byte": 1063,
+         "end_byte": 1067,
+         "text": "FA-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 39,
+        "end_line": 39,
+        "start_byte": 1069,
+        "end_byte": 1130,
+        "text": "The kiosk shall apply the islander discount to a return fare."
+       },
+       {
+        "ref": "f3",
+        "kind": "functional",
+        "author_id": "FA-3",
+        "id_span": {
+         "start_line": 41,
+         "end_line": 41,
+         "start_byte": 1148,
+         "end_byte": 1152,
+         "text": "FA-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 41,
+        "end_line": 43,
+        "start_byte": 1154,
+        "end_byte": 1270,
+        "text": "The kiosk shall print the fare on the ticket\nin the same wording as the fare table defined in\nFA-1 for all sailings."
+       },
+       {
+        "ref": "f4",
+        "kind": "functional",
+        "author_id": "FA-4",
+        "id_span": {
+         "start_line": 44,
+         "end_line": 44,
+         "start_byte": 1271,
+         "end_byte": 1275,
+         "text": "FA-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 44,
+        "end_line": 45,
+        "start_byte": 1277,
+        "end_byte": 1342,
+        "text": "The kiosk shall purge fare quotes after the period given in\nFA-2."
+       }
+      ],
+      "links": [
+       {
+        "src": "f2",
+        "dst": "f1",
+        "rel": "depends_on",
+        "start_line": 40,
+        "end_line": 40,
+        "start_byte": 1143,
+        "end_byte": 1147,
+        "text": "FA-1"
+       },
+       {
+        "src": "f3",
+        "dst": "f1",
+        "rel": "references",
+        "start_line": 43,
+        "end_line": 43,
+        "start_byte": 1248,
+        "end_byte": 1252,
+        "text": "FA-1"
+       },
+       {
+        "src": "f4",
+        "dst": "f2",
+        "rel": "references",
+        "start_line": 45,
+        "end_line": 45,
+        "start_byte": 1337,
+        "end_byte": 1341,
+        "text": "FA-2"
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "e1",
+      "e2",
+      "e3",
+      "f1",
+      "f2",
+      "f3",
+      "f4"
+     ],
+     "added": [
+      "e4"
+     ],
+     "after": {
+      "name": "gen/g31_adjacent_id_lines.txt",
+      "covers": [
+       "one requirement per line without blank lines: ID: text, ID - text, [ID], bold, tab-separated and lower-case IDs, with and without full stops",
+       "field lines between them",
+       "wrapped sentences whose continuation line starts with an ID mention"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "FER-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 32,
+         "end_byte": 37,
+         "text": "FER-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 39,
+        "end_byte": 97,
+        "text": "The gate shall admit a passenger who holds a valid ticket."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "author_id": "FER-2",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 98,
+         "end_byte": 103,
+         "text": "FER-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 105,
+        "end_byte": 161,
+        "text": "The gate shall refuse a ticket that was already scanned."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "author_id": "FER-3",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 162,
+         "end_byte": 167,
+         "text": "FER-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 169,
+        "end_byte": 218,
+        "text": "The gate shall count the foot passengers on board"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "author_id": "FER-4",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 219,
+         "end_byte": 224,
+         "text": "FER-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Boarding"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 226,
+        "end_byte": 270,
+        "text": "The gate shall lock when the sailing is full"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "VH-1",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 285,
+         "end_byte": 289,
+         "text": "VH-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 292,
+        "end_byte": 334,
+        "text": "The ramp shall carry a lorry of 40 tonnes."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "VH-2",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 335,
+         "end_byte": 339,
+         "text": "VH-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 342,
+        "end_byte": 398,
+        "text": "The ramp must stay locked while the vessel is under way."
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "VH-3",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 399,
+         "end_byte": 403,
+         "text": "VH-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Vehicles"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 406,
+        "end_byte": 447,
+        "text": "Ramp position shown on the bridge console"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "SF-1",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 461,
+         "end_byte": 465,
+         "text": "SF-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Safety"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 467,
+        "end_byte": 520,
+        "text": "The klaxon shall sound when a bow door is open at sea"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "SF-2",
+        "id_span": {
+         "start_line": 19,
+         "end_line": 19,
+         "start_byte": 522,
+         "end_byte": 526,
+         "text": "SF-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Safety"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 528,
+        "end_byte": 585,
+        "text": "The klaxon shall stay on until an officer acknowledges it"
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "CW-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 598,
+         "end_byte": 602,
+         "text": "CW-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 605,
+        "end_byte": 651,
+        "text": "The roster shall list every deck hand on duty."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "CW-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 654,
+         "end_byte": 658,
+         "text": "CW-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 662,
+        "end_byte": 724,
+        "text": "The roster shall warn when fewer than three hands are on duty."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "CW-3",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 725,
+         "end_byte": 729,
+         "text": "CW-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 25,
+        "end_line": 25,
+        "start_byte": 730,
+        "end_byte": 775,
+        "text": "The roster shall record each change of watch."
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "CW-4",
+        "id_span": {
+         "start_line": 26,
+         "end_line": 26,
+         "start_byte": 776,
+         "end_byte": 780,
+         "text": "CW-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Crew"
+        ],
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 781,
+        "end_byte": 815,
+        "text": "Handover notes for the night watch"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "wx-1",
+        "id_span": {
+         "start_line": 30,
+         "end_line": 30,
+         "start_byte": 829,
+         "end_byte": 833,
+         "text": "wx-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 30,
+        "end_line": 30,
+        "start_byte": 835,
+        "end_byte": 881,
+        "text": "the console shall show the wind speed in knots"
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "wx-2",
+        "id_span": {
+         "start_line": 31,
+         "end_line": 31,
+         "start_byte": 882,
+         "end_byte": 886,
+         "text": "wx-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 888,
+        "end_byte": 939,
+        "text": "the console shall raise a warning above forty knots"
+       },
+       {
+        "ref": "e4",
+        "kind": "functional",
+        "author_id": "wx-4",
+        "id_span": {
+         "start_line": 32,
+         "end_line": 32,
+         "start_byte": 940,
+         "end_byte": 944,
+         "text": "wx-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 32,
+        "end_line": 32,
+        "start_byte": 946,
+        "end_byte": 984,
+        "text": "the console shall show the tide height"
+       },
+       {
+        "ref": "e3",
+        "kind": "functional",
+        "author_id": "wx-3",
+        "id_span": {
+         "start_line": 33,
+         "end_line": 33,
+         "start_byte": 985,
+         "end_byte": 989,
+         "text": "wx-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Weather"
+        ],
+        "start_line": 33,
+        "end_line": 33,
+        "start_byte": 991,
+        "end_byte": 1024,
+        "text": "the console must log each warning"
+       },
+       {
+        "ref": "f1",
+        "kind": "functional",
+        "author_id": "FA-1",
+        "id_span": {
+         "start_line": 37,
+         "end_line": 37,
+         "start_byte": 1036,
+         "end_byte": 1040,
+         "text": "FA-1"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 37,
+        "end_line": 37,
+        "start_byte": 1042,
+        "end_byte": 1077,
+        "text": "The kiosk shall sell a return fare."
+       },
+       {
+        "ref": "f2",
+        "kind": "functional",
+        "author_id": "FA-2",
+        "id_span": {
+         "start_line": 40,
+         "end_line": 40,
+         "start_byte": 1108,
+         "end_byte": 1112,
+         "text": "FA-2"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 40,
+        "end_line": 40,
+        "start_byte": 1114,
+        "end_byte": 1175,
+        "text": "The kiosk shall apply the islander discount to a return fare."
+       },
+       {
+        "ref": "f3",
+        "kind": "functional",
+        "author_id": "FA-3",
+        "id_span": {
+         "start_line": 42,
+         "end_line": 42,
+         "start_byte": 1193,
+         "end_byte": 1197,
+         "text": "FA-3"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 42,
+        "end_line": 44,
+        "start_byte": 1199,
+        "end_byte": 1315,
+        "text": "The kiosk shall print the fare on the ticket\nin the same wording as the fare table defined in\nFA-1 for all sailings."
+       },
+       {
+        "ref": "f4",
+        "kind": "functional",
+        "author_id": "FA-4",
+        "id_span": {
+         "start_line": 45,
+         "end_line": 45,
+         "start_byte": 1316,
+         "end_byte": 1320,
+         "text": "FA-4"
+        },
+        "section": [
+         "Ferry Ticketing",
+         "Fares"
+        ],
+        "start_line": 45,
+        "end_line": 46,
+        "start_byte": 1322,
+        "end_byte": 1387,
+        "text": "The kiosk shall purge fare quotes after the period given in\nFA-2."
+       }
+      ],
+      "links": [
+       {
+        "src": "f2",
+        "dst": "f1",
+        "rel": "depends_on",
+        "start_line": 41,
+        "end_line": 41,
+        "start_byte": 1188,
+        "end_byte": 1192,
+        "text": "FA-1"
+       },
+       {
+        "src": "f3",
+        "dst": "f1",
+        "rel": "references",
+        "start_line": 44,
+        "end_line": 44,
+        "start_byte": 1293,
+        "end_byte": 1297,
+        "text": "FA-1"
+       },
+       {
+        "src": "f4",
+        "dst": "f2",
+        "rel": "references",
+        "start_line": 46,
+        "end_line": 46,
+        "start_byte": 1382,
+        "end_byte": 1386,
+        "text": "FA-2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "gen/g32_adjacent_plain_lines.txt",
+   "covers": [
+    "normative lines without IDs and full stops, also as lazy lines of a list item",
+    "lettered lines under an intro line and with an ID behind the letter",
+    "wrapped sentences with a capital or a modal on the continuation line",
+    "CRLF line breaks and a byte order mark"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Valves"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 41,
+     "end_byte": 101,
+     "text": "The controller shall open a block valve when the soil is dry"
+    },
+    {
+     "ref": "a2",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Valves"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 103,
+     "end_byte": 160,
+     "text": "The controller shall close the valve after the set volume"
+    },
+    {
+     "ref": "a3",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Valves"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 162,
+     "end_byte": 208,
+     "text": "Each valve must report a jam within one minute"
+    },
+    {
+     "ref": "a4",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Valves"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 210,
+     "end_byte": 262,
+     "text": "Growers may override the night schedule from a phone"
+    },
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Pumps"
+     ],
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 280,
+     "end_byte": 329,
+     "text": "The pump house shall log the flow rate every hour"
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Pumps"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 333,
+     "end_byte": 390,
+     "text": "The pump house shall stop the pump when the tank runs dry"
+    },
+    {
+     "ref": "b3",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Pumps"
+     ],
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 394,
+     "end_byte": 448,
+     "text": "A fault lamp must light within five seconds of a stall"
+    },
+    {
+     "ref": "c1",
+     "kind": "functional",
+     "author_id": "IR-1",
+     "id_span": {
+      "start_line": 19,
+      "end_line": 19,
+      "start_byte": 512,
+      "end_byte": 516,
+      "text": "IR-1"
+     },
+     "section": [
+      "Vineyard Irrigation",
+      "Filters"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 518,
+     "end_byte": 557,
+     "text": "The filter shall be flushed every night"
+    },
+    {
+     "ref": "c2",
+     "kind": "functional",
+     "author_id": "IR-2",
+     "id_span": {
+      "start_line": 20,
+      "end_line": 20,
+      "start_byte": 561,
+      "end_byte": 565,
+      "text": "IR-2"
+     },
+     "section": [
+      "Vineyard Irrigation",
+      "Filters"
+     ],
+     "start_line": 20,
+     "end_line": 20,
+     "start_byte": 567,
+     "end_byte": 607,
+     "text": "The filter shall signal a clogged screen"
+    },
+    {
+     "ref": "d1",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Frost"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 652,
+     "end_byte": 695,
+     "text": "The sprinklers shall start below one degree"
+    },
+    {
+     "ref": "d2",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Frost"
+     ],
+     "start_line": 26,
+     "end_line": 26,
+     "start_byte": 701,
+     "end_byte": 745,
+     "text": "The sprinklers must stop above three degrees"
+    },
+    {
+     "ref": "e1",
+     "kind": "functional",
+     "author_id": "VN-1",
+     "id_span": {
+      "start_line": 30,
+      "end_line": 30,
+      "start_byte": 765,
+      "end_byte": 769,
+      "text": "VN-1"
+     },
+     "section": [
+      "Vineyard Irrigation",
+      "Probes"
+     ],
+     "start_line": 30,
+     "end_line": 30,
+     "start_byte": 771,
+     "end_byte": 821,
+     "text": "The probe shall sample the soil every ten minutes."
+    },
+    {
+     "ref": "e2",
+     "kind": "functional",
+     "author_id": "VN-2",
+     "id_span": {
+      "start_line": 31,
+      "end_line": 31,
+      "start_byte": 826,
+      "end_byte": 830,
+      "text": "VN-2"
+     },
+     "section": [
+      "Vineyard Irrigation",
+      "Probes"
+     ],
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 832,
+     "end_byte": 870,
+     "text": "The probe shall report a flat battery."
+    },
+    {
+     "ref": "f1",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Records"
+     ],
+     "start_line": 35,
+     "end_line": 35,
+     "start_byte": 888,
+     "end_byte": 940,
+     "text": "The archive shall keep the readings of five seasons."
+    },
+    {
+     "ref": "f2",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Records"
+     ],
+     "start_line": 36,
+     "end_line": 36,
+     "start_byte": 942,
+     "end_byte": 993,
+     "text": "The archive shall export a season as a spreadsheet."
+    },
+    {
+     "ref": "f3",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Records"
+     ],
+     "start_line": 38,
+     "end_line": 39,
+     "start_byte": 997,
+     "end_byte": 1100,
+     "text": "The weekly summary shall name each block in the way the\r\nAgronomy Office prescribes for its own reports"
+    },
+    {
+     "ref": "f4",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Records"
+     ],
+     "start_line": 41,
+     "end_line": 42,
+     "start_byte": 1104,
+     "end_byte": 1192,
+     "text": "The mobile screen shall list every Block\r\nManager who must approve the plan of the week."
+    },
+    {
+     "ref": "f5",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Records"
+     ],
+     "start_line": 44,
+     "end_line": 45,
+     "start_byte": 1196,
+     "end_byte": 1274,
+     "text": "The nightly summary shall follow the layout described in\r\nVN-1 for all blocks."
+    },
+    {
+     "ref": "f6",
+     "kind": "functional",
+     "section": [
+      "Vineyard Irrigation",
+      "Records"
+     ],
+     "start_line": 47,
+     "end_line": 48,
+     "start_byte": 1278,
+     "end_byte": 1384,
+     "text": "The forecast feed shall be refreshed before the night run so that\r\nThe Valve Plan can reflect the weather."
+    }
+   ],
+   "links": [
+    {
+     "src": "f5",
+     "dst": "e1",
+     "rel": "references",
+     "start_line": 45,
+     "end_line": 45,
+     "start_byte": 1254,
+     "end_byte": 1258,
+     "text": "VN-1"
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2",
+      "d1",
+      "d2",
+      "e1",
+      "e2",
+      "f1",
+      "f2",
+      "f3",
+      "f4",
+      "f5",
+      "f6"
+     ],
+     "after": {
+      "name": "gen/g32_adjacent_plain_lines.txt",
+      "covers": [
+       "normative lines without IDs and full stops, also as lazy lines of a list item",
+       "lettered lines under an intro line and with an ID behind the letter",
+       "wrapped sentences with a capital or a modal on the continuation line",
+       "CRLF line breaks and a byte order mark"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 41,
+        "end_byte": 101,
+        "text": "The controller shall open a block valve when the soil is dry"
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 103,
+        "end_byte": 163,
+        "text": "The controller shall close the valve after the preset volume"
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 165,
+        "end_byte": 211,
+        "text": "Each valve must report a jam within one minute"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 213,
+        "end_byte": 265,
+        "text": "Growers may override the night schedule from a phone"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 283,
+        "end_byte": 332,
+        "text": "The pump house shall log the flow rate every hour"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 336,
+        "end_byte": 393,
+        "text": "The pump house shall stop the pump when the tank runs dry"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 397,
+        "end_byte": 451,
+        "text": "A fault lamp must light within five seconds of a stall"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "IR-1",
+        "id_span": {
+         "start_line": 19,
+         "end_line": 19,
+         "start_byte": 515,
+         "end_byte": 519,
+         "text": "IR-1"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Filters"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 521,
+        "end_byte": 560,
+        "text": "The filter shall be flushed every night"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "IR-2",
+        "id_span": {
+         "start_line": 20,
+         "end_line": 20,
+         "start_byte": 564,
+         "end_byte": 568,
+         "text": "IR-2"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Filters"
+        ],
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 570,
+        "end_byte": 610,
+        "text": "The filter shall signal a clogged screen"
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Frost"
+        ],
+        "start_line": 25,
+        "end_line": 25,
+        "start_byte": 655,
+        "end_byte": 698,
+        "text": "The sprinklers shall start below one degree"
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Frost"
+        ],
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 704,
+        "end_byte": 748,
+        "text": "The sprinklers must stop above three degrees"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "VN-1",
+        "id_span": {
+         "start_line": 30,
+         "end_line": 30,
+         "start_byte": 768,
+         "end_byte": 772,
+         "text": "VN-1"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Probes"
+        ],
+        "start_line": 30,
+        "end_line": 30,
+        "start_byte": 774,
+        "end_byte": 824,
+        "text": "The probe shall sample the soil every ten minutes."
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "VN-2",
+        "id_span": {
+         "start_line": 31,
+         "end_line": 31,
+         "start_byte": 829,
+         "end_byte": 833,
+         "text": "VN-2"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Probes"
+        ],
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 835,
+        "end_byte": 873,
+        "text": "The probe shall report a flat battery."
+       },
+       {
+        "ref": "f1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 35,
+        "end_line": 35,
+        "start_byte": 891,
+        "end_byte": 943,
+        "text": "The archive shall keep the readings of five seasons."
+       },
+       {
+        "ref": "f2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 36,
+        "end_line": 36,
+        "start_byte": 945,
+        "end_byte": 996,
+        "text": "The archive shall export a season as a spreadsheet."
+       },
+       {
+        "ref": "f3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 38,
+        "end_line": 39,
+        "start_byte": 1000,
+        "end_byte": 1103,
+        "text": "The weekly summary shall name each block in the way the\r\nAgronomy Office prescribes for its own reports"
+       },
+       {
+        "ref": "f4",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 41,
+        "end_line": 42,
+        "start_byte": 1107,
+        "end_byte": 1195,
+        "text": "The mobile screen shall list every Block\r\nManager who must approve the plan of the week."
+       },
+       {
+        "ref": "f5",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 44,
+        "end_line": 45,
+        "start_byte": 1199,
+        "end_byte": 1277,
+        "text": "The nightly summary shall follow the layout described in\r\nVN-1 for all blocks."
+       },
+       {
+        "ref": "f6",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 47,
+        "end_line": 48,
+        "start_byte": 1281,
+        "end_byte": 1387,
+        "text": "The forecast feed shall be refreshed before the night run so that\r\nThe Valve Plan can reflect the weather."
+       }
+      ],
+      "links": [
+       {
+        "src": "f5",
+        "dst": "e1",
+        "rel": "references",
+        "start_line": 45,
+        "end_line": 45,
+        "start_byte": 1257,
+        "end_byte": 1261,
+        "text": "VN-1"
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "a2",
+      "a1",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2",
+      "d1",
+      "d2",
+      "e1",
+      "e2",
+      "f1",
+      "f2",
+      "f3",
+      "f4",
+      "f5",
+      "f6"
+     ],
+     "after": {
+      "name": "gen/g32_adjacent_plain_lines.txt",
+      "covers": [
+       "normative lines without IDs and full stops, also as lazy lines of a list item",
+       "lettered lines under an intro line and with an ID behind the letter",
+       "wrapped sentences with a capital or a modal on the continuation line",
+       "CRLF line breaks and a byte order mark"
+      ],
+      "requirements": [
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 41,
+        "end_byte": 98,
+        "text": "The controller shall close the valve after the set volume"
+       },
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 100,
+        "end_byte": 160,
+        "text": "The controller shall open a block valve when the soil is dry"
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 162,
+        "end_byte": 208,
+        "text": "Each valve must report a jam within one minute"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 210,
+        "end_byte": 262,
+        "text": "Growers may override the night schedule from a phone"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 280,
+        "end_byte": 329,
+        "text": "The pump house shall log the flow rate every hour"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 333,
+        "end_byte": 390,
+        "text": "The pump house shall stop the pump when the tank runs dry"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 394,
+        "end_byte": 448,
+        "text": "A fault lamp must light within five seconds of a stall"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "IR-1",
+        "id_span": {
+         "start_line": 19,
+         "end_line": 19,
+         "start_byte": 512,
+         "end_byte": 516,
+         "text": "IR-1"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Filters"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 518,
+        "end_byte": 557,
+        "text": "The filter shall be flushed every night"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "IR-2",
+        "id_span": {
+         "start_line": 20,
+         "end_line": 20,
+         "start_byte": 561,
+         "end_byte": 565,
+         "text": "IR-2"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Filters"
+        ],
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 567,
+        "end_byte": 607,
+        "text": "The filter shall signal a clogged screen"
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Frost"
+        ],
+        "start_line": 25,
+        "end_line": 25,
+        "start_byte": 652,
+        "end_byte": 695,
+        "text": "The sprinklers shall start below one degree"
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Frost"
+        ],
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 701,
+        "end_byte": 745,
+        "text": "The sprinklers must stop above three degrees"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "VN-1",
+        "id_span": {
+         "start_line": 30,
+         "end_line": 30,
+         "start_byte": 765,
+         "end_byte": 769,
+         "text": "VN-1"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Probes"
+        ],
+        "start_line": 30,
+        "end_line": 30,
+        "start_byte": 771,
+        "end_byte": 821,
+        "text": "The probe shall sample the soil every ten minutes."
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "VN-2",
+        "id_span": {
+         "start_line": 31,
+         "end_line": 31,
+         "start_byte": 826,
+         "end_byte": 830,
+         "text": "VN-2"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Probes"
+        ],
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 832,
+        "end_byte": 870,
+        "text": "The probe shall report a flat battery."
+       },
+       {
+        "ref": "f1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 35,
+        "end_line": 35,
+        "start_byte": 888,
+        "end_byte": 940,
+        "text": "The archive shall keep the readings of five seasons."
+       },
+       {
+        "ref": "f2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 36,
+        "end_line": 36,
+        "start_byte": 942,
+        "end_byte": 993,
+        "text": "The archive shall export a season as a spreadsheet."
+       },
+       {
+        "ref": "f3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 38,
+        "end_line": 39,
+        "start_byte": 997,
+        "end_byte": 1100,
+        "text": "The weekly summary shall name each block in the way the\r\nAgronomy Office prescribes for its own reports"
+       },
+       {
+        "ref": "f4",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 41,
+        "end_line": 42,
+        "start_byte": 1104,
+        "end_byte": 1192,
+        "text": "The mobile screen shall list every Block\r\nManager who must approve the plan of the week."
+       },
+       {
+        "ref": "f5",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 44,
+        "end_line": 45,
+        "start_byte": 1196,
+        "end_byte": 1274,
+        "text": "The nightly summary shall follow the layout described in\r\nVN-1 for all blocks."
+       },
+       {
+        "ref": "f6",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 47,
+        "end_line": 48,
+        "start_byte": 1278,
+        "end_byte": 1384,
+        "text": "The forecast feed shall be refreshed before the night run so that\r\nThe Valve Plan can reflect the weather."
+       }
+      ],
+      "links": [
+       {
+        "src": "f5",
+        "dst": "e1",
+        "rel": "references",
+        "start_line": 45,
+        "end_line": 45,
+        "start_byte": 1254,
+        "end_byte": 1258,
+        "text": "VN-1"
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2",
+      "d1",
+      "d2",
+      "e1",
+      "e2",
+      "f1",
+      "f2",
+      "f3",
+      "f4",
+      "f5",
+      "f6"
+     ],
+     "added": [
+      "a9"
+     ],
+     "after": {
+      "name": "gen/g32_adjacent_plain_lines.txt",
+      "covers": [
+       "normative lines without IDs and full stops, also as lazy lines of a list item",
+       "lettered lines under an intro line and with an ID behind the letter",
+       "wrapped sentences with a capital or a modal on the continuation line",
+       "CRLF line breaks and a byte order mark"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 41,
+        "end_byte": 101,
+        "text": "The controller shall open a block valve when the soil is dry"
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 103,
+        "end_byte": 160,
+        "text": "The controller shall close the valve after the set volume"
+       },
+       {
+        "ref": "a9",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 162,
+        "end_byte": 215,
+        "text": "The controller shall skip a block that had rain today"
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 217,
+        "end_byte": 263,
+        "text": "Each valve must report a jam within one minute"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Valves"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 265,
+        "end_byte": 317,
+        "text": "Growers may override the night schedule from a phone"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 335,
+        "end_byte": 384,
+        "text": "The pump house shall log the flow rate every hour"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 388,
+        "end_byte": 445,
+        "text": "The pump house shall stop the pump when the tank runs dry"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Pumps"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 449,
+        "end_byte": 503,
+        "text": "A fault lamp must light within five seconds of a stall"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "IR-1",
+        "id_span": {
+         "start_line": 20,
+         "end_line": 20,
+         "start_byte": 567,
+         "end_byte": 571,
+         "text": "IR-1"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Filters"
+        ],
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 573,
+        "end_byte": 612,
+        "text": "The filter shall be flushed every night"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "IR-2",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 616,
+         "end_byte": 620,
+         "text": "IR-2"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Filters"
+        ],
+        "start_line": 21,
+        "end_line": 21,
+        "start_byte": 622,
+        "end_byte": 662,
+        "text": "The filter shall signal a clogged screen"
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Frost"
+        ],
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 707,
+        "end_byte": 750,
+        "text": "The sprinklers shall start below one degree"
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Frost"
+        ],
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 756,
+        "end_byte": 800,
+        "text": "The sprinklers must stop above three degrees"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "VN-1",
+        "id_span": {
+         "start_line": 31,
+         "end_line": 31,
+         "start_byte": 820,
+         "end_byte": 824,
+         "text": "VN-1"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Probes"
+        ],
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 826,
+        "end_byte": 876,
+        "text": "The probe shall sample the soil every ten minutes."
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "VN-2",
+        "id_span": {
+         "start_line": 32,
+         "end_line": 32,
+         "start_byte": 881,
+         "end_byte": 885,
+         "text": "VN-2"
+        },
+        "section": [
+         "Vineyard Irrigation",
+         "Probes"
+        ],
+        "start_line": 32,
+        "end_line": 32,
+        "start_byte": 887,
+        "end_byte": 925,
+        "text": "The probe shall report a flat battery."
+       },
+       {
+        "ref": "f1",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 36,
+        "end_line": 36,
+        "start_byte": 943,
+        "end_byte": 995,
+        "text": "The archive shall keep the readings of five seasons."
+       },
+       {
+        "ref": "f2",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 37,
+        "end_line": 37,
+        "start_byte": 997,
+        "end_byte": 1048,
+        "text": "The archive shall export a season as a spreadsheet."
+       },
+       {
+        "ref": "f3",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 39,
+        "end_line": 40,
+        "start_byte": 1052,
+        "end_byte": 1155,
+        "text": "The weekly summary shall name each block in the way the\r\nAgronomy Office prescribes for its own reports"
+       },
+       {
+        "ref": "f4",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 42,
+        "end_line": 43,
+        "start_byte": 1159,
+        "end_byte": 1247,
+        "text": "The mobile screen shall list every Block\r\nManager who must approve the plan of the week."
+       },
+       {
+        "ref": "f5",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 45,
+        "end_line": 46,
+        "start_byte": 1251,
+        "end_byte": 1329,
+        "text": "The nightly summary shall follow the layout described in\r\nVN-1 for all blocks."
+       },
+       {
+        "ref": "f6",
+        "kind": "functional",
+        "section": [
+         "Vineyard Irrigation",
+         "Records"
+        ],
+        "start_line": 48,
+        "end_line": 49,
+        "start_byte": 1333,
+        "end_byte": 1439,
+        "text": "The forecast feed shall be refreshed before the night run so that\r\nThe Valve Plan can reflect the weather."
+       }
+      ],
+      "links": [
+       {
+        "src": "f5",
+        "dst": "e1",
+        "rel": "references",
+        "start_line": 46,
+        "end_line": 46,
+        "start_byte": 1309,
+        "end_byte": 1313,
+        "text": "VN-1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "gen/g33_adjacent_schemes.txt",
+   "covers": [
+    "adjacent story labels, dotted IDs, section numbers, dash, dot and bracket separators, bold IDs with owner lines"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "story",
+     "author_id": "Story 4",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 34,
+      "end_byte": 41,
+      "text": "Story 4"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Stories"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 43,
+     "end_byte": 106,
+     "text": "As a visitor, I want to pause a talk, so that I can look around"
+    },
+    {
+     "ref": "a2",
+     "kind": "story",
+     "author_id": "Story 5",
+     "id_span": {
+      "start_line": 6,
+      "end_line": 6,
+      "start_byte": 107,
+      "end_byte": 114,
+      "text": "Story 5"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Stories"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 116,
+     "end_byte": 181,
+     "text": "As a visitor, I want to replay a talk, so that I can listen again"
+    },
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "author_id": "MG.1.1",
+     "id_span": {
+      "start_line": 10,
+      "end_line": 10,
+      "start_byte": 196,
+      "end_byte": 202,
+      "text": "MG.1.1"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Handsets"
+     ],
+     "start_line": 10,
+     "end_line": 10,
+     "start_byte": 203,
+     "end_byte": 263,
+     "text": "The handset shall start in the language of the last visitor."
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "author_id": "MG.1.2",
+     "id_span": {
+      "start_line": 11,
+      "end_line": 11,
+      "start_byte": 264,
+      "end_byte": 270,
+      "text": "MG.1.2"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Handsets"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 271,
+     "end_byte": 316,
+     "text": "The handset shall remember the chosen volume."
+    },
+    {
+     "ref": "c1",
+     "kind": "functional",
+     "author_id": "5.1",
+     "id_span": {
+      "start_line": 15,
+      "end_line": 15,
+      "start_byte": 331,
+      "end_byte": 334,
+      "text": "5.1"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Charging"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 335,
+     "end_byte": 382,
+     "text": "The rack shall charge forty handsets overnight."
+    },
+    {
+     "ref": "c2",
+     "kind": "functional",
+     "author_id": "5.2",
+     "id_span": {
+      "start_line": 16,
+      "end_line": 16,
+      "start_byte": 383,
+      "end_byte": 386,
+      "text": "5.2"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Charging"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 387,
+     "end_byte": 442,
+     "text": "The rack shall show a red lamp beside a faulty handset."
+    },
+    {
+     "ref": "d1",
+     "kind": "functional",
+     "author_id": "AG-1",
+     "id_span": {
+      "start_line": 20,
+      "end_line": 20,
+      "start_byte": 454,
+      "end_byte": 458,
+      "text": "AG-1"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Loans"
+     ],
+     "start_line": 20,
+     "end_line": 20,
+     "start_byte": 463,
+     "end_byte": 516,
+     "text": "The desk shall record the handset number of each loan"
+    },
+    {
+     "ref": "d2",
+     "kind": "functional",
+     "author_id": "AG-2",
+     "id_span": {
+      "start_line": 21,
+      "end_line": 21,
+      "start_byte": 517,
+      "end_byte": 521,
+      "text": "AG-2"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Loans"
+     ],
+     "start_line": 21,
+     "end_line": 21,
+     "start_byte": 526,
+     "end_byte": 583,
+     "text": "The desk shall flag a handset that is not back at closing"
+    },
+    {
+     "ref": "d3",
+     "kind": "functional",
+     "author_id": "AG-3",
+     "id_span": {
+      "start_line": 22,
+      "end_line": 22,
+      "start_byte": 584,
+      "end_byte": 588,
+      "text": "AG-3"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Loans"
+     ],
+     "start_line": 22,
+     "end_line": 22,
+     "start_byte": 590,
+     "end_byte": 626,
+     "text": "The desk shall accept a cash deposit"
+    },
+    {
+     "ref": "d4",
+     "kind": "functional",
+     "author_id": "AG-4",
+     "id_span": {
+      "start_line": 23,
+      "end_line": 23,
+      "start_byte": 627,
+      "end_byte": 631,
+      "text": "AG-4"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Loans"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 633,
+     "end_byte": 676,
+     "text": "The desk shall refund the deposit on return"
+    },
+    {
+     "ref": "e1",
+     "kind": "functional",
+     "author_id": "LBL-1",
+     "id_span": {
+      "start_line": 27,
+      "end_line": 27,
+      "start_byte": 691,
+      "end_byte": 696,
+      "text": "LBL-1"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Labels"
+     ],
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 700,
+     "end_byte": 746,
+     "text": "Each exhibit label shall carry its talk number"
+    },
+    {
+     "ref": "e2",
+     "kind": "functional",
+     "author_id": "LBL-2",
+     "id_span": {
+      "start_line": 29,
+      "end_line": 29,
+      "start_byte": 764,
+      "end_byte": 769,
+      "text": "LBL-2"
+     },
+     "section": [
+      "Museum Audio Guide",
+      "Labels"
+     ],
+     "start_line": 29,
+     "end_line": 29,
+     "start_byte": 773,
+     "end_byte": 823,
+     "text": "Each exhibit label shall be readable at two metres"
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "e1",
+      "e2"
+     ],
+     "after": {
+      "name": "gen/g33_adjacent_schemes.txt",
+      "covers": [
+       "adjacent story labels, dotted IDs, section numbers, dash, dot and bracket separators, bold IDs with owner lines"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "story",
+        "author_id": "Story 4",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 34,
+         "end_byte": 41,
+         "text": "Story 4"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Stories"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 43,
+        "end_byte": 106,
+        "text": "As a visitor, I want to pause a talk, so that I can look around"
+       },
+       {
+        "ref": "a2",
+        "kind": "story",
+        "author_id": "Story 5",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 107,
+         "end_byte": 114,
+         "text": "Story 5"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Stories"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 116,
+        "end_byte": 181,
+        "text": "As a visitor, I want to replay a talk, so that I can listen again"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "MG.1.1",
+        "id_span": {
+         "start_line": 10,
+         "end_line": 10,
+         "start_byte": 196,
+         "end_byte": 202,
+         "text": "MG.1.1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Handsets"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 203,
+        "end_byte": 263,
+        "text": "The handset shall start in the language of the last visitor."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "MG.1.2",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 264,
+         "end_byte": 270,
+         "text": "MG.1.2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Handsets"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 271,
+        "end_byte": 316,
+        "text": "The handset shall remember the chosen volume."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "5.1",
+        "id_span": {
+         "start_line": 15,
+         "end_line": 15,
+         "start_byte": 331,
+         "end_byte": 334,
+         "text": "5.1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Charging"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 335,
+        "end_byte": 382,
+        "text": "The rack shall charge forty handsets overnight."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "5.2",
+        "id_span": {
+         "start_line": 16,
+         "end_line": 16,
+         "start_byte": 383,
+         "end_byte": 386,
+         "text": "5.2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Charging"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 387,
+        "end_byte": 442,
+        "text": "The rack shall show a red lamp beside a faulty handset."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "AG-1",
+        "id_span": {
+         "start_line": 20,
+         "end_line": 20,
+         "start_byte": 454,
+         "end_byte": 458,
+         "text": "AG-1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 463,
+        "end_byte": 516,
+        "text": "The desk shall record the handset number of each loan"
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "AG-2",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 517,
+         "end_byte": 521,
+         "text": "AG-2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 21,
+        "end_line": 21,
+        "start_byte": 526,
+        "end_byte": 583,
+        "text": "The desk shall flag a handset that is not back at closing"
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "AG-3",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 584,
+         "end_byte": 588,
+         "text": "AG-3"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 590,
+        "end_byte": 629,
+        "text": "The desk shall accept a deposit in cash"
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "AG-4",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 630,
+         "end_byte": 634,
+         "text": "AG-4"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 636,
+        "end_byte": 679,
+        "text": "The desk shall refund the deposit on return"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "LBL-1",
+        "id_span": {
+         "start_line": 27,
+         "end_line": 27,
+         "start_byte": 694,
+         "end_byte": 699,
+         "text": "LBL-1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Labels"
+        ],
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 703,
+        "end_byte": 749,
+        "text": "Each exhibit label shall carry its talk number"
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "LBL-2",
+        "id_span": {
+         "start_line": 29,
+         "end_line": 29,
+         "start_byte": 767,
+         "end_byte": 772,
+         "text": "LBL-2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Labels"
+        ],
+        "start_line": 29,
+        "end_line": 29,
+        "start_byte": 776,
+        "end_byte": 826,
+        "text": "Each exhibit label shall be readable at two metres"
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "a1",
+      "a2",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "d2",
+      "d1",
+      "d3",
+      "d4",
+      "e1",
+      "e2"
+     ],
+     "after": {
+      "name": "gen/g33_adjacent_schemes.txt",
+      "covers": [
+       "adjacent story labels, dotted IDs, section numbers, dash, dot and bracket separators, bold IDs with owner lines"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "story",
+        "author_id": "Story 4",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 34,
+         "end_byte": 41,
+         "text": "Story 4"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Stories"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 43,
+        "end_byte": 106,
+        "text": "As a visitor, I want to pause a talk, so that I can look around"
+       },
+       {
+        "ref": "a2",
+        "kind": "story",
+        "author_id": "Story 5",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 107,
+         "end_byte": 114,
+         "text": "Story 5"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Stories"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 116,
+        "end_byte": 181,
+        "text": "As a visitor, I want to replay a talk, so that I can listen again"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "MG.1.1",
+        "id_span": {
+         "start_line": 10,
+         "end_line": 10,
+         "start_byte": 196,
+         "end_byte": 202,
+         "text": "MG.1.1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Handsets"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 203,
+        "end_byte": 263,
+        "text": "The handset shall start in the language of the last visitor."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "MG.1.2",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 264,
+         "end_byte": 270,
+         "text": "MG.1.2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Handsets"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 271,
+        "end_byte": 316,
+        "text": "The handset shall remember the chosen volume."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "5.1",
+        "id_span": {
+         "start_line": 15,
+         "end_line": 15,
+         "start_byte": 331,
+         "end_byte": 334,
+         "text": "5.1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Charging"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 335,
+        "end_byte": 382,
+        "text": "The rack shall charge forty handsets overnight."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "5.2",
+        "id_span": {
+         "start_line": 16,
+         "end_line": 16,
+         "start_byte": 383,
+         "end_byte": 386,
+         "text": "5.2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Charging"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 387,
+        "end_byte": 442,
+        "text": "The rack shall show a red lamp beside a faulty handset."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "AG-2",
+        "id_span": {
+         "start_line": 20,
+         "end_line": 20,
+         "start_byte": 454,
+         "end_byte": 458,
+         "text": "AG-2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 463,
+        "end_byte": 520,
+        "text": "The desk shall flag a handset that is not back at closing"
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "AG-1",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 521,
+         "end_byte": 525,
+         "text": "AG-1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 21,
+        "end_line": 21,
+        "start_byte": 530,
+        "end_byte": 583,
+        "text": "The desk shall record the handset number of each loan"
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "AG-3",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 584,
+         "end_byte": 588,
+         "text": "AG-3"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 590,
+        "end_byte": 626,
+        "text": "The desk shall accept a cash deposit"
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "AG-4",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 627,
+         "end_byte": 631,
+         "text": "AG-4"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 633,
+        "end_byte": 676,
+        "text": "The desk shall refund the deposit on return"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "LBL-1",
+        "id_span": {
+         "start_line": 27,
+         "end_line": 27,
+         "start_byte": 691,
+         "end_byte": 696,
+         "text": "LBL-1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Labels"
+        ],
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 700,
+        "end_byte": 746,
+        "text": "Each exhibit label shall carry its talk number"
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "LBL-2",
+        "id_span": {
+         "start_line": 29,
+         "end_line": 29,
+         "start_byte": 764,
+         "end_byte": 769,
+         "text": "LBL-2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Labels"
+        ],
+        "start_line": 29,
+        "end_line": 29,
+        "start_byte": 773,
+        "end_byte": 823,
+        "text": "Each exhibit label shall be readable at two metres"
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "a1",
+      "a2",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "e1",
+      "e2"
+     ],
+     "added": [
+      "c3"
+     ],
+     "after": {
+      "name": "gen/g33_adjacent_schemes.txt",
+      "covers": [
+       "adjacent story labels, dotted IDs, section numbers, dash, dot and bracket separators, bold IDs with owner lines"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "story",
+        "author_id": "Story 4",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 34,
+         "end_byte": 41,
+         "text": "Story 4"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Stories"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 43,
+        "end_byte": 106,
+        "text": "As a visitor, I want to pause a talk, so that I can look around"
+       },
+       {
+        "ref": "a2",
+        "kind": "story",
+        "author_id": "Story 5",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 107,
+         "end_byte": 114,
+         "text": "Story 5"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Stories"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 116,
+        "end_byte": 181,
+        "text": "As a visitor, I want to replay a talk, so that I can listen again"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "MG.1.1",
+        "id_span": {
+         "start_line": 10,
+         "end_line": 10,
+         "start_byte": 196,
+         "end_byte": 202,
+         "text": "MG.1.1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Handsets"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 203,
+        "end_byte": 263,
+        "text": "The handset shall start in the language of the last visitor."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "MG.1.2",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 264,
+         "end_byte": 270,
+         "text": "MG.1.2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Handsets"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 271,
+        "end_byte": 316,
+        "text": "The handset shall remember the chosen volume."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "5.1",
+        "id_span": {
+         "start_line": 15,
+         "end_line": 15,
+         "start_byte": 331,
+         "end_byte": 334,
+         "text": "5.1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Charging"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 335,
+        "end_byte": 382,
+        "text": "The rack shall charge forty handsets overnight."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "author_id": "5.3",
+        "id_span": {
+         "start_line": 16,
+         "end_line": 16,
+         "start_byte": 383,
+         "end_byte": 386,
+         "text": "5.3"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Charging"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 387,
+        "end_byte": 430,
+        "text": "The rack shall count the handsets it holds."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "5.2",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 431,
+         "end_byte": 434,
+         "text": "5.2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Charging"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 435,
+        "end_byte": 490,
+        "text": "The rack shall show a red lamp beside a faulty handset."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "AG-1",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 502,
+         "end_byte": 506,
+         "text": "AG-1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 21,
+        "end_line": 21,
+        "start_byte": 511,
+        "end_byte": 564,
+        "text": "The desk shall record the handset number of each loan"
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "AG-2",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 565,
+         "end_byte": 569,
+         "text": "AG-2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 574,
+        "end_byte": 631,
+        "text": "The desk shall flag a handset that is not back at closing"
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "AG-3",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 632,
+         "end_byte": 636,
+         "text": "AG-3"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 638,
+        "end_byte": 674,
+        "text": "The desk shall accept a cash deposit"
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "AG-4",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 675,
+         "end_byte": 679,
+         "text": "AG-4"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Loans"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 681,
+        "end_byte": 724,
+        "text": "The desk shall refund the deposit on return"
+       },
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "author_id": "LBL-1",
+        "id_span": {
+         "start_line": 28,
+         "end_line": 28,
+         "start_byte": 739,
+         "end_byte": 744,
+         "text": "LBL-1"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Labels"
+        ],
+        "start_line": 28,
+        "end_line": 28,
+        "start_byte": 748,
+        "end_byte": 794,
+        "text": "Each exhibit label shall carry its talk number"
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "author_id": "LBL-2",
+        "id_span": {
+         "start_line": 30,
+         "end_line": 30,
+         "start_byte": 812,
+         "end_byte": 817,
+         "text": "LBL-2"
+        },
+        "section": [
+         "Museum Audio Guide",
+         "Labels"
+        ],
+        "start_line": 30,
+        "end_line": 30,
+        "start_byte": 821,
+        "end_byte": 871,
+        "text": "Each exhibit label shall be readable at two metres"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "gen/g34_similar_without_ids.txt",
+   "covers": [
+    "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "functional",
+     "section": [
+      "Cold Store Monitoring",
+      "Room A"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 36,
+     "end_byte": 76,
+     "text": "The sensor shall report the temperature."
+    },
+    {
+     "ref": "a2",
+     "kind": "functional",
+     "section": [
+      "Cold Store Monitoring",
+      "Room A"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 77,
+     "end_byte": 114,
+     "text": "The sensor shall report the humidity."
+    },
+    {
+     "ref": "a3",
+     "kind": "functional",
+     "section": [
+      "Cold Store Monitoring",
+      "Room A"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 115,
+     "end_byte": 154,
+     "text": "The sensor shall report the door state."
+    },
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "section": [
+      "Cold Store Monitoring",
+      "Room B"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 167,
+     "end_byte": 207,
+     "text": "The sensor shall report the temperature."
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "section": [
+      "Cold Store Monitoring",
+      "Room B"
+     ],
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 208,
+     "end_byte": 245,
+     "text": "The sensor shall report the humidity."
+    },
+    {
+     "ref": "c1",
+     "kind": "functional",
+     "section": [
+      "Cold Store Monitoring",
+      "Alarms"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 258,
+     "end_byte": 278,
+     "text": "Alarms must persist."
+    },
+    {
+     "ref": "c2",
+     "kind": "functional",
+     "section": [
+      "Cold Store Monitoring",
+      "Alarms"
+     ],
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 279,
+     "end_byte": 298,
+     "text": "Alarms must repeat."
+    },
+    {
+     "ref": "c3",
+     "kind": "functional",
+     "section": [
+      "Cold Store Monitoring",
+      "Alarms"
+     ],
+     "start_line": 18,
+     "end_line": 18,
+     "start_byte": 299,
+     "end_byte": 312,
+     "text": "It must beep."
+    },
+    {
+     "ref": "d1",
+     "kind": "functional",
+     "author_id": "OP-1",
+     "id_span": {
+      "start_line": 22,
+      "end_line": 22,
+      "start_byte": 324,
+      "end_byte": 328,
+      "text": "OP-1"
+     },
+     "section": [
+      "Cold Store Monitoring",
+      "Staff"
+     ],
+     "flags": [
+      "duplicate_id"
+     ],
+     "start_line": 22,
+     "end_line": 22,
+     "start_byte": 330,
+     "end_byte": 360,
+     "text": "Staff shall log every defrost."
+    },
+    {
+     "ref": "d2",
+     "kind": "functional",
+     "author_id": "OP-1",
+     "id_span": {
+      "start_line": 23,
+      "end_line": 23,
+      "start_byte": 361,
+      "end_byte": 365,
+      "text": "OP-1"
+     },
+     "section": [
+      "Cold Store Monitoring",
+      "Staff"
+     ],
+     "flags": [
+      "duplicate_id"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 367,
+     "end_byte": 397,
+     "text": "Staff shall log every restock."
+    },
+    {
+     "ref": "d3",
+     "kind": "functional",
+     "author_id": "OP-2",
+     "id_span": {
+      "start_line": 24,
+      "end_line": 24,
+      "start_byte": 398,
+      "end_byte": 402,
+      "text": "OP-2"
+     },
+     "section": [
+      "Cold Store Monitoring",
+      "Staff"
+     ],
+     "start_line": 24,
+     "end_line": 24,
+     "start_byte": 404,
+     "end_byte": 440,
+     "text": "Staff shall lock the store at night."
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 154,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must presist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 298,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 299,
+        "end_byte": 312,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 324,
+         "end_byte": 328,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 330,
+        "end_byte": 360,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 361,
+         "end_byte": 365,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 367,
+        "end_byte": 397,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 398,
+         "end_byte": 402,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 404,
+        "end_byte": 440,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "typo-short",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 154,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 298,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 299,
+        "end_byte": 313,
+        "text": "It must bleep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 325,
+         "end_byte": 329,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 331,
+        "end_byte": 361,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 362,
+         "end_byte": 366,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 368,
+        "end_byte": 398,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 399,
+         "end_byte": 403,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 405,
+        "end_byte": 441,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "typo-boilerplate",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 154,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report teh humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 298,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 299,
+        "end_byte": 312,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 324,
+         "end_byte": 328,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 330,
+        "end_byte": 360,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 361,
+         "end_byte": 365,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 367,
+        "end_byte": 397,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 398,
+         "end_byte": 402,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 404,
+        "end_byte": 440,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "a3",
+      "a2",
+      "a1",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 75,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 76,
+        "end_byte": 113,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 114,
+        "end_byte": 154,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 298,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 299,
+        "end_byte": 312,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 324,
+         "end_byte": 328,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 330,
+        "end_byte": 360,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 361,
+         "end_byte": 365,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 367,
+        "end_byte": 397,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 398,
+         "end_byte": 402,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 404,
+        "end_byte": 440,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder-sections",
+     "kind": "reorder",
+     "kept": [
+      "b1",
+      "b2",
+      "a1",
+      "a2",
+      "a3",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 127,
+        "end_byte": 167,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 168,
+        "end_byte": 205,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 206,
+        "end_byte": 245,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 298,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 299,
+        "end_byte": 312,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 324,
+         "end_byte": 328,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 330,
+        "end_byte": 360,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 361,
+         "end_byte": 365,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 367,
+        "end_byte": 397,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 398,
+         "end_byte": 402,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 404,
+        "end_byte": 440,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder-duplicates",
+     "kind": "reorder",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d2",
+      "d1",
+      "d3"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 154,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 298,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 299,
+        "end_byte": 312,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 324,
+         "end_byte": 328,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 330,
+        "end_byte": 360,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 361,
+         "end_byte": 365,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 367,
+        "end_byte": 397,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 398,
+         "end_byte": 402,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 404,
+        "end_byte": 440,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "added": [
+      "a9"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a9",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the pressure."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 152,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 153,
+        "end_byte": 192,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 205,
+        "end_byte": 245,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 246,
+        "end_byte": 283,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 296,
+        "end_byte": 316,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 317,
+        "end_byte": 336,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 337,
+        "end_byte": 350,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 362,
+         "end_byte": 366,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 368,
+        "end_byte": 398,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 399,
+         "end_byte": 403,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 405,
+        "end_byte": 435,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 436,
+         "end_byte": 440,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 25,
+        "end_line": 25,
+        "start_byte": 442,
+        "end_byte": 478,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert-boilerplate",
+     "kind": "insert",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "added": [
+      "b9"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 154,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "b9",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 246,
+        "end_byte": 285,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 298,
+        "end_byte": 318,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 319,
+        "end_byte": 338,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 339,
+        "end_byte": 352,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 364,
+         "end_byte": 368,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 370,
+        "end_byte": 400,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 401,
+         "end_byte": 405,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 407,
+        "end_byte": 437,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 438,
+         "end_byte": 442,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 25,
+        "end_line": 25,
+        "start_byte": 444,
+        "end_byte": 480,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "restore",
+     "kind": "restore",
+     "kept": [
+      "a1",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "retired": [
+      "a2"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 116,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 129,
+        "end_byte": 169,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 170,
+        "end_byte": 207,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 220,
+        "end_byte": 240,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 241,
+        "end_byte": 260,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 261,
+        "end_byte": 274,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 286,
+         "end_byte": 290,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 21,
+        "end_line": 21,
+        "start_byte": 292,
+        "end_byte": 322,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 323,
+         "end_byte": 327,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 329,
+        "end_byte": 359,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 360,
+         "end_byte": 364,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 366,
+        "end_byte": 402,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "rename",
+     "kind": "rename",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "rename": "gen/g34_cold_store_renamed.txt",
+     "after": {
+      "name": "gen/g34_cold_store_renamed.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 154,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 298,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 299,
+        "end_byte": 312,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 324,
+         "end_byte": 328,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 330,
+        "end_byte": 360,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 361,
+         "end_byte": 365,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 367,
+        "end_byte": 397,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 398,
+         "end_byte": 402,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 404,
+        "end_byte": 440,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "move",
+     "kind": "move",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c3",
+      "c2",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 154,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alarms"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 292,
+        "text": "It must beep."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 21,
+        "end_line": 21,
+        "start_byte": 304,
+        "end_byte": 323,
+        "text": "Alarms must repeat."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 324,
+         "end_byte": 328,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 330,
+        "end_byte": 360,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 361,
+         "end_byte": 365,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 367,
+        "end_byte": 397,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 398,
+         "end_byte": 402,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 404,
+        "end_byte": 440,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    },
+    {
+     "name": "renamed-heading-typo",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "b1",
+      "b2",
+      "c1",
+      "c2",
+      "c3",
+      "d1",
+      "d2",
+      "d3"
+     ],
+     "after": {
+      "name": "gen/g34_similar_without_ids.txt",
+      "covers": [
+       "identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 76,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 77,
+        "end_byte": 114,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room A"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 115,
+        "end_byte": 154,
+        "text": "The sensor shall report the door state."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 167,
+        "end_byte": 207,
+        "text": "The sensor shall report the temperature."
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Room B"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 208,
+        "end_byte": 245,
+        "text": "The sensor shall report the humidity."
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alerts"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 258,
+        "end_byte": 278,
+        "text": "Alarms must persist."
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alerts"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 279,
+        "end_byte": 298,
+        "text": "Alarms must repaet."
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "section": [
+         "Cold Store Monitoring",
+         "Alerts"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 299,
+        "end_byte": 312,
+        "text": "It must beep."
+       },
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 22,
+         "end_line": 22,
+         "start_byte": 324,
+         "end_byte": 328,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 330,
+        "end_byte": 360,
+        "text": "Staff shall log every defrost."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "OP-1",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 361,
+         "end_byte": 365,
+         "text": "OP-1"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 367,
+        "end_byte": 397,
+        "text": "Staff shall log every restock."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "OP-2",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 398,
+         "end_byte": 402,
+         "text": "OP-2"
+        },
+        "section": [
+         "Cold Store Monitoring",
+         "Staff"
+        ],
+        "start_line": 24,
+        "end_line": 24,
+        "start_byte": 404,
+        "end_byte": 440,
+        "text": "Staff shall lock the store at night."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "gen/g35_short_lines_no_stops.txt",
+   "covers": [
+    "identity of short requirements written one per line without full stops"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "functional",
+     "section": [
+      "Bakery Oven Panel",
+      "Panel"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 31,
+     "end_byte": 72,
+     "text": "The panel shall show the deck temperature"
+    },
+    {
+     "ref": "a2",
+     "kind": "functional",
+     "section": [
+      "Bakery Oven Panel",
+      "Panel"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 73,
+     "end_byte": 109,
+     "text": "The panel shall show the steam level"
+    },
+    {
+     "ref": "a3",
+     "kind": "functional",
+     "section": [
+      "Bakery Oven Panel",
+      "Panel"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 110,
+     "end_byte": 145,
+     "text": "The panel shall show the bake timer"
+    },
+    {
+     "ref": "a4",
+     "kind": "functional",
+     "section": [
+      "Bakery Oven Panel",
+      "Panel"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 146,
+     "end_byte": 186,
+     "text": "The panel must beep at the end of a bake"
+    },
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "author_id": "RC-1",
+     "id_span": {
+      "start_line": 12,
+      "end_line": 12,
+      "start_byte": 200,
+      "end_byte": 204,
+      "text": "RC-1"
+     },
+     "section": [
+      "Bakery Oven Panel",
+      "Recipes"
+     ],
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 206,
+     "end_byte": 241,
+     "text": "The oven shall store twenty recipes"
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "author_id": "RC-2",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 242,
+      "end_byte": 246,
+      "text": "RC-2"
+     },
+     "section": [
+      "Bakery Oven Panel",
+      "Recipes"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 248,
+     "end_byte": 288,
+     "text": "The oven shall lock a recipe with a code"
+    },
+    {
+     "ref": "b3",
+     "kind": "functional",
+     "author_id": "RC-3",
+     "id_span": {
+      "start_line": 14,
+      "end_line": 14,
+      "start_byte": 289,
+      "end_byte": 293,
+      "text": "RC-3"
+     },
+     "section": [
+      "Bakery Oven Panel",
+      "Recipes"
+     ],
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 295,
+     "end_byte": 334,
+     "text": "The oven shall copy a recipe to a stick"
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3"
+     ],
+     "after": {
+      "name": "gen/g35_short_lines_no_stops.txt",
+      "covers": [
+       "identity of short requirements written one per line without full stops"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 31,
+        "end_byte": 72,
+        "text": "The panel shall show the deck temperature"
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 73,
+        "end_byte": 108,
+        "text": "The panel shall show the stem level"
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 109,
+        "end_byte": 144,
+        "text": "The panel shall show the bake timer"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 145,
+        "end_byte": 185,
+        "text": "The panel must beep at the end of a bake"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "RC-1",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 199,
+         "end_byte": 203,
+         "text": "RC-1"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 205,
+        "end_byte": 240,
+        "text": "The oven shall store twenty recipes"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "RC-2",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 241,
+         "end_byte": 245,
+         "text": "RC-2"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 247,
+        "end_byte": 287,
+        "text": "The oven shall lock a recipe with a code"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "RC-3",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 288,
+         "end_byte": 292,
+         "text": "RC-3"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 294,
+        "end_byte": 333,
+        "text": "The oven shall copy a recipe to a stick"
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "a3",
+      "a2",
+      "a1",
+      "a4",
+      "b1",
+      "b2",
+      "b3"
+     ],
+     "after": {
+      "name": "gen/g35_short_lines_no_stops.txt",
+      "covers": [
+       "identity of short requirements written one per line without full stops"
+      ],
+      "requirements": [
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 31,
+        "end_byte": 66,
+        "text": "The panel shall show the bake timer"
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 67,
+        "end_byte": 103,
+        "text": "The panel shall show the steam level"
+       },
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 104,
+        "end_byte": 145,
+        "text": "The panel shall show the deck temperature"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 146,
+        "end_byte": 186,
+        "text": "The panel must beep at the end of a bake"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "RC-1",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 200,
+         "end_byte": 204,
+         "text": "RC-1"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 206,
+        "end_byte": 241,
+        "text": "The oven shall store twenty recipes"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "RC-2",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 242,
+         "end_byte": 246,
+         "text": "RC-2"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 248,
+        "end_byte": 288,
+        "text": "The oven shall lock a recipe with a code"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "RC-3",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 289,
+         "end_byte": 293,
+         "text": "RC-3"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 295,
+        "end_byte": 334,
+        "text": "The oven shall copy a recipe to a stick"
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3"
+     ],
+     "added": [
+      "a9"
+     ],
+     "after": {
+      "name": "gen/g35_short_lines_no_stops.txt",
+      "covers": [
+       "identity of short requirements written one per line without full stops"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 31,
+        "end_byte": 72,
+        "text": "The panel shall show the deck temperature"
+       },
+       {
+        "ref": "a9",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 73,
+        "end_byte": 113,
+        "text": "The panel shall show the door seal state"
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 114,
+        "end_byte": 150,
+        "text": "The panel shall show the steam level"
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 151,
+        "end_byte": 186,
+        "text": "The panel shall show the bake timer"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 187,
+        "end_byte": 227,
+        "text": "The panel must beep at the end of a bake"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "RC-1",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 241,
+         "end_byte": 245,
+         "text": "RC-1"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 247,
+        "end_byte": 282,
+        "text": "The oven shall store twenty recipes"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "RC-2",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 283,
+         "end_byte": 287,
+         "text": "RC-2"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 289,
+        "end_byte": 329,
+        "text": "The oven shall lock a recipe with a code"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "RC-3",
+        "id_span": {
+         "start_line": 15,
+         "end_line": 15,
+         "start_byte": 330,
+         "end_byte": 334,
+         "text": "RC-3"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 336,
+        "end_byte": 375,
+        "text": "The oven shall copy a recipe to a stick"
+       }
+      ]
+     }
+    },
+    {
+     "name": "restore",
+     "kind": "restore",
+     "kept": [
+      "a1",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3"
+     ],
+     "retired": [
+      "a2"
+     ],
+     "after": {
+      "name": "gen/g35_short_lines_no_stops.txt",
+      "covers": [
+       "identity of short requirements written one per line without full stops"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 31,
+        "end_byte": 72,
+        "text": "The panel shall show the deck temperature"
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 73,
+        "end_byte": 108,
+        "text": "The panel shall show the bake timer"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 109,
+        "end_byte": 149,
+        "text": "The panel must beep at the end of a bake"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "RC-1",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 163,
+         "end_byte": 167,
+         "text": "RC-1"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 169,
+        "end_byte": 204,
+        "text": "The oven shall store twenty recipes"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "RC-2",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 205,
+         "end_byte": 209,
+         "text": "RC-2"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 211,
+        "end_byte": 251,
+        "text": "The oven shall lock a recipe with a code"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "RC-3",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 252,
+         "end_byte": 256,
+         "text": "RC-3"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 258,
+        "end_byte": 297,
+        "text": "The oven shall copy a recipe to a stick"
+       }
+      ]
+     }
+    },
+    {
+     "name": "add-id",
+     "kind": "add-id",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "b1",
+      "b2",
+      "b3"
+     ],
+     "after": {
+      "name": "gen/g35_short_lines_no_stops.txt",
+      "covers": [
+       "identity of short requirements written one per line without full stops"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "PN-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 31,
+         "end_byte": 35,
+         "text": "PN-1"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 37,
+        "end_byte": 78,
+        "text": "The panel shall show the deck temperature"
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 79,
+        "end_byte": 115,
+        "text": "The panel shall show the steam level"
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 116,
+        "end_byte": 151,
+        "text": "The panel shall show the bake timer"
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "section": [
+         "Bakery Oven Panel",
+         "Panel"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 152,
+        "end_byte": 192,
+        "text": "The panel must beep at the end of a bake"
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "RC-1",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 206,
+         "end_byte": 210,
+         "text": "RC-1"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 212,
+        "end_byte": 247,
+        "text": "The oven shall store twenty recipes"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "RC-2",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 248,
+         "end_byte": 252,
+         "text": "RC-2"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 254,
+        "end_byte": 294,
+        "text": "The oven shall lock a recipe with a code"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "RC-3",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 295,
+         "end_byte": 299,
+         "text": "RC-3"
+        },
+        "section": [
+         "Bakery Oven Panel",
+         "Recipes"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 301,
+        "end_byte": 340,
+        "text": "The oven shall copy a recipe to a stick"
+       }
+      ]
+     }
+    }
+   ]
   }
  ]
 }

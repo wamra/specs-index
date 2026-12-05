@@ -6,6 +6,7 @@ package corpus
 func init() {
 	editRenames["baddocs/01_no_ids_prose.md|rename"] = "baddocs/01_notification_notes.md"
 	editRenames["gen/g24_sensor_node_no_ids.txt|rename"] = "gen/g24_soil_node_renamed.txt"
+	editRenames["gen/g34_similar_without_ids.txt|rename"] = "gen/g34_cold_store_renamed.txt"
 }
 
 var badEdits = map[string][]edit{

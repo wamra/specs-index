@@ -295,3 +295,26 @@ func TestIndexFromBeforeLinkEvidenceIsReadAgain(t *testing.T) {
 		t.Errorf("a second run parsed %d documents; want 0", rep.Parsed)
 	}
 }
+
+// An index made before adjacent requirement lines were divided is read again
+// without any change to the files, and the requirement that held the merged
+// lines keeps its key.
+func TestIndexFromBeforeLineDivisionIsReadAgain(t *testing.T) {
+	root := evalDir(t, t.TempDir())
+	write(t, filepath.Join(root, "spec.md"), "# Gate\n\nTL-1: The arm shall lift\nTL-2: The arm shall drop\n")
+	st := openStore(t, root)
+	AddSource(st, root, ".")
+	runIdx(t, st, root)
+	if _, err := st.DB().Exec(`UPDATE meta SET value = '2' WHERE key = 'link_version'`); err != nil {
+		t.Fatal(err)
+	}
+	if rep := runIdx(t, st, root); rep.Parsed != 1 {
+		t.Errorf("parsed %d documents; the unchanged one must be read again", rep.Parsed)
+	}
+	if n := count(t, st, `SELECT count(*) FROM entities WHERE key IN ('TL-1', 'TL-2')`); n != 2 {
+		t.Errorf("requirements after the re-read = %d, want 2", n)
+	}
+	if rep := runIdx(t, st, root); rep.Parsed != 0 {
+		t.Errorf("a second run parsed %d documents; want 0", rep.Parsed)
+	}
+}

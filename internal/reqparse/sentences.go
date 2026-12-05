@@ -25,14 +25,18 @@ var abbreviations = map[string]bool{
 // (with any closing quote or bracket) followed by white space and a capital
 // letter, digit, quote or bracket, unless the dot ends an abbreviation, an
 // initial or a number's "No.". A line break alone never ends a sentence, so
-// wrapped lines and list items spanning lines stay whole.
+// wrapped lines and list items spanning lines stay whole; lettered lines and
+// lines that each state a requirement are divided (splitLettered,
+// splitNormative).
 func segment(text string) []sent {
 	var out []sent
 	start := 0
 	emit := func(end int) {
 		s, e := trimBounds(text, start, end)
 		if e > s {
-			out = append(out, splitLettered(text, sent{s, e})...)
+			for _, l := range splitLettered(text, sent{s, e}) {
+				out = append(out, splitNormative(text, l)...)
+			}
 		}
 	}
 	for i := 0; i < len(text); i++ {
