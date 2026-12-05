@@ -43,10 +43,10 @@ type LinkCell struct {
 // Provenance is how an entity was identified and where its statement is.
 //
 // AuthorID is the ID the author wrote ("" for a requirement found by rule);
-// IDSource is declared (an author ID) or generated (the key was minted);
+// IDSource is declared (the document wrote an ID) or generated (it has none, so the key was minted);
 // DetectedBy is declared (an author ID in a defining position, or a scenario)
 // or rule (a keyword or pattern only) and Rule names the rule. An entity whose
-// author ID was already taken has an author_id different from its key.
+// author ID was already taken keeps IDSource declared and AuthorID, and has a minted key (GEN-...) different from AuthorID.
 type Provenance struct {
 	AuthorID    string              `json:"author_id"`
 	IDSource    string              `json:"id_source"`
