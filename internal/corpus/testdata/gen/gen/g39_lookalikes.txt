@@ -1,0 +1,39 @@
+# Community Theatre Booking
+
+## Discussion
+
+Priya reminded everyone that the fire curtain must be tested. The stage manager noted that all exits must stay clear during the interval. Tom pointed out that every volunteer shall sign the register. Ana said the side door must stay shut. The treasurer reiterated to the group that receipts should be handed in. Marek explained that the old lanterns will draw too much current.
+
+Dr Okafor may join late. Lena may dial in from the depot. Sam may be on leave that week. Joanna may miss the next meeting. Felix may be away for the dress rehearsal.
+
+## Wording
+
+In this note we use “shall” for obligations. The word must is reserved for safety rules. Where we write shall, we mean a binding rule. Here the term should marks a goal, and the term may marks an option. We use may to describe choices. *Must* denotes a mandatory item.
+
+## Timetable
+
+The season opens in October, so the box office team must have finished the seat plan by September. The caterers must have signed their contract before the end of August. Rehearsals start on Monday, so the set builders must have moved out by Friday.
+
+## Booking rules
+
+The booking page shall remind every patron that late arrivals must wait for the interval.
+
+Every fault noted by an usher must be logged before the next performance.
+
+The ticket must state that refunds are given only for cancelled shows.
+
+A patron may join the waiting list for a sold-out show.
+
+A member may attend up to three open rehearsals a season.
+
+The booking page may be unavailable for at most ten minutes a night.
+
+The programme editor shall underline the word must in volunteer notices.
+
+The style checker must flag any use of “may” in a safety notice.
+
+A volunteer must have completed the ladder course before the rigging roster accepts them.
+
+The nightly export must have finished by 05:00 every day.
+
+The system shall tell the duty manager that a seat was sold twice.

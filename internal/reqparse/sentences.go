@@ -2,6 +2,7 @@ package reqparse
 
 import (
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -193,7 +194,16 @@ var (
 	weakPerfectRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+have\s+\w+ed\b`)
 	// verbs that make a weak modal a statement about people or a plan
 	narrativeVerbRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+(?:attend|discuss|decide|consider|notice|circulate|visit|travel|hire|be\s+(?:asked|told|invited|consulted))\b`)
-	planTimeRe      = regexp.MustCompile(`(?i)\b(?:tomorrow|yesterday|soon|by\s+(?:then|now)|(?:next|last)\s+(?:week|weekend|month|quarter|year|sprint|release|time)|this\s+(?:week|month|quarter|year)|` +
+	// "may attend up to three": a limit on a right, not news about a meeting
+	attendLimitRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+attend\s+(?:up\s+to|at\s+most|at\s+least|no\s+more\s+than|more\s+than|a\s+maximum|[0-9]|one\b|two\b|three\b|four\b|five\b)`)
+	// being somewhere or not: news about a person when a name is the subject
+	presenceRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+(?:be\s+able\s+to\s+)?(?:join\s+(?:late|later|us|remotely|online|by\s|from\s)|dial\s+in|drop\s+in|call\s+in|be\s+(?:late|away|absent|off)\b|miss\b|leave\s+early|arrive\s+late)`)
+	// ... and about a person whoever is named
+	leaveRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+(?:be\s+on\s+(?:annual\s+|sick\s+|parental\s+)?(?:leave|holiday|vacation)\b|(?:join|miss|skip)\s+(?:the|this|that|next|our)\s+(?:next\s+)?(?:meeting|call|workshop|briefing|stand-?up|rehearsal)\b)`)
+	// a bare personal name: one or two capitalised words, no article, not a plural
+	nameRe     = regexp.MustCompile(`^(?:[A-Z][a-z'-]+\s+)?[A-Z][a-z'-]*(?:[a-rt-z]|is|as)$`)
+	articled   = regexp.MustCompile(`^(?:The|A|An|Each|Every|All|Any|No|Some|This|That|These|Those|It|They|Only)\b`)
+	planTimeRe = regexp.MustCompile(`(?i)\b(?:tomorrow|yesterday|soon|by\s+(?:then|now)|(?:next|last)\s+(?:week|weekend|month|quarter|year|sprint|release|time)|this\s+(?:week|month|quarter|year)|` +
 		`(?:in|by|on|during|until|from|since|after)\s+(?:early\s+|late\s+|mid\s*)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|` +
 		`(?:in|by|since)\s+(?:19|20)\d\d\b)`)
 	againRe  = regexp.MustCompile(`(?i)\bagain\b`)
@@ -256,12 +266,13 @@ func labelEnd(s string) int {
 // quotes, not a month, and for the weak ones with a system-like subject.
 func validModals(s string) []modalHit {
 	var out []modalHit
+	from, to := reportedWords(s)
+	reported := func(off int) bool { return from >= 0 && off > from && off < to }
 	for _, m := range modalRe.FindAllStringSubmatchIndex(s, -1) {
 		word := s[m[2]:m[3]]
 		full := s[m[0]:m[1]]
 		low := strings.ToLower(word)
-		if m[0] > 0 && (s[m[0]-1] == '\'' || s[m[0]-1] == '"' || s[m[0]-1] == '`') &&
-			m[1] < len(s) && (s[m[1]] == '\'' || s[m[1]] == '"' || s[m[1]] == '`') {
+		if mentioned(s, m[0], m[1]) || reported(m[0]) {
 			continue
 		}
 		if word == "May" {
@@ -274,11 +285,11 @@ func validModals(s string) []modalHit {
 		}
 		strong := low == "shall" || low == "must"
 		after := s[m[1]:]
-		if perfectRe.MatchString(after) {
-			continue // "must have been installed in 2009": history, not an obligation
+		if perfectRe.MatchString(after) || scheduled(s, after) {
+			continue // "must have been installed in 2009", "must have finished by June": history or a timetable
 		}
 		if !strong {
-			if weakPerfectRe.MatchString(after) || narrativeVerbRe.MatchString(after) || planned(s, m[1], low) {
+			if weakPerfectRe.MatchString(after) || narrative(s[:m[0]], after) || planned(s, m[1], low) {
 				continue
 			}
 			subject := subjectBefore(s, m[0])
@@ -295,7 +306,11 @@ func validModals(s string) []modalHit {
 		text := strings.ToLower(strings.Join(strings.Fields(full), " "))
 		out = append(out, modalHit{start: m[0], end: m[1], text: text, strong: strong})
 	}
-	out = append(out, passiveHits(s)...)
+	for _, h := range passiveHits(s) {
+		if !reported(h.start) {
+			out = append(out, h)
+		}
+	}
 	sort.Slice(out, func(i, j int) bool { return out[i].start < out[j].start })
 	return out
 }
@@ -313,6 +328,82 @@ func planned(s string, end int, word string) bool {
 		return loc[0] < end || !conditionRe.MatchString(s[end:loc[0]])
 	}
 	return false
+}
+
+// narrative reports whether a weak keyword, preceded by before and followed
+// by after, says what a person does or where a person will be.
+func narrative(before, after string) bool {
+	if narrativeVerbRe.MatchString(after) && !attendLimitRe.MatchString(after) || leaveRe.MatchString(after) {
+		return true
+	}
+	if !presenceRe.MatchString(after) {
+		return false
+	}
+	subject := strings.TrimSpace(subjectBefore(before, len(before)))
+	return nameRe.MatchString(subject) && !articled.MatchString(subject)
+}
+
+var (
+	// a past reporting verb with a "that" clause, perhaps after whom it was
+	// told, or a bare clause after "said" and its like
+	reportRe = regexp.MustCompile(`(?i)\b(?:(?:reminded|noted|said|mentioned|explained|argued|observed|commented|recalled|reiterated|pointed\s+out|warned|stressed|emphasi[sz]ed|insisted|announced|reported|stated|confirmed|added|complained)` +
+		`(?:\s+(?:to\s+)?(?:everyone|everybody|us|them|all|him|her|(?:the|all)\s+[a-z]+)){0,2}\s+that\b|(?:said|argued|mentioned|explained)\s+(?:the|a|an|all|each|every|we|they|it|this|these)\b)`)
+	passiveAuxRe = regexp.MustCompile(`(?i)\b(?:is|are|be|being)\s+$`)
+)
+
+// reportedWords returns the stretch of s that is what somebody said, when the
+// sentence is that report: "Ana reminded everyone that ...". It runs from the
+// reporting verb to the next semicolon; from is -1 when s reports nothing.
+func reportedWords(s string) (from, to int) {
+	loc := reportRe.FindStringIndex(s)
+	if loc == nil {
+		return -1, -1
+	}
+	subject := subjectBefore(s, loc[0])
+	if strings.TrimSpace(subject) == "" || modalRe.MatchString(s[:loc[0]]) || passiveAuxRe.MatchString(s[:loc[0]]) ||
+		describingRe.MatchString(subject) || subordinators.MatchString(strings.TrimSpace(s)) && !strings.HasPrefix(strings.ToLower(s), "as ") ||
+		conditionRe.MatchString(subject) {
+		return -1, -1 // "Once the guard has confirmed that ..., the gate shall open"
+	}
+	to = len(s)
+	if i := strings.IndexByte(s[loc[1]:], ';'); i >= 0 {
+		to = loc[1] + i
+	}
+	return loc[0], to
+}
+
+var (
+	namesWordRe  = regexp.MustCompile(`(?i)\b(?:the|a)\s+(?:word|keyword|key\s+word|verb|modal(?:\s+verb)?)\s+["'\x60*_\x{201c}\x{2018}]*$`)
+	usedAsVerbRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+be\b`)
+	weUseRe      = regexp.MustCompile(`(?i)\b(?:we|this\s+[a-z]+)\s+(?:also\s+)?(?:use|uses|write|writes|say|says)\s+$`)
+	definesRe    = regexp.MustCompile(`(?i)^["'\x60*_\x{201d}\x{2019}]*\s+(?:denotes|indicates|signifies|signals|means|marks|expresses|is\s+used|is\s+reserved|is\s+kept)\b`)
+	quoteOpen    = []string{`"`, "'", "`", "\u201c", "\u2018"}
+	quoteClose   = []string{`"`, "'", "`", "\u201d", "\u2019"}
+)
+
+// mentioned reports whether the keyword at s[from:to] is talked about, not
+// used: quoted, called a word, defined, or what "we use".
+func mentioned(s string, from, to int) bool {
+	opened := slices.ContainsFunc(quoteOpen, func(q string) bool { return strings.HasSuffix(s[:from], q) })
+	if opened && slices.ContainsFunc(quoteClose, func(q string) bool { return strings.HasPrefix(s[to:], q) }) {
+		return true
+	}
+	named := namesWordRe.MatchString(s[:from]) && !usedAsVerbRe.MatchString(s[to:]) // "the word must be spelled out"
+	return named || weUseRe.MatchString(s[:from]) || definesRe.MatchString(s[to:])
+}
+
+var (
+	perfectDoneRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+have\s+(?:[a-z]+ly\s+)?(?:[a-z]+ed|left|gone|done|made|built|sent|paid|met|sold|bought|begun|written|taken|given|run|set)\b`)
+	deadlineRe    = regexp.MustCompile(`\b(?i:by|before|until|in)\s+(?i:the\s+(?:end|start|beginning|middle)\s+of\s+)?(?i:early\s+|late\s+|mid-?)?` +
+		`(?:(?i:january|february|march|april|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|spring|summer|autumn|winter|christmas|easter|next\s+(?:week|month|quarter|year))|May)\b`)
+	recursRe = regexp.MustCompile(`(?i)\b(?:each|every|daily|nightly|weekly|monthly|yearly|annually)\b`)
+)
+
+// scheduled reports whether a keyword followed by after puts a finished action
+// on a calendar: "must have finished the fit-out by May". A precondition ("must
+// have passed the course before ...") and a recurring deadline are not.
+func scheduled(s, after string) bool {
+	return perfectDoneRe.MatchString(after) && deadlineRe.MatchString(s) && !recursRe.MatchString(s)
 }
 
 // subjectBefore returns the words a keyword at off follows: up to eight of its

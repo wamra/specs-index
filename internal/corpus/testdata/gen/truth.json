@@ -14476,6 +14476,160 @@
      "text": "The collector shall store ninety days of readings."
     }
    ]
+  },
+  {
+   "name": "gen/g39_lookalikes.txt",
+   "covers": [
+    "narration that reports an obligation, beside requirements that quote, record or remind",
+    "may about a person's attendance or leave, beside permissions with join and attend",
+    "sentences about a modal word, beside requirements that handle the word",
+    "dated scheduling with must have, beside preconditions and recurring deadlines"
+   ],
+   "requirements": [
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 1158,
+     "end_byte": 1247,
+     "text": "The booking page shall remind every patron that late arrivals must wait for the interval."
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 21,
+     "end_line": 21,
+     "start_byte": 1249,
+     "end_byte": 1322,
+     "text": "Every fault noted by an usher must be logged before the next performance."
+    },
+    {
+     "ref": "b3",
+     "kind": "functional",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 1324,
+     "end_byte": 1394,
+     "text": "The ticket must state that refunds are given only for cancelled shows."
+    },
+    {
+     "ref": "b4",
+     "kind": "constraint",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 1396,
+     "end_byte": 1451,
+     "text": "A patron may join the waiting list for a sold-out show."
+    },
+    {
+     "ref": "b5",
+     "kind": "constraint",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 1453,
+     "end_byte": 1510,
+     "text": "A member may attend up to three open rehearsals a season."
+    },
+    {
+     "ref": "b6",
+     "kind": "constraint",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 29,
+     "end_line": 29,
+     "start_byte": 1512,
+     "end_byte": 1580,
+     "text": "The booking page may be unavailable for at most ten minutes a night."
+    },
+    {
+     "ref": "b7",
+     "kind": "functional",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 1582,
+     "end_byte": 1654,
+     "text": "The programme editor shall underline the word must in volunteer notices."
+    },
+    {
+     "ref": "b8",
+     "kind": "functional",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 33,
+     "end_line": 33,
+     "start_byte": 1656,
+     "end_byte": 1724,
+     "text": "The style checker must flag any use of “may” in a safety notice."
+    },
+    {
+     "ref": "b9",
+     "kind": "constraint",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 35,
+     "end_line": 35,
+     "start_byte": 1726,
+     "end_byte": 1815,
+     "text": "A volunteer must have completed the ladder course before the rigging roster accepts them."
+    },
+    {
+     "ref": "b10",
+     "kind": "functional",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 37,
+     "end_line": 37,
+     "start_byte": 1817,
+     "end_byte": 1874,
+     "text": "The nightly export must have finished by 05:00 every day."
+    },
+    {
+     "ref": "b11",
+     "kind": "functional",
+     "section": [
+      "Community Theatre Booking",
+      "Booking rules"
+     ],
+     "start_line": 39,
+     "end_line": 39,
+     "start_byte": 1876,
+     "end_byte": 1942,
+     "text": "The system shall tell the duty manager that a seat was sold twice."
+    }
+   ]
   }
  ]
 }
