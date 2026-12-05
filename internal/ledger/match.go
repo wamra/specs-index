@@ -238,7 +238,7 @@ func (l *Ledger) Apply(doc string, cs []Candidate, o Options) Result {
 				}
 			}
 		}
-		e := Entry{ID: id, AuthorID: c.AuthorID, Unique: c.UniqueAuthor && c.AuthorID != "", DocPath: doc,
+		e := Entry{ID: id, AuthorID: c.AuthorID, Unique: c.UniqueAuthor && c.AuthorID != "" && !c.Seed, DocPath: doc,
 			SectionPath: append([]string(nil), c.SectionPath...), Kind: c.Kind, Position: c.Position,
 			Hash: ps[ci].hash, Text: cut(ps[ci].norm), FirstSeen: now, LastChanged: now, Status: Active}
 		l.Entries = append(l.Entries, e)
@@ -282,6 +282,13 @@ func (l *Ledger) Apply(doc string, cs []Candidate, o Options) Result {
 // key changed.
 func (l *Ledger) applyAuthor(e *Entry, ei int, c Candidate, idx map[string]int) string {
 	old := e.ID
+	if c.Seed {
+		if e.ID != c.AuthorID {
+			e.Aliases = addAlias(e.Aliases, c.AuthorID, e.ID)
+		}
+		e.AuthorID, e.Unique = c.AuthorID, false
+		return ""
+	}
 	if e.AuthorID != "" && e.AuthorID != c.AuthorID {
 		e.Aliases = addAlias(e.Aliases, e.AuthorID, e.ID)
 	}

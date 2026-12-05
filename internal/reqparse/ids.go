@@ -468,7 +468,7 @@ func GeneratedKey(docPath string, sectionPath []string, text string, occurrence 
 
 // IsGeneratedKey reports whether key has the form of a minted key.
 func IsGeneratedKey(key string) bool {
-	if len(key) != len(generatedPrefix)+10 || !strings.HasPrefix(key, generatedPrefix) {
+	if len(key) < len(generatedPrefix)+10 || len(key) > len(generatedPrefix)+32 || !strings.HasPrefix(key, generatedPrefix) {
 		return false
 	}
 	for _, c := range key[len(generatedPrefix):] {

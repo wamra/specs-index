@@ -486,3 +486,27 @@ func TestExportMerge(t *testing.T) {
 		t.Fatalf("second merge must add nothing: %+v", rep2)
 	}
 }
+
+func TestSeedKeepsTheEntryIDOnRename(t *testing.T) {
+	l := New(clock())
+	first := Candidate{AuthorID: "f.feature#Upload a file", UniqueAuthor: true, Seed: true, DocPath: "f.feature",
+		Text: "Given a file\nWhen I upload it\nThen it is stored", Kind: "scenario"}
+	r := l.Apply("f.feature", []Candidate{first}, Options{})
+	if r.Assignments[0].ID != "f.feature#Upload a file" {
+		t.Fatalf("a new seed is its own ID, got %q", r.Assignments[0].ID)
+	}
+	renamed := first
+	renamed.AuthorID = "f.feature#Send a file"
+	r = l.Apply("f.feature", []Candidate{renamed}, Options{})
+	if got := r.Assignments[0].ID; got != "f.feature#Upload a file" || r.Assignments[0].Tier != "hash" {
+		t.Fatalf("rename must keep the identity by hash, got %q (%s)", got, r.Assignments[0].Tier)
+	}
+	if id, ok := l.Resolve("f.feature#Send a file"); !ok || id != "f.feature#Upload a file" {
+		t.Fatalf("the new title must resolve as an alias, got %q %v", id, ok)
+	}
+	// the same key again: tier author, nothing moves
+	r = l.Apply("f.feature", []Candidate{renamed}, Options{})
+	if r.Assignments[0].ID != "f.feature#Upload a file" {
+		t.Fatalf("second run changed the ID: %v", ids(r))
+	}
+}

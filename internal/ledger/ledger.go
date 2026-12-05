@@ -98,6 +98,11 @@ type Candidate struct {
 	// takes part in minting only.
 	Occurrence int
 	Kind       string
+	// Seed says AuthorID is a legacy key that only seeds the identity (a
+	// Gherkin scenario without an @id: tag is keyed by its file and title):
+	// a matched entry keeps its own ID, and the seed becomes an alias when it
+	// differs. A new entry takes the seed as its ID.
+	Seed bool
 }
 
 // Assignment says which identity a candidate received.
