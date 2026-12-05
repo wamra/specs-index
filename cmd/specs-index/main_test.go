@@ -770,6 +770,13 @@ func TestConfiguredTypesApplyToIndex(t *testing.T) {
 	if cr.Types["ZZ"] != "design" || cr.Types["FDS"] != "design" {
 		t.Errorf("config --json types = %+v", cr.Types)
 	}
+	writeConfig(t, home, `{"provider":{"embed":"none"},"types":{"ZZ":{"type":"design","pattern":"re:ZZ-[0-9]+"}},"requirements":{"strict_ids":true,"columns":{"statement":["Needs"]}}}`)
+	out = mustOK(t, "config", "--root", root)
+	contains(t, out, "id patterns: ZZ=re:ZZ-[0-9]+", "strict ids:", "columns:     statement=Needs")
+	json.Unmarshal([]byte(mustOK(t, "config", "--root", root, "--json")), &cr)
+	if cr.TypePatterns["ZZ"] != "re:ZZ-[0-9]+" || !cr.Requirements.StrictIDs || cr.Requirements.Columns["statement"][0] != "Needs" {
+		t.Errorf("config --json requirements = %+v %+v", cr.TypePatterns, cr.Requirements)
+	}
 	writeConfig(t, home, `{"provider":{"embed":"none"},"types":{"ZZ":"bogus"}}`)
 	if code, _, errw := cli(t, "index", "--root", root); code != 1 || !strings.Contains(errw, "types") {
 		t.Errorf("bad type: exit %d %s", code, errw)

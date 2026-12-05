@@ -45,8 +45,9 @@ specs-index search "<query>" [--mode auto|exact|fts|vector|hybrid] [--k 10] [--j
 ```
 
 - Free text: words, `"quoted phrases"`, `AND` / `OR` / `NOT`, and `prefix*`.
-- A bare ID such as `BRD-004` is an exact key lookup; exact hits come first.
+- A bare ID such as `BRD-004` is an exact lookup by key or author ID; exact hits come first.
 - Filters, combined with AND, matched case-insensitively: `type:` (`requirement`, `design`, `acceptance`, `feature`, `scenario`), `status:`, `priority:`, `tag:` (a Gherkin tag without the `@`, for example `tag:smoke`), `path:` (a substring of the file path). A leading `-` negates a filter: `-status:draft`.
+- `detected:declared` keeps requirements that carry an author ID, `detected:rule` those found only by a keyword or pattern (they have no author ID and a minted key `GEN-...`).
 - Relationship filters: `has:scenario` (a `verified_by` link to a scenario), `has:fds` (an `implements` link from a design), and their negations `-has:scenario`, `-has:fds`.
 - Exclusion: `-word` and `-"phrase"` drop hits containing it.
 - A query made only of filters lists the matching entities. A query starting with `-` needs `--` before it: `specs-index search --root . -- '-tag:smoke type:scenario'`.
@@ -61,6 +62,10 @@ specs-index search "path:features tag:wip"
 specs-index search BRD-004
 ```
 
+## How a requirement was found
+
+Requirements are read from IDs in any prefix the document uses at least twice (or a prefix registered under `types` in the config), and from statements with `shall`, `must`, `should` and the like, EARS, user-story and Given/When/Then forms, with or without an ID. `search` and `show` say how: `author_id`, `id_source` (`declared` or `generated`), `detected_by` (`declared` or `rule`), `rule` (for example `id:heading`, `id:table`, `keyword:strong`), `section_path`, `span` (the statement's lines and bytes in the file) and `attributes` (status, priority, kind, verification and others, each with the text as written in `raw`, the normalised `value` (empty when the text is not a known value) and `provenance` `explicit` or `derived`). When two documents use the same author ID, the first keeps it as the key and the other gets a `GEN-` key; `coverage` lists the duplicate. Link columns (traces, parent, depends on) are kept as raw text in `link_cells` and not yet turned into links.
+
 ## Trace
 
 ```
@@ -71,7 +76,7 @@ Edge kinds: `parent_of`, `implements`, `verified_by`, `depends_on`, `conflicts_w
 
 ## Coverage
 
-`specs-index coverage` lists: requirements without an implementing design, designs without a verifying scenario or criterion, scenarios verifying nothing, dangling IDs (referenced but never defined), duplicate IDs, conflicting requirements, and, when an embedder is configured, candidate conflicts from vector similarity (skipped above 5,000 embedded chunks or with `--no-candidates`; a note says so).
+`specs-index coverage` lists: requirements with an author ID and without an implementing design (requirements found only by rule are counted and listed apart under `rule_detected`; `--include-detected`, or `include_detected` in the MCP tool, merges them into the main list), designs without a verifying scenario or criterion, scenarios verifying nothing, dangling IDs (referenced but never defined), duplicate IDs, conflicting requirements, and, when an embedder is configured, candidate conflicts from vector similarity (skipped above 5,000 embedded chunks or with `--no-candidates`; a note says so).
 
 ## Embeddings are optional
 

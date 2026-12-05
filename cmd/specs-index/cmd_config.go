@@ -73,6 +73,25 @@ func cmdConfig(args []string, out, errw io.Writer) int {
 		fmt.Fprintf(out, "profile:     %s\n", r.Profile)
 	}
 	fmt.Fprintf(out, "types:       %s\n", typesLine(r.Types))
+	if len(r.TypePatterns) > 0 {
+		var ps []string
+		for k, v := range r.TypePatterns {
+			ps = append(ps, k+"="+v)
+		}
+		sort.Strings(ps)
+		fmt.Fprintf(out, "id patterns: %s\n", strings.Join(ps, "  "))
+	}
+	if r.Requirements.StrictIDs {
+		fmt.Fprintf(out, "strict ids:  only registered prefixes are IDs\n")
+	}
+	if len(r.Requirements.Columns) > 0 {
+		var cs []string
+		for k, v := range r.Requirements.Columns {
+			cs = append(cs, k+"="+strings.Join(v, "|"))
+		}
+		sort.Strings(cs)
+		fmt.Fprintf(out, "columns:     %s\n", strings.Join(cs, "  "))
+	}
 	fmt.Fprintf(out, "include:     %s\n", strings.Join(r.Index.Include, "  "))
 	fmt.Fprintf(out, "ignore:      %s\n", strings.Join(r.Index.Ignore, "  "))
 	fmt.Fprintf(out, "auto:        %s (debounce %d ms, deadline %d s, embed %t, create %t)\n", r.Index.Auto, r.Index.AutoDebounceMS, r.Index.AutoDeadlineS, r.Index.AutoEmbed, r.Index.AutoCreate)

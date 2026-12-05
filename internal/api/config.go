@@ -34,7 +34,18 @@ type ConfigResult struct {
 	Region     string            `json:"region"`
 	Profile    string            `json:"profile"`
 	Types      map[string]string `json:"types"`
-	Index      IndexInfo         `json:"index"`
+	// TypePatterns holds the regular expression of the types entries that have
+	// one; Requirements the requirement-parsing settings in effect.
+	TypePatterns map[string]string `json:"type_patterns"`
+	Requirements RequirementsInfo  `json:"requirements"`
+	Index        IndexInfo         `json:"index"`
+}
+
+// RequirementsInfo is the requirements section in effect: strict mode and the
+// extra column names by role.
+type RequirementsInfo struct {
+	StrictIDs bool                `json:"strict_ids"`
+	Columns   map[string][]string `json:"columns"`
 }
 
 // IndexInfo is the index section in effect for the project.
@@ -75,7 +86,14 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 		File: tildePath(p), FileExists: statErr == nil,
 		Provider: cfg.Provider.Embed, Model: cfg.Model, BaseURL: RedactURL(cfg.BaseURL), AllowCloud: cfg.AllowCloud,
 		Dims: cfg.Dims, APIKeyEnv: cfg.APIKeyEnv, Region: cfg.Region, Profile: cfg.Profile,
-		Types: markdown.MergeTypes(cfg.Types),
+		Types:        markdown.MergeTypes(cfg.Types),
+		TypePatterns: map[string]string{}, Requirements: RequirementsInfo{StrictIDs: cfg.Requirements.StrictIDs, Columns: map[string][]string{}},
+	}
+	for k, v := range cfg.TypePatterns {
+		r.TypePatterns[k] = v
+	}
+	for k, v := range cfg.Requirements.Columns {
+		r.Requirements.Columns[k] = v
 	}
 	if cfg.APIKeyEnv != "" {
 		r.APIKeySet = os.Getenv(cfg.APIKeyEnv) != ""
