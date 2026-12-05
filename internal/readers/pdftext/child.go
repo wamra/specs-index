@@ -27,7 +27,7 @@ const childArg = "__pdftext"
 
 const (
 	maxMemory = 1 << 30  // bytes of heap the child may hold
-	maxStack  = 64 << 20 // bytes of one goroutine's stack
+	maxCall   = 64 << 20 // bytes of one goroutine's stack
 	maxReply  = 64 << 20
 	// exit codes of the child
 	exitMemory = 3
@@ -72,7 +72,7 @@ func (e *childError) Unwrap() error { return e.kind }
 
 func runChild(name string, in io.Reader, out io.Writer) int {
 	debug.SetMemoryLimit(maxMemory * 3 / 4)
-	debug.SetMaxStack(maxStack)
+	debug.SetMaxStack(maxCall)
 	go func() {
 		var m runtime.MemStats
 		for {
