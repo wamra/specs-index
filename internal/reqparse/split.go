@@ -66,7 +66,7 @@ func init() {
 	}
 }
 
-// lineEnd is how a line of a block ends.
+// endsSentenceLine reports whether a line is finished by its punctuation.
 func endsSentenceLine(p string) bool {
 	t := strings.TrimRight(p, " \t*_\"')]”’ ")
 	if t == "" {
