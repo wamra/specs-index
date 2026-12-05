@@ -400,7 +400,7 @@ func candidates(ctx context.Context, db *sql.DB) ([]Pair, string, error) {
 		line                   int
 	}
 	rows, err := db.QueryContext(ctx, `SELECT c.id, e.key, e.type, COALESCE(e.status, ''), d.path, COALESCE(e.start_line, 0)
-		FROM chunks c JOIN entities e ON e.id = c.entity_id JOIN documents d ON d.id = e.doc_id ORDER BY e.key`)
+		FROM chunks c JOIN entities e ON e.id = c.entity_id JOIN documents d ON d.id = e.doc_id WHERE c.ord = 0 ORDER BY e.key`)
 	if err != nil {
 		return out, "", err
 	}

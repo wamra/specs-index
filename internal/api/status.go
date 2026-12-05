@@ -45,10 +45,13 @@ type StatusResult struct {
 	EntitiesByType  map[string]int `json:"entities_by_type"`
 	EdgesExplicit   int            `json:"edges_explicit"`
 	EdgesInferred   int            `json:"edges_inferred"`
-	Chunks          int            `json:"chunks"`
-	EmbeddedChunks  int            `json:"embedded_chunks"`
-	IndexedAt       string         `json:"indexed_at"`
-	Embedder        EmbedderInfo   `json:"embedder"`
+	// Chunks counts every chunk, those of long texts' windows and of sections
+	// included; SectionChunks those of prose that belongs to no entity.
+	Chunks         int          `json:"chunks"`
+	SectionChunks  int          `json:"section_chunks"`
+	EmbeddedChunks int          `json:"embedded_chunks"`
+	IndexedAt      string       `json:"indexed_at"`
+	Embedder       EmbedderInfo `json:"embedder"`
 	// Patterns are the include patterns in effect; NoReader counts the files
 	// they matched in the last run that cannot be parsed yet (Word, PDF).
 	Patterns []string `json:"patterns"`
@@ -139,6 +142,9 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 		return r, err
 	}
 	r.FailedDocs, r.EmbeddedChunks = int(failed.Int64), int(embedded.Int64)
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM chunks WHERE kind = 'section'`).Scan(&r.SectionChunks); err != nil {
+		return r, err
+	}
 	if r.IndexedAt, err = st.Meta("indexed_at"); err != nil {
 		return r, err
 	}
@@ -190,8 +196,9 @@ type DoctorResult struct {
 }
 
 // Doctor checks the index: it opens, passes integrity_check, FTS5 and vec1
-// answer a query, the row counts of chunks and chunk_fts (and of embedded
-// chunks and chunk_vec) agree, and the embedder answers. An unreachable
+// answer a query, chunk_fts has a row per entity and per section chunk, every
+// entity has a chunk, the embedded chunks and chunk_vec agree, and the
+// embedder answers. An unreachable
 // embedder is a warning; a cloud embedder that is not allowed is not contacted.
 // probeTimeout bounds the embedder probe. A final read-only check warns about
 // copies left by older install routes and never touches them.
@@ -237,18 +244,21 @@ func doctorIndex(ctx context.Context, root string, cfg config.Config, allowCloud
 		add("fts5", CheckOK, "full-text query answered")
 	}
 
-	var chunks, ftsRows, embedded, vecRows int
+	var chunks, ftsRows, entities, sections, bare, embedded, vecRows int
 	var emb64 sql.NullInt64
 	if err := db.QueryRowContext(ctx, `SELECT count(*), SUM(COALESCE(embed_fingerprint, '') <> '') FROM chunks`).Scan(&chunks, &emb64); err != nil {
 		add("chunks", CheckFail, "%v", err)
 	}
 	embedded = int(emb64.Int64)
-	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM chunk_fts`).Scan(&ftsRows); err != nil {
+	if err := db.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM chunk_fts), (SELECT count(*) FROM entities),
+		(SELECT count(*) FROM chunks WHERE kind = 'section'),
+		(SELECT count(*) FROM entities e WHERE NOT EXISTS (SELECT 1 FROM chunks c WHERE c.entity_id = e.id))`).
+		Scan(&ftsRows, &entities, &sections, &bare); err != nil {
 		add("chunk_fts", CheckFail, "%v", err)
-	} else if ftsRows != chunks {
-		add("chunk_fts", CheckFail, "chunks has %d rows but chunk_fts has %d; run `specs-index index` (or delete the index and re-index)", chunks, ftsRows)
+	} else if ftsRows != entities+sections || bare > 0 {
+		add("chunk_fts", CheckFail, "chunk_fts has %d rows for %d entities and %d section chunks, %d entities have no chunk; run `specs-index index` (or delete the index and re-index)", ftsRows, entities, sections, bare)
 	} else {
-		add("chunk_fts", CheckOK, "chunks and chunk_fts both have %d rows", chunks)
+		add("chunk_fts", CheckOK, "chunk_fts has a row for each of %d entities and %d section chunks; %d chunks in all", entities, sections, chunks)
 	}
 
 	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM chunk_vec`).Scan(&vecRows); err != nil {

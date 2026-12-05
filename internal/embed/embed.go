@@ -33,8 +33,9 @@ var (
 )
 
 // MaxChunkRunes is the longest text sent to a provider: the provider drivers
-// cut each chunk to provider.MaxChunk runes (2000) before the document prefix
-// is added. One chunk per entity; a longer chunk is truncated, not split.
+// cut each text to provider.MaxChunk runes (2000) before the document prefix
+// is added. The indexer splits longer texts into windows (package chunk), so
+// nothing is lost to the cut.
 const MaxChunkRunes = provider.MaxChunk
 
 // batchSize is the number of chunks embedded per request.
@@ -188,6 +189,10 @@ func loopback(base string) bool {
 }
 
 func mismatch(stored, have string) error {
+	if provider.OlderChunking(stored, have) {
+		return fmt.Errorf("%w: the vectors were made from the chunks of an earlier version (%q, now %q); the next `index` run or the background worker embeds everything again, or search with `--mode fts` meanwhile",
+			ErrFingerprintMismatch, stored, have)
+	}
 	return fmt.Errorf("%w: the index was embedded with %q but the configured embedder is %q; run `index --reembed` to re-embed everything, restore the old embedder settings, or search with `--mode fts` meanwhile",
 		ErrFingerprintMismatch, stored, have)
 }
@@ -250,7 +255,9 @@ type pendingChunk struct {
 // vectors, refreshes the type/status metadata of vectors whose entity changed
 // without its text changing, and drops vectors without a chunk. It returns the
 // number of chunks embedded. If the index was embedded by a different embedder
-// it refuses with ErrFingerprintMismatch before sending anything.
+// it refuses with ErrFingerprintMismatch before sending anything. Vectors of
+// the same embedder at an earlier chunking version are discarded first and
+// every chunk is embedded again, so versions are never mixed.
 func Pending(ctx context.Context, st Store, e Embedder, vs vector.Store) (int, error) {
 	if e == nil {
 		return 0, errors.New("no embedder is configured")
@@ -265,7 +272,12 @@ func Pending(ctx context.Context, st Store, e Embedder, vs vector.Store) (int, e
 			return 0, err
 		}
 		if fp != stored {
-			return 0, mismatch(stored, fp)
+			if !provider.OlderChunking(stored, fp) {
+				return 0, mismatch(stored, fp)
+			}
+			if err := Reembed(ctx, st, vs); err != nil {
+				return 0, err
+			}
 		}
 	}
 	db := st.DB()
@@ -273,8 +285,9 @@ func Pending(ctx context.Context, st Store, e Embedder, vs vector.Store) (int, e
 	if err != nil {
 		return 0, err
 	}
-	rows, err := db.QueryContext(ctx, `SELECT c.id, c.text, c.text_sha256, c.embed_fingerprint, e.type, COALESCE(e.status, '')
-		FROM chunks c JOIN entities e ON e.id = c.entity_id ORDER BY c.id`)
+	rows, err := db.QueryContext(ctx, `SELECT c.id, c.text, c.text_sha256, c.embed_fingerprint,
+		CASE c.kind WHEN 'section' THEN 'section' ELSE e.type END, COALESCE(e.status, '')
+		FROM chunks c LEFT JOIN entities e ON e.id = c.entity_id WHERE c.kind = 'section' OR e.id IS NOT NULL ORDER BY c.id`)
 	if err != nil {
 		return 0, err
 	}

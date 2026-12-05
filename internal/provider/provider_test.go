@@ -76,7 +76,7 @@ func TestOllamaEmbedRequestShape(t *testing.T) {
 		in[0] != "title: none | text: a" || in[1] != GemmaDocPrefix+strings.Repeat("x", 2000) {
 		t.Fatalf("%+v", got.Body)
 	}
-	if e.Dims() != 768 || e.Fingerprint() != "ollama|embeddinggemma|768|title: none | text: |v1" {
+	if e.Dims() != 768 || e.Fingerprint() != "ollama|embeddinggemma|768|title: none | text: |v2" {
 		t.Fatalf("%d %s", e.Dims(), e.Fingerprint())
 	}
 	s1 := server(t, 200, `{"embeddings":[`+vecJSON(768)+`]}`, &got)
@@ -113,7 +113,7 @@ func TestDimsAutoDetectedOnFirstEmbed(t *testing.T) {
 	if _, err := e.Embed(context.Background(), []string{"a"}, ""); err != nil || e.Dims() != 5 {
 		t.Fatalf("%v dims=%d", err, e.Dims())
 	}
-	if e.Fingerprint() != "openai|some-unknown-model|5||v1" {
+	if e.Fingerprint() != "openai|some-unknown-model|5||v2" {
 		t.Fatal(e.Fingerprint())
 	}
 	// a later answer of another size is a systemic break, not a bisectable item
@@ -309,7 +309,7 @@ func TestFingerprintEquivalence(t *testing.T) {
 	if NormalizeFingerprint("x") != "x" {
 		t.Fatal("non-legacy fingerprints pass through")
 	}
-	if Fingerprint("openai", "m", 3, "d: ") != "openai|m|3|d: |v1" {
+	if Fingerprint("openai", "m", 3, "d: ") != "openai|m|3|d: |v2" {
 		t.Fatal(Fingerprint("openai", "m", 3, "d: "))
 	}
 }

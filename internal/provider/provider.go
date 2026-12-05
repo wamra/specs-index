@@ -23,7 +23,7 @@ type Embedder interface {
 	// Dims is the vector size: configured, known for the model, or detected
 	// on the first Embed call. It is 0 until one of those happened.
 	Dims() int
-	// Fingerprint is "<provider>|<model>|<dims>|<doc_prefix>|v1".
+	// Fingerprint is "<provider>|<model>|<dims>|<doc_prefix>|<version>".
 	Fingerprint() string
 	Health(ctx context.Context) error
 }

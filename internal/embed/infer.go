@@ -64,7 +64,7 @@ func Infer(ctx context.Context, st Store, vs vector.Store) (int, error) {
 		}
 		return out, rows.Err()
 	}
-	reqs, err := collect(`SELECT e.key, c.id FROM entities e JOIN chunks c ON c.entity_id = e.id
+	reqs, err := collect(`SELECT e.key, c.id FROM entities e JOIN chunks c ON c.entity_id = e.id AND c.ord = 0
 		WHERE e.type = 'requirement' AND NOT EXISTS
 		(SELECT 1 FROM edges x WHERE x.kind = 'implements' AND x.explicit = 1 AND x.dst_key = e.key) ORDER BY e.key`)
 	if err != nil {
@@ -79,7 +79,7 @@ func Infer(ctx context.Context, st Store, vs vector.Store) (int, error) {
 			sugg = append(sugg, suggestion{src: key, dst: r.key, kind: "implements", confidence: 1 - d})
 		}
 	}
-	designs, err := collect(`SELECT e.key, c.id FROM entities e JOIN chunks c ON c.entity_id = e.id
+	designs, err := collect(`SELECT e.key, c.id FROM entities e JOIN chunks c ON c.entity_id = e.id AND c.ord = 0
 		WHERE e.type = 'design' AND NOT EXISTS
 		(SELECT 1 FROM edges x WHERE x.kind = 'verified_by' AND x.explicit = 1 AND x.src_key = e.key) ORDER BY e.key`)
 	if err != nil {

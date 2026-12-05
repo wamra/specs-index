@@ -17,6 +17,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/wamra/specs-index/internal/blocks"
+	"github.com/wamra/specs-index/internal/chunk"
 	"github.com/wamra/specs-index/internal/ledger"
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/readers"
@@ -192,6 +194,20 @@ func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, 
 				return Report{}, err
 			}
 			if err := st.SetMeta(metaReaderVersion, want); err != nil {
+				return Report{}, err
+			}
+		}
+		// Chunks composed another way (or, as in an older index, without a
+		// context header) are rebuilt the same way.
+		cv, err := st.Meta(metaChunkVersion)
+		if err != nil {
+			return Report{}, err
+		}
+		if cv != chunk.Version {
+			if _, err := r.db.ExecContext(ctx, `UPDATE documents SET sha256 = NULL, mtime = NULL, size = NULL`); err != nil {
+				return Report{}, err
+			}
+			if err := st.SetMeta(metaChunkVersion, chunk.Version); err != nil {
 				return Report{}, err
 			}
 		}
@@ -429,7 +445,7 @@ func (r *runner) process(rel string, force bool) error {
 		if err != nil {
 			return err
 		}
-		if err := r.storeDoc(tx, id, rel, doc); err != nil {
+		if err := r.storeDoc(tx, id, rel, src, tree, doc); err != nil {
 			return err
 		}
 		if err := storeSchemes(tx, id, doc.Schemes); err != nil {
@@ -557,6 +573,15 @@ func (r *runner) clearDoc(tx *sql.Tx, docID int64) ([]string, error) {
 			return nil, err
 		}
 	}
+	sections, err := chunkRows(tx, `kind = 'section' AND doc_id = ?`, docID)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range sections {
+		if err := deleteChunk(tx, c.id); err != nil {
+			return nil, err
+		}
+	}
 	if _, err := tx.Exec(`DELETE FROM edges WHERE doc_id = ?`, docID); err != nil {
 		return nil, err
 	}
@@ -634,49 +659,22 @@ func sha256Hex(s string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func chunkText(e model.Entity) string {
-	label := e.Key
-	if reqparse.IsGeneratedKey(label) {
-		label = e.AuthorID // a minted key says nothing about the text
-	}
-	parts := []string{label, e.Title, e.Body}
-	for _, s := range e.Steps {
-		// a scenario's body already holds its step lines: add only the missing ones
-		if line := s.Keyword + " " + s.Text; !strings.Contains(e.Body, line) {
-			parts = append(parts, line)
-		}
-	}
-	if len(e.Tags) > 0 {
-		parts = append(parts, strings.Join(e.Tags, " "))
-	}
-	var out []string
-	for _, p := range parts {
-		if p != "" {
-			out = append(out, p)
-		}
-	}
-	return strings.Join(out, "\n")
-}
-
 type oldEntity struct {
-	id      int64
-	chunkID sql.NullInt64
-	sha     sql.NullString
+	id int64
 }
 
 // storeDoc replaces a document's rows. Entities that keep their key keep
-// their row, and their chunk when the chunk text is unchanged.
-func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) error {
+// their row, and their chunks whose text is unchanged.
+func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, src []byte, tree *blocks.Tree, doc model.Doc) error {
 	old := map[string]oldEntity{}
-	rows, err := tx.Query(`SELECT e.key, e.id, c.id, c.text_sha256 FROM entities e
-		LEFT JOIN chunks c ON c.entity_id = e.id WHERE e.doc_id = ?`, docID)
+	rows, err := tx.Query(`SELECT key, id FROM entities WHERE doc_id = ?`, docID)
 	if err != nil {
 		return err
 	}
 	for rows.Next() {
 		var k string
 		var o oldEntity
-		if err := rows.Scan(&k, &o.id, &o.chunkID, &o.sha); err != nil {
+		if err := rows.Scan(&k, &o.id); err != nil {
 			rows.Close()
 			return err
 		}
@@ -750,6 +748,10 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) er
 		if err != nil {
 			return err
 		}
+		if err := storeEntityChunks(tx, id, entityChunks(rel, tree, e)); err != nil {
+			return err
+		}
+		doc.Entities[i] = e // the key it was stored under
 		if en, ok := entries[i]; ok {
 			if err := storeIdentity(tx, id, e.Key, en); err != nil {
 				return err
@@ -788,7 +790,7 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) er
 			return err
 		}
 	}
-	return nil
+	return storeSectionChunks(tx, docID, rel, src, tree, doc.Entities)
 }
 
 // mintKey gives an entity whose author ID is taken a key of its own: the
@@ -872,23 +874,6 @@ func storeEntity(tx *sql.Tx, docID int64, rel string, e model.Entity, old map[st
 			return 0, err
 		}
 		stepText = append(stepText, s.Keyword+" "+s.Text)
-	}
-	text := chunkText(e)
-	sum := sha256Hex(text)
-	switch {
-	case had && o.chunkID.Valid && o.sha.String == sum:
-		// chunk unchanged: keep its id and embedding state
-	case had && o.chunkID.Valid:
-		if _, err := tx.Exec(`DELETE FROM chunk_vec WHERE rowid = ?`, o.chunkID.Int64); err != nil {
-			return 0, err
-		}
-		if _, err := tx.Exec(`UPDATE chunks SET text=?, text_sha256=?, embed_fingerprint='' WHERE id=?`, text, sum, o.chunkID.Int64); err != nil {
-			return 0, err
-		}
-	default:
-		if _, err := tx.Exec(`INSERT INTO chunks(entity_id, text, text_sha256, embed_fingerprint) VALUES (?, ?, ?, '')`, id, text, sum); err != nil {
-			return 0, err
-		}
 	}
 	if _, err := tx.Exec(`INSERT INTO chunk_fts(rowid, title, body, steps, tags) VALUES (?, ?, ?, ?, ?)`,
 		id, e.Title, e.Body, strings.Join(stepText, "\n"), strings.Join(e.Tags, " ")); err != nil {

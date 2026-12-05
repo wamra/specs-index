@@ -101,6 +101,39 @@ func checkSpans(t *testing.T, root string, db *sql.DB) (checked int) {
 		slice("flag "+flag, p, sb, eb, sl, el, &text)
 	}
 	rows.Close()
+	// every word of a section chunk's content comes from the lines it names
+	rows, err = db.Query(`SELECT d.path, substr(c.text, c.content_start + 1), c.start_line, c.end_line, s.start_line FROM chunks c
+		JOIN documents d ON d.id = c.doc_id JOIN sections s ON s.doc_id = c.doc_id AND s.seq = c.section_seq WHERE c.kind = 'section'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var p, text string
+		var sl, el, sec int
+		if err := rows.Scan(&p, &text, &sl, &el, &sec); err != nil {
+			t.Fatal(err)
+		}
+		lines := strings.Split(string(read(p)), "\n")
+		if sl < 1 || el < sl || el > len(lines) || sl < sec {
+			t.Errorf("%s section chunk: lines %d-%d (section at %d, file of %d lines)", p, sl, el, sec, len(lines))
+			continue
+		}
+		have := map[string]bool{}
+		// a long table is read with its header row, which may precede the lines
+		for _, l := range lines[sec-1 : el] {
+			for _, w := range words(l) {
+				have[w] = true
+			}
+		}
+		for _, w := range words(text) {
+			if !have[w] {
+				t.Errorf("%s section chunk %d-%d: %q is not in those lines", p, sl, el, w)
+				break
+			}
+		}
+		checked++
+	}
+	rows.Close()
 	return checked
 }
 

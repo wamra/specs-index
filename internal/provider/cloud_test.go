@@ -93,7 +93,7 @@ func TestVoyageKnownModels(t *testing.T) {
 		}
 	}
 	e := openaiEmb(t, "https://api.voyageai.com", EmbedConfig{Model: "voyage-3-lite"})
-	if e.Dims() != 512 || e.Fingerprint() != "openai|voyage-3-lite|512||v1" {
+	if e.Dims() != 512 || e.Fingerprint() != "openai|voyage-3-lite|512||v2" {
 		t.Fatalf("%d %s", e.Dims(), e.Fingerprint())
 	}
 }
@@ -172,7 +172,7 @@ func TestBedrockTitanRequestAndFingerprint(t *testing.T) {
 		body["inputText"] != "second" || body["dimensions"] != float64(256) || body["normalize"] != true || len(body) != 3 {
 		t.Fatalf("model %s body %v", *in.ModelId, body)
 	}
-	if got, want := e.Fingerprint(), "bedrock|amazon.titan-embed-text-v2:0|256||v1"; got != want {
+	if got, want := e.Fingerprint(), "bedrock|amazon.titan-embed-text-v2:0|256||v2"; got != want {
 		t.Fatalf("fingerprint %q, want %q", got, want)
 	}
 	// default size is Titan's 1024
@@ -230,7 +230,7 @@ func TestBedrockCohereBatchAndInputType(t *testing.T) {
 	if bq["input_type"] != "search_query" || bq["texts"].([]any)[0] != "find me" {
 		t.Fatalf("query body %v", bq)
 	}
-	if got, want := e.Fingerprint(), "bedrock|cohere.embed-english-v3|1024|search_document|v1"; got != want {
+	if got, want := e.Fingerprint(), "bedrock|cohere.embed-english-v3|1024|search_document|v2"; got != want {
 		t.Fatalf("fingerprint %q, want %q", got, want)
 	}
 }

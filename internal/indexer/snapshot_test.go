@@ -66,8 +66,10 @@ func dumpTables(t *testing.T, db *sql.DB) string {
 		{"steps", `SELECT e.key, s.seq, s.keyword, s.text, s.line FROM steps s JOIN entities e ON e.id = s.entity_id ORDER BY e.key, s.seq`},
 		{"edges", `SELECT src_key, dst_key, kind, COALESCE((SELECT path FROM documents WHERE id = doc_id),''), COALESCE(line,0), explicit, COALESCE(confidence,0), COALESCE(origin,'') FROM edges ORDER BY src_key, dst_key, kind, line, origin`},
 		{"findings", `SELECT f.kind, f.key, COALESCE((SELECT path FROM documents WHERE id = f.doc_id),''), COALESCE(f.line,0), COALESCE(f.detail,'') FROM findings f ORDER BY f.kind, f.key, 3, f.line`},
-		{"chunks", `SELECT e.key, c.text, COALESCE(c.text_sha256,''), COALESCE(c.embed_fingerprint,'') FROM chunks c JOIN entities e ON e.id = c.entity_id ORDER BY e.key, c.id`},
+		{"chunks", `SELECT e.key, c.ord, c.content_start, c.text, COALESCE(c.text_sha256,''), COALESCE(c.embed_fingerprint,'') FROM chunks c JOIN entities e ON e.id = c.entity_id ORDER BY e.key, c.ord`},
+		{"section_chunks", `SELECT d.path, c.section_seq, c.ord, c.start_line, c.end_line, c.content_start, c.text FROM chunks c JOIN documents d ON d.id = c.doc_id WHERE c.kind = 'section' ORDER BY d.path, c.section_seq, c.ord`},
 		{"chunk_fts", `SELECT e.key, f.title, f.body, f.steps, f.tags FROM chunk_fts f JOIN entities e ON e.id = f.rowid ORDER BY e.key`},
+		{"section_fts", `SELECT d.path, c.section_seq, c.ord, f.body FROM chunk_fts f JOIN chunks c ON c.id = -f.rowid JOIN documents d ON d.id = c.doc_id ORDER BY d.path, c.section_seq, c.ord`},
 		{"id_fts", `SELECT e.key, f.key, f.path FROM id_fts f JOIN entities e ON e.id = f.rowid ORDER BY e.key`},
 		{"meta", `SELECT key, COALESCE(value,'') FROM meta WHERE key IN ('markdown_types','no_reader') ORDER BY key`},
 	}

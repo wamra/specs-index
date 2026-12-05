@@ -42,8 +42,9 @@ type Options struct {
 	Notice *string
 }
 
-// Hit is one search result. Source is exact, fts, vector or filter (a query
-// made of filters only); a hybrid hit found by both lists is fts. Score is the
+// Hit is one search result: an entity, once however many chunks of it match,
+// or a section (type "section", prose outside every entity). Source is exact,
+// fts, vector or filter (a query made of filters only); a hybrid hit found by both lists is fts. Score is the
 // negated bm25 rank for fts hits in fts mode, 1 - cosine distance for vector
 // hits in vector mode, the reciprocal-rank-fusion score in hybrid mode and
 // zero otherwise.
@@ -54,6 +55,8 @@ type Hit struct {
 	Score                  float64
 	Stale                  bool
 	Source                 string
+	// SectionPath is set for a section hit (see SectionType).
+	SectionPath []string
 }
 
 const defaultK = 10
@@ -322,6 +325,16 @@ func (s *searcher) text(limit int) ([]found, error) {
 	if err != nil {
 		return nil, badFTS(s.q, expr, err)
 	}
+	secs, err := s.sectionText(expr, limit)
+	if err != nil {
+		return nil, badFTS(s.q, expr, err)
+	}
+	if len(secs) > 0 {
+		fs = byScore(fs, secs)
+		if len(fs) > limit {
+			fs = fs[:limit]
+		}
+	}
 	return fs, nil
 }
 
@@ -336,12 +349,20 @@ func badFTS(q Query, expr string, err error) error {
 	return fmt.Errorf("invalid search query (%s): %v", name, err)
 }
 
+// entityText is what an entity itself says: its ID, title, body, steps and
+// tags. The context its chunks carry (document title, headings) is not part of
+// it.
+const entityText = `lower(CASE WHEN e.key LIKE 'GEN-%' THEN COALESCE(e.author_id, '') ELSE e.key END || char(10) ||
+	COALESCE(e.title, '') || char(10) || COALESCE(e.body, '') || char(10) ||
+	COALESCE((SELECT group_concat(st.keyword || ' ' || st.text, char(10)) FROM steps st WHERE st.entity_id = e.id), '') || char(10) ||
+	replace(COALESCE(e.tags, ''), ',', ' '))`
+
 // excludeSQL returns the filter conditions plus one condition per -word or
-// -"phrase": the entity's chunk text does not contain it (case-insensitive).
+// -"phrase": the entity's own text does not contain it (case-insensitive).
 func (s *searcher) excludeSQL() (string, []any) {
 	where, args := s.where, append([]any(nil), s.args...)
 	for _, e := range s.q.Exclude {
-		where += ` AND NOT EXISTS (SELECT 1 FROM chunks c WHERE c.entity_id = e.id AND lower(c.text) LIKE ? ESCAPE '\')`
+		where += ` AND ` + entityText + ` NOT LIKE ? ESCAPE '\'`
 		args = append(args, "%"+likeEscape(e)+"%")
 	}
 	return where, args
@@ -359,7 +380,12 @@ func (s *searcher) filterOnly(limit int) ([]found, error) {
 	if err != nil {
 		return nil, err
 	}
-	return s.collect(rows, true, "filter")
+	fs, err := s.collect(rows, true, "filter")
+	if err != nil || !s.wantsSections() || len(fs) >= limit {
+		return fs, err
+	}
+	secs, err := s.sectionList(limit - len(fs))
+	return append(fs, secs...), err
 }
 
 // isStale reports whether the file behind a document changed since it was
@@ -486,10 +512,15 @@ func (s *searcher) vecFilter() (f vector.Filter, post bool) {
 	return f, post || len(s.q.Has) > 0 || len(s.q.HasNot) > 0 || len(s.q.Exclude) > 0
 }
 
+// chunksPerHit is how many times the wanted number of hits the KNN side is
+// asked for, as several chunks may belong to one entity or section.
+const chunksPerHit = 4
+
 // vector runs the KNN side: it embeds the query's words, looks up the nearest
 // chunks (filtered by type/status inside vec1, over-fetched by overFetch when
-// other filters apply afterwards) and returns them nearest first. It checks
-// the embedder against the index fingerprint first.
+// other filters apply afterwards) and returns their entities and sections,
+// each once with its nearest chunk, nearest first. It checks the embedder
+// against the index fingerprint first.
 func (s *searcher) vector(st *store.Store, e embed.Embedder, vs vector.Store, k int) ([]found, error) {
 	text := plainText(s.q)
 	if text == "" {
@@ -507,46 +538,51 @@ func (s *searcher) vector(st *store.Store, e embed.Embedder, vs vector.Store, k 
 	if post {
 		n = k * overFetch
 	}
-	ms, err := vs.KNN(s.ctx, qv, n, f)
+	ms, err := vs.KNN(s.ctx, qv, n*chunksPerHit, f)
 	if err != nil {
 		return nil, err
 	}
 	if len(ms) == 0 {
 		return nil, nil
 	}
-	ph := make([]string, len(ms))
-	args := make([]any, 0, len(ms)+len(s.args)+len(s.q.Exclude))
+	ids := make([]any, len(ms))
 	for i, m := range ms {
-		ph[i] = "?"
-		args = append(args, m.ID)
+		ids[i] = m.ID
 	}
-	where, wargs := s.where, s.args
-	for _, ex := range s.q.Exclude {
-		where += ` AND lower(c.text) NOT LIKE ? ESCAPE '\'`
-		wargs = append(append([]any(nil), wargs...), "%"+likeEscape(ex)+"%")
+	if ms, err = s.nearestPerOwner(ms, ids, n); err != nil {
+		return nil, err
 	}
-	rows, err := s.db.QueryContext(s.ctx, baseSelect+`, substr(COALESCE(e.body,''),1,200), 0, c.id
+	ids = ids[:0]
+	for _, m := range ms {
+		ids = append(ids, m.ID)
+	}
+	in := "c.id IN (" + placeholders(len(ids)) + ")"
+	where, wargs := s.excludeSQL()
+	rows, err := s.db.QueryContext(s.ctx, baseSelect+`, CASE WHEN c.ord > 0 THEN substr(c.text, c.content_start + 1, 200) ELSE substr(COALESCE(e.body,''),1,200) END, 0, c.id
 		FROM chunks c JOIN entities e ON e.id = c.entity_id JOIN documents d ON d.id = e.doc_id
-		WHERE c.id IN (`+strings.Join(ph, ",")+`)`+where, append(args, wargs...)...)
+		WHERE `+in+where, append(append([]any(nil), ids...), wargs...)...)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 	byChunk := map[int64]found{}
-	for rows.Next() {
-		var f found
-		var snippet sql.NullString
-		var sc sql.NullFloat64
-		var cid int64
-		if err := rows.Scan(&f.Key, &f.Type, &f.Title, &f.Path, &f.StartLine, &f.EndLine, &f.Status,
-			&f.doc.size, &f.doc.mtime, &f.doc.sha, &snippet, &sc, &cid); err != nil {
+	if err := scanChunks(rows, byChunk); err != nil {
+		return nil, err
+	}
+	if swhere, sargs, ok := s.sectionWhere(); ok {
+		swhere, sargs = s.excludeSections(swhere, sargs)
+		rows, err := s.db.QueryContext(s.ctx, sectionSelect+`, substr(c.text, c.content_start + 1, 200), 0, c.id
+			FROM chunks c`+sectionJoin+` WHERE c.kind = 'section' AND `+in+swhere, append(append([]any(nil), ids...), sargs...)...)
+		if err != nil {
 			return nil, err
 		}
-		f.Snippet, f.Source = oneLine(snippet.String), "vector"
-		byChunk[cid] = f
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
+		secs := map[int64]found{}
+		if err := scanChunks(rows, secs); err != nil {
+			return nil, err
+		}
+		for id, f := range secs {
+			sectionHit(&f)
+			byChunk[id] = f
+		}
 	}
 	var out []found
 	for _, m := range ms {
@@ -556,4 +592,57 @@ func (s *searcher) vector(st *store.Store, e embed.Embedder, vs vector.Store, k 
 		}
 	}
 	return out, nil
+}
+
+func placeholders(n int) string { return strings.TrimSuffix(strings.Repeat("?,", n), ",") }
+
+// nearestPerOwner keeps, of the matches (nearest first), the nearest chunk of
+// each entity or section, for at most n of them.
+func (s *searcher) nearestPerOwner(ms []vector.Match, ids []any, n int) ([]vector.Match, error) {
+	rows, err := s.db.QueryContext(s.ctx, `SELECT id, CASE WHEN kind = 'section' THEN 's' || doc_id || ':' || section_seq ELSE 'e' || entity_id END
+		FROM chunks WHERE id IN (`+placeholders(len(ids))+`)`, ids...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	owner := map[int64]string{}
+	for rows.Next() {
+		var id int64
+		var o string
+		if err := rows.Scan(&id, &o); err != nil {
+			return nil, err
+		}
+		owner[id] = o
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	seen := map[string]bool{}
+	var out []vector.Match
+	for _, m := range ms {
+		if o, ok := owner[m.ID]; ok && !seen[o] && len(out) < n {
+			seen[o] = true
+			out = append(out, m)
+		}
+	}
+	return out, nil
+}
+
+// scanChunks reads rows of baseSelect-shaped columns followed by snippet,
+// score and chunk id into byChunk.
+func scanChunks(rows *sql.Rows, byChunk map[int64]found) error {
+	defer rows.Close()
+	for rows.Next() {
+		var f found
+		var snippet sql.NullString
+		var sc sql.NullFloat64
+		var cid int64
+		if err := rows.Scan(&f.Key, &f.Type, &f.Title, &f.Path, &f.StartLine, &f.EndLine, &f.Status,
+			&f.doc.size, &f.doc.mtime, &f.doc.sha, &snippet, &sc, &cid); err != nil {
+			return err
+		}
+		f.Snippet, f.Source = oneLine(snippet.String), "vector"
+		byChunk[cid] = f
+	}
+	return rows.Err()
 }

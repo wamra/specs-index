@@ -206,7 +206,7 @@ func (e *BedrockEmbedder) DocPrefix() string   { return e.docPrefix }
 func (e *BedrockEmbedder) QueryPrefix() string { return e.queryPrefix }
 func (e *BedrockEmbedder) Dims() int           { return e.dims.get() }
 
-// Fingerprint is "bedrock|<model>|<dims>|<input_type or prefix>|v1".
+// Fingerprint is "bedrock|<model>|<dims>|<input_type or prefix>|<version>".
 func (e *BedrockEmbedder) Fingerprint() string {
 	return Fingerprint(Bedrock, e.Model, e.Dims(), e.docPrefix)
 }

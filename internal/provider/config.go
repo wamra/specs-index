@@ -3,6 +3,8 @@ package provider
 import (
 	"fmt"
 	"os"
+	"strconv"
+	"strings"
 )
 
 // Provider names.
@@ -25,7 +27,9 @@ const (
 	// else determines it.
 	DefaultDims = 768
 	// FingerprintVersion is the chunking/prompt version in the fingerprint.
-	FingerprintVersion = "v1"
+	// v2: chunks carry their context, long texts are split into windows and
+	// prose outside every entity has chunks of its own.
+	FingerprintVersion = "v2"
 )
 
 // EmbedConfig is the "embed" section of the config file. Prefix pointers
@@ -148,7 +152,7 @@ func KeyState(name string) string {
 	return name + ": unset"
 }
 
-// Fingerprint builds "<provider>|<model>|<dims>|<doc_prefix>|v1".
+// Fingerprint builds "<provider>|<model>|<dims>|<doc_prefix>|<version>".
 func Fingerprint(provider, model string, dims int, docPrefix string) string {
 	return fmt.Sprintf("%s|%s|%d|%s|%s", provider, model, dims, docPrefix, FingerprintVersion)
 }
@@ -159,6 +163,25 @@ const (
 	LegacyFingerprint           = "embeddinggemma|title: none | text: |v1"
 	NormalizedLegacyFingerprint = "ollama|embeddinggemma|768|title: none | text: |v1"
 )
+
+// OlderChunking reports whether stored names the same embedder as current
+// (provider, model, dimension and document prefix) at an earlier chunking
+// version: its vectors were made from other chunk texts and are simply made
+// again.
+func OlderChunking(stored, current string) bool {
+	a, av, aok := cutVersion(NormalizeFingerprint(stored))
+	b, bv, bok := cutVersion(current)
+	return aok && bok && a == b && av < bv
+}
+
+func cutVersion(fp string) (string, int, bool) {
+	i := strings.LastIndex(fp, "|v")
+	if i < 0 {
+		return "", 0, false
+	}
+	n, err := strconv.Atoi(fp[i+2:])
+	return fp[:i], n, err == nil
+}
 
 // NormalizeFingerprint maps the legacy fingerprint to its current form.
 func NormalizeFingerprint(fp string) string {

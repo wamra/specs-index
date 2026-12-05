@@ -181,10 +181,10 @@ func TestIndexCorpusMatchesTruth(t *testing.T) {
 		}
 	}
 	// one chunk per entity, FTS rows present, scenarios carry steps
-	if c, e := count(t, st, `SELECT count(*) FROM chunks`), len(got)+1; c != e {
-		t.Errorf("chunks = %d, want %d", c, e)
+	if c, e := count(t, st, `SELECT count(*) FROM chunks WHERE kind = 'entity'`), len(got)+1; c != e {
+		t.Errorf("entity chunks = %d, want %d", c, e)
 	}
-	if n := count(t, st, `SELECT count(*) FROM chunk_fts`); n != len(got)+1 {
+	if n := count(t, st, `SELECT count(*) FROM chunk_fts WHERE rowid > 0`); n != len(got)+1 {
 		t.Errorf("chunk_fts rows = %d", n)
 	}
 	if n := count(t, st, `SELECT count(*) FROM id_fts WHERE id_fts MATCH '"BRD-001"'`); n < 1 {
@@ -311,23 +311,29 @@ func assertNoRowsFor(t *testing.T, st *store.Store, rel string) {
 	if n := count(t, st, `SELECT count(*) FROM steps WHERE entity_id NOT IN (SELECT id FROM entities)`); n != 0 {
 		t.Errorf("orphan steps: %d", n)
 	}
-	if n := count(t, st, `SELECT count(*) FROM chunks WHERE entity_id NOT IN (SELECT id FROM entities)`); n != 0 {
+	if n := count(t, st, `SELECT count(*) FROM chunks WHERE kind = 'entity' AND entity_id NOT IN (SELECT id FROM entities)`); n != 0 {
 		t.Errorf("orphan chunks: %d", n)
 	}
 	if n := count(t, st, `SELECT count(*) FROM edges WHERE doc_id NOT IN (SELECT id FROM documents)`); n != 0 {
 		t.Errorf("orphan edges: %d", n)
 	}
+	if n := count(t, st, `SELECT count(*) FROM chunks WHERE kind = 'section' AND doc_id NOT IN (SELECT id FROM documents)`); n != 0 {
+		t.Errorf("orphan section chunks: %d", n)
+	}
+	if n := count(t, st, `SELECT count(*) FROM chunk_fts WHERE rowid < 0 AND -rowid NOT IN (SELECT id FROM chunks WHERE kind = 'section')`); n != 0 {
+		t.Errorf("orphan section rows: %d", n)
+	}
 	if n := count(t, st, `SELECT count(*) FROM findings WHERE doc_id NOT IN (SELECT id FROM documents)`); n != 0 {
 		t.Errorf("orphan findings: %d", n)
 	}
 	e := count(t, st, `SELECT count(*) FROM entities`)
-	if n := count(t, st, `SELECT count(*) FROM chunk_fts`); n != e {
+	if n := count(t, st, `SELECT count(*) FROM chunk_fts WHERE rowid > 0`); n != e {
 		t.Errorf("chunk_fts rows %d, entities %d", n, e)
 	}
 	if n := count(t, st, `SELECT count(*) FROM id_fts`); n != e {
 		t.Errorf("id_fts rows %d, entities %d", n, e)
 	}
-	if n := count(t, st, `SELECT count(*) FROM chunks`); n != e {
+	if n := count(t, st, `SELECT count(*) FROM chunks WHERE kind = 'entity'`); n != e {
 		t.Errorf("chunks %d, entities %d", n, e)
 	}
 }

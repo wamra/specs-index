@@ -158,7 +158,7 @@ func Search(ctx context.Context, st *store.Store, root, query string, cfg config
 		if p := prov[h.Key]; p != nil {
 			hi.Provenance = *p
 		} else {
-			hi.Provenance = Provenance{SectionPath: []string{}, Attributes: map[string]AttrInfo{}}
+			hi.Provenance = Provenance{SectionPath: nonNil(h.SectionPath), Attributes: map[string]AttrInfo{}}
 		}
 		res.Hits = append(res.Hits, hi)
 	}

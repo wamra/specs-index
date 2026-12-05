@@ -662,566 +662,754 @@
  "chunks": [
   [
    "AC-001",
-   "AC-001\nA 50 MB file uploads in under 30 seconds on the reference network.",
-   "5fc61b6394c29acc605f927dc8ca8393204546e1f74315ced1a10fcb9f42bfe6",
+   0,
+   110,
+   "Document portal acceptance criteria\nAC-001\nA 50 MB file uploads in under 30 seconds on the reference network.\ntraces: FDS-001",
+   "8ba7acadf4427c2c3691170d52ebf2f5a7af8b23227bd2c0fa65a2d7943408cb",
    ""
   ],
   [
    "AC-002",
-   "AC-002\nA bulk upload of 500 files completes and an interrupted one resumes.",
-   "bc68cb11ea9eb1866736aefd6cdd24f7cce421bcc44ff1a4a4931a6941d82752",
+   0,
+   112,
+   "Document portal acceptance criteria\nAC-002\nA bulk upload of 500 files completes and an interrupted one resumes.\ntraces: FDS-002",
+   "eb3fffad367b0123de20fdbfdde9155e0d1339f68789d7280453abed3c766263",
    ""
   ],
   [
    "AC-003",
-   "AC-003\nA new document is searchable within 60 seconds of upload.",
-   "05fdf40d393ef2ac18ab891856b1ae5a2f37bd867de6da8541eef617709ef61f",
+   0,
+   101,
+   "Document portal acceptance criteria\nAC-003\nA new document is searchable within 60 seconds of upload.\ntraces: FDS-003",
+   "a84eb05dd21ab287e3c2966bd8ca2d28a6212e0385f1a1df8099da503ce7b273",
    ""
   ],
   [
    "AC-004",
-   "AC-004\nA status filter returns only documents with that status.",
-   "32496054b5007555dafc8c827c6dec119d7da5064d879b51ad0d63664efc2226",
+   0,
+   100,
+   "Document portal acceptance criteria\nAC-004\nA status filter returns only documents with that status.\ntraces: FDS-004, FDS-005",
+   "db78ebfd533710f04764ca1f7e5003aace03df3d6a5c819510c921254918bdff",
    ""
   ],
   [
    "AC-005",
-   "AC-005\nThe ten most recent versions are listed with author and time.",
-   "c0d3d4fb078508361fd87b21dbf58f1a502e5332aa36faf0730347a1c1a2ddc2",
+   0,
+   105,
+   "Document portal acceptance criteria\nAC-005\nThe ten most recent versions are listed with author and time.\ntraces: FDS-006",
+   "e687a1e470ddc34c2e9705af7f701330ed81709e4d65af57a84f91ab111e62b3",
    ""
   ],
   [
    "AC-006",
-   "AC-006\nA user without an identity provider account cannot sign in.",
-   "4792c3f3ef6f9268a487112543c22b833f0285b4b6522da9ca6d363cb9559c39",
+   0,
+   103,
+   "Document portal acceptance criteria\nAC-006\nA user without an identity provider account cannot sign in.\ntraces: FDS-007",
+   "01feb8ab84a224cd2931ce32d8a98ca580f7f5ca7a89944fb42e22383c0b1309",
    ""
   ],
   [
    "AC-007",
-   "AC-007\nA viewer is refused when trying to edit.",
-   "b8e58b3ae138729f4cf2713379bb8a2033d71efc1ffabc7e5c16c49ab51f8878",
+   0,
+   84,
+   "Document portal acceptance criteria\nAC-007\nA viewer is refused when trying to edit.\ntraces: FDS-008",
+   "3a5cab9729c9941bb8dfedb5e56c38ac3d672cc228b489336bcaa378d3855707",
    ""
   ],
   [
    "AC-008",
-   "AC-008\nAn expired share link returns a not-found page.",
-   "c472488d7bcc5c8bffc1f61f93ca82923653233ef2498b93c942c0684a9a08e8",
+   0,
+   91,
+   "Document portal acceptance criteria\nAC-008\nAn expired share link returns a not-found page.\ntraces: FDS-009",
+   "4611312874f61ab3ad2d87525b1cf3be9f5482ccd84fd0ccf3a04bd4f2ff03da",
    ""
   ],
   [
    "AC-009",
-   "AC-009\nA document past retention is archived the next night.",
-   "7be6343d9a4b8d2ad5f49196879bcdb3535d95de3a5071e5e8a6410b9665d9c8",
+   0,
+   97,
+   "Document portal acceptance criteria\nAC-009\nA document past retention is archived the next night.\ntraces: FDS-011",
+   "884e701f88d6879144327c2f8c5190bb3d6df840d4b2fd52e00b57457720290c",
    ""
   ],
   [
    "AC-010",
-   "AC-010\nThe exported archive contains a checksum file.",
-   "72dd2d089b8d37834309a3433764239054bc1486b7a7425eaa81a389bba8e469",
+   0,
+   90,
+   "Document portal acceptance criteria\nAC-010\nThe exported archive contains a checksum file.\ntraces: FDS-013",
+   "2d4d20b21bd6d89a03ea9d4a92630735865e0496aaf90b930440bc122f94c73d",
    ""
   ],
   [
    "BRD-001",
-   "BRD-001\nDocument portal platform\nThe portal gives teams one place to store, find and share documents.",
-   "a92555288adc23531318d151421c03e3b15cf3ee36c0969d8abd081f59124b56",
+   0,
+   71,
+   "Document portal business requirements\nBRD-001\nDocument portal platform\nThe portal gives teams one place to store, find and share documents.",
+   "c58f74fcafaa3d927510120a7eec21548c2d49e7955b3529fbae05495c5f41f9",
    ""
   ],
   [
    "BRD-002",
-   "BRD-002\nDocument upload\nUsers can upload a document into a folder from the browser.",
-   "746bf25a57dc0401b38eba009d9f5e1c271a62093b9e8a344dc6361a17e73e8b",
+   0,
+   62,
+   "Document portal business requirements\nBRD-002\nDocument upload\nUsers can upload a document into a folder from the browser.\nparent: BRD-001",
+   "44ae2d8de2083ecb985a2a705911f7a5f8d1f32cdadbeab8505b661295dd823e",
    ""
   ],
   [
    "BRD-003",
-   "BRD-003\nBulk upload\nUsers can upload many documents at once by dropping a folder.",
-   "df71118c1f17b02a2934c333646d6244890e7919aaa936ffb07b551ffed9cba2",
+   0,
+   58,
+   "Document portal business requirements\nBRD-003\nBulk upload\nUsers can upload many documents at once by dropping a folder.\nparent: BRD-002\ndepends on: BRD-002",
+   "9f293361a3d202a48dcb81667387b598722516722c3330f8190396e799a63f9e",
    ""
   ],
   [
    "BRD-004",
-   "BRD-004\nUpload resume\nAn interrupted bulk upload can be resumed without sending finished files again.",
-   "653590049d8d3f586bd555841fa97fdf484c08ded3b6ad5b7c40369a6f03f5dc",
+   0,
+   60,
+   "Document portal business requirements\nBRD-004\nUpload resume\nAn interrupted bulk upload can be resumed without sending finished files again.\nparent: BRD-003",
+   "6c0e54fac8a104f97991f6fc74debf08c79eb7e458ccd60c9706f554bb9c59ed",
    ""
   ],
   [
    "BRD-005",
-   "BRD-005\nDocument search\nUsers can find documents by searching the portal.",
-   "39536fa4ee29b07f212f4ab63d02412ec2ea4b417285ecce4822823aa83821a7",
+   0,
+   62,
+   "Document portal business requirements\nBRD-005\nDocument search\nUsers can find documents by searching the portal.\nparent: BRD-001",
+   "fafcd6476421bf2e139034bc77bcf244ea21c86c1d20c499b551ae5356bbf35d",
    ""
   ],
   [
    "BRD-006",
-   "BRD-006\nFull-text search\nSearch matches words in titles and document text and ranks exact title matches first.",
-   "5fe2d4f29a74587b534c98a5f48820dd0bfe0c5d7596eab913a76ea5e393d795",
+   0,
+   63,
+   "Document portal business requirements\nBRD-006\nFull-text search\nSearch matches words in titles and document text and ranks exact title matches first.\nparent: BRD-005",
+   "f28f32c86f81a7c28ebce249ea6c4f53c29092313a6864bf103b112296587816",
    ""
   ],
   [
    "BRD-007",
-   "BRD-007\nSearch filters\nSearch results can be narrowed by status, owner and date.",
-   "a2fe725211e3ba773803bbd3eb7a6f9641c7b2537b44925de9189f1610e7f709",
+   0,
+   61,
+   "Document portal business requirements\nBRD-007\nSearch filters\nSearch results can be narrowed by status, owner and date.\nparent: BRD-005\ndepends on: BRD-006",
+   "efa90003b4b7bb1a694d8473ca1caf2a7e874dbdd29cdc84646e096a71c02d1d",
    ""
   ],
   [
    "BRD-008",
-   "BRD-008\nVersion history\nEvery saved change to a document is kept as a numbered version.",
-   "514e528a69d6f0f5fffbd122f0994423d7a8e40bd2d36dd924c7047099e4445d",
+   0,
+   62,
+   "Document portal business requirements\nBRD-008\nVersion history\nEvery saved change to a document is kept as a numbered version.\nparent: BRD-001",
+   "b13301221b9cc5ade7c2c168fb4bf97ad6813de1dd7f9a510eb8e03a9cd3dd8c",
    ""
   ],
   [
    "BRD-009",
-   "BRD-009\nVersion restore\nAn editor can restore an earlier version, which becomes the newest version.",
-   "dff2d4c1144954c50312bec7b2739cde76044c48b986ad3cb212d5155fa80388",
+   0,
+   62,
+   "Document portal business requirements\nBRD-009\nVersion restore\nAn editor can restore an earlier version, which becomes the newest version.\nparent: BRD-008\ndepends on: BRD-008",
+   "68e06bc5b6ce9faf0049e41fb249674319e191ec12b946dd3c5ac68605e471a8",
    ""
   ],
   [
    "BRD-010",
-   "BRD-010\nAccess control\nAccess to documents is limited to people who are allowed to see them.",
-   "94020ab41d337ce19663d7b8df46c5120ef020212d8d6b2884edf2272bfb0068",
+   0,
+   61,
+   "Document portal business requirements\nBRD-010\nAccess control\nAccess to documents is limited to people who are allowed to see them.\nparent: BRD-001",
+   "76f340fedaf18a12517f5f6995dd109c407dc3e6553a95e6f111ad8bda482cf3",
    ""
   ],
   [
    "BRD-011",
-   "BRD-011\nSingle sign-on\nEmployees sign in once through the corporate identity provider.",
-   "78d09289625397d7667f4c87e65b6b0367198c98c654c58bbc80706d342a9245",
+   0,
+   61,
+   "Document portal business requirements\nBRD-011\nSingle sign-on\nEmployees sign in once through the corporate identity provider.\nparent: BRD-010",
+   "3a33c9c18ba44faa3e4cd49549391a8e8dd2245a0267f4e51686964553685b69",
    ""
   ],
   [
    "BRD-012",
-   "BRD-012\nRole-based permissions\nPermissions are granted by role to groups, not to individual files. See BRD-011 for how identities are established.",
-   "e099405918ba4ed97031f7a842c0fb4e3e61669148cbd3f5a52d7326d109e9d3",
+   0,
+   69,
+   "Document portal business requirements\nBRD-012\nRole-based permissions\nPermissions are granted by role to groups, not to individual files. See BRD-011 for how identities are established.\nparent: BRD-010",
+   "dbd026b443ebb06a8fc7f03b978a866f5651ac4458952a5915660d5cb3522b47",
    ""
   ],
   [
    "BRD-013",
-   "BRD-013\nShare links\nOwners can create share links that give outside people read access until an expiry date.",
-   "8b678d0e3ee768867e19fe32c37ee0646237e7207b847f3a1c4da8718f8e75f4",
+   0,
+   58,
+   "Document portal business requirements\nBRD-013\nShare links\nOwners can create share links that give outside people read access until an expiry date.\nparent: BRD-010\ntraces: BRD-014",
+   "0def109af1bf0801b641c74f986bd57f9b21a071aabe4f20a59df50805c299a8",
    ""
   ],
   [
    "BRD-014",
-   "BRD-014\nDisable external sharing\nAdministrators can disable external sharing for a whole workspace.",
-   "74339f8723cceb1562a10abd7c66ef5504561160e82745bc5fc503b7cfd99bd8",
+   0,
+   71,
+   "Document portal business requirements\nBRD-014\nDisable external sharing\nAdministrators can disable external sharing for a whole workspace.\nparent: BRD-010",
+   "d4571b0e0d65d2a505b7ddbc9670e1d68acbd265305263f790dbe2e0285a7676",
    ""
   ],
   [
    "BRD-015",
-   "BRD-015\nAudit log\nEvery view, edit and permission change is recorded in an audit log.",
-   "8d208f495975469237adb5fdc6717c84d415b796f0e27477eda4909b5a53f7f4",
+   0,
+   56,
+   "Document portal business requirements\nBRD-015\nAudit log\nEvery view, edit and permission change is recorded in an audit log.\nparent: BRD-001",
+   "ed3a538b0025e4d539efad77b8b36cff7a27981073db871e9f728aad9678c5a7",
    ""
   ],
   [
    "BRD-016",
-   "BRD-016\nRetention policies\nDocuments are archived or deleted automatically when their retention period ends.",
-   "dab6357f3fbb1508f491f5d90ff5e01ac07f6ca407ba51476aad979299042400",
+   0,
+   65,
+   "Document portal business requirements\nBRD-016\nRetention policies\nDocuments are archived or deleted automatically when their retention period ends.\nparent: BRD-001",
+   "549d58bb8a5d0e02c81ba270db8d935c505b11f55ad787b5b9ba5996ee63d12a",
    ""
   ],
   [
    "BRD-017",
-   "BRD-017\nLegal hold\nA legal hold suspends deletion of the held documents until it is lifted.",
-   "5a10caaf35e3aa000bda2e409d26b2a1633635f0621c0200411d2ba364fd5561",
+   0,
+   57,
+   "Document portal business requirements\nBRD-017\nLegal hold\nA legal hold suspends deletion of the held documents until it is lifted.\nparent: BRD-016\ndepends on: BRD-016",
+   "116255efeaae01bee69bd443f2c4762cad87c6026ab2a77e33375402a6ec9eec",
    ""
   ],
   [
    "BRD-018",
-   "BRD-018\nDocument preview\nDocuments render as page images in the browser without downloading. Rendering reuses the pipeline described by `FDS-010`.",
-   "6302c5b065af80ec4d785613555d7c84675e8e37a2d264f1272bf95c74f978cb",
+   0,
+   63,
+   "Document portal business requirements\nBRD-018\nDocument preview\nDocuments render as page images in the browser without downloading. Rendering reuses the pipeline described by `FDS-010`.\nparent: BRD-001",
+   "7a2aa6ce598fe23837d6d1fa0cf38e0e03b54aa2bdb088bb4e1acaa1adbb8ee7",
    ""
   ],
   [
    "BRD-019",
-   "BRD-019\nPreview annotations\nReviewers can draw comments and highlights on a preview.",
-   "0ddb17f7c257565d4f7466c0d8eac36064acf0f3cb71078f80017ba8d7bf1ba0",
+   0,
+   66,
+   "Document portal business requirements\nBRD-019\nPreview annotations\nReviewers can draw comments and highlights on a preview.\nparent: BRD-018",
+   "3ebf1cd8085bc7463a1305c793cf91f859ddad9ee947aed7dccaabb3b5c776f4",
    ""
   ],
   [
    "BRD-020",
-   "BRD-020\nNotifications\nWatchers are told when a document they follow changes.\n\n```text\nExample payload, not a requirement:\nBRD-777 changed, see FDS-777\n## BRD-888 Example heading inside a code block\n```",
-   "397080dde4423cf5d9857f55006c9be57b21e17f3a52a8467ce9c4f34950838f",
+   0,
+   60,
+   "Document portal business requirements\nBRD-020\nNotifications\nWatchers are told when a document they follow changes.\n\n```text\nExample payload, not a requirement:\nBRD-777 changed, see FDS-777\n## BRD-888 Example heading inside a code block\n```\nparent: BRD-001",
+   "7900b292771b7659df570c5fa2de288bee1362806395c5b211192c33b51e9ccf",
    ""
   ],
   [
    "BRD-021",
-   "BRD-021\nEmail digest\nWatchers can choose a daily email digest instead of instant messages.",
-   "0575c53c3659ba9c12a869fa6fa80964c60b1f13410e4cfc01dc1fd773aa850b",
+   0,
+   59,
+   "Document portal business requirements\nBRD-021\nEmail digest\nWatchers can choose a daily email digest instead of instant messages.\nparent: BRD-020",
+   "cc5e87816b258aa2252c792e9f8436ca8097e52df738d50829d1d20defdd6329",
    ""
   ],
   [
    "BRD-022",
-   "BRD-022\nExport\nUsers can export a folder with its version history for use outside the portal.",
-   "31587f9b96b042a68eb814e40cbf6d69ca04e2674ca4b7254e7f2f5c53afd040",
+   0,
+   53,
+   "Document portal business requirements\nBRD-022\nExport\nUsers can export a folder with its version history for use outside the portal.\nparent: BRD-001",
+   "40ca38c8a14c7fc088a1d3086609188debd3a715c61fa123eac97a7c7822059c",
    ""
   ],
   [
    "BRD-023",
-   "BRD-023\nLegacy fax intake\nPaper documents received by fax are filed automatically. This capability is retired.",
-   "41785a1f86b5665af12b20f05e18857b52fa809dc63abbc076bf8fc5c39b9db3",
+   0,
+   64,
+   "Document portal business requirements\nBRD-023\nLegacy fax intake\nPaper documents received by fax are filed automatically. This capability is retired.\nparent: BRD-001",
+   "fdc704816d274fef5746927d056d9ca1b790e2b5b0a83bc5c16986135dcde69e",
    ""
   ],
   [
    "BRD-024",
-   "BRD-024\nAccessibility\nThe portal meets WCAG 2.2 level AA.",
-   "d923b4f9b38799632f83f380c5d60500f61ffb7603abbe0e6ea5388c1f40a05f",
+   0,
+   60,
+   "Document portal business requirements\nBRD-024\nAccessibility\nThe portal meets WCAG 2.2 level AA.\nparent: BRD-001",
+   "15a7ba4e6b8aff12fc6d63dbd528b7ca2eef69b993c0a762877dd70521a66181",
    ""
   ],
   [
    "BRD-025",
-   "BRD-025\nOffline mode\nUsers can open recently used documents without a network connection.",
-   "48f064ae594120ff7203ee45a5e6131b3ac0499c913e81fd6bfb8e7490abb2c4",
+   0,
+   59,
+   "Document portal business requirements\nBRD-025\nOffline mode\nUsers can open recently used documents without a network connection.\nparent: BRD-001\ndepends on: BRD-099",
+   "5b2cee536cbc5bc1b6bb11c6e395f245bac2fee8b6a636b452e24d4b167e11bf",
    ""
   ],
   [
    "BRD-901",
-   "BRD-901\nFirst requirement\nThe system shall keep notes. See BRD-902.\n\n\n- a list item\n  - a nested item",
-   "aef843389b1a6482a93f4eb2902c3ce523ea50a4bbad106dd29023c125e45745",
+   0,
+   38,
+   "Loose notes\nBRD-901\nFirst requirement\nThe system shall keep notes. See BRD-902.\n\n\n- a list item\n  - a nested item",
+   "42460689219865bd3593e0cf3b6befadc35c424da740e8fe60990ce59cf59153",
    ""
   ],
   [
    "BRD-902",
-   "BRD-902\nSecond requirement",
-   "7af2a95006f531f46eb4a7218ea20fbffc0ae12550608893102a7399a166a39c",
+   0,
+   0,
+   "Loose notes\nBRD-902\nSecond requirement",
+   "3b3324621ef8c312b06ac605195494ec5823ecc5edf276d335af9686dba2d757",
    ""
   ],
   [
    "FDS-001",
-   "FDS-001\nUpload endpoint and storage",
-   "981a074db79cc0de8abefd2c1e93619940d81ef0a05c3b1a781190e634b0723e",
+   0,
+   70,
+   "Document portal functional design\nFDS-001\nUpload endpoint and storage\ntraces: BRD-001, BRD-002",
+   "8663294eddac369aba2237da42e49fb1e1e02fd019fca60863afd2123a227968",
    ""
   ],
   [
    "FDS-002",
-   "FDS-002\nChunked bulk upload with resume",
-   "47cd77958d9c875115db84376de2a13dd89b8d807561fc63523ec0fd195ee564",
+   0,
+   74,
+   "Document portal functional design\nFDS-002\nChunked bulk upload with resume\ntraces: BRD-003, BRD-004",
+   "600d98ece8a608a3f2c157ff4b1552f456984acdb8184f64a8419dba7815b552",
    ""
   ],
   [
    "FDS-003",
-   "FDS-003\nFull-text index builder\nThe builder tokenises document text on upload and feeds the ranking in `FDS-005`.",
-   "1aca3405934d199be1172082e60ec4a54c2780c20b50f6ac8123b0579e39e644",
+   0,
+   81,
+   "Document portal functional design \u003e Design notes\nFDS-003\nFull-text index builder\nThe builder tokenises document text on upload and feeds the ranking in `FDS-005`.",
+   "32be3dad5b2d6e2ee9825ea3d5cf0580b38b5741ed4f089e74c4118ecb4aaa68",
    ""
   ],
   [
    "FDS-004",
-   "FDS-004\nSearch filter parser",
-   "e108a188323c74e6ab01394949b04c7e07fd42b67bd3ff9049a3d7f054c0ae9c",
+   0,
+   63,
+   "Document portal functional design\nFDS-004\nSearch filter parser\ntraces: BRD-007",
+   "a23e632ae7ef3e31e49ba38a043e6621949fcc3be25600fb98da5ff8e3ad5293",
    ""
   ],
   [
    "FDS-005",
-   "FDS-005\nSearch results page and ranking\nResults are ordered by relevance and fall back to recency, see BRD-008 for the version timestamps used.",
-   "4d1a38ed7e3247e9ee4016a4f62ce0987d2072dca0531dc9b6cb04dd5f8c4cd4",
+   0,
+   89,
+   "Document portal functional design \u003e Design notes\nFDS-005\nSearch results page and ranking\nResults are ordered by relevance and fall back to recency, see BRD-008 for the version timestamps used.",
+   "2d0290f66bad2eca89cb7ce8bfe8b854cf334c5d6af66854f570e96d01fcd7ff",
    ""
   ],
   [
    "FDS-006",
-   "FDS-006\nVersion store and restore",
-   "d57fbbc4d939cc4dbfad6023a9130dd396cf66bd605ecda8f7aa48d4b93f4ada",
+   0,
+   68,
+   "Document portal functional design\nFDS-006\nVersion store and restore\ntraces: BRD-008, BRD-009",
+   "e2bb5767e6d2a81f53b7dade2ea1ed9744bb3ffae1923b8673b946aea8fc2771",
    ""
   ],
   [
    "FDS-007",
-   "FDS-007\nCorporate identity provider connector",
-   "2ffea9da2ff7b65ac6f579b30aa53efe02e2917dc6b145f873e82c456ea1441b",
+   0,
+   80,
+   "Document portal functional design\nFDS-007\nCorporate identity provider connector\ntraces: BRD-010, BRD-011",
+   "cb2112c1a66f46340c30b8dd3720ad20d4ffe50a5554f2510a3d3646f9103ed4",
    ""
   ],
   [
    "FDS-008",
-   "FDS-008\nRole permission evaluator\nThe evaluator resolves a user's groups and returns the strongest role for a folder.",
-   "d83345af89789a98af3cdd21bda57fcec68dbd1d7ae436194188f44884cfad3f",
+   0,
+   83,
+   "Document portal functional design \u003e Design notes\nFDS-008\nRole permission evaluator\nThe evaluator resolves a user's groups and returns the strongest role for a folder.",
+   "112e16e849407cd68ed35d506af6691f875da24d83dc16537adaf0559c174544",
    ""
   ],
   [
    "FDS-009",
-   "FDS-009\nShare link service",
-   "d71951e93c4f4985635cc4c9a1ef250cc9ad74bfbdb7aa6014a20639a652734c",
+   0,
+   61,
+   "Document portal functional design\nFDS-009\nShare link service\ntraces: BRD-013, BRD-014",
+   "0526dbd2e6da867ed0049fed8a8ea33a185033ab0b306f3d6956137734d69403",
    ""
   ],
   [
    "FDS-010",
-   "FDS-010\nPreview renderer\nThe renderer converts each page to an image and caches the result for a day.",
-   "08e0b824769f1e9f0880ff49e26e4c91226de5a1fda94bfe77430f6e58a79f5d",
+   0,
+   74,
+   "Document portal functional design \u003e Design notes\nFDS-010\nPreview renderer\nThe renderer converts each page to an image and caches the result for a day.",
+   "91f6653c5cc2d54037be4d16da4ecdada0d888e20419448448868cee5e2ceb3e",
    ""
   ],
   [
    "FDS-011",
-   "FDS-011\nRetention scheduler and holds",
-   "143fa4397884cdb29c4628cd0568a747ad87a17a8a8919554fd615241d97ce77",
+   0,
+   72,
+   "Document portal functional design\nFDS-011\nRetention scheduler and holds\ntraces: BRD-016, BRD-017",
+   "0c915dbc2d4599ffbdd96c0d93e580781c3777e61705a9d6352844fb4c2e9ce6",
    ""
   ],
   [
    "FDS-012",
-   "FDS-012\nNotification and digest dispatcher",
-   "6e131d9123bd5cc4d9c097b636770812e66042c401277d46252099093f7ff8f4",
+   0,
+   77,
+   "Document portal functional design\nFDS-012\nNotification and digest dispatcher\ntraces: BRD-020, BRD-021",
+   "f1300f6c97921b4f0a9263cac6cefed674991c806b8094a48bcd65725e9261c2",
    ""
   ],
   [
    "FDS-013",
-   "FDS-013\nFolder export to archive",
-   "b8abce25dec07b9f30be85880d659810ab9cf5922e785bd47db306744229d0f8",
+   0,
+   67,
+   "Document portal functional design\nFDS-013\nFolder export to archive\ntraces: BRD-022",
+   "ee38f723bb6103b8729e9d7d6c0639b8508e187f221418c09850b077d07745f3",
    ""
   ],
   [
    "FDS-014",
-   "FDS-014\nFolder export to PDF bundle",
-   "e8e012a70412dfc6fea4381bdaed8a2a443c1f9b516f2e87fcfabe0ddd64005c",
+   0,
+   70,
+   "Document portal functional design\nFDS-014\nFolder export to PDF bundle\ntraces: BRD-022",
+   "17ddce8606f5381440253f054dc65115481c166ae6922ce37179eea0e8447514",
    ""
   ],
   [
    "FDS-015",
-   "FDS-015\nAccessibility checker",
-   "adab41debb03f7f6468da2d78439fdca7ec436da2fccbd263977a06490936868",
+   0,
+   64,
+   "Document portal functional design\nFDS-015\nAccessibility checker\ntraces: BRD-024, BRD-025",
+   "abeb5dbe35193ac2c5d56b21448a5aeca0b553bdcb0ac0da367eaa599e5fb53e",
    ""
   ],
   [
    "FDS-901",
-   "FDS-901\nA design row",
-   "7fa7b49a1c391068cb2022db5b684ac91e8c85dbb639ed1ba50f76c454a1cc3f",
+   0,
+   0,
+   "Loose notes \u003e BRD-902 Second requirement\nFDS-901\nA design row",
+   "0f83f581a9664043895d2f82c5b7c5310e6eb5086b44ebd1e81a5d8167834475",
    ""
   ],
   [
    "FDS-902",
-   "FDS-902\nAnother row",
-   "06f73541de6fe42a1787e6ddd2ae9f8db6c1462a6ffc59dac4279233092cea78",
+   0,
+   0,
+   "Loose notes \u003e BRD-902 Second requirement\nFDS-902\nAnother row",
+   "680e7370353be5a90df0505017a935b806ead77e62e05cb181bdb809f15b4f08",
    ""
   ],
   [
    "GEN-A1W39HVYVY",
-   "BRD-901\nFirst requirement again\nRepeated heading.",
-   "b6860ce91a2b2f658a9f2ea27136de2ab84d00e27db44799039a2a9c1290762c",
+   0,
+   44,
+   "Loose notes\nBRD-901\nFirst requirement again\nRepeated heading.",
+   "0c5e9b596a1e9a1195156fdb83bb9d624b3f32b8905212aebaa1db43d32dcfc9",
    ""
   ],
   [
    "GEN-F3975J8NCZ",
-   "AC-010\nExport archive checksum\nThe archive must carry a checksum file so a recipient can verify it.",
-   "f4d54b158042389477fd35f10d83a89e63a0e46003811b568ec06b016f5b9bc1",
+   0,
+   76,
+   "Document portal functional design \u003e Appendix\nAC-010\nExport archive checksum\nThe archive must carry a checksum file so a recipient can verify it.",
+   "877eb30954b4356b183b8db12dc8daa42d54948267ab0f26f7104176a1607288",
    ""
   ],
   [
    "SCN-101",
-   "SCN-101\nEditor restores an earlier version\nGiven I am signed in as an editor\nAnd a document with three versions\nWhen I restore version 1\nThen version 1 content is shown as the current document",
-   "15d6c38c1e0708dab3b7cb49df2ab58fb0785360792b4c858d60394c88db5694",
+   0,
+   96,
+   "Version history \u003e Only editors can restore a version\nSCN-101\nEditor restores an earlier version\nGiven I am signed in as an editor\nAnd a document with three versions\nWhen I restore version 1\nThen version 1 content is shown as the current document",
+   "600a7368bdb2f1103b84f945090a35796da2d6a009ddfac641b168e58a43e825",
    ""
   ],
   [
    "SCN-102",
-   "SCN-102\nSign in through the corporate identity provider\nGiven I am not signed in\nWhen I choose \"Sign in with company account\"\nThen I am returned to the portal as the authenticated employee",
-   "128eea5b7c93c11b766f26fb5fd1a0273ce4ac7be161f45d80f4962a28bce099",
+   0,
+   71,
+   "Access control\nSCN-102\nSign in through the corporate identity provider\nGiven I am not signed in\nWhen I choose \"Sign in with company account\"\nThen I am returned to the portal as the authenticated employee",
+   "713551199ece55628fa95b13f24c5129692bbdfe4d8080c1166e8aff31f5b298",
    ""
   ],
   [
    "features/access.feature",
-   "features/access.feature\nAccess control",
-   "8a9ffbafbaeb5153f8002c76533f77ea6283b73d647e12a2c17c81c7eb2b1f53",
+   0,
+   0,
+   "Access control\nfeatures/access.feature\nAccess control",
+   "7d35531d9eadb8474f7b4b69b499193e3b295ebe7de6a3f79db3ae84e9f597d2",
    ""
   ],
   [
    "features/access.feature#Admin assigns a role to a group",
-   "features/access.feature#Admin assigns a role to a group\nAdmin assigns a role to a group\nGiven I am signed in as an admin\nWhen I give the group \"Finance\" the editor role on \"Budget\"\nThen members of \"Finance\" can edit \"Budget\"",
-   "fc8bf0f581939e4ee48d1391ea4bbd17e40c0f4036fe3399b6a6d4f170959f26",
+   0,
+   103,
+   "Access control\nfeatures/access.feature#Admin assigns a role to a group\nAdmin assigns a role to a group\nGiven I am signed in as an admin\nWhen I give the group \"Finance\" the editor role on \"Budget\"\nThen members of \"Finance\" can edit \"Budget\"",
+   "732c832ee7f43249b483f668daf1f887ae1f4c3ed8ea96939f4dea71f951b0c1",
    ""
   ],
   [
    "features/access.feature#Viewer cannot edit a document",
-   "features/access.feature#Viewer cannot edit a document\nViewer cannot edit a document\nGiven I am signed in as a viewer\nWhen I open a document\nThen the edit button is disabled\nsmoke",
-   "1e3c21b49515fe143791114df8127a274db35d3539a4054e523abb5ee3d37c7b",
+   0,
+   99,
+   "Access control\nfeatures/access.feature#Viewer cannot edit a document\nViewer cannot edit a document\nGiven I am signed in as a viewer\nWhen I open a document\nThen the edit button is disabled\nsmoke",
+   "7f974050a473f3add231723e6415c72329d7aa624a104f6759a4965fee11d5be",
    ""
   ],
   [
    "features/access.feature#Warn before a session times out",
-   "features/access.feature#Warn before a session times out\nWarn before a session times out\nGiven I have been idle for 25 minutes\nThen a warning offers to extend the session",
-   "92a85f3de5d1f83746e1e9ce5c7fe39c6d0d249d04b944cbca1355a0ffdda48d",
+   0,
+   103,
+   "Access control\nfeatures/access.feature#Warn before a session times out\nWarn before a session times out\nGiven I have been idle for 25 minutes\nThen a warning offers to extend the session",
+   "ad8e317cca43e85d6dbb318bd3bb0ed57d63227f2661f06b9e8a3eb5a7af9282",
    ""
   ],
   [
    "features/bulk_upload.feature",
-   "features/bulk_upload.feature\nBulk upload\nBackground:\nGiven I am signed in as an editor\nAnd the folder \"Inbox\" is empty",
-   "eba90e18ddbacbeb306665b23b8862b6eaf28e59263b06fec1cbb2195bdb5565",
+   0,
+   53,
+   "Bulk upload\nfeatures/bulk_upload.feature\nBulk upload\nBackground:\nGiven I am signed in as an editor\nAnd the folder \"Inbox\" is empty",
+   "6e112906446d74e80cf6c36b302d2f121a56aa2f826bee077bbd6b613907b996",
    ""
   ],
   [
    "features/bulk_upload.feature#Resume an interrupted upload",
-   "features/bulk_upload.feature#Resume an interrupted upload\nResume an interrupted upload\nGiven I dropped a folder with 20 documents onto \"Inbox\"\nAnd the connection dropped after 8 documents\nWhen I reconnect and resume the upload\nThen only the remaining 12 documents are sent\nwip",
-   "389d5db80e305d4234f04f3ef1b7be1c247b965bed909fc1409d741b86b87bcb",
+   0,
+   99,
+   "Bulk upload\nfeatures/bulk_upload.feature#Resume an interrupted upload\nResume an interrupted upload\nGiven I dropped a folder with 20 documents onto \"Inbox\"\nAnd the connection dropped after 8 documents\nWhen I reconnect and resume the upload\nThen only the remaining 12 documents are sent\nwip",
+   "307d59862d58cdc6b8afd895712a6d7d4c357bff90011baa96387380ae117c4e",
    ""
   ],
   [
    "features/bulk_upload.feature#Skip duplicates in a batch",
-   "features/bulk_upload.feature#Skip duplicates in a batch\nSkip duplicates in a batch\nGiven \"Inbox\" already holds \"budget.xlsx\"\nWhen I drop a folder containing \"budget.xlsx\" onto \"Inbox\"\nThen the duplicate is skipped and reported",
-   "f38ddf48bb9055f7d096fddeb35c2d51b9e8d192de93848b5841c23e99d06c7d",
+   0,
+   95,
+   "Bulk upload\nfeatures/bulk_upload.feature#Skip duplicates in a batch\nSkip duplicates in a batch\nGiven \"Inbox\" already holds \"budget.xlsx\"\nWhen I drop a folder containing \"budget.xlsx\" onto \"Inbox\"\nThen the duplicate is skipped and reported",
+   "1af1a010188ed80ced007ff5ad7d4a244597c48542b1322222fe9eaa479d1ed4",
    ""
   ],
   [
    "features/bulk_upload.feature#Upload a folder of documents",
-   "features/bulk_upload.feature#Upload a folder of documents\nUpload a folder of documents\nWhen I drop a folder with 20 documents onto \"Inbox\"\nThen \"Inbox\" lists 20 documents\nsmoke",
-   "23b1d582297ee03ebdfe03a3205560a188ac1a8dd2225933f458bf629aa1e388",
+   0,
+   99,
+   "Bulk upload\nfeatures/bulk_upload.feature#Upload a folder of documents\nUpload a folder of documents\nWhen I drop a folder with 20 documents onto \"Inbox\"\nThen \"Inbox\" lists 20 documents\nsmoke",
+   "557745ebaf1bcdb5841154054480807794ed96213f26c1614ee4ded292e124c0",
    ""
   ],
   [
    "features/lifecycle.feature",
-   "features/lifecycle.feature\nRetention and holds",
-   "f45fee8d14ea19fe7c99f2597bf942dae01218d2a5152812e74a39e11f37bb64",
+   0,
+   0,
+   "Retention and holds\nfeatures/lifecycle.feature\nRetention and holds",
+   "064a5d1d4a6e1b2b72bf4f33194040d23aafe5b2f937b8b337981bad4fff196f",
    ""
   ],
   [
    "features/lifecycle.feature#Legal hold blocks deletion",
-   "features/lifecycle.feature#Legal hold blocks deletion\nLegal hold blocks deletion\nGiven a document under legal hold\nWhen retention would delete it\nThen the document is kept and the hold is logged\nwip",
-   "801ea40503cf64c0e6191f0bb75927ee6150a16f7db51c2ea0195dad7f88bf75",
+   0,
+   101,
+   "Retention and holds\nfeatures/lifecycle.feature#Legal hold blocks deletion\nLegal hold blocks deletion\nGiven a document under legal hold\nWhen retention would delete it\nThen the document is kept and the hold is logged\nwip",
+   "b7cd4efe4bd96702947ba1169ce32419ce3508684bbfc3df14b7bd1be551098a",
    ""
   ],
   [
    "features/lifecycle.feature#Retention expiry archives a document",
-   "features/lifecycle.feature#Retention expiry archives a document\nRetention expiry archives a document\nGiven a policy that archives documents after 365 days\nWhen a document turns 366 days old\nThen the document is moved to the archive overnight",
-   "fc2064ca1bc779963ae758f1a421ac48064d394003ed1f6d08ad8bbf2d30475f",
+   0,
+   121,
+   "Retention and holds\nfeatures/lifecycle.feature#Retention expiry archives a document\nRetention expiry archives a document\nGiven a policy that archives documents after 365 days\nWhen a document turns 366 days old\nThen the document is moved to the archive overnight",
+   "bbddc5296bcf630b07445f5abff596270e5220adc46e6562deab73b84c7893af",
    ""
   ],
   [
    "features/lifecycle.feature#Retention report lists expiring documents",
-   "features/lifecycle.feature#Retention report lists expiring documents\nRetention report lists expiring documents\nGiven three documents expire next week\nWhen I open the retention report\nThen the three documents are listed with their dates",
-   "b86b4c8e8fb103fb37bab46e149b9f0a0064b1fbe126e47b558da63fa75a5e73",
+   0,
+   131,
+   "Retention and holds\nfeatures/lifecycle.feature#Retention report lists expiring documents\nRetention report lists expiring documents\nGiven three documents expire next week\nWhen I open the retention report\nThen the three documents are listed with their dates",
+   "9d800a29c456daa44242f1cd0e59e65e89bc7635ad6f1d9d0a2b0ab323aab12a",
    ""
   ],
   [
    "features/operations.feature",
-   "features/operations.feature\nPreview, notification and export",
-   "78f0669541652157c92a9b7089aa83f9d8598f77e30aea579b3e58acc222095a",
+   0,
+   0,
+   "Preview, notification and export\nfeatures/operations.feature\nPreview, notification and export",
+   "653cfa9d12c47509814910cdba2652660de579d6c34d526bedfaedef3a2ed88a",
    ""
   ],
   [
    "features/operations.feature#Export a folder as an archive",
-   "features/operations.feature#Export a folder as an archive\nExport a folder as an archive\nGiven a folder with 5 documents\nWhen I export the folder\nThen I download an archive with 5 documents and a checksum file\nsmoke",
-   "f0dd13f7eb53ca91da9e25049473df857f5ea7ff050b34d2139778e6fece8df7",
+   0,
+   121,
+   "Preview, notification and export\nfeatures/operations.feature#Export a folder as an archive\nExport a folder as an archive\nGiven a folder with 5 documents\nWhen I export the folder\nThen I download an archive with 5 documents and a checksum file\nsmoke",
+   "8a5e1b386d792c68eab8c9d93c4d5db7427439edf9a6b9264e7135abe9687b64",
    ""
   ],
   [
    "features/operations.feature#Notify watchers of a new version",
-   "features/operations.feature#Notify watchers of a new version\nNotify watchers of a new version\nGiven I watch the document \"Proposal\"\nWhen a colleague saves a new version\nThen I receive a notification",
-   "765c69644988c97a4240a4a00a9617c63b9c38f50cd4f19d6e2bcf8941b61631",
+   0,
+   127,
+   "Preview, notification and export\nfeatures/operations.feature#Notify watchers of a new version\nNotify watchers of a new version\nGiven I watch the document \"Proposal\"\nWhen a colleague saves a new version\nThen I receive a notification",
+   "d1082a4e39e5d7f24a032553c0522bd5bf96af5c3da9e687e9e8256efee66925",
    ""
   ],
   [
    "features/operations.feature#Render a PDF preview",
-   "features/operations.feature#Render a PDF preview\nRender a PDF preview\nGiven a PDF document with 12 pages\nWhen I open the document\nThen the first page image appears within 2 seconds",
-   "ad009c04ae16647bb578594b57d3ac784def2d7ee17ac6e5cd88687856a8efe2",
+   0,
+   103,
+   "Preview, notification and export\nfeatures/operations.feature#Render a PDF preview\nRender a PDF preview\nGiven a PDF document with 12 pages\nWhen I open the document\nThen the first page image appears within 2 seconds",
+   "85b11b64d2fa2dd9abc7db54a414a9504796b7a1b705c39f46ad880f8fd4af34",
    ""
   ],
   [
    "features/search.feature",
-   "features/search.feature\nDocument search",
-   "92ad4d517fa741c224d76460b061b7eb5a48f5be00bd8f41ec8cb1f294a2e9b6",
+   0,
+   0,
+   "Document search\nfeatures/search.feature\nDocument search",
+   "1c74304c76e90db396426620c209926ed68ed1d65e50be9c2b7b1676ddbf5365",
    ""
   ],
   [
    "features/search.feature#Exact title wins over text matches",
-   "features/search.feature#Exact title wins over text matches\nExact title wins over text matches\nGiven documents titled \"Budget\" and \"Budget review\"\nWhen I search for \"Budget\"\nThen the first result is titled \"Budget\"\nsmoke",
-   "5774c56ce9a9caa9801be3ac04e04e5526225a4cd4d8c917726e1464f1f5b4c7",
+   0,
+   110,
+   "Document search\nfeatures/search.feature#Exact title wins over text matches\nExact title wins over text matches\nGiven documents titled \"Budget\" and \"Budget review\"\nWhen I search for \"Budget\"\nThen the first result is titled \"Budget\"\nsmoke",
+   "141ebf7a397adc75e6f1345c52380456a04a00dc635ae4a4e34c0c39348aa5ea",
    ""
   ],
   [
    "features/search.feature#Excluded tag hides matching results",
-   "features/search.feature#Excluded tag hides matching results\nExcluded tag hides matching results\nGiven a document tagged \"archive\" about \"pricing\"\nWhen I search for \"pricing -tag:archive\"\nThen the tagged document is not listed",
-   "2fe3f20f557def527d7cc9c2fc16fbd80ad6ec2ae244ead7efee14a0fa979afd",
+   0,
+   112,
+   "Document search\nfeatures/search.feature#Excluded tag hides matching results\nExcluded tag hides matching results\nGiven a document tagged \"archive\" about \"pricing\"\nWhen I search for \"pricing -tag:archive\"\nThen the tagged document is not listed",
+   "a2054d230c708024be5feba6b2b717259531861ea91158037df52ab97699f56d",
    ""
   ],
   [
    "features/search.feature#Filter results by status",
-   "features/search.feature#Filter results by status\nFilter results by status\nGiven an approved and a draft document about \"pricing\"\nWhen I search for \"pricing status:approved\"\nThen only the approved document is listed",
-   "6ea60b1a5f5d6163bf92e8879b20f82b0b4954c947f8b7303b9d8028256439e1",
+   0,
+   90,
+   "Document search\nfeatures/search.feature#Filter results by status\nFilter results by status\nGiven an approved and a draft document about \"pricing\"\nWhen I search for \"pricing status:approved\"\nThen only the approved document is listed",
+   "068e9d7b33055b3ce2aa7070e155cbc7614d1016426bb06bb956b96d5f18fa50",
    ""
   ],
   [
    "features/search.feature#Search inside one folder",
-   "features/search.feature#Search inside one folder\nSearch inside one folder\nGiven matching documents in \"Finance\" and \"Legal\"\nWhen I search for \"contract\" in the folder \"Legal\"\nThen only documents from \"Legal\" are listed",
-   "ec71c93d503aa8822e4d426396f390d75dfe239a624f0c41881e0d4a66bd5931",
+   0,
+   90,
+   "Document search\nfeatures/search.feature#Search inside one folder\nSearch inside one folder\nGiven matching documents in \"Finance\" and \"Legal\"\nWhen I search for \"contract\" in the folder \"Legal\"\nThen only documents from \"Legal\" are listed",
+   "9340f04e4fc11a23d6d0f8f5a9927906b193ae18c41ee33419dc849145c0ac94",
    ""
   ],
   [
    "features/search.feature#Show a message when nothing matches",
-   "features/search.feature#Show a message when nothing matches\nShow a message when nothing matches\nWhen I search for \"zzzzqqqq\"\nThen the page says \"No documents found\"\nwip",
-   "175f6e7e0602373b346e51186fb6703851e9ac1e146e410e58d9aa8ac9c25b3a",
+   0,
+   112,
+   "Document search\nfeatures/search.feature#Show a message when nothing matches\nShow a message when nothing matches\nWhen I search for \"zzzzqqqq\"\nThen the page says \"No documents found\"\nwip",
+   "b739e6f2163f6c4b4a78bf36dd7133d0f5059d35b8ad891cb086706052c23c83",
    ""
   ],
   [
    "features/sharing.feature",
-   "features/sharing.feature\nShare links",
-   "591c04745290e5676f25e5a1f4a585220b481461b475436129ee05b55854fca4",
+   0,
+   0,
+   "Share links\nfeatures/sharing.feature\nShare links",
+   "e07a835e0ee7d7dc34e5701d68ab8bea7b03c338073a94975f19fb1010644b20",
    ""
   ],
   [
    "features/sharing.feature#Create an expiring share link",
-   "features/sharing.feature#Create an expiring share link\nCreate an expiring share link\nGiven I own the document \"Proposal\"\nWhen I create a share link that expires in 7 days\nThen the link opens \"Proposal\" read-only\nsmoke",
-   "fe11d5a454fcfca2c55552b3b8ee375e6ba20fa19c5c2d92f1763380d05de31f",
+   0,
+   97,
+   "Share links\nfeatures/sharing.feature#Create an expiring share link\nCreate an expiring share link\nGiven I own the document \"Proposal\"\nWhen I create a share link that expires in 7 days\nThen the link opens \"Proposal\" read-only\nsmoke",
+   "bb658e61491a0fb3e2122faf1efef8a6d2b9d8b03456a49d0737223d7a8470f2",
    ""
   ],
   [
    "features/sharing.feature#Disabled external sharing blocks new links",
-   "features/sharing.feature#Disabled external sharing blocks new links\nDisabled external sharing blocks new links\nGiven an administrator disabled external sharing\nWhen I try to create a share link\nThen the action is refused with \"External sharing is off\"\nwip",
-   "2f3ec07766362cf678dd6aa5ac6b89f211fb66e697b6efc53853278c2b36f64e",
+   0,
+   123,
+   "Share links\nfeatures/sharing.feature#Disabled external sharing blocks new links\nDisabled external sharing blocks new links\nGiven an administrator disabled external sharing\nWhen I try to create a share link\nThen the action is refused with \"External sharing is off\"\nwip",
+   "3962e783ae92109e09dc37c618a940f2c5fe7596ef829f96dee63f6e8b9ff4c6",
    ""
   ],
   [
    "features/sharing.feature#Revoke a share link",
-   "features/sharing.feature#Revoke a share link\nRevoke a share link\nGiven a share link for \"Proposal\" exists\nWhen I revoke the link\nThen opening the link shows a not-found page",
-   "203880d9deacfb6affc60dfadf072bab4fca4f4cc2e7914ce2f222c3d16df5e1",
+   0,
+   77,
+   "Share links\nfeatures/sharing.feature#Revoke a share link\nRevoke a share link\nGiven a share link for \"Proposal\" exists\nWhen I revoke the link\nThen opening the link shows a not-found page",
+   "60e0a16a323cbdf3d4baec26a89a48034428b68ac4ba6cea8c3e6978942a3054",
    ""
   ],
   [
    "features/sharing.feature#Share link opens a read-only preview",
-   "features/sharing.feature#Share link opens a read-only preview\nShare link opens a read-only preview\nGiven a share link for \"Proposal\" exists\nWhen an outside visitor opens the link\nThen the visitor sees no edit controls",
-   "a56f2caa8f2c54c46fc158e36be866bba4f530c02f2c6fbf5c1890605b340a0e",
+   0,
+   111,
+   "Share links\nfeatures/sharing.feature#Share link opens a read-only preview\nShare link opens a read-only preview\nGiven a share link for \"Proposal\" exists\nWhen an outside visitor opens the link\nThen the visitor sees no edit controls",
+   "56d40a995df7b25d20aeb2ad9ed048651d8f95927020770d83b0934d0ca8fd6d",
    ""
   ],
   [
    "features/upload.feature",
-   "features/upload.feature\nDocument upload",
-   "e2d957da10ccb3c8a39b1401020aceb3b9dd7622c2b7e47a861e044c96c8d3da",
+   0,
+   0,
+   "Document upload\nfeatures/upload.feature\nDocument upload",
+   "03d5692101017140d03df173678c9a51fcb20cdf8d1eec2680f6ffa2240c6356",
    ""
   ],
   [
    "features/upload.feature#Reject an oversized file",
-   "features/upload.feature#Reject an oversized file\nReject an oversized file\nGiven I am signed in as an editor\nWhen I upload a file larger than 500 MB\nThen the upload is rejected with \"File is too large\"\nAnd nothing is added to the folder",
-   "869fad60781780dee4ff7e9d7961bde3cdf5968aedd81fdeb6650c7b3116ac22",
+   0,
+   90,
+   "Document upload\nfeatures/upload.feature#Reject an oversized file\nReject an oversized file\nGiven I am signed in as an editor\nWhen I upload a file larger than 500 MB\nThen the upload is rejected with \"File is too large\"\nAnd nothing is added to the folder",
+   "58bf856eff634374e100bb3f95825739955873c4775e9d6acddfca63edf29ccb",
    ""
   ],
   [
    "features/upload.feature#Reject unsupported file types",
-   "features/upload.feature#Reject unsupported file types\nReject unsupported file types\nGiven I am signed in as an editor\nWhen I upload a file named \"\u003cname\u003e\"\nThen the upload is rejected with \"\u003cmessage\u003e\"\nExamples:\n| name        | message                           |\n| setup.exe   | Executable files are not allowed  |\n| notes.xyz   | Unknown file type                 |\n| script.bat  | Executable files are not allowed  |",
-   "748012956c2bf89d3e4a4857be2c0cdf9f17836102982e968d5566ebd02e66c2",
+   0,
+   100,
+   "Document upload\nfeatures/upload.feature#Reject unsupported file types\nReject unsupported file types\nGiven I am signed in as an editor\nWhen I upload a file named \"\u003cname\u003e\"\nThen the upload is rejected with \"\u003cmessage\u003e\"\nExamples:\n| name        | message                           |\n| setup.exe   | Executable files are not allowed  |\n| notes.xyz   | Unknown file type                 |\n| script.bat  | Executable files are not allowed  |",
+   "7431ecc129354d31612eb4e7c0cdf5ce30dc38256fcf7d205ddd069ed8fd2cb7",
    ""
   ],
   [
    "features/upload.feature#Show progress while a file uploads",
-   "features/upload.feature#Show progress while a file uploads\nShow progress while a file uploads\nGiven I am signed in as an editor\nWhen I upload a large file\nThen a progress bar shows the percentage sent",
-   "a6bcccd86ffa84e734367c07fe450177c8188d17c5525f82f637463e47341280",
+   0,
+   110,
+   "Document upload\nfeatures/upload.feature#Show progress while a file uploads\nShow progress while a file uploads\nGiven I am signed in as an editor\nWhen I upload a large file\nThen a progress bar shows the percentage sent",
+   "ac4c99b50a7de17b6e5487596500ea5fcb63256894a6520fda571295ee9f8448",
    ""
   ],
   [
    "features/upload.feature#Upload a single document",
-   "features/upload.feature#Upload a single document\nUpload a single document\nGiven I am signed in as an editor\nWhen I upload \"quarterly-report.pdf\" to the folder \"Finance\"\nThen the folder \"Finance\" lists \"quarterly-report.pdf\"\nsmoke",
-   "3e7dc8acd1304928477a021d6800cd295d84c554fac7ba15ec369c63d7142cb4",
+   0,
+   90,
+   "Document upload\nfeatures/upload.feature#Upload a single document\nUpload a single document\nGiven I am signed in as an editor\nWhen I upload \"quarterly-report.pdf\" to the folder \"Finance\"\nThen the folder \"Finance\" lists \"quarterly-report.pdf\"\nsmoke",
+   "4e0d2b605c3fd78982a2119d65b5c07350ed6d7aac6ef4ccf59283ef519e7388",
    ""
   ],
   [
    "features/versions.feature",
-   "features/versions.feature\nVersion history\nRule: Only editors can restore a version",
-   "895d6959fbd75653b008d90d7846e285b5ef2886a62e34bb80549a60d01a0620",
+   0,
+   58,
+   "Version history\nfeatures/versions.feature\nVersion history\nRule: Only editors can restore a version",
+   "a9f76445bd2659a57e1a68af66c0e0366244bb3df431c3c3ebcca079714bc6bf",
    ""
   ],
   [
    "features/versions.feature#List the versions of a document",
-   "features/versions.feature#List the versions of a document\nList the versions of a document\nGiven a document saved three times\nWhen I open its version history\nThen three versions are listed, newest first\nsmoke",
-   "20fa83e01cfe6a89e63af0a9c8258d7e3ee620bc11d06ded95f3dd93980487d2",
+   0,
+   106,
+   "Version history\nfeatures/versions.feature#List the versions of a document\nList the versions of a document\nGiven a document saved three times\nWhen I open its version history\nThen three versions are listed, newest first\nsmoke",
+   "fabd194ac941647e0fd91f724b9ea824edbe2141c7eb5570abe283cba3c8cf10",
    ""
   ],
   [
    "features/versions.feature#Restoring creates a new version",
-   "features/versions.feature#Restoring creates a new version\nRestoring creates a new version\nGiven I am signed in as an editor\nAnd a document with three versions\nWhen I restore version 1\nThen the history lists four versions\nwip",
-   "3bdcebd506b7cc97ef795e739e388e7c107ce6daf1e93a2ea7df26fd88d05e13",
+   0,
+   143,
+   "Version history \u003e Only editors can restore a version\nfeatures/versions.feature#Restoring creates a new version\nRestoring creates a new version\nGiven I am signed in as an editor\nAnd a document with three versions\nWhen I restore version 1\nThen the history lists four versions\nwip",
+   "07ea99796fead3eefe5bc86a59ab9ec76e1d414eaaba4ed9d32889662c39793b",
    ""
   ],
   [
    "features/versions.feature#Viewer cannot restore a version",
-   "features/versions.feature#Viewer cannot restore a version\nViewer cannot restore a version\nGiven I am signed in as a viewer\nWhen I open the version history\nThen no restore button is shown",
-   "8f7f10a9c14d4049a1615b6c6d6d7456160f97ee1794e68af95a93c0c2af53eb",
+   0,
+   143,
+   "Version history \u003e Only editors can restore a version\nfeatures/versions.feature#Viewer cannot restore a version\nViewer cannot restore a version\nGiven I am signed in as a viewer\nWhen I open the version history\nThen no restore button is shown",
+   "558ea6808a0ec19499620fa43917bd331fc9c47d63b3d5b4f298eb7280e81efd",
    ""
   ]
  ],
@@ -4345,6 +4533,55 @@
   [
    "no_reader",
    "0"
+  ]
+ ],
+ "section_chunks": [
+  [
+   "extra/loose.md",
+   1,
+   0,
+   3,
+   3,
+   12,
+   "Loose notes\nIntro text before any ID heading."
+  ],
+  [
+   "extra/loose.md",
+   2,
+   0,
+   7,
+   7,
+   25,
+   "Loose notes \u003e Background\nPlain prose under a heading without an ID."
+  ],
+  [
+   "extra/loose.md",
+   7,
+   0,
+   33,
+   35,
+   29,
+   "Loose notes \u003e Setext heading\n## not a heading BRD-999"
+  ]
+ ],
+ "section_fts": [
+  [
+   "extra/loose.md",
+   1,
+   0,
+   "Loose notes\nIntro text before any ID heading."
+  ],
+  [
+   "extra/loose.md",
+   2,
+   0,
+   "Loose notes \u003e Background\nPlain prose under a heading without an ID."
+  ],
+  [
+   "extra/loose.md",
+   7,
+   0,
+   "Loose notes \u003e Setext heading\n## not a heading BRD-999"
   ]
  ],
  "steps": [
