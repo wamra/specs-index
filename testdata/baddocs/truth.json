@@ -1,0 +1,5162 @@
+{
+ "note": "Synthetic corpus: every document and label was written by hand for this evaluation; none comes from a real project. Spans are 1-based lines and 0-based byte offsets into the document text as written (End exclusive). The documents are generated from internal/corpus/baddocs_sources.go; this file is checked against them by a test.",
+ "docs": [
+  {
+   "name": "baddocs/01_no_ids_prose.md",
+   "covers": [
+    "no IDs at all",
+    "requirements buried in prose paragraphs",
+    "a requirement wrapped over two lines",
+    "introduction, glossary and revision history that are not requirements"
+   ],
+   "requirements": [
+    {
+     "ref": "n1",
+     "kind": "functional",
+     "section": [
+      "Customer Notifications: Working Notes",
+      "What we agreed"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 264,
+     "end_byte": 356,
+     "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+    },
+    {
+     "ref": "n2",
+     "kind": "functional",
+     "section": [
+      "Customer Notifications: Working Notes",
+      "What we agreed"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 456,
+     "end_byte": 555,
+     "text": "The service must let a customer switch off marketing messages without switching off order messages."
+    },
+    {
+     "ref": "n3",
+     "kind": "nonfunctional",
+     "section": [
+      "Customer Notifications: Working Notes",
+      "What we agreed"
+     ],
+     "start_line": 13,
+     "end_line": 14,
+     "start_byte": 615,
+     "end_byte": 701,
+     "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+    },
+    {
+     "ref": "n4",
+     "kind": "constraint",
+     "section": [
+      "Customer Notifications: Working Notes",
+      "What we agreed"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 765,
+     "end_byte": 832,
+     "text": "Messages may not contain the full card number or the security code."
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "n1",
+      "n2",
+      "n3",
+      "n4"
+     ],
+     "after": {
+      "name": "baddocs/01_no_ids_prose.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 264,
+        "end_byte": 353,
+        "text": "The system shall send a shipping confirmation email within 5 minutes of the carrier scan."
+       },
+       {
+        "ref": "n2",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 453,
+        "end_byte": 552,
+        "text": "The service must let a customer switch off marketing messages without switching off order messages."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 13,
+        "end_line": 14,
+        "start_byte": 612,
+        "end_byte": 698,
+        "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+       },
+       {
+        "ref": "n4",
+        "kind": "constraint",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 762,
+        "end_byte": 829,
+        "text": "Messages may not contain the full card number or the security code."
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "n4",
+      "n2",
+      "n3",
+      "n1"
+     ],
+     "after": {
+      "name": "baddocs/01_no_ids_prose.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n4",
+        "kind": "constraint",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 218,
+        "end_byte": 285,
+        "text": "Messages may not contain the full card number or the security code."
+       },
+       {
+        "ref": "n2",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 390,
+        "end_byte": 489,
+        "text": "The service must let a customer switch off marketing messages without switching off order messages."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 13,
+        "end_line": 14,
+        "start_byte": 549,
+        "end_byte": 635,
+        "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+       },
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 745,
+        "end_byte": 837,
+        "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "n1",
+      "n2",
+      "n3",
+      "n4"
+     ],
+     "added": [
+      "n5"
+     ],
+     "after": {
+      "name": "baddocs/01_no_ids_prose.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 264,
+        "end_byte": 356,
+        "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+       },
+       {
+        "ref": "n2",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 456,
+        "end_byte": 555,
+        "text": "The service must let a customer switch off marketing messages without switching off order messages."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 13,
+        "end_line": 14,
+        "start_byte": 615,
+        "end_byte": 701,
+        "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+       },
+       {
+        "ref": "n5",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 765,
+        "end_byte": 830,
+        "text": "The service shall resend a failed notification up to three times."
+       },
+       {
+        "ref": "n4",
+        "kind": "constraint",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 866,
+        "end_byte": 933,
+        "text": "Messages may not contain the full card number or the security code."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "baddocs/02_compound_sentences.md",
+   "covers": [
+    "several requirements in one sentence",
+    "an 'and' that does not join two requirements",
+    "upper, mixed and lower case normative words",
+    "a decoy ID inside a requirement"
+   ],
+   "requirements": [
+    {
+     "ref": "c1",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Invoices"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 45,
+     "end_byte": 116,
+     "text": "The billing service shall generate an invoice for every completed order"
+    },
+    {
+     "ref": "c2",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Invoices"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 121,
+     "end_byte": 174,
+     "text": "shall email the invoice as a PDF to the account owner"
+    },
+    {
+     "ref": "c3",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Invoices"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 179,
+     "end_byte": 212,
+     "text": "shall keep a copy for seven years"
+    },
+    {
+     "ref": "c11",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Invoices"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 215,
+     "end_byte": 264,
+     "text": "The monthly report shall list orders and refunds."
+    },
+    {
+     "ref": "c4",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Sign-in"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 278,
+     "end_byte": 315,
+     "text": "The portal must authenticate the user"
+    },
+    {
+     "ref": "c5",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Sign-in"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 317,
+     "end_byte": 365,
+     "text": "must lock the account after five failed attempts"
+    },
+    {
+     "ref": "c6",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Sign-in"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 371,
+     "end_byte": 400,
+     "text": "must log every failed attempt"
+    },
+    {
+     "ref": "c7",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Reviewer comments"
+     ],
+     "flags": [
+      "case"
+     ],
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 491,
+     "end_byte": 527,
+     "text": "the exporter SHALL write UTF-8 files"
+    },
+    {
+     "ref": "c8",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Reviewer comments"
+     ],
+     "flags": [
+      "case"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 530,
+     "end_byte": 584,
+     "text": "The Exporter Shall include a header row in every file."
+    },
+    {
+     "ref": "c9",
+     "kind": "constraint",
+     "section": [
+      "Billing Service Requirements",
+      "Reviewer comments"
+     ],
+     "flags": [
+      "case"
+     ],
+     "start_line": 21,
+     "end_line": 21,
+     "start_byte": 586,
+     "end_byte": 673,
+     "text": "exports will be limited to 10000 rows per request unless the caller has the admin role."
+    },
+    {
+     "ref": "c10",
+     "kind": "functional",
+     "section": [
+      "Billing Service Requirements",
+      "Reviewer comments"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 675,
+     "end_byte": 719,
+     "text": "Users may export their own data at any time."
+    }
+   ],
+   "not_ids": [
+    {
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 516,
+     "end_byte": 521,
+     "text": "UTF-8"
+    }
+   ]
+  },
+  {
+   "name": "baddocs/03_mixed_id_shapes.md",
+   "covers": [
+    "REQ-001, FR-12, NFR_3, R1, REQ.4, SRS-3.2.1, REQ-3.2.1-a, [REQ-12], req~login~2 and 3.2.1 in one project",
+    "IDs in headings, paragraphs and list items"
+   ],
+   "requirements": [
+    {
+     "ref": "m1",
+     "kind": "functional",
+     "author_id": "REQ-001",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 72,
+      "end_byte": 79,
+      "text": "REQ-001"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team A",
+      "REQ-001 Registration"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 94,
+     "end_byte": 156,
+     "text": "The portal shall let a visitor register with an email address."
+    },
+    {
+     "ref": "m2",
+     "kind": "functional",
+     "author_id": "FR-12",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 158,
+      "end_byte": 163,
+      "text": "FR-12"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team A",
+      "REQ-001 Registration"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 165,
+     "end_byte": 242,
+     "text": "The portal shall email a confirmation link within one minute of registration."
+    },
+    {
+     "ref": "m3",
+     "kind": "functional",
+     "author_id": "REQ-12",
+     "id_span": {
+      "start_line": 11,
+      "end_line": 11,
+      "start_byte": 245,
+      "end_byte": 251,
+      "text": "REQ-12"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team A",
+      "REQ-001 Registration"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 253,
+     "end_byte": 312,
+     "text": "The portal shall expire a confirmation link after 24 hours."
+    },
+    {
+     "ref": "m4",
+     "kind": "nonfunctional",
+     "author_id": "NFR_3",
+     "id_span": {
+      "start_line": 15,
+      "end_line": 15,
+      "start_byte": 327,
+      "end_byte": 332,
+      "text": "NFR_3"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team B"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 333,
+     "end_byte": 391,
+     "text": "Pages shall load in under two seconds on a 10 Mbit/s link."
+    },
+    {
+     "ref": "m5",
+     "kind": "constraint",
+     "author_id": "R1",
+     "id_span": {
+      "start_line": 16,
+      "end_line": 16,
+      "start_byte": 394,
+      "end_byte": 396,
+      "text": "R1"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team B"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 397,
+     "end_byte": 472,
+     "text": "The portal must support the current versions of Chrome, Firefox and Safari."
+    },
+    {
+     "ref": "m6",
+     "kind": "functional",
+     "author_id": "REQ.4",
+     "id_span": {
+      "start_line": 17,
+      "end_line": 17,
+      "start_byte": 475,
+      "end_byte": 480,
+      "text": "REQ.4"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team B"
+     ],
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 481,
+     "end_byte": 542,
+     "text": "The portal shall remember the language chosen by the visitor."
+    },
+    {
+     "ref": "m7",
+     "kind": "functional",
+     "author_id": "SRS-3.2.1",
+     "id_span": {
+      "start_line": 21,
+      "end_line": 21,
+      "start_byte": 555,
+      "end_byte": 564,
+      "text": "SRS-3.2.1"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team C"
+     ],
+     "start_line": 21,
+     "end_line": 21,
+     "start_byte": 565,
+     "end_byte": 629,
+     "text": "The system shall show the order history of a signed-in customer."
+    },
+    {
+     "ref": "m8",
+     "kind": "functional",
+     "author_id": "REQ-3.2.1-a",
+     "id_span": {
+      "start_line": 23,
+      "end_line": 23,
+      "start_byte": 631,
+      "end_byte": 642,
+      "text": "REQ-3.2.1-a"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team C"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 643,
+     "end_byte": 699,
+     "text": "The order history shall be sorted by date, newest first."
+    },
+    {
+     "ref": "m9",
+     "kind": "functional",
+     "author_id": "req~login~2",
+     "id_span": {
+      "start_line": 25,
+      "end_line": 25,
+      "start_byte": 701,
+      "end_byte": 712,
+      "text": "req~login~2"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team C"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 714,
+     "end_byte": 785,
+     "text": "The portal shall sign a visitor out after thirty minutes of inactivity."
+    },
+    {
+     "ref": "m10",
+     "kind": "functional",
+     "author_id": "3.2.1",
+     "id_span": {
+      "start_line": 27,
+      "end_line": 27,
+      "start_byte": 787,
+      "end_byte": 792,
+      "text": "3.2.1"
+     },
+     "section": [
+      "Customer Portal Requirements, merged from three teams",
+      "Team C"
+     ],
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 793,
+     "end_byte": 855,
+     "text": "The portal shall show a delivery estimate for each open order."
+    }
+   ]
+  },
+  {
+   "name": "baddocs/04_table_id_not_first.md",
+   "covers": [
+    "IDs only in a table column that is not the first",
+    "a table whose first column is a row number"
+   ],
+   "requirements": [
+    {
+     "ref": "t1",
+     "kind": "functional",
+     "author_id": "RPT-01",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 193,
+      "end_byte": 199,
+      "text": "RPT-01"
+     },
+     "section": [
+      "Reporting Module",
+      "Requirement list"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 141,
+     "end_byte": 183,
+     "text": "The module shall export any report as CSV."
+    },
+    {
+     "ref": "t2",
+     "kind": "functional",
+     "author_id": "RPT-02",
+     "id_span": {
+      "start_line": 8,
+      "end_line": 8,
+      "start_byte": 292,
+      "end_byte": 298,
+      "text": "RPT-02"
+     },
+     "section": [
+      "Reporting Module",
+      "Requirement list"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 215,
+     "end_byte": 280,
+     "text": "The module shall let a user schedule a report to run every night."
+    },
+    {
+     "ref": "t3",
+     "kind": "nonfunctional",
+     "author_id": "RPT-03",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 387,
+      "end_byte": 393,
+      "text": "RPT-03"
+     },
+     "section": [
+      "Reporting Module",
+      "Requirement list"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 314,
+     "end_byte": 377,
+     "text": "Reports with up to 100000 rows shall render within ten seconds."
+    },
+    {
+     "ref": "t4",
+     "kind": "constraint",
+     "author_id": "RPT-10",
+     "id_span": {
+      "start_line": 15,
+      "end_line": 15,
+      "start_byte": 464,
+      "end_byte": 470,
+      "text": "RPT-10"
+     },
+     "section": [
+      "Reporting Module",
+      "Access rules"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 473,
+     "end_byte": 534,
+     "text": "Only users with the analyst role shall see financial reports."
+    },
+    {
+     "ref": "t5",
+     "kind": "functional",
+     "author_id": "RPT-11",
+     "id_span": {
+      "start_line": 16,
+      "end_line": 16,
+      "start_byte": 543,
+      "end_byte": 549,
+      "text": "RPT-11"
+     },
+     "section": [
+      "Reporting Module",
+      "Access rules"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 552,
+     "end_byte": 618,
+     "text": "The module shall write an audit entry whenever a report is opened."
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5"
+     ],
+     "after": {
+      "name": "baddocs/04_table_id_not_first.md",
+      "covers": [
+       "IDs only in a table column that is not the first",
+       "a table whose first column is a row number"
+      ],
+      "requirements": [
+       {
+        "ref": "t1",
+        "kind": "functional",
+        "author_id": "RPT-01",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 195,
+         "end_byte": 201,
+         "text": "RPT-01"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 141,
+        "end_byte": 185,
+        "text": "The module shall export every report as CSV."
+       },
+       {
+        "ref": "t2",
+        "kind": "functional",
+        "author_id": "RPT-02",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 294,
+         "end_byte": 300,
+         "text": "RPT-02"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 217,
+        "end_byte": 282,
+        "text": "The module shall let a user schedule a report to run every night."
+       },
+       {
+        "ref": "t3",
+        "kind": "nonfunctional",
+        "author_id": "RPT-03",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 389,
+         "end_byte": 395,
+         "text": "RPT-03"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 316,
+        "end_byte": 379,
+        "text": "Reports with up to 100000 rows shall render within ten seconds."
+       },
+       {
+        "ref": "t4",
+        "kind": "constraint",
+        "author_id": "RPT-10",
+        "id_span": {
+         "start_line": 15,
+         "end_line": 15,
+         "start_byte": 466,
+         "end_byte": 472,
+         "text": "RPT-10"
+        },
+        "section": [
+         "Reporting Module",
+         "Access rules"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 475,
+        "end_byte": 536,
+        "text": "Only users with the analyst role shall see financial reports."
+       },
+       {
+        "ref": "t5",
+        "kind": "functional",
+        "author_id": "RPT-11",
+        "id_span": {
+         "start_line": 16,
+         "end_line": 16,
+         "start_byte": 545,
+         "end_byte": 551,
+         "text": "RPT-11"
+        },
+        "section": [
+         "Reporting Module",
+         "Access rules"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 554,
+        "end_byte": 620,
+        "text": "The module shall write an audit entry whenever a report is opened."
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "t2",
+      "t1",
+      "t3",
+      "t4",
+      "t5"
+     ],
+     "after": {
+      "name": "baddocs/04_table_id_not_first.md",
+      "covers": [
+       "IDs only in a table column that is not the first",
+       "a table whose first column is a row number"
+      ],
+      "requirements": [
+       {
+        "ref": "t2",
+        "kind": "functional",
+        "author_id": "RPT-02",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 218,
+         "end_byte": 224,
+         "text": "RPT-02"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 141,
+        "end_byte": 206,
+        "text": "The module shall let a user schedule a report to run every night."
+       },
+       {
+        "ref": "t1",
+        "kind": "functional",
+        "author_id": "RPT-01",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 292,
+         "end_byte": 298,
+         "text": "RPT-01"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 240,
+        "end_byte": 282,
+        "text": "The module shall export any report as CSV."
+       },
+       {
+        "ref": "t3",
+        "kind": "nonfunctional",
+        "author_id": "RPT-03",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 387,
+         "end_byte": 393,
+         "text": "RPT-03"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 314,
+        "end_byte": 377,
+        "text": "Reports with up to 100000 rows shall render within ten seconds."
+       },
+       {
+        "ref": "t4",
+        "kind": "constraint",
+        "author_id": "RPT-10",
+        "id_span": {
+         "start_line": 15,
+         "end_line": 15,
+         "start_byte": 464,
+         "end_byte": 470,
+         "text": "RPT-10"
+        },
+        "section": [
+         "Reporting Module",
+         "Access rules"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 473,
+        "end_byte": 534,
+        "text": "Only users with the analyst role shall see financial reports."
+       },
+       {
+        "ref": "t5",
+        "kind": "functional",
+        "author_id": "RPT-11",
+        "id_span": {
+         "start_line": 16,
+         "end_line": 16,
+         "start_byte": 543,
+         "end_byte": 549,
+         "text": "RPT-11"
+        },
+        "section": [
+         "Reporting Module",
+         "Access rules"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 552,
+        "end_byte": 618,
+        "text": "The module shall write an audit entry whenever a report is opened."
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5"
+     ],
+     "added": [
+      "t6"
+     ],
+     "after": {
+      "name": "baddocs/04_table_id_not_first.md",
+      "covers": [
+       "IDs only in a table column that is not the first",
+       "a table whose first column is a row number"
+      ],
+      "requirements": [
+       {
+        "ref": "t1",
+        "kind": "functional",
+        "author_id": "RPT-01",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 193,
+         "end_byte": 199,
+         "text": "RPT-01"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 141,
+        "end_byte": 183,
+        "text": "The module shall export any report as CSV."
+       },
+       {
+        "ref": "t2",
+        "kind": "functional",
+        "author_id": "RPT-02",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 292,
+         "end_byte": 298,
+         "text": "RPT-02"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 215,
+        "end_byte": 280,
+        "text": "The module shall let a user schedule a report to run every night."
+       },
+       {
+        "ref": "t6",
+        "kind": "functional",
+        "author_id": "RPT-04",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 374,
+         "end_byte": 380,
+         "text": "RPT-04"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 314,
+        "end_byte": 365,
+        "text": "The module shall let a user share a report by link."
+       },
+       {
+        "ref": "t3",
+        "kind": "nonfunctional",
+        "author_id": "RPT-03",
+        "id_span": {
+         "start_line": 10,
+         "end_line": 10,
+         "start_byte": 466,
+         "end_byte": 472,
+         "text": "RPT-03"
+        },
+        "section": [
+         "Reporting Module",
+         "Requirement list"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 393,
+        "end_byte": 456,
+        "text": "Reports with up to 100000 rows shall render within ten seconds."
+       },
+       {
+        "ref": "t4",
+        "kind": "constraint",
+        "author_id": "RPT-10",
+        "id_span": {
+         "start_line": 16,
+         "end_line": 16,
+         "start_byte": 543,
+         "end_byte": 549,
+         "text": "RPT-10"
+        },
+        "section": [
+         "Reporting Module",
+         "Access rules"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 552,
+        "end_byte": 613,
+        "text": "Only users with the analyst role shall see financial reports."
+       },
+       {
+        "ref": "t5",
+        "kind": "functional",
+        "author_id": "RPT-11",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 622,
+         "end_byte": 628,
+         "text": "RPT-11"
+        },
+        "section": [
+         "Reporting Module",
+         "Access rules"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 631,
+        "end_byte": 697,
+        "text": "The module shall write an audit entry whenever a report is opened."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "baddocs/05_table_unusual_headers.md",
+   "covers": [
+    "Req #, Identifier, Description, Rationale, Priority, Status, Owner, Verification and Traces To headers",
+    "links in a Traces To column"
+   ],
+   "requirements": [
+    {
+     "ref": "w1",
+     "kind": "functional",
+     "author_id": "SYS-001",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 229,
+      "end_byte": 236,
+      "text": "SYS-001"
+     },
+     "section": [
+      "Warehouse Scanner",
+      "System requirements"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 239,
+     "end_byte": 295,
+     "text": "The scanner shall read a barcode in under half a second."
+    },
+    {
+     "ref": "w2",
+     "kind": "functional",
+     "author_id": "SYS-002",
+     "id_span": {
+      "start_line": 8,
+      "end_line": 8,
+      "start_byte": 372,
+      "end_byte": 379,
+      "text": "SYS-002"
+     },
+     "section": [
+      "Warehouse Scanner",
+      "System requirements"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 382,
+     "end_byte": 435,
+     "text": "The scanner shall show the item name after each scan."
+    },
+    {
+     "ref": "w3",
+     "kind": "nonfunctional",
+     "author_id": "SYS-003",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 531,
+      "end_byte": 538,
+      "text": "SYS-003"
+     },
+     "section": [
+      "Warehouse Scanner",
+      "System requirements"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 541,
+     "end_byte": 587,
+     "text": "The scanner battery shall last one full shift."
+    },
+    {
+     "ref": "w4",
+     "kind": "functional",
+     "author_id": "IF-1",
+     "id_span": {
+      "start_line": 15,
+      "end_line": 15,
+      "start_byte": 797,
+      "end_byte": 801,
+      "text": "IF-1"
+     },
+     "section": [
+      "Warehouse Scanner",
+      "Interface requirements"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 804,
+     "end_byte": 865,
+     "text": "The scanner shall connect to the warehouse system over Wi-Fi."
+    },
+    {
+     "ref": "w5",
+     "kind": "functional",
+     "author_id": "IF-2",
+     "id_span": {
+      "start_line": 16,
+      "end_line": 16,
+      "start_byte": 877,
+      "end_byte": 881,
+      "text": "IF-2"
+     },
+     "section": [
+      "Warehouse Scanner",
+      "Interface requirements"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 884,
+     "end_byte": 941,
+     "text": "The scanner shall buffer scans while the network is down."
+    }
+   ],
+   "links": [
+    {
+     "src": "w1",
+     "dst": "?BR-3",
+     "rel": "traces_to",
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 363,
+     "end_byte": 367,
+     "text": "BR-3"
+    },
+    {
+     "src": "w2",
+     "dst": "?BR-3",
+     "rel": "traces_to",
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 516,
+     "end_byte": 520,
+     "text": "BR-3"
+    },
+    {
+     "src": "w2",
+     "dst": "?BR-5",
+     "rel": "traces_to",
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 522,
+     "end_byte": 526,
+     "text": "BR-5"
+    },
+    {
+     "src": "w3",
+     "dst": "?BR-7",
+     "rel": "traces_to",
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 676,
+     "end_byte": 680,
+     "text": "BR-7"
+    }
+   ]
+  },
+  {
+   "name": "baddocs/06_duplicate_reused_ids.md",
+   "covers": [
+    "the same ID on two requirements",
+    "an ID withdrawn and used again"
+   ],
+   "requirements": [
+    {
+     "ref": "d1",
+     "kind": "functional",
+     "author_id": "INV-001",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 150,
+      "end_byte": 157,
+      "text": "INV-001"
+     },
+     "section": [
+      "Inventory Requirements",
+      "Stock",
+      "INV-001 Stock levels"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 172,
+     "end_byte": 232,
+     "text": "The system shall show the current stock level of every item."
+    },
+    {
+     "ref": "d2",
+     "kind": "functional",
+     "author_id": "INV-002",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 238,
+      "end_byte": 245,
+      "text": "INV-002"
+     },
+     "section": [
+      "Inventory Requirements",
+      "Stock",
+      "INV-002 Reorder alert"
+     ],
+     "flags": [
+      "duplicate_id"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 261,
+     "end_byte": 341,
+     "text": "The system shall raise a reorder alert when stock falls below the reorder point."
+    },
+    {
+     "ref": "d3",
+     "kind": "functional",
+     "author_id": "INV-002",
+     "id_span": {
+      "start_line": 17,
+      "end_line": 17,
+      "start_byte": 347,
+      "end_byte": 354,
+      "text": "INV-002"
+     },
+     "section": [
+      "Inventory Requirements",
+      "Stock",
+      "INV-002 Reorder email"
+     ],
+     "flags": [
+      "duplicate_id"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 370,
+     "end_byte": 444,
+     "text": "The system shall email the purchasing team when a reorder alert is raised."
+    },
+    {
+     "ref": "d4",
+     "kind": "functional",
+     "author_id": "INV-003",
+     "id_span": {
+      "start_line": 21,
+      "end_line": 21,
+      "start_byte": 450,
+      "end_byte": 457,
+      "text": "INV-003"
+     },
+     "section": [
+      "Inventory Requirements",
+      "Stock",
+      "INV-003 Barcode lookup"
+     ],
+     "flags": [
+      "reused_id"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 474,
+     "end_byte": 522,
+     "text": "The system shall look up an item by its barcode."
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "d1",
+      "d2",
+      "d3",
+      "d4"
+     ],
+     "after": {
+      "name": "baddocs/06_duplicate_reused_ids.md",
+      "covers": [
+       "the same ID on two requirements",
+       "an ID withdrawn and used again"
+      ],
+      "requirements": [
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "INV-001",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 150,
+         "end_byte": 157,
+         "text": "INV-001"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-001 Stock levels"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 172,
+        "end_byte": 232,
+        "text": "The system shall show the current stock level of every item."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "INV-002",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 238,
+         "end_byte": 245,
+         "text": "INV-002"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-002 Reorder alert"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 261,
+        "end_byte": 341,
+        "text": "The system shall raise a reorder alert when stock falls below the reorder point."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "INV-002",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 347,
+         "end_byte": 354,
+         "text": "INV-002"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-002 Reorder email"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 370,
+        "end_byte": 448,
+        "text": "The system shall email the purchasing team whenever a reorder alert is raised."
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "INV-003",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 454,
+         "end_byte": 461,
+         "text": "INV-003"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-003 Barcode lookup"
+        ],
+        "flags": [
+         "reused_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 478,
+        "end_byte": 526,
+        "text": "The system shall look up an item by its barcode."
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "d1",
+      "d3",
+      "d2",
+      "d4"
+     ],
+     "after": {
+      "name": "baddocs/06_duplicate_reused_ids.md",
+      "covers": [
+       "the same ID on two requirements",
+       "an ID withdrawn and used again"
+      ],
+      "requirements": [
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "INV-001",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 150,
+         "end_byte": 157,
+         "text": "INV-001"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-001 Stock levels"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 172,
+        "end_byte": 232,
+        "text": "The system shall show the current stock level of every item."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "INV-002",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 238,
+         "end_byte": 245,
+         "text": "INV-002"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-002 Reorder email"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 261,
+        "end_byte": 335,
+        "text": "The system shall email the purchasing team when a reorder alert is raised."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "INV-002",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 341,
+         "end_byte": 348,
+         "text": "INV-002"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-002 Reorder alert"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 364,
+        "end_byte": 444,
+        "text": "The system shall raise a reorder alert when stock falls below the reorder point."
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "INV-003",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 450,
+         "end_byte": 457,
+         "text": "INV-003"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-003 Barcode lookup"
+        ],
+        "flags": [
+         "reused_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 474,
+        "end_byte": 522,
+        "text": "The system shall look up an item by its barcode."
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "d1",
+      "d2",
+      "d3",
+      "d4"
+     ],
+     "added": [
+      "d5"
+     ],
+     "after": {
+      "name": "baddocs/06_duplicate_reused_ids.md",
+      "covers": [
+       "the same ID on two requirements",
+       "an ID withdrawn and used again"
+      ],
+      "requirements": [
+       {
+        "ref": "d1",
+        "kind": "functional",
+        "author_id": "INV-001",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 150,
+         "end_byte": 157,
+         "text": "INV-001"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-001 Stock levels"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 172,
+        "end_byte": 232,
+        "text": "The system shall show the current stock level of every item."
+       },
+       {
+        "ref": "d2",
+        "kind": "functional",
+        "author_id": "INV-002",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 238,
+         "end_byte": 245,
+         "text": "INV-002"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-002 Reorder alert"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 261,
+        "end_byte": 341,
+        "text": "The system shall raise a reorder alert when stock falls below the reorder point."
+       },
+       {
+        "ref": "d5",
+        "kind": "functional",
+        "author_id": "INV-005",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 347,
+         "end_byte": 354,
+         "text": "INV-005"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-005 Stock count"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 368,
+        "end_byte": 433,
+        "text": "The system shall record the result of every physical stock count."
+       },
+       {
+        "ref": "d3",
+        "kind": "functional",
+        "author_id": "INV-002",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 439,
+         "end_byte": 446,
+         "text": "INV-002"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-002 Reorder email"
+        ],
+        "flags": [
+         "duplicate_id"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 462,
+        "end_byte": 536,
+        "text": "The system shall email the purchasing team when a reorder alert is raised."
+       },
+       {
+        "ref": "d4",
+        "kind": "functional",
+        "author_id": "INV-003",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 542,
+         "end_byte": 549,
+         "text": "INV-003"
+        },
+        "section": [
+         "Inventory Requirements",
+         "Stock",
+         "INV-003 Barcode lookup"
+        ],
+        "flags": [
+         "reused_id"
+        ],
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 566,
+        "end_byte": 614,
+        "text": "The system shall look up an item by its barcode."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "baddocs/07_lists_numbered_bulleted.md",
+   "covers": [
+    "IDs in numbered, bulleted and nested lists",
+    "bulleted requirements without IDs",
+    "a list that is not requirements",
+    "CRLF line breaks and a byte order mark"
+   ],
+   "requirements": [
+    {
+     "ref": "l1",
+     "kind": "functional",
+     "author_id": "MA-1",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 42,
+      "end_byte": 46,
+      "text": "MA-1"
+     },
+     "section": [
+      "Mobile App",
+      "Order screens"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 47,
+     "end_byte": 95,
+     "text": "The app shall show the order list when it opens."
+    },
+    {
+     "ref": "l2",
+     "kind": "functional",
+     "author_id": "MA-2",
+     "id_span": {
+      "start_line": 6,
+      "end_line": 6,
+      "start_byte": 100,
+      "end_byte": 104,
+      "text": "MA-2"
+     },
+     "section": [
+      "Mobile App",
+      "Order screens"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 105,
+     "end_byte": 163,
+     "text": "The app shall let the user open an order to see its items."
+    },
+    {
+     "ref": "l3",
+     "kind": "functional",
+     "author_id": "MA-2.1",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 170,
+      "end_byte": 176,
+      "text": "MA-2.1"
+     },
+     "section": [
+      "Mobile App",
+      "Order screens"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 177,
+     "end_byte": 226,
+     "text": "The item view shall show a photo when one exists."
+    },
+    {
+     "ref": "l4",
+     "kind": "functional",
+     "author_id": "MA-2.2",
+     "id_span": {
+      "start_line": 8,
+      "end_line": 8,
+      "start_byte": 233,
+      "end_byte": 239,
+      "text": "MA-2.2"
+     },
+     "section": [
+      "Mobile App",
+      "Order screens"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 240,
+     "end_byte": 289,
+     "text": "The item view shall show the price including tax."
+    },
+    {
+     "ref": "l5",
+     "kind": "functional",
+     "author_id": "MA-3",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 294,
+      "end_byte": 298,
+      "text": "MA-3"
+     },
+     "section": [
+      "Mobile App",
+      "Order screens"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 299,
+     "end_byte": 358,
+     "text": "The app shall let the user cancel an order before it ships."
+    },
+    {
+     "ref": "l6",
+     "kind": "functional",
+     "author_id": "MA-10",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 379,
+      "end_byte": 384,
+      "text": "MA-10"
+     },
+     "section": [
+      "Mobile App",
+      "Settings"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 386,
+     "end_byte": 440,
+     "text": "The app shall store the chosen language on the device."
+    },
+    {
+     "ref": "l7",
+     "kind": "functional",
+     "author_id": "MA-11",
+     "id_span": {
+      "start_line": 14,
+      "end_line": 14,
+      "start_byte": 444,
+      "end_byte": 449,
+      "text": "MA-11"
+     },
+     "section": [
+      "Mobile App",
+      "Settings"
+     ],
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 451,
+     "end_byte": 484,
+     "text": "The app shall offer a dark theme."
+    },
+    {
+     "ref": "l8",
+     "kind": "constraint",
+     "section": [
+      "Mobile App",
+      "Behaviour without IDs"
+     ],
+     "start_line": 18,
+     "end_line": 18,
+     "start_byte": 518,
+     "end_byte": 592,
+     "text": "The app must not send any notification between 22:00 and 07:00 local time."
+    },
+    {
+     "ref": "l9",
+     "kind": "functional",
+     "section": [
+      "Mobile App",
+      "Behaviour without IDs"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 596,
+     "end_byte": 671,
+     "text": "The app should keep working for read-only screens when the network is down."
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "l1",
+      "l2",
+      "l3",
+      "l4",
+      "l5",
+      "l6",
+      "l7",
+      "l8",
+      "l9"
+     ],
+     "after": {
+      "name": "baddocs/07_lists_numbered_bulleted.md",
+      "covers": [
+       "IDs in numbered, bulleted and nested lists",
+       "bulleted requirements without IDs",
+       "a list that is not requirements",
+       "CRLF line breaks and a byte order mark"
+      ],
+      "requirements": [
+       {
+        "ref": "l1",
+        "kind": "functional",
+        "author_id": "MA-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 42,
+         "end_byte": 46,
+         "text": "MA-1"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 47,
+        "end_byte": 96,
+        "text": "The app shall show the order list when it starts."
+       },
+       {
+        "ref": "l2",
+        "kind": "functional",
+        "author_id": "MA-2",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 101,
+         "end_byte": 105,
+         "text": "MA-2"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 106,
+        "end_byte": 164,
+        "text": "The app shall let the user open an order to see its items."
+       },
+       {
+        "ref": "l3",
+        "kind": "functional",
+        "author_id": "MA-2.1",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 171,
+         "end_byte": 177,
+         "text": "MA-2.1"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 178,
+        "end_byte": 227,
+        "text": "The item view shall show a photo when one exists."
+       },
+       {
+        "ref": "l4",
+        "kind": "functional",
+        "author_id": "MA-2.2",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 234,
+         "end_byte": 240,
+         "text": "MA-2.2"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 241,
+        "end_byte": 290,
+        "text": "The item view shall show the price including tax."
+       },
+       {
+        "ref": "l5",
+        "kind": "functional",
+        "author_id": "MA-3",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 295,
+         "end_byte": 299,
+         "text": "MA-3"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 300,
+        "end_byte": 359,
+        "text": "The app shall let the user cancel an order before it ships."
+       },
+       {
+        "ref": "l6",
+        "kind": "functional",
+        "author_id": "MA-10",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 380,
+         "end_byte": 385,
+         "text": "MA-10"
+        },
+        "section": [
+         "Mobile App",
+         "Settings"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 387,
+        "end_byte": 441,
+        "text": "The app shall store the chosen language on the device."
+       },
+       {
+        "ref": "l7",
+        "kind": "functional",
+        "author_id": "MA-11",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 445,
+         "end_byte": 450,
+         "text": "MA-11"
+        },
+        "section": [
+         "Mobile App",
+         "Settings"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 452,
+        "end_byte": 485,
+        "text": "The app shall offer a dark theme."
+       },
+       {
+        "ref": "l8",
+        "kind": "constraint",
+        "section": [
+         "Mobile App",
+         "Behaviour without IDs"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 519,
+        "end_byte": 593,
+        "text": "The app must not send any notification between 22:00 and 07:00 local time."
+       },
+       {
+        "ref": "l9",
+        "kind": "functional",
+        "section": [
+         "Mobile App",
+         "Behaviour without IDs"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 597,
+        "end_byte": 672,
+        "text": "The app should keep working for read-only screens when the network is down."
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "l5",
+      "l2",
+      "l3",
+      "l4",
+      "l1",
+      "l6",
+      "l7",
+      "l8",
+      "l9"
+     ],
+     "after": {
+      "name": "baddocs/07_lists_numbered_bulleted.md",
+      "covers": [
+       "IDs in numbered, bulleted and nested lists",
+       "bulleted requirements without IDs",
+       "a list that is not requirements",
+       "CRLF line breaks and a byte order mark"
+      ],
+      "requirements": [
+       {
+        "ref": "l5",
+        "kind": "functional",
+        "author_id": "MA-3",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 42,
+         "end_byte": 46,
+         "text": "MA-3"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 47,
+        "end_byte": 106,
+        "text": "The app shall let the user cancel an order before it ships."
+       },
+       {
+        "ref": "l2",
+        "kind": "functional",
+        "author_id": "MA-2",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 111,
+         "end_byte": 115,
+         "text": "MA-2"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 116,
+        "end_byte": 174,
+        "text": "The app shall let the user open an order to see its items."
+       },
+       {
+        "ref": "l3",
+        "kind": "functional",
+        "author_id": "MA-2.1",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 181,
+         "end_byte": 187,
+         "text": "MA-2.1"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 188,
+        "end_byte": 237,
+        "text": "The item view shall show a photo when one exists."
+       },
+       {
+        "ref": "l4",
+        "kind": "functional",
+        "author_id": "MA-2.2",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 244,
+         "end_byte": 250,
+         "text": "MA-2.2"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 251,
+        "end_byte": 300,
+        "text": "The item view shall show the price including tax."
+       },
+       {
+        "ref": "l1",
+        "kind": "functional",
+        "author_id": "MA-1",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 305,
+         "end_byte": 309,
+         "text": "MA-1"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 310,
+        "end_byte": 358,
+        "text": "The app shall show the order list when it opens."
+       },
+       {
+        "ref": "l6",
+        "kind": "functional",
+        "author_id": "MA-10",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 379,
+         "end_byte": 384,
+         "text": "MA-10"
+        },
+        "section": [
+         "Mobile App",
+         "Settings"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 386,
+        "end_byte": 440,
+        "text": "The app shall store the chosen language on the device."
+       },
+       {
+        "ref": "l7",
+        "kind": "functional",
+        "author_id": "MA-11",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 444,
+         "end_byte": 449,
+         "text": "MA-11"
+        },
+        "section": [
+         "Mobile App",
+         "Settings"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 451,
+        "end_byte": 484,
+        "text": "The app shall offer a dark theme."
+       },
+       {
+        "ref": "l8",
+        "kind": "constraint",
+        "section": [
+         "Mobile App",
+         "Behaviour without IDs"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 518,
+        "end_byte": 592,
+        "text": "The app must not send any notification between 22:00 and 07:00 local time."
+       },
+       {
+        "ref": "l9",
+        "kind": "functional",
+        "section": [
+         "Mobile App",
+         "Behaviour without IDs"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 596,
+        "end_byte": 671,
+        "text": "The app should keep working for read-only screens when the network is down."
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "l1",
+      "l2",
+      "l3",
+      "l4",
+      "l5",
+      "l6",
+      "l7",
+      "l8",
+      "l9"
+     ],
+     "added": [
+      "l10"
+     ],
+     "after": {
+      "name": "baddocs/07_lists_numbered_bulleted.md",
+      "covers": [
+       "IDs in numbered, bulleted and nested lists",
+       "bulleted requirements without IDs",
+       "a list that is not requirements",
+       "CRLF line breaks and a byte order mark"
+      ],
+      "requirements": [
+       {
+        "ref": "l1",
+        "kind": "functional",
+        "author_id": "MA-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 42,
+         "end_byte": 46,
+         "text": "MA-1"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 47,
+        "end_byte": 95,
+        "text": "The app shall show the order list when it opens."
+       },
+       {
+        "ref": "l2",
+        "kind": "functional",
+        "author_id": "MA-2",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 100,
+         "end_byte": 104,
+         "text": "MA-2"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 105,
+        "end_byte": 163,
+        "text": "The app shall let the user open an order to see its items."
+       },
+       {
+        "ref": "l3",
+        "kind": "functional",
+        "author_id": "MA-2.1",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 170,
+         "end_byte": 176,
+         "text": "MA-2.1"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 177,
+        "end_byte": 226,
+        "text": "The item view shall show a photo when one exists."
+       },
+       {
+        "ref": "l4",
+        "kind": "functional",
+        "author_id": "MA-2.2",
+        "id_span": {
+         "start_line": 8,
+         "end_line": 8,
+         "start_byte": 233,
+         "end_byte": 239,
+         "text": "MA-2.2"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 240,
+        "end_byte": 289,
+        "text": "The item view shall show the price including tax."
+       },
+       {
+        "ref": "l5",
+        "kind": "functional",
+        "author_id": "MA-3",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 294,
+         "end_byte": 298,
+         "text": "MA-3"
+        },
+        "section": [
+         "Mobile App",
+         "Order screens"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 299,
+        "end_byte": 358,
+        "text": "The app shall let the user cancel an order before it ships."
+       },
+       {
+        "ref": "l6",
+        "kind": "functional",
+        "author_id": "MA-10",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 379,
+         "end_byte": 384,
+         "text": "MA-10"
+        },
+        "section": [
+         "Mobile App",
+         "Settings"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 386,
+        "end_byte": 440,
+        "text": "The app shall store the chosen language on the device."
+       },
+       {
+        "ref": "l10",
+        "kind": "functional",
+        "author_id": "MA-12",
+        "id_span": {
+         "start_line": 14,
+         "end_line": 14,
+         "start_byte": 444,
+         "end_byte": 449,
+         "text": "MA-12"
+        },
+        "section": [
+         "Mobile App",
+         "Settings"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 451,
+        "end_byte": 498,
+        "text": "The app shall let the user choose the currency."
+       },
+       {
+        "ref": "l7",
+        "kind": "functional",
+        "author_id": "MA-11",
+        "id_span": {
+         "start_line": 15,
+         "end_line": 15,
+         "start_byte": 502,
+         "end_byte": 507,
+         "text": "MA-11"
+        },
+        "section": [
+         "Mobile App",
+         "Settings"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 509,
+        "end_byte": 542,
+        "text": "The app shall offer a dark theme."
+       },
+       {
+        "ref": "l8",
+        "kind": "constraint",
+        "section": [
+         "Mobile App",
+         "Behaviour without IDs"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 576,
+        "end_byte": 650,
+        "text": "The app must not send any notification between 22:00 and 07:00 local time."
+       },
+       {
+        "ref": "l9",
+        "kind": "functional",
+        "section": [
+         "Mobile App",
+         "Behaviour without IDs"
+        ],
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 654,
+        "end_byte": 729,
+        "text": "The app should keep working for read-only screens when the network is down."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "baddocs/08_setext_inconsistent_levels.md",
+   "covers": [
+    "setext headings",
+    "heading levels that skip and numbering that does not follow them",
+    "section numbers used as IDs",
+    "CRLF line breaks"
+   ],
+   "requirements": [
+    {
+     "ref": "s1",
+     "kind": "functional",
+     "author_id": "2.1",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 151,
+      "end_byte": 154,
+      "text": "2.1"
+     },
+     "section": [
+      "Payments",
+      "Chapter 2 - Card payments"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 155,
+     "end_byte": 207,
+     "text": "The checkout shall accept Visa and Mastercard cards."
+    },
+    {
+     "ref": "s2",
+     "kind": "functional",
+     "author_id": "2.3",
+     "id_span": {
+      "start_line": 11,
+      "end_line": 11,
+      "start_byte": 211,
+      "end_byte": 214,
+      "text": "2.3"
+     },
+     "section": [
+      "Payments",
+      "Chapter 2 - Card payments"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 215,
+     "end_byte": 265,
+     "text": "The checkout shall reject a card that has expired."
+    },
+    {
+     "ref": "s3",
+     "kind": "functional",
+     "author_id": "2.3.1",
+     "id_span": {
+      "start_line": 15,
+      "end_line": 15,
+      "start_byte": 292,
+      "end_byte": 297,
+      "text": "2.3.1"
+     },
+     "section": [
+      "Payments",
+      "Chapter 2 - Card payments",
+      "2.3.1 Declines"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 298,
+     "end_byte": 362,
+     "text": "The checkout shall show the decline reason returned by the bank."
+    },
+    {
+     "ref": "s4",
+     "kind": "functional",
+     "author_id": "3.1",
+     "id_span": {
+      "start_line": 19,
+      "end_line": 19,
+      "start_byte": 383,
+      "end_byte": 386,
+      "text": "3.1"
+     },
+     "section": [
+      "Payments",
+      "3. Wallets"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 387,
+     "end_byte": 443,
+     "text": "The checkout should support one mobile wallet at launch."
+    },
+    {
+     "ref": "s5",
+     "kind": "nonfunctional",
+     "author_id": "5.1",
+     "id_span": {
+      "start_line": 23,
+      "end_line": 23,
+      "start_byte": 461,
+      "end_byte": 464,
+      "text": "5.1"
+     },
+     "section": [
+      "Payments",
+      "Appendix"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 465,
+     "end_byte": 507,
+     "text": "The audit log shall be kept for ten years."
+    }
+   ]
+  },
+  {
+   "name": "baddocs/09_decoy_ids.md",
+   "covers": [
+    "SHA-256, UTF-8, ISO-8601, RFC-2119, COVID-19 and AES-128 that are not IDs",
+    "decoys at the start of headings"
+   ],
+   "requirements": [
+    {
+     "ref": "x1",
+     "kind": "functional",
+     "author_id": "SEC-01",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 41,
+      "end_byte": 47,
+      "text": "SEC-01"
+     },
+     "section": [
+      "Security Baseline",
+      "SHA-256 hashing"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 48,
+     "end_byte": 115,
+     "text": "Password hashes shall be computed with SHA-256 and a per-user salt."
+    },
+    {
+     "ref": "x2",
+     "kind": "functional",
+     "author_id": "SEC-02",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 136,
+      "end_byte": 142,
+      "text": "SEC-02"
+     },
+     "section": [
+      "Security Baseline",
+      "UTF-8 handling"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 143,
+     "end_byte": 184,
+     "text": "All text input shall be treated as UTF-8."
+    },
+    {
+     "ref": "x3",
+     "kind": "functional",
+     "author_id": "SEC-03",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 210,
+      "end_byte": 216,
+      "text": "SEC-03"
+     },
+     "section": [
+      "Security Baseline",
+      "ISO-8601 timestamps"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 217,
+     "end_byte": 279,
+     "text": "Every audit record shall carry a timestamp in ISO-8601 format."
+    },
+    {
+     "ref": "x4",
+     "kind": "constraint",
+     "author_id": "SEC-04",
+     "id_span": {
+      "start_line": 21,
+      "end_line": 21,
+      "start_byte": 364,
+      "end_byte": 370,
+      "text": "SEC-04"
+     },
+     "section": [
+      "Security Baseline",
+      "Health data"
+     ],
+     "start_line": 21,
+     "end_line": 21,
+     "start_byte": 371,
+     "end_byte": 433,
+     "text": "The system shall not log test results such as COVID-19 status."
+    },
+    {
+     "ref": "x5",
+     "kind": "functional",
+     "author_id": "SEC-05",
+     "id_span": {
+      "start_line": 25,
+      "end_line": 25,
+      "start_byte": 450,
+      "end_byte": 456,
+      "text": "SEC-05"
+     },
+     "section": [
+      "Security Baseline",
+      "Encryption"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 457,
+     "end_byte": 514,
+     "text": "Data at rest shall be encrypted with AES-128 or stronger."
+    }
+   ],
+   "not_ids": [
+    {
+     "start_line": 3,
+     "end_line": 3,
+     "start_byte": 24,
+     "end_byte": 31,
+     "text": "SHA-256"
+    },
+    {
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 87,
+     "end_byte": 94,
+     "text": "SHA-256"
+    },
+    {
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 120,
+     "end_byte": 125,
+     "text": "UTF-8"
+    },
+    {
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 178,
+     "end_byte": 183,
+     "text": "UTF-8"
+    },
+    {
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 189,
+     "end_byte": 197,
+     "text": "ISO-8601"
+    },
+    {
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 263,
+     "end_byte": 271,
+     "text": "ISO-8601"
+    },
+    {
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 337,
+     "end_byte": 345,
+     "text": "RFC-2119"
+    },
+    {
+     "start_line": 21,
+     "end_line": 21,
+     "start_byte": 417,
+     "end_byte": 425,
+     "text": "COVID-19"
+    },
+    {
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 494,
+     "end_byte": 501,
+     "text": "AES-128"
+    }
+   ]
+  },
+  {
+   "name": "baddocs/10_user_stories.md",
+   "covers": [
+    "As a / I want / so that stories",
+    "Given / When / Then acceptance criteria in lists and in prose",
+    "lower case story wording"
+   ],
+   "requirements": [
+    {
+     "ref": "st1",
+     "kind": "story",
+     "section": [
+      "Mobile Banking Stories",
+      "Balance on the home screen"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 57,
+     "end_byte": 178,
+     "text": "As a customer, I want to see my balance on the home screen, so that I can decide quickly whether I can afford a purchase."
+    },
+    {
+     "ref": "ac1",
+     "kind": "acceptance",
+     "section": [
+      "Mobile Banking Stories",
+      "Balance on the home screen"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 204,
+     "end_byte": 299,
+     "text": "Given I am signed in, when I open the app, then my current balance is shown within two seconds."
+    },
+    {
+     "ref": "ac2",
+     "kind": "acceptance",
+     "section": [
+      "Mobile Banking Stories",
+      "Balance on the home screen"
+     ],
+     "start_line": 10,
+     "end_line": 10,
+     "start_byte": 302,
+     "end_byte": 406,
+     "text": "Given the network is down, when I open the app, then the last known balance is shown with its timestamp."
+    },
+    {
+     "ref": "st2",
+     "kind": "story",
+     "author_id": "US-7",
+     "id_span": {
+      "start_line": 14,
+      "end_line": 14,
+      "start_byte": 426,
+      "end_byte": 430,
+      "text": "US-7"
+     },
+     "section": [
+      "Mobile Banking Stories",
+      "Freeze a card"
+     ],
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 432,
+     "end_byte": 529,
+     "text": "As a card holder I want to freeze my card from the app so that nobody can use it after I lose it."
+    },
+    {
+     "ref": "ac3",
+     "kind": "acceptance",
+     "section": [
+      "Mobile Banking Stories",
+      "Freeze a card"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 543,
+     "end_byte": 654,
+     "text": "Given a frozen card, When a merchant tries to charge it, Then the payment is declined and I get a notification."
+    },
+    {
+     "ref": "ac4",
+     "kind": "acceptance",
+     "section": [
+      "Mobile Banking Stories",
+      "Freeze a card"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 655,
+     "end_byte": 743,
+     "text": "Given a frozen card, When I choose unfreeze, Then payments work again within one minute."
+    },
+    {
+     "ref": "st3",
+     "kind": "story",
+     "section": [
+      "Mobile Banking Stories",
+      "Admin export"
+     ],
+     "start_line": 20,
+     "end_line": 20,
+     "start_byte": 762,
+     "end_byte": 874,
+     "text": "as an administrator i want to export all transactions of a month so that the auditors get them without a ticket."
+    }
+   ]
+  },
+  {
+   "name": "baddocs/11_ears_sentences.md",
+   "covers": [
+    "EARS sentences: ubiquitous, While, When, Where, If-Then and combined",
+    "a requirement wrapped over two lines in a list item",
+    "prose that uses when, while and will without stating a requirement"
+   ],
+   "requirements": [
+    {
+     "ref": "e1",
+     "kind": "functional",
+     "section": [
+      "Door Controller",
+      "Behaviour"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 36,
+     "end_byte": 101,
+     "text": "The door controller shall report its firmware version on request."
+    },
+    {
+     "ref": "e2",
+     "kind": "functional",
+     "section": [
+      "Door Controller",
+      "Behaviour"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 105,
+     "end_byte": 183,
+     "text": "While the vehicle is moving, the door controller shall keep every door locked."
+    },
+    {
+     "ref": "e3",
+     "kind": "functional",
+     "section": [
+      "Door Controller",
+      "Behaviour"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 187,
+     "end_byte": 279,
+     "text": "When the driver presses the unlock button, the door controller shall unlock the driver door."
+    },
+    {
+     "ref": "e4",
+     "kind": "functional",
+     "section": [
+      "Door Controller",
+      "Behaviour"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 283,
+     "end_byte": 373,
+     "text": "Where the vehicle has a sunroof, the door controller shall close it when rain is detected."
+    },
+    {
+     "ref": "e5",
+     "kind": "functional",
+     "section": [
+      "Door Controller",
+      "Behaviour"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 377,
+     "end_byte": 477,
+     "text": "If the battery voltage is below 9 V, then the door controller shall show a warning on the dashboard."
+    },
+    {
+     "ref": "e6",
+     "kind": "functional",
+     "section": [
+      "Door Controller",
+      "Behaviour"
+     ],
+     "start_line": 10,
+     "end_line": 11,
+     "start_byte": 481,
+     "end_byte": 611,
+     "text": "While the vehicle is parked, when a door is left open for more than ten minutes, the door controller\n   shall sound a short chime."
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5",
+      "e6"
+     ],
+     "after": {
+      "name": "baddocs/11_ears_sentences.md",
+      "covers": [
+       "EARS sentences: ubiquitous, While, When, Where, If-Then and combined",
+       "a requirement wrapped over two lines in a list item",
+       "prose that uses when, while and will without stating a requirement"
+      ],
+      "requirements": [
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 101,
+        "text": "The door controller shall report its firmware version on request."
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 105,
+        "end_byte": 182,
+        "text": "While the vehicle is moving, the door controller shall keep all doors locked."
+       },
+       {
+        "ref": "e3",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 186,
+        "end_byte": 278,
+        "text": "When the driver presses the unlock button, the door controller shall unlock the driver door."
+       },
+       {
+        "ref": "e4",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 282,
+        "end_byte": 372,
+        "text": "Where the vehicle has a sunroof, the door controller shall close it when rain is detected."
+       },
+       {
+        "ref": "e5",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 376,
+        "end_byte": 476,
+        "text": "If the battery voltage is below 9 V, then the door controller shall show a warning on the dashboard."
+       },
+       {
+        "ref": "e6",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 10,
+        "end_line": 11,
+        "start_byte": 480,
+        "end_byte": 610,
+        "text": "While the vehicle is parked, when a door is left open for more than ten minutes, the door controller\n   shall sound a short chime."
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "e1",
+      "e4",
+      "e3",
+      "e2",
+      "e5",
+      "e6"
+     ],
+     "after": {
+      "name": "baddocs/11_ears_sentences.md",
+      "covers": [
+       "EARS sentences: ubiquitous, While, When, Where, If-Then and combined",
+       "a requirement wrapped over two lines in a list item",
+       "prose that uses when, while and will without stating a requirement"
+      ],
+      "requirements": [
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 101,
+        "text": "The door controller shall report its firmware version on request."
+       },
+       {
+        "ref": "e4",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 105,
+        "end_byte": 195,
+        "text": "Where the vehicle has a sunroof, the door controller shall close it when rain is detected."
+       },
+       {
+        "ref": "e3",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 199,
+        "end_byte": 291,
+        "text": "When the driver presses the unlock button, the door controller shall unlock the driver door."
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 295,
+        "end_byte": 373,
+        "text": "While the vehicle is moving, the door controller shall keep every door locked."
+       },
+       {
+        "ref": "e5",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 377,
+        "end_byte": 477,
+        "text": "If the battery voltage is below 9 V, then the door controller shall show a warning on the dashboard."
+       },
+       {
+        "ref": "e6",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 10,
+        "end_line": 11,
+        "start_byte": 481,
+        "end_byte": 611,
+        "text": "While the vehicle is parked, when a door is left open for more than ten minutes, the door controller\n   shall sound a short chime."
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5",
+      "e6"
+     ],
+     "added": [
+      "e7"
+     ],
+     "after": {
+      "name": "baddocs/11_ears_sentences.md",
+      "covers": [
+       "EARS sentences: ubiquitous, While, When, Where, If-Then and combined",
+       "a requirement wrapped over two lines in a list item",
+       "prose that uses when, while and will without stating a requirement"
+      ],
+      "requirements": [
+       {
+        "ref": "e1",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 36,
+        "end_byte": 101,
+        "text": "The door controller shall report its firmware version on request."
+       },
+       {
+        "ref": "e2",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 105,
+        "end_byte": 183,
+        "text": "While the vehicle is moving, the door controller shall keep every door locked."
+       },
+       {
+        "ref": "e3",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 187,
+        "end_byte": 279,
+        "text": "When the driver presses the unlock button, the door controller shall unlock the driver door."
+       },
+       {
+        "ref": "e7",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 8,
+        "end_line": 8,
+        "start_byte": 283,
+        "end_byte": 371,
+        "text": "When the driver presses the lock button, the door controller shall lock the driver door."
+       },
+       {
+        "ref": "e4",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 375,
+        "end_byte": 465,
+        "text": "Where the vehicle has a sunroof, the door controller shall close it when rain is detected."
+       },
+       {
+        "ref": "e5",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 469,
+        "end_byte": 569,
+        "text": "If the battery voltage is below 9 V, then the door controller shall show a warning on the dashboard."
+       },
+       {
+        "ref": "e6",
+        "kind": "functional",
+        "section": [
+         "Door Controller",
+         "Behaviour"
+        ],
+        "start_line": 11,
+        "end_line": 12,
+        "start_byte": 573,
+        "end_byte": 703,
+        "text": "While the vehicle is parked, when a door is left open for more than ten minutes, the door controller\n   shall sound a short chime."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "baddocs/12_tbd_vague.md",
+   "covers": [
+    "TBD and TBR markers",
+    "vague wording and escape clauses",
+    "a byte order mark"
+   ],
+   "requirements": [
+    {
+     "ref": "v1",
+     "kind": "nonfunctional",
+     "section": [
+      "Backup Service",
+      "Retention"
+     ],
+     "flags": [
+      "tbd"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 35,
+     "end_byte": 100,
+     "text": "The backup shall complete within [TBD] minutes for a 1 TB volume."
+    },
+    {
+     "ref": "v2",
+     "kind": "nonfunctional",
+     "section": [
+      "Backup Service",
+      "Retention"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 102,
+     "end_byte": 156,
+     "text": "The service shall respond quickly to restore requests."
+    },
+    {
+     "ref": "v3",
+     "kind": "nonfunctional",
+     "section": [
+      "Backup Service",
+      "Retention"
+     ],
+     "flags": [
+      "tbr"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 158,
+     "end_byte": 202,
+     "text": "Restore latency shall be below 200 ms (TBR)."
+    },
+    {
+     "ref": "v4",
+     "kind": "nonfunctional",
+     "section": [
+      "Backup Service",
+      "Retention"
+     ],
+     "flags": [
+      "vague",
+      "escape_clause"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 204,
+     "end_byte": 275,
+     "text": "The console should be user-friendly, where possible and as appropriate."
+    },
+    {
+     "ref": "v5",
+     "kind": "functional",
+     "section": [
+      "Backup Service",
+      "Retention"
+     ],
+     "flags": [
+      "tbd",
+      "compound"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 277,
+     "end_byte": 328,
+     "text": "The service shall encrypt backups with a method TBD"
+    },
+    {
+     "ref": "v6",
+     "kind": "functional",
+     "section": [
+      "Backup Service",
+      "Retention"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 333,
+     "end_byte": 378,
+     "text": "shall support at least 3 retention schedules."
+    }
+   ]
+  },
+  {
+   "name": "baddocs/13_crossrefs_dangling.md",
+   "covers": [
+    "cross references in prose: as per, see section, traces to, depends on",
+    "references to IDs and a section that do not exist"
+   ],
+   "requirements": [
+    {
+     "ref": "o1",
+     "kind": "functional",
+     "author_id": "OM-1",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 35,
+      "end_byte": 39,
+      "text": "OM-1"
+     },
+     "section": [
+      "Order Management",
+      "Orders",
+      "OM-1 Create order"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 54,
+     "end_byte": 124,
+     "text": "The system shall let a clerk create an order for an existing customer."
+    },
+    {
+     "ref": "o2",
+     "kind": "functional",
+     "author_id": "OM-2",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 130,
+      "end_byte": 134,
+      "text": "OM-2"
+     },
+     "section": [
+      "Order Management",
+      "Orders",
+      "OM-2 Cancel order"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 149,
+     "end_byte": 228,
+     "text": "The system shall let a clerk cancel an order that has not shipped, as per OM-1."
+    },
+    {
+     "ref": "o3",
+     "kind": "functional",
+     "author_id": "OM-3",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 234,
+      "end_byte": 238,
+      "text": "OM-3"
+     },
+     "section": [
+      "Order Management",
+      "Orders",
+      "OM-3 Refund"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 247,
+     "end_byte": 337,
+     "text": "The system shall refund a cancelled order to the original payment method, see section 3.2."
+    },
+    {
+     "ref": "o4",
+     "kind": "functional",
+     "author_id": "OM-4",
+     "id_span": {
+      "start_line": 17,
+      "end_line": 17,
+      "start_byte": 343,
+      "end_byte": 347,
+      "text": "OM-4"
+     },
+     "section": [
+      "Order Management",
+      "Orders",
+      "OM-4 Invoice"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 357,
+     "end_byte": 429,
+     "text": "The system shall issue an invoice for every shipped order, as per FR-99."
+    },
+    {
+     "ref": "o5",
+     "kind": "functional",
+     "author_id": "OM-5",
+     "id_span": {
+      "start_line": 21,
+      "end_line": 21,
+      "start_byte": 435,
+      "end_byte": 439,
+      "text": "OM-5"
+     },
+     "section": [
+      "Order Management",
+      "Orders",
+      "OM-5 Customer record"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 457,
+     "end_byte": 534,
+     "text": "The system shall keep a customer record for every order; this traces to BR-7."
+    },
+    {
+     "ref": "o6",
+     "kind": "functional",
+     "author_id": "OM-6",
+     "id_span": {
+      "start_line": 25,
+      "end_line": 25,
+      "start_byte": 540,
+      "end_byte": 544,
+      "text": "OM-6"
+     },
+     "section": [
+      "Order Management",
+      "Orders",
+      "OM-6 Repeat order"
+     ],
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 559,
+     "end_byte": 635,
+     "text": "A repeat order shall copy the items of an earlier order and depends on OM-1."
+    }
+   ],
+   "links": [
+    {
+     "src": "o2",
+     "dst": "o1",
+     "rel": "references",
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 223,
+     "end_byte": 227,
+     "text": "OM-1"
+    },
+    {
+     "src": "o3",
+     "dst": "?section-3.2",
+     "rel": "references",
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 325,
+     "end_byte": 336,
+     "text": "section 3.2"
+    },
+    {
+     "src": "o4",
+     "dst": "?FR-99",
+     "rel": "references",
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 423,
+     "end_byte": 428,
+     "text": "FR-99"
+    },
+    {
+     "src": "o5",
+     "dst": "?BR-7",
+     "rel": "traces_to",
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 529,
+     "end_byte": 533,
+     "text": "BR-7"
+    },
+    {
+     "src": "o6",
+     "dst": "o1",
+     "rel": "depends_on",
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 630,
+     "end_byte": 634,
+     "text": "OM-1"
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "o1",
+      "o2",
+      "o3",
+      "o4",
+      "o5",
+      "o6"
+     ],
+     "after": {
+      "name": "baddocs/13_crossrefs_dangling.md",
+      "covers": [
+       "cross references in prose: as per, see section, traces to, depends on",
+       "references to IDs and a section that do not exist"
+      ],
+      "requirements": [
+       {
+        "ref": "o1",
+        "kind": "functional",
+        "author_id": "OM-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 35,
+         "end_byte": 39,
+         "text": "OM-1"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-1 Create order"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 54,
+        "end_byte": 124,
+        "text": "The system shall let a clerk create an order for an existing customer."
+       },
+       {
+        "ref": "o2",
+        "kind": "functional",
+        "author_id": "OM-2",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 130,
+         "end_byte": 134,
+         "text": "OM-2"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-2 Cancel order"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 149,
+        "end_byte": 228,
+        "text": "The system shall let a clerk cancel an order that has not shipped, as per OM-1."
+       },
+       {
+        "ref": "o3",
+        "kind": "functional",
+        "author_id": "OM-3",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 234,
+         "end_byte": 238,
+         "text": "OM-3"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-3 Refund"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 247,
+        "end_byte": 345,
+        "text": "The system shall refund a cancelled order in full to the original payment method, see section 3.2."
+       },
+       {
+        "ref": "o4",
+        "kind": "functional",
+        "author_id": "OM-4",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 351,
+         "end_byte": 355,
+         "text": "OM-4"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-4 Invoice"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 365,
+        "end_byte": 437,
+        "text": "The system shall issue an invoice for every shipped order, as per FR-99."
+       },
+       {
+        "ref": "o5",
+        "kind": "functional",
+        "author_id": "OM-5",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 443,
+         "end_byte": 447,
+         "text": "OM-5"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-5 Customer record"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 465,
+        "end_byte": 542,
+        "text": "The system shall keep a customer record for every order; this traces to BR-7."
+       },
+       {
+        "ref": "o6",
+        "kind": "functional",
+        "author_id": "OM-6",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 548,
+         "end_byte": 552,
+         "text": "OM-6"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-6 Repeat order"
+        ],
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 567,
+        "end_byte": 643,
+        "text": "A repeat order shall copy the items of an earlier order and depends on OM-1."
+       }
+      ],
+      "links": [
+       {
+        "src": "o2",
+        "dst": "o1",
+        "rel": "references",
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 223,
+        "end_byte": 227,
+        "text": "OM-1"
+       },
+       {
+        "src": "o3",
+        "dst": "?section-3.2",
+        "rel": "references",
+        "flags": [
+         "dangling_ref"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 333,
+        "end_byte": 344,
+        "text": "section 3.2"
+       },
+       {
+        "src": "o4",
+        "dst": "?FR-99",
+        "rel": "references",
+        "flags": [
+         "dangling_ref"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 431,
+        "end_byte": 436,
+        "text": "FR-99"
+       },
+       {
+        "src": "o5",
+        "dst": "?BR-7",
+        "rel": "traces_to",
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 537,
+        "end_byte": 541,
+        "text": "BR-7"
+       },
+       {
+        "src": "o6",
+        "dst": "o1",
+        "rel": "depends_on",
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 638,
+        "end_byte": 642,
+        "text": "OM-1"
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "o1",
+      "o4",
+      "o3",
+      "o2",
+      "o5",
+      "o6"
+     ],
+     "after": {
+      "name": "baddocs/13_crossrefs_dangling.md",
+      "covers": [
+       "cross references in prose: as per, see section, traces to, depends on",
+       "references to IDs and a section that do not exist"
+      ],
+      "requirements": [
+       {
+        "ref": "o1",
+        "kind": "functional",
+        "author_id": "OM-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 35,
+         "end_byte": 39,
+         "text": "OM-1"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-1 Create order"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 54,
+        "end_byte": 124,
+        "text": "The system shall let a clerk create an order for an existing customer."
+       },
+       {
+        "ref": "o4",
+        "kind": "functional",
+        "author_id": "OM-4",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 130,
+         "end_byte": 134,
+         "text": "OM-4"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-4 Invoice"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 144,
+        "end_byte": 216,
+        "text": "The system shall issue an invoice for every shipped order, as per FR-99."
+       },
+       {
+        "ref": "o3",
+        "kind": "functional",
+        "author_id": "OM-3",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 222,
+         "end_byte": 226,
+         "text": "OM-3"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-3 Refund"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 235,
+        "end_byte": 325,
+        "text": "The system shall refund a cancelled order to the original payment method, see section 3.2."
+       },
+       {
+        "ref": "o2",
+        "kind": "functional",
+        "author_id": "OM-2",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 331,
+         "end_byte": 335,
+         "text": "OM-2"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-2 Cancel order"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 350,
+        "end_byte": 429,
+        "text": "The system shall let a clerk cancel an order that has not shipped, as per OM-1."
+       },
+       {
+        "ref": "o5",
+        "kind": "functional",
+        "author_id": "OM-5",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 435,
+         "end_byte": 439,
+         "text": "OM-5"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-5 Customer record"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 457,
+        "end_byte": 534,
+        "text": "The system shall keep a customer record for every order; this traces to BR-7."
+       },
+       {
+        "ref": "o6",
+        "kind": "functional",
+        "author_id": "OM-6",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 540,
+         "end_byte": 544,
+         "text": "OM-6"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-6 Repeat order"
+        ],
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 559,
+        "end_byte": 635,
+        "text": "A repeat order shall copy the items of an earlier order and depends on OM-1."
+       }
+      ],
+      "links": [
+       {
+        "src": "o4",
+        "dst": "?FR-99",
+        "rel": "references",
+        "flags": [
+         "dangling_ref"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 210,
+        "end_byte": 215,
+        "text": "FR-99"
+       },
+       {
+        "src": "o3",
+        "dst": "?section-3.2",
+        "rel": "references",
+        "flags": [
+         "dangling_ref"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 313,
+        "end_byte": 324,
+        "text": "section 3.2"
+       },
+       {
+        "src": "o2",
+        "dst": "o1",
+        "rel": "references",
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 424,
+        "end_byte": 428,
+        "text": "OM-1"
+       },
+       {
+        "src": "o5",
+        "dst": "?BR-7",
+        "rel": "traces_to",
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 529,
+        "end_byte": 533,
+        "text": "BR-7"
+       },
+       {
+        "src": "o6",
+        "dst": "o1",
+        "rel": "depends_on",
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 630,
+        "end_byte": 634,
+        "text": "OM-1"
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "o1",
+      "o2",
+      "o3",
+      "o4",
+      "o5",
+      "o6"
+     ],
+     "added": [
+      "o7"
+     ],
+     "after": {
+      "name": "baddocs/13_crossrefs_dangling.md",
+      "covers": [
+       "cross references in prose: as per, see section, traces to, depends on",
+       "references to IDs and a section that do not exist"
+      ],
+      "requirements": [
+       {
+        "ref": "o1",
+        "kind": "functional",
+        "author_id": "OM-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 35,
+         "end_byte": 39,
+         "text": "OM-1"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-1 Create order"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 54,
+        "end_byte": 124,
+        "text": "The system shall let a clerk create an order for an existing customer."
+       },
+       {
+        "ref": "o2",
+        "kind": "functional",
+        "author_id": "OM-2",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 130,
+         "end_byte": 134,
+         "text": "OM-2"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-2 Cancel order"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 149,
+        "end_byte": 228,
+        "text": "The system shall let a clerk cancel an order that has not shipped, as per OM-1."
+       },
+       {
+        "ref": "o7",
+        "kind": "functional",
+        "author_id": "OM-7",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 234,
+         "end_byte": 238,
+         "text": "OM-7"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-7 Hold order"
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 251,
+        "end_byte": 301,
+        "text": "The system shall let a clerk put an order on hold."
+       },
+       {
+        "ref": "o3",
+        "kind": "functional",
+        "author_id": "OM-3",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 307,
+         "end_byte": 311,
+         "text": "OM-3"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-3 Refund"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 320,
+        "end_byte": 410,
+        "text": "The system shall refund a cancelled order to the original payment method, see section 3.2."
+       },
+       {
+        "ref": "o4",
+        "kind": "functional",
+        "author_id": "OM-4",
+        "id_span": {
+         "start_line": 21,
+         "end_line": 21,
+         "start_byte": 416,
+         "end_byte": 420,
+         "text": "OM-4"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-4 Invoice"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 430,
+        "end_byte": 502,
+        "text": "The system shall issue an invoice for every shipped order, as per FR-99."
+       },
+       {
+        "ref": "o5",
+        "kind": "functional",
+        "author_id": "OM-5",
+        "id_span": {
+         "start_line": 25,
+         "end_line": 25,
+         "start_byte": 508,
+         "end_byte": 512,
+         "text": "OM-5"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-5 Customer record"
+        ],
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 530,
+        "end_byte": 607,
+        "text": "The system shall keep a customer record for every order; this traces to BR-7."
+       },
+       {
+        "ref": "o6",
+        "kind": "functional",
+        "author_id": "OM-6",
+        "id_span": {
+         "start_line": 29,
+         "end_line": 29,
+         "start_byte": 613,
+         "end_byte": 617,
+         "text": "OM-6"
+        },
+        "section": [
+         "Order Management",
+         "Orders",
+         "OM-6 Repeat order"
+        ],
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 632,
+        "end_byte": 708,
+        "text": "A repeat order shall copy the items of an earlier order and depends on OM-1."
+       }
+      ],
+      "links": [
+       {
+        "src": "o2",
+        "dst": "o1",
+        "rel": "references",
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 223,
+        "end_byte": 227,
+        "text": "OM-1"
+       },
+       {
+        "src": "o3",
+        "dst": "?section-3.2",
+        "rel": "references",
+        "flags": [
+         "dangling_ref"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 398,
+        "end_byte": 409,
+        "text": "section 3.2"
+       },
+       {
+        "src": "o4",
+        "dst": "?FR-99",
+        "rel": "references",
+        "flags": [
+         "dangling_ref"
+        ],
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 496,
+        "end_byte": 501,
+        "text": "FR-99"
+       },
+       {
+        "src": "o5",
+        "dst": "?BR-7",
+        "rel": "traces_to",
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 602,
+        "end_byte": 606,
+        "text": "BR-7"
+       },
+       {
+        "src": "o6",
+        "dst": "o1",
+        "rel": "depends_on",
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 703,
+        "end_byte": 707,
+        "text": "OM-1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "baddocs/14_trace_matrix.md",
+   "covers": [
+    "a trace matrix table that repeats requirement IDs",
+    "an empty matrix cell"
+   ],
+   "requirements": [
+    {
+     "ref": "x1",
+     "kind": "functional",
+     "author_id": "TR-1",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 84,
+      "end_byte": 88,
+      "text": "TR-1"
+     },
+     "section": [
+      "Traceability Matrix",
+      "Requirements"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 91,
+     "end_byte": 147,
+     "text": "The gateway shall reject requests without a valid token."
+    },
+    {
+     "ref": "x2",
+     "kind": "functional",
+     "author_id": "TR-2",
+     "id_span": {
+      "start_line": 8,
+      "end_line": 8,
+      "start_byte": 152,
+      "end_byte": 156,
+      "text": "TR-2"
+     },
+     "section": [
+      "Traceability Matrix",
+      "Requirements"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 159,
+     "end_byte": 204,
+     "text": "The gateway shall log every rejected request."
+    },
+    {
+     "ref": "x3",
+     "kind": "nonfunctional",
+     "author_id": "TR-3",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 209,
+      "end_byte": 213,
+      "text": "TR-3"
+     },
+     "section": [
+      "Traceability Matrix",
+      "Requirements"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 216,
+     "end_byte": 274,
+     "text": "The gateway shall answer a health check within one second."
+    }
+   ],
+   "links": [
+    {
+     "src": "x1",
+     "dst": "?TC-101",
+     "rel": "verified_by",
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 372,
+     "end_byte": 378,
+     "text": "TC-101"
+    },
+    {
+     "src": "x1",
+     "dst": "?TC-102",
+     "rel": "verified_by",
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 380,
+     "end_byte": 386,
+     "text": "TC-102"
+    },
+    {
+     "src": "x1",
+     "dst": "?DS-5",
+     "rel": "traces_to",
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 389,
+     "end_byte": 393,
+     "text": "DS-5"
+    },
+    {
+     "src": "x2",
+     "dst": "?TC-103",
+     "rel": "verified_by",
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 405,
+     "end_byte": 411,
+     "text": "TC-103"
+    },
+    {
+     "src": "x2",
+     "dst": "?DS-5",
+     "rel": "traces_to",
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 414,
+     "end_byte": 418,
+     "text": "DS-5"
+    },
+    {
+     "src": "x3",
+     "dst": "?DS-7",
+     "rel": "traces_to",
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 433,
+     "end_byte": 437,
+     "text": "DS-7"
+    }
+   ]
+  },
+  {
+   "name": "baddocs/15_non_requirement_prose.md",
+   "covers": [
+    "introduction, purpose, glossary and revision history only",
+    "shall, should, will and may in sentences that are not requirements",
+    "a decoy ID in a table's first column"
+   ],
+   "requirements": null,
+   "not_ids": [
+    {
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 549,
+     "end_byte": 557,
+     "text": "ISO-8601"
+    }
+   ]
+  },
+  {
+   "name": "baddocs/16_well_formed.md",
+   "covers": [
+    "a control document in the layout the current parser expects",
+    "field-line links (Parent, Depends on)"
+   ],
+   "requirements": [
+    {
+     "ref": "b1",
+     "kind": "business",
+     "author_id": "BRD-101",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 66,
+      "end_byte": 73,
+      "text": "BRD-101"
+     },
+     "section": [
+      "Parcel Tracking Requirements",
+      "BRD-101 Track a parcel"
+     ],
+     "start_line": 10,
+     "end_line": 10,
+     "start_byte": 123,
+     "end_byte": 196,
+     "text": "The service shall let a customer follow a parcel from pickup to delivery."
+    },
+    {
+     "ref": "b2",
+     "kind": "business",
+     "author_id": "BRD-102",
+     "id_span": {
+      "start_line": 12,
+      "end_line": 12,
+      "start_byte": 201,
+      "end_byte": 208,
+      "text": "BRD-102"
+     },
+     "section": [
+      "Parcel Tracking Requirements",
+      "BRD-102 Delivery estimate"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 281,
+     "end_byte": 359,
+     "text": "The service shall show an estimated delivery time for every parcel in transit."
+    },
+    {
+     "ref": "b3",
+     "kind": "business",
+     "author_id": "BRD-103",
+     "id_span": {
+      "start_line": 18,
+      "end_line": 18,
+      "start_byte": 364,
+      "end_byte": 371,
+      "text": "BRD-103"
+     },
+     "section": [
+      "Parcel Tracking Requirements",
+      "BRD-103 Delivery alert"
+     ],
+     "start_line": 22,
+     "end_line": 22,
+     "start_byte": 434,
+     "end_byte": 502,
+     "text": "The service shall notify the customer when a delivery attempt fails."
+    },
+    {
+     "ref": "b4",
+     "kind": "business",
+     "author_id": "BRD-104",
+     "id_span": {
+      "start_line": 24,
+      "end_line": 24,
+      "start_byte": 507,
+      "end_byte": 514,
+      "text": "BRD-104"
+     },
+     "section": [
+      "Parcel Tracking Requirements",
+      "BRD-104 Proof of delivery"
+     ],
+     "start_line": 28,
+     "end_line": 28,
+     "start_byte": 583,
+     "end_byte": 655,
+     "text": "The service shall store a signature or photo as proof of every delivery."
+    }
+   ],
+   "links": [
+    {
+     "src": "b2",
+     "dst": "b1",
+     "rel": "depends_on",
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 272,
+     "end_byte": 279,
+     "text": "BRD-101"
+    },
+    {
+     "src": "b1",
+     "dst": "b3",
+     "rel": "parent_of",
+     "start_line": 20,
+     "end_line": 20,
+     "start_byte": 425,
+     "end_byte": 432,
+     "text": "BRD-101"
+    },
+    {
+     "src": "b1",
+     "dst": "b4",
+     "rel": "parent_of",
+     "start_line": 26,
+     "end_line": 26,
+     "start_byte": 574,
+     "end_byte": 581,
+     "text": "BRD-101"
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+     ],
+     "after": {
+      "name": "baddocs/16_well_formed.md",
+      "covers": [
+       "a control document in the layout the current parser expects",
+       "field-line links (Parent, Depends on)"
+      ],
+      "requirements": [
+       {
+        "ref": "b1",
+        "kind": "business",
+        "author_id": "BRD-101",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 66,
+         "end_byte": 73,
+         "text": "BRD-101"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-101 Track a parcel"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 123,
+        "end_byte": 200,
+        "text": "The service shall let a customer follow a parcel from the pickup to delivery."
+       },
+       {
+        "ref": "b2",
+        "kind": "business",
+        "author_id": "BRD-102",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 205,
+         "end_byte": 212,
+         "text": "BRD-102"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-102 Delivery estimate"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 285,
+        "end_byte": 363,
+        "text": "The service shall show an estimated delivery time for every parcel in transit."
+       },
+       {
+        "ref": "b3",
+        "kind": "business",
+        "author_id": "BRD-103",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 368,
+         "end_byte": 375,
+         "text": "BRD-103"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-103 Delivery alert"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 438,
+        "end_byte": 506,
+        "text": "The service shall notify the customer when a delivery attempt fails."
+       },
+       {
+        "ref": "b4",
+        "kind": "business",
+        "author_id": "BRD-104",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 511,
+         "end_byte": 518,
+         "text": "BRD-104"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-104 Proof of delivery"
+        ],
+        "start_line": 28,
+        "end_line": 28,
+        "start_byte": 587,
+        "end_byte": 659,
+        "text": "The service shall store a signature or photo as proof of every delivery."
+       }
+      ],
+      "links": [
+       {
+        "src": "b2",
+        "dst": "b1",
+        "rel": "depends_on",
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 276,
+        "end_byte": 283,
+        "text": "BRD-101"
+       },
+       {
+        "src": "b1",
+        "dst": "b3",
+        "rel": "parent_of",
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 429,
+        "end_byte": 436,
+        "text": "BRD-101"
+       },
+       {
+        "src": "b1",
+        "dst": "b4",
+        "rel": "parent_of",
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 578,
+        "end_byte": 585,
+        "text": "BRD-101"
+       }
+      ]
+     }
+    },
+    {
+     "name": "reorder",
+     "kind": "reorder",
+     "kept": [
+      "b1",
+      "b4",
+      "b3",
+      "b2"
+     ],
+     "after": {
+      "name": "baddocs/16_well_formed.md",
+      "covers": [
+       "a control document in the layout the current parser expects",
+       "field-line links (Parent, Depends on)"
+      ],
+      "requirements": [
+       {
+        "ref": "b1",
+        "kind": "business",
+        "author_id": "BRD-101",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 66,
+         "end_byte": 73,
+         "text": "BRD-101"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-101 Track a parcel"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 123,
+        "end_byte": 196,
+        "text": "The service shall let a customer follow a parcel from pickup to delivery."
+       },
+       {
+        "ref": "b4",
+        "kind": "business",
+        "author_id": "BRD-104",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 201,
+         "end_byte": 208,
+         "text": "BRD-104"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-104 Proof of delivery"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 277,
+        "end_byte": 349,
+        "text": "The service shall store a signature or photo as proof of every delivery."
+       },
+       {
+        "ref": "b3",
+        "kind": "business",
+        "author_id": "BRD-103",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 354,
+         "end_byte": 361,
+         "text": "BRD-103"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-103 Delivery alert"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 424,
+        "end_byte": 492,
+        "text": "The service shall notify the customer when a delivery attempt fails."
+       },
+       {
+        "ref": "b2",
+        "kind": "business",
+        "author_id": "BRD-102",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 497,
+         "end_byte": 504,
+         "text": "BRD-102"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-102 Delivery estimate"
+        ],
+        "start_line": 28,
+        "end_line": 28,
+        "start_byte": 577,
+        "end_byte": 655,
+        "text": "The service shall show an estimated delivery time for every parcel in transit."
+       }
+      ],
+      "links": [
+       {
+        "src": "b1",
+        "dst": "b4",
+        "rel": "parent_of",
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 268,
+        "end_byte": 275,
+        "text": "BRD-101"
+       },
+       {
+        "src": "b1",
+        "dst": "b3",
+        "rel": "parent_of",
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 415,
+        "end_byte": 422,
+        "text": "BRD-101"
+       },
+       {
+        "src": "b2",
+        "dst": "b1",
+        "rel": "depends_on",
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 568,
+        "end_byte": 575,
+        "text": "BRD-101"
+       }
+      ]
+     }
+    },
+    {
+     "name": "insert",
+     "kind": "insert",
+     "kept": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+     ],
+     "added": [
+      "b5"
+     ],
+     "after": {
+      "name": "baddocs/16_well_formed.md",
+      "covers": [
+       "a control document in the layout the current parser expects",
+       "field-line links (Parent, Depends on)"
+      ],
+      "requirements": [
+       {
+        "ref": "b1",
+        "kind": "business",
+        "author_id": "BRD-101",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 66,
+         "end_byte": 73,
+         "text": "BRD-101"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-101 Track a parcel"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 123,
+        "end_byte": 196,
+        "text": "The service shall let a customer follow a parcel from pickup to delivery."
+       },
+       {
+        "ref": "b2",
+        "kind": "business",
+        "author_id": "BRD-102",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 201,
+         "end_byte": 208,
+         "text": "BRD-102"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-102 Delivery estimate"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 281,
+        "end_byte": 359,
+        "text": "The service shall show an estimated delivery time for every parcel in transit."
+       },
+       {
+        "ref": "b5",
+        "kind": "business",
+        "author_id": "BRD-105",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 364,
+         "end_byte": 371,
+         "text": "BRD-105"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-105 Parcel locker"
+        ],
+        "start_line": 21,
+        "end_line": 21,
+        "start_byte": 417,
+        "end_byte": 471,
+        "text": "The service shall support delivery to a parcel locker."
+       },
+       {
+        "ref": "b3",
+        "kind": "business",
+        "author_id": "BRD-103",
+        "id_span": {
+         "start_line": 23,
+         "end_line": 23,
+         "start_byte": 476,
+         "end_byte": 483,
+         "text": "BRD-103"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-103 Delivery alert"
+        ],
+        "start_line": 27,
+        "end_line": 27,
+        "start_byte": 546,
+        "end_byte": 614,
+        "text": "The service shall notify the customer when a delivery attempt fails."
+       },
+       {
+        "ref": "b4",
+        "kind": "business",
+        "author_id": "BRD-104",
+        "id_span": {
+         "start_line": 29,
+         "end_line": 29,
+         "start_byte": 619,
+         "end_byte": 626,
+         "text": "BRD-104"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-104 Proof of delivery"
+        ],
+        "start_line": 33,
+        "end_line": 33,
+        "start_byte": 695,
+        "end_byte": 767,
+        "text": "The service shall store a signature or photo as proof of every delivery."
+       }
+      ],
+      "links": [
+       {
+        "src": "b2",
+        "dst": "b1",
+        "rel": "depends_on",
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 272,
+        "end_byte": 279,
+        "text": "BRD-101"
+       },
+       {
+        "src": "b1",
+        "dst": "b3",
+        "rel": "parent_of",
+        "start_line": 25,
+        "end_line": 25,
+        "start_byte": 537,
+        "end_byte": 544,
+        "text": "BRD-101"
+       },
+       {
+        "src": "b1",
+        "dst": "b4",
+        "rel": "parent_of",
+        "start_line": 31,
+        "end_line": 31,
+        "start_byte": 686,
+        "end_byte": 693,
+        "text": "BRD-101"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

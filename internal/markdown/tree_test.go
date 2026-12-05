@@ -290,3 +290,49 @@ func FuzzReadTree(f *testing.F) {
 		}
 	})
 }
+
+// The section path of every labelled requirement in the bad-document corpus,
+// which the truth derives with an independent heading scanner, equals the
+// path the reader gives the block the requirement starts in. Every labelled
+// requirement also starts inside a paragraph, list item or table cell.
+func TestReaderAgreesWithTheBadDocTruth(t *testing.T) {
+	check := func(label, text string, dt corpus.DocTruth) {
+		tr := ReadTree(dt.Name, []byte(text))
+		for _, r := range dt.Requirements {
+			var in *blocks.Block
+			for i := range tr.Blocks {
+				b := &tr.Blocks[i]
+				if r.Start >= b.Start && r.Start < b.End && b.Kind != blocks.Table {
+					in = b // later blocks are more specific (rows after their table)
+				}
+			}
+			if in == nil {
+				t.Errorf("%s %s: no block holds the requirement start", label, r.Ref)
+				continue
+			}
+			switch in.Kind {
+			case blocks.Paragraph, blocks.ListItem, blocks.TableRow:
+			default:
+				t.Errorf("%s %s: starts inside a %s block", label, r.Ref, in.Kind)
+			}
+			if in.Kind == blocks.TableRow {
+				inCell := false
+				for _, c := range in.Cells {
+					inCell = inCell || r.Start >= c.Start && r.End <= c.End
+				}
+				if !inCell {
+					t.Errorf("%s %s: not inside one table cell", label, r.Ref)
+				}
+			}
+			if got := strings.Join(tr.Sections[in.Section].Path, " > "); got != strings.Join(r.Section, " > ") {
+				t.Errorf("%s %s: reader path %q, truth path %q", label, r.Ref, got, strings.Join(r.Section, " > "))
+			}
+		}
+	}
+	for _, d := range corpus.BadDocs() {
+		check(d.Name, d.Text, d.Truth)
+		for _, e := range d.Truth.Edits {
+			check(d.Name+"/"+e.Name, e.Text(), e.After)
+		}
+	}
+}
