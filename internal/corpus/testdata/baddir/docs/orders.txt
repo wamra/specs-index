@@ -1,0 +1,7 @@
+﻿# Café Orders
+
+## REQ-001 Receipt
+
+The system shall print a receipt for every order.
+
+The kiosk must accept 5 € coins.

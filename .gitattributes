@@ -1,2 +1,4 @@
 # Keep text files LF on every platform: sh runs the launcher on Windows, and fixtures are hashed.
 * text=auto eol=lf
+# The loader fixture keeps CRLF and a byte order mark exactly as written.
+internal/corpus/testdata/baddir/** -text

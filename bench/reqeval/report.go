@@ -11,7 +11,7 @@ func pct(f float64) string { return fmt.Sprintf("%5.1f%%", 100*f) }
 
 // WriteTable prints the report as a text table.
 func WriteTable(w io.Writer, name string, r Report) {
-	fmt.Fprintf(w, "detector: %s   documents: %d (synthetic corpus, internal/corpus/baddocs_sources.go)\n\n", name, r.Documents)
+	fmt.Fprintf(w, "detector: %s   documents: %d\n\n", name, r.Documents)
 	fmt.Fprintf(w, "%-44s %8s %8s %8s   %s\n", "metric", "precision", "recall", "F1", "counts")
 	row := func(label string, p PRF) {
 		fmt.Fprintf(w, "%-44s %8s %8s %8s   tp %d  fp %d  fn %d\n", label, pct(p.Precision), pct(p.Recall), pct(p.F1), p.TP, p.FP, p.FN)

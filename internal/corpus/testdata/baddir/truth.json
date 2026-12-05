@@ -1,0 +1,93 @@
+{
+ "note": "Synthetic loader fixture; CRLF line ends, a byte order mark and non-ASCII text on purpose.",
+ "docs": [
+  {
+   "name": "docs/orders.txt",
+   "requirements": [
+    {
+     "ref": "r1",
+     "kind": "functional",
+     "author_id": "REQ-001",
+     "id_span": {
+      "start_line": 3,
+      "end_line": 3,
+      "start_byte": 24,
+      "end_byte": 31,
+      "text": "REQ-001"
+     },
+     "section": [
+      "Café Orders",
+      "REQ-001 Receipt"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 43,
+     "end_byte": 92,
+     "text": "The system shall print a receipt for every order."
+    },
+    {
+     "ref": "r2",
+     "kind": "functional",
+     "section": [
+      "Café Orders",
+      "REQ-001 Receipt"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 96,
+     "end_byte": 130,
+     "text": "The kiosk must accept 5 € coins."
+    }
+   ],
+   "edits": [
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "r1",
+      "r2"
+     ],
+     "after": {
+      "name": "docs/orders.txt",
+      "requirements": [
+       {
+        "ref": "r1",
+        "kind": "functional",
+        "author_id": "REQ-001",
+        "id_span": {
+         "start_line": 3,
+         "end_line": 3,
+         "start_byte": 24,
+         "end_byte": 31,
+         "text": "REQ-001"
+        },
+        "section": [
+         "Café Orders",
+         "REQ-001 Receipt"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 43,
+        "end_byte": 91,
+        "text": "The system shall print a receipt for each order."
+       },
+       {
+        "ref": "r2",
+        "kind": "functional",
+        "section": [
+         "Café Orders",
+         "REQ-001 Receipt"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 95,
+        "end_byte": 129,
+        "text": "The kiosk must accept 5 € coins."
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -152,3 +152,16 @@ func TestLenientStabilityJudgesIdentityNotSpanSize(t *testing.T) {
 		t.Errorf("lenient stability = %+v; want 1 for a detector that only pads its spans", r.StabilityLenient)
 	}
 }
+
+// An external corpus directory scores like any other: the oracle is perfect on
+// the loader fixture, and a detector that reads the edited bytes keeps them.
+func TestScoreDocsOnALoadedCorpusDir(t *testing.T) {
+	docs, err := corpus.LoadBadDir("../../internal/corpus/testdata/baddir")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := ScoreDocs(OracleFor(docs), docs)
+	if r.Documents != 1 || r.Detection.F1 != 1 || r.IDs.F1 != 1 || r.Stability.Rate != 1 || r.Stability.Den == 0 {
+		t.Errorf("oracle on the fixture: %+v", r)
+	}
+}

@@ -310,15 +310,20 @@ func detLinks(dt corpus.DocTruth, res DocResult) map[linkKey]bool {
 	return out
 }
 
-// Score runs the detector over every document and edit scenario of the corpus.
-func Score(f Factory) Report {
+// Score runs the detector over every document and edit scenario of the
+// in-repo corpus.
+func Score(f Factory) Report { return ScoreDocs(f, corpus.BadDocs()) }
+
+// ScoreDocs runs the detector over the given documents and their edit
+// scenarios (the in-repo corpus, or one read with corpus.LoadBadDir).
+func ScoreDocs(f Factory, docs []corpus.BadDoc) Report {
 	rep := Report{StabilityByKind: map[string]Ratio{}, StabilityLenientByKind: map[string]Ratio{}}
 	var det1, idTP, idFP, idFN, decoys, falseHits int
 	var lsTP, lsFP, lsFN, llTP, llFP, llFN int
 	var contained, truthTotal, plausible, detTotal int
 	byKindNum, byKindDen := map[string]int{}, map[string]int{}
 	lenNum, lenDen := map[string]int{}, map[string]int{}
-	for _, d := range corpus.BadDocs() {
+	for _, d := range docs {
 		rep.Documents++
 		res := f().Detect(d.Name, []byte(d.Text))
 		ts, ds := truthSpans(d.Truth), detSpans(res)
