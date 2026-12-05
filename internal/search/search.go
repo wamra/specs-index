@@ -191,6 +191,9 @@ func (s *searcher) filterSQL() (string, []any) {
 		case "type", "status", "priority":
 			cond = "COALESCE(lower(e." + f.Field + "),'') = lower(?)"
 			args = append(args, f.Value)
+		case "detected":
+			cond = "e.detected_by = lower(?)"
+			args = append(args, f.Value)
 		case "tag":
 			cond = `(',' || lower(COALESCE(e.tags,'')) || ',') LIKE ? ESCAPE '\'`
 			args = append(args, "%,"+likeEscape(f.Value)+",%")
@@ -259,8 +262,9 @@ func (s *searcher) exact() ([]found, error) {
 	where, args := s.excludeSQL()
 	for _, id := range s.q.IDs {
 		rows, err := s.db.QueryContext(s.ctx, baseSelect+`, substr(COALESCE(e.body,''),1,200), 0
-			FROM entities e JOIN documents d ON d.id = e.doc_id WHERE e.key = ?`+where,
-			append([]any{id}, args...)...)
+			FROM entities e JOIN documents d ON d.id = e.doc_id WHERE (e.key = ? OR e.author_id = ?)`+where+`
+			ORDER BY (e.key <> ?), e.id`,
+			append(append([]any{id, id}, args...), id)...)
 		if err != nil {
 			return nil, err
 		}

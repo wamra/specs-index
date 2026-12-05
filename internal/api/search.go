@@ -40,6 +40,8 @@ type HitInfo struct {
 	Score     float64 `json:"score"`
 	Stale     bool    `json:"stale"`
 	Source    string  `json:"source"`
+	// How the hit was identified and where its statement is; see Provenance.
+	Provenance
 }
 
 // SearchResult is the result of search. Notes explains a degraded run (for
@@ -138,11 +140,25 @@ func Search(ctx context.Context, st *store.Store, root, query string, cfg config
 		}
 		hits = merged
 	}
+	keys := make([]string, 0, len(hits))
 	for _, h := range hits {
-		res.Hits = append(res.Hits, HitInfo{
+		keys = append(keys, h.Key)
+	}
+	prov, err := provenanceOf(ctx, st.DB(), keys)
+	if err != nil {
+		return res, err
+	}
+	for _, h := range hits {
+		hi := HitInfo{
 			Key: h.Key, Type: h.Type, Title: h.Title, Path: h.Path, StartLine: h.StartLine, EndLine: h.EndLine,
 			Status: h.Status, Snippet: h.Snippet, Score: round6(h.Score), Stale: h.Stale, Source: h.Source,
-		})
+		}
+		if p := prov[h.Key]; p != nil {
+			hi.Provenance = *p
+		} else {
+			hi.Provenance = Provenance{SectionPath: []string{}, Attributes: map[string]AttrInfo{}}
+		}
+		res.Hits = append(res.Hits, hi)
 	}
 	return res, nil
 }
@@ -223,13 +239,22 @@ type ShowResult struct {
 	Steps     []StepInfo `json:"steps"`
 	Outgoing  []EdgeInfo `json:"outgoing"`
 	Incoming  []EdgeInfo `json:"incoming"`
+	// How the entity was identified, where its statement is and its
+	// attributes; see Provenance. Modal is the normative keyword found in the
+	// statement (shall, must not, ...), ModalCaps whether it was written in
+	// capitals. LinkCells holds the raw text of link columns and fields.
+	Provenance
+	Modal        string     `json:"modal"`
+	ModalCaps    bool       `json:"modal_caps"`
+	LinkCells    []LinkCell `json:"link_cells"`
+	QualityFlags []string   `json:"quality_flags"`
 }
 
 // Show returns the entity key with its source lines and direct edges. An
 // unknown key returns *graph.UnknownKeyError.
 func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, error) {
 	db := st.DB()
-	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}}
+	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}, LinkCells: []LinkCell{}, QualityFlags: []string{}}
 	var id int64
 	var title, status, priority, tags sql.NullString
 	var start, end sql.NullInt64
@@ -248,6 +273,30 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 	}
 	r.Title, r.Status, r.Priority = title.String, status.String, priority.String
 	r.StartLine, r.EndLine = int(start.Int64), int(end.Int64)
+	{
+		var source, by, rule, path, flags string
+		var author sql.NullString
+		var sl, el, sb, eb sql.NullInt64
+		var caps int
+		if err := db.QueryRowContext(ctx, `SELECT `+provenanceCols+`, e.modal, e.modal_caps, e.quality_flags FROM entities e WHERE e.id = ?`, id).
+			Scan(&author, &source, &by, &rule, &path, &sl, &el, &sb, &eb, &r.Modal, &caps, &flags); err != nil {
+			return r, err
+		}
+		r.Provenance.fill(author, source, by, rule, path, sl, el, sb, eb)
+		r.ModalCaps = caps == 1
+		for _, f := range strings.Split(flags, ",") {
+			if f = strings.TrimSpace(f); f != "" {
+				r.QualityFlags = append(r.QualityFlags, f)
+			}
+		}
+		links, err := loadAttrs(ctx, db, id, &r.Provenance)
+		if err != nil {
+			return r, err
+		}
+		if links != nil {
+			r.LinkCells = links
+		}
+	}
 	for _, t := range strings.Split(tags.String, ",") {
 		if t = strings.TrimSpace(t); t != "" {
 			r.Tags = append(r.Tags, t)

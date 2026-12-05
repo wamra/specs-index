@@ -131,10 +131,15 @@ var tools = []tool{
 	{
 		name: "coverage",
 		description: "List the gaps in the indexed graph: requirements with no design, designs with no verifying scenario, scenarios linked to nothing, dangling or duplicate IDs, and conflicts. " +
-			"Only explicit links count; run index first so the result reflects the current files.",
+			"Only explicit links count; run index first so the result reflects the current files. " +
+			"requirements_without_design covers the requirements that carry an author ID (declared); requirements found only by a keyword or pattern are counted and listed apart in rule_detected, and join the main list only with include_detected.",
 		readOnly: true,
-		props: map[string]any{"no_candidates": map[string]any{"type": "boolean",
-			"description": "Skip the candidate conflicts from vector similarity (they are skipped anyway above a limit of embedded chunks; the result's candidates_note says so). Default false."}},
+		props: map[string]any{
+			"no_candidates": map[string]any{"type": "boolean",
+				"description": "Skip the candidate conflicts from vector similarity (they are skipped anyway above a limit of embedded chunks; the result's candidates_note says so). Default false."},
+			"include_detected": map[string]any{"type": "boolean",
+				"description": "Also list requirements found by rule (no author ID) in requirements_without_design. Default false."},
+		},
 		run: toolCoverage,
 	},
 	{
@@ -503,7 +508,8 @@ func toolTrace(ctx context.Context, s *server, raw json.RawMessage) (any, error)
 
 func toolCoverage(ctx context.Context, s *server, raw json.RawMessage) (any, error) {
 	var a struct {
-		NoCandidates bool `json:"no_candidates"`
+		NoCandidates    bool `json:"no_candidates"`
+		IncludeDetected bool `json:"include_detected"`
 	}
 	if err := decodeArgs(raw, &a); err != nil {
 		return nil, err
@@ -512,7 +518,7 @@ func toolCoverage(ctx context.Context, s *server, raw json.RawMessage) (any, err
 	if err != nil {
 		return nil, err
 	}
-	o := api.CoverageOptions{NoCandidates: a.NoCandidates, Types: cfg.Types}
+	o := api.CoverageOptions{NoCandidates: a.NoCandidates, Types: cfg.Types, IncludeDetected: a.IncludeDetected}
 	return s.withRead(func(st *store.Store) (any, error) { return api.Coverage(ctx, st, o) })
 }
 

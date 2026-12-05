@@ -13,7 +13,39 @@
       "snippet": "Document [upload]",
       "score": 2.843069,
       "stale": false,
-      "source": "fts"
+      "source": "fts",
+      "author_id": "BRD-002",
+      "id_source": "declared",
+      "detected_by": "declared",
+      "rule": "id:heading",
+      "section_path": [
+        "Document portal business requirements",
+        "BRD-002 Document upload"
+      ],
+      "span": {
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 289,
+        "end_byte": 348
+      },
+      "attributes": {
+        "priority": {
+          "raw": "P0",
+          "value": "critical",
+          "provenance": "explicit",
+          "line": 13,
+          "start_byte": 269,
+          "end_byte": 271
+        },
+        "status": {
+          "raw": "approved",
+          "value": "approved",
+          "provenance": "explicit",
+          "line": 13,
+          "start_byte": 247,
+          "end_byte": 255
+        }
+      }
     },
     {
       "key": "BRD-003",
@@ -26,7 +58,39 @@
       "snippet": "Bulk [upload]",
       "score": 2.843069,
       "stale": false,
-      "source": "fts"
+      "source": "fts",
+      "author_id": "BRD-003",
+      "id_source": "declared",
+      "detected_by": "declared",
+      "rule": "id:heading",
+      "section_path": [
+        "Document portal business requirements",
+        "BRD-003 Bulk upload"
+      ],
+      "span": {
+        "start_line": 23,
+        "end_line": 23,
+        "start_byte": 443,
+        "end_byte": 504
+      },
+      "attributes": {
+        "priority": {
+          "raw": "P1",
+          "value": "high",
+          "provenance": "explicit",
+          "line": 19,
+          "start_byte": 403,
+          "end_byte": 405
+        },
+        "status": {
+          "raw": "approved",
+          "value": "approved",
+          "provenance": "explicit",
+          "line": 19,
+          "start_byte": 381,
+          "end_byte": 389
+        }
+      }
     }
   ],
   "notes": []

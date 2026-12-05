@@ -85,7 +85,7 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 	if len(srcs) == 0 && len(pats.Include) == 0 {
 		return IndexResult{}, ErrNoSources
 	}
-	rep, err := indexer.Run(ctx, st, root, cfg.Types, pats)
+	rep, err := indexer.RunSettings(ctx, st, root, cfg.ReqSettings(), pats)
 	if err != nil {
 		return IndexResult{}, err
 	}

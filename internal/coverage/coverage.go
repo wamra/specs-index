@@ -12,17 +12,20 @@ import (
 	"strings"
 
 	"github.com/wamra/specs-index/internal/markdown"
+	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/vector"
 )
 
 // Item is an entity named in a coverage list.
 type Item struct {
-	Key   string
-	Type  string
-	Title string
-	Path  string
-	Line  int
+	Key        string
+	Type       string
+	Title      string
+	Path       string
+	Line       int
+	AuthorID   string // the ID the author wrote; "" for a requirement found by rule
+	DetectedBy string // declared or rule
 }
 
 // Dangling is an explicit edge end that no entity defines. ID is the undefined
@@ -81,13 +84,26 @@ type Report struct {
 	Conflicts                  []Pair
 	Candidates                 []Pair
 	CandidatesNote             string
+	// DeclaredRequirements counts the requirements that carry an author ID;
+	// RuleDetected reports the requirements found by keyword or pattern only,
+	// kept apart so they cannot flood the lists above.
+	DeclaredRequirements int
+	RuleDetected         RuleGroup
+}
+
+// RuleGroup is the group of requirements detected by rule, with no author ID.
+// Requirements counts them, WithoutDesign lists those that are the target of
+// no explicit implements edge (the same test the declared ones get).
+type RuleGroup struct {
+	Requirements  int
+	WithoutDesign []Item
 }
 
 // CandidateMaxDistance is the cosine distance below which two same-type
 // entities with different statuses are listed as candidates.
 const CandidateMaxDistance = 0.10
 
-const itemSelect = `SELECT e.key, e.type, e.title, d.path, e.start_line FROM entities e JOIN documents d ON d.id = e.doc_id `
+const itemSelect = `SELECT e.key, e.type, e.title, d.path, e.start_line, COALESCE(e.author_id, ''), e.detected_by FROM entities e JOIN documents d ON d.id = e.doc_id `
 
 func items(ctx context.Context, db *sql.DB, q string) ([]Item, error) {
 	rows, err := db.QueryContext(ctx, q)
@@ -100,7 +116,7 @@ func items(ctx context.Context, db *sql.DB, q string) ([]Item, error) {
 		var i Item
 		var title sql.NullString
 		var line sql.NullInt64
-		if err := rows.Scan(&i.Key, &i.Type, &title, &i.Path, &line); err != nil {
+		if err := rows.Scan(&i.Key, &i.Type, &title, &i.Path, &line, &i.AuthorID, &i.DetectedBy); err != nil {
 			return nil, err
 		}
 		i.Title, i.Line = title.String, int(line.Int64)
@@ -115,6 +131,9 @@ func items(ctx context.Context, db *sql.DB, q string) ([]Item, error) {
 type Options struct {
 	NoCandidates bool
 	Types        map[string]string
+	// IncludeDetected also lists requirements found by rule in
+	// RequirementsWithoutDesign. They are always reported in RuleDetected.
+	IncludeDetected bool
 }
 
 // CandidateMaxVectors is the number of embedded chunks above which the
@@ -129,8 +148,22 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 	db := st.DB()
 	r := Report{Dangling: []Dangling{}, Duplicates: []Duplicate{}, Conflicts: []Pair{}, Candidates: []Pair{}}
 	var err error
-	if r.RequirementsWithoutDesign, err = items(ctx, db, itemSelect+`WHERE e.type = 'requirement' AND NOT EXISTS
+	declaredOnly := ` AND e.detected_by = 'declared'`
+	if o.IncludeDetected {
+		declaredOnly = ""
+	}
+	if r.RequirementsWithoutDesign, err = items(ctx, db, itemSelect+`WHERE e.type = 'requirement'`+declaredOnly+` AND NOT EXISTS
 		(SELECT 1 FROM edges x WHERE x.kind = 'implements' AND x.explicit = 1 AND x.dst_key = e.key) ORDER BY e.key`); err != nil {
+		return r, err
+	}
+	if r.RuleDetected.WithoutDesign, err = items(ctx, db, itemSelect+`WHERE e.type = 'requirement' AND e.detected_by = 'rule' AND NOT EXISTS
+		(SELECT 1 FROM edges x WHERE x.kind = 'implements' AND x.explicit = 1 AND x.dst_key = e.key) ORDER BY d.path, e.start_line, e.key`); err != nil {
+		return r, err
+	}
+	if err = db.QueryRowContext(ctx, `SELECT count(*) FROM entities WHERE type = 'requirement' AND detected_by = 'rule'`).Scan(&r.RuleDetected.Requirements); err != nil {
+		return r, err
+	}
+	if err = db.QueryRowContext(ctx, `SELECT count(*) FROM entities WHERE type = 'requirement' AND detected_by = 'declared'`).Scan(&r.DeclaredRequirements); err != nil {
 		return r, err
 	}
 	if r.DesignsWithoutVerification, err = items(ctx, db, itemSelect+`WHERE e.type = 'design' AND NOT EXISTS
@@ -239,6 +272,9 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 }
 
 func prefixOf(key string) string {
+	if t, ok := reqparse.ParseToken(key); ok && t.Prefix != "" {
+		return t.Prefix
+	}
 	p, _, _ := strings.Cut(key, "-")
 	return p
 }
@@ -250,19 +286,29 @@ func knownPrefixes(ctx context.Context, db *sql.DB, types map[string]string) (ma
 	for p := range markdown.MergeTypes(types) {
 		known[p] = true
 	}
-	rows, err := db.QueryContext(ctx, `SELECT DISTINCT substr(key, 1, instr(key, '-') - 1) FROM entities WHERE instr(key, '-') > 1`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var p string
-		if err := rows.Scan(&p); err != nil {
+	for _, q := range []string{
+		`SELECT DISTINCT substr(key, 1, instr(key, '-') - 1) FROM entities WHERE instr(key, '-') > 1`,
+		`SELECT DISTINCT prefix FROM id_schemes`,
+	} {
+		rows, err := db.QueryContext(ctx, q)
+		if err != nil {
 			return nil, err
 		}
-		known[p] = true
+		for rows.Next() {
+			var p string
+			if err := rows.Scan(&p); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			known[p] = true
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		rows.Close()
 	}
-	return known, rows.Err()
+	return known, nil
 }
 
 // candidates finds the near-duplicate pairs from the stored vectors. Above

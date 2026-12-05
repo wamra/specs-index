@@ -13,6 +13,7 @@ func cmdCoverage(args []string, out, errw io.Writer) int {
 	var o api.CoverageOptions
 	fs := newFlags("coverage", errw, &c)
 	fs.BoolVar(&o.NoCandidates, "no-candidates", false, "skip the candidate conflicts from vector similarity")
+	fs.BoolVar(&o.IncludeDetected, "include-detected", false, "also list requirements found by rule (no author ID) among the requirements without a design")
 	pos, code := parseInterspersed(fs, args)
 	if code >= 0 {
 		return code
@@ -44,6 +45,8 @@ func cmdCoverage(args []string, out, errw io.Writer) int {
 		}
 	}
 	items("Requirements without an implementing design", r.RequirementsWithoutDesign)
+	fmt.Fprintf(out, "Requirements found by rule, no author ID (%d, %d without an implementing design; of %d with an author ID)\n",
+		r.RuleDetected.Requirements, r.RuleDetected.WithoutDesignCount, r.DeclaredRequirements)
 	items("Designs without a verifying scenario or criterion", r.DesignsWithoutVerification)
 	items("Scenarios verifying nothing", r.UnlinkedScenarios)
 	fmt.Fprintf(out, "Dangling IDs (%d)\n", len(r.Dangling))

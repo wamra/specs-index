@@ -24,7 +24,7 @@ type Query struct {
 }
 
 // Filter is a field:value metadata filter. Field is one of type, status,
-// priority, tag, path.
+// priority, tag, path, detected (declared or rule).
 type Filter struct {
 	Field, Value string
 	Negate       bool
@@ -33,7 +33,7 @@ type Filter struct {
 var (
 	idRe       = regexp.MustCompile(`^[A-Z][A-Z0-9]*-\d+$`)
 	plainWord  = regexp.MustCompile(`^[A-Za-z0-9_]+\*?$`)
-	filterKeys = map[string]bool{"type": true, "status": true, "priority": true, "tag": true, "path": true}
+	filterKeys = map[string]bool{"type": true, "status": true, "priority": true, "tag": true, "path": true, "detected": true}
 	hasKeys    = map[string]bool{"scenario": true, "fds": true}
 )
 
@@ -107,7 +107,7 @@ func indexRune(rs []rune, from int, r rune) int {
 func quote(s string) string { return `"` + strings.ReplaceAll(s, `"`, `""`) + `"` }
 
 // ParseQuery parses the search grammar: free text, "phrases", AND/OR/NOT,
-// -"phrase" exclusions, type:/status:/priority:/tag:/path: filters (each
+// -"phrase" exclusions, type:/status:/priority:/tag:/path:/detected: filters (each
 // negated with a leading minus), has:scenario / has:fds (and -has:...), and
 // bare IDs such as BRD-004. A word that is an ID in another letter case
 // (brd-004) is looked up upper-cased and also kept as full text.

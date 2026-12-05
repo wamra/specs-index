@@ -5,21 +5,27 @@
       "type": "requirement",
       "title": "Audit log",
       "path": "docs/brd.md",
-      "line": 94
+      "line": 94,
+      "author_id": "BRD-015",
+      "detected_by": "declared"
     },
     {
       "key": "BRD-019",
       "type": "requirement",
       "title": "Preview annotations",
       "path": "docs/brd.md",
-      "line": 119
+      "line": 119,
+      "author_id": "BRD-019",
+      "detected_by": "declared"
     },
     {
       "key": "BRD-023",
       "type": "requirement",
       "title": "Legacy fax intake",
       "path": "docs/brd.md",
-      "line": 149
+      "line": 149,
+      "author_id": "BRD-023",
+      "detected_by": "declared"
     }
   ],
   "designs_without_verification": [
@@ -28,14 +34,18 @@
       "type": "design",
       "title": "Folder export to PDF bundle",
       "path": "docs/fds.md",
-      "line": 22
+      "line": 22,
+      "author_id": "FDS-014",
+      "detected_by": "declared"
     },
     {
       "key": "FDS-015",
       "type": "design",
       "title": "Accessibility checker",
       "path": "docs/fds.md",
-      "line": 23
+      "line": 23,
+      "author_id": "FDS-015",
+      "detected_by": "declared"
     }
   ],
   "unlinked_scenarios": [
@@ -44,7 +54,9 @@
       "type": "scenario",
       "title": "Warn before a session times out",
       "path": "features/access.feature",
-      "line": 21
+      "line": 21,
+      "author_id": "features/access.feature#Warn before a session times out",
+      "detected_by": "declared"
     }
   ],
   "dangling": [
@@ -75,5 +87,11 @@
     }
   ],
   "candidates": [],
-  "candidates_note": ""
+  "candidates_note": "",
+  "declared_requirements": 25,
+  "rule_detected": {
+    "requirements": 0,
+    "without_design_count": 0,
+    "without_design": []
+  }
 }

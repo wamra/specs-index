@@ -13,7 +13,39 @@
       "snippet": "An interrupted bulk upload can be resumed without sending finished files again.",
       "score": 0,
       "stale": false,
-      "source": "exact"
+      "source": "exact",
+      "author_id": "BRD-004",
+      "id_source": "declared",
+      "detected_by": "declared",
+      "rule": "id:heading",
+      "section_path": [
+        "Document portal business requirements",
+        "BRD-004 Upload resume"
+      ],
+      "span": {
+        "start_line": 29,
+        "end_line": 29,
+        "start_byte": 578,
+        "end_byte": 657
+      },
+      "attributes": {
+        "priority": {
+          "raw": "P2",
+          "value": "medium",
+          "provenance": "explicit",
+          "line": 26,
+          "start_byte": 558,
+          "end_byte": 560
+        },
+        "status": {
+          "raw": "draft",
+          "value": "draft",
+          "provenance": "explicit",
+          "line": 26,
+          "start_byte": 539,
+          "end_byte": 544
+        }
+      }
     }
   ],
   "notes": []

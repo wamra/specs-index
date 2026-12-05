@@ -9,11 +9,22 @@ import (
 
 // CoverageItem is an entity named in a coverage list.
 type CoverageItem struct {
-	Key   string `json:"key"`
-	Type  string `json:"type"`
-	Title string `json:"title"`
-	Path  string `json:"path"`
-	Line  int    `json:"line"`
+	Key        string `json:"key"`
+	Type       string `json:"type"`
+	Title      string `json:"title"`
+	Path       string `json:"path"`
+	Line       int    `json:"line"`
+	AuthorID   string `json:"author_id"`
+	DetectedBy string `json:"detected_by"`
+}
+
+// RuleDetectedGroup is the requirements found by rule only (no author ID),
+// reported apart from the declared ones: how many there are and which have no
+// implementing design.
+type RuleDetectedGroup struct {
+	Requirements       int            `json:"requirements"`
+	WithoutDesignCount int            `json:"without_design_count"`
+	WithoutDesign      []CoverageItem `json:"without_design"`
 }
 
 // DanglingRef is an explicit edge end that no entity defines.
@@ -56,6 +67,11 @@ type CoverageResult struct {
 	Conflicts                  []KeyPair      `json:"conflicts"`
 	Candidates                 []KeyPair      `json:"candidates"`
 	CandidatesNote             string         `json:"candidates_note"`
+	// DeclaredRequirements counts the requirements with an author ID; the
+	// lists above (requirements_without_design) cover those only, unless
+	// include_detected was asked for.
+	DeclaredRequirements int               `json:"declared_requirements"`
+	RuleDetected         RuleDetectedGroup `json:"rule_detected"`
 }
 
 // CoverageOptions are the flags of coverage. Types is the configured prefix
@@ -63,18 +79,21 @@ type CoverageResult struct {
 type CoverageOptions struct {
 	NoCandidates bool
 	Types        map[string]string
+	// IncludeDetected also lists requirements found by rule in
+	// requirements_without_design (they are always reported in rule_detected).
+	IncludeDetected bool
 }
 
 // Coverage reports the gaps in the indexed graph.
 func Coverage(ctx context.Context, st *store.Store, o CoverageOptions) (CoverageResult, error) {
-	rep, err := coverage.Run(ctx, st, coverage.Options{NoCandidates: o.NoCandidates, Types: o.Types})
+	rep, err := coverage.Run(ctx, st, coverage.Options{NoCandidates: o.NoCandidates, Types: o.Types, IncludeDetected: o.IncludeDetected})
 	if err != nil {
 		return CoverageResult{}, err
 	}
 	items := func(in []coverage.Item) []CoverageItem {
 		out := make([]CoverageItem, 0, len(in))
 		for _, i := range in {
-			out = append(out, CoverageItem{Key: i.Key, Type: i.Type, Title: i.Title, Path: i.Path, Line: i.Line})
+			out = append(out, CoverageItem{Key: i.Key, Type: i.Type, Title: i.Title, Path: i.Path, Line: i.Line, AuthorID: i.AuthorID, DetectedBy: i.DetectedBy})
 		}
 		return out
 	}
@@ -94,6 +113,9 @@ func Coverage(ctx context.Context, st *store.Store, o CoverageOptions) (Coverage
 		Conflicts:                  pairs(rep.Conflicts),
 		Candidates:                 pairs(rep.Candidates),
 		CandidatesNote:             rep.CandidatesNote,
+		DeclaredRequirements:       rep.DeclaredRequirements,
+		RuleDetected: RuleDetectedGroup{Requirements: rep.RuleDetected.Requirements,
+			WithoutDesignCount: len(rep.RuleDetected.WithoutDesign), WithoutDesign: items(rep.RuleDetected.WithoutDesign)},
 	}
 	for _, d := range rep.Dangling {
 		r.Dangling = append(r.Dangling, DanglingRef{ID: d.ID, Kind: d.Kind, Referrer: d.Referrer, Side: d.Side, Path: d.Path, Line: d.Line, Mention: d.Mention})
