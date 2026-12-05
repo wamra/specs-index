@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -159,18 +160,27 @@ func (g *OllamaGenerator) Generate(ctx context.Context, q GenRequest) (GenResult
 	return GenResult{Text: out.Message.Content, InputTokens: out.Prompt, OutputTokens: out.Eval, Truncated: out.DoneReason == "length"}, nil
 }
 
-// OllamaModels lists the models installed at an Ollama server (GET /api/tags,
-// 2 s). It never pulls one.
+// OllamaModels lists the models installed at an Ollama server that run there
+// (GET /api/tags, 2 s). It never pulls one.
 func OllamaModels(ctx context.Context, hc *http.Client, base string) ([]string, error) {
+	local, _, err := OllamaListing(ctx, hc, base)
+	return local, err
+}
+
+// OllamaListing lists the models of an Ollama server (GET /api/tags, 2 s):
+// those that run there, and those it would run on another machine (it reports
+// a remote model or host for them, or their name asks for a hosted model). No
+// document text is sent.
+func OllamaListing(ctx context.Context, hc *http.Client, base string) (local, hosted []string, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
 	resp, err := request(ctx, hc, http.MethodGet, trimBase(base)+"/api/tags", "", nil)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer resp.Body.Close()
 	if err := statusError(resp); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var body struct {
 		Models []struct {
@@ -180,22 +190,49 @@ func OllamaModels(ctx context.Context, hc *http.Client, base string) ([]string, 
 		} `json:"models"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxGenResponse)).Decode(&body); err != nil {
-		return nil, fmt.Errorf("%w: decode: %v", ErrMalformed, err)
+		return nil, nil, fmt.Errorf("%w: decode: %v", ErrMalformed, err)
 	}
-	var names []string
 	for _, m := range body.Models {
 		// a model Ollama runs on another machine is not a local model
 		if m.RemoteModel == "" && m.RemoteHost == "" && !IsOllamaCloudName(m.Name) {
-			names = append(names, m.Name)
+			local = append(local, m.Name)
+		} else {
+			hosted = append(hosted, m.Name)
 		}
 	}
-	return names, nil
+	return local, hosted, nil
+}
+
+// OllamaHosted reports whether the server at base lists model as one it would
+// run on another machine. A model it does not list is not reported: the server
+// cannot run it. No document text is sent.
+func OllamaHosted(ctx context.Context, hc *http.Client, base, model string) (bool, error) {
+	_, hosted, err := OllamaListing(ctx, hc, base)
+	return ListsModel(hosted, model), err
+}
+
+// ListsModel reports whether names holds model, compared as Ollama resolves a
+// name: without regard to case, with the default registry and namespace
+// written or not, and ":latest" for a missing tag.
+func ListsModel(names []string, model string) bool {
+	want := ollamaRef(model)
+	return slices.ContainsFunc(names, func(n string) bool { return ollamaRef(n) == want })
+}
+
+func ollamaRef(name string) string {
+	n := strings.ToLower(strings.TrimSpace(name))
+	n = strings.TrimPrefix(strings.TrimPrefix(n, "registry.ollama.ai/"), "library/")
+	if !strings.Contains(n[strings.LastIndex(n, "/")+1:], ":") {
+		n += ":latest"
+	}
+	return n
 }
 
 // IsOllamaCloudName reports whether an Ollama model name asks for one of
 // Ollama's hosted models ("name:cloud", "name:120b-cloud"): the local server
 // would send the text on.
 func IsOllamaCloudName(name string) bool {
+	name = strings.TrimSpace(name)
 	i := strings.LastIndex(name, ":")
 	if i < 0 {
 		return false

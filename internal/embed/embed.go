@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/provider"
@@ -64,9 +65,60 @@ var clientHook func(*http.Client)
 type embedder struct {
 	p     provider.Embedder
 	cloud bool
+	// gate asks the server, once and before any text is sent, whether it would
+	// run the model elsewhere; nil when nothing is left to ask.
+	gate   func(context.Context) error
+	passed atomic.Bool
+}
+
+// Check settles that e may send text: it returns ErrCloudNotAllowed when the
+// local server lists the model as one it runs on another machine and that is
+// not allowed. Every method that sends text calls it first.
+func (e *embedder) Check(ctx context.Context) error {
+	if e.gate == nil || e.passed.Load() {
+		return nil
+	}
+	if err := e.gate(ctx); err != nil {
+		return err
+	}
+	e.passed.Store(true)
+	return nil
+}
+
+// hostedGate is the gate of an embedder on an Ollama or OpenAI-compatible
+// server. Without permission, an Ollama server that cannot be asked gets no
+// text; an OpenAI-compatible one need not be Ollama, so only its listing of
+// the model as hosted refuses it. The default model is the product's own pick
+// and is never a hosted one, permission or not.
+func hostedGate(res provider.EmbedConfig, hc *http.Client, allowed bool) func(context.Context) error {
+	own := res.Provider == provider.Ollama && res.Model == provider.DefaultEmbedModel
+	if allowed && !own {
+		return nil
+	}
+	base := strings.TrimSuffix(res.BaseURL, "/v1")
+	return func(ctx context.Context) error {
+		hosted, err := provider.OllamaHosted(ctx, hc, base, res.Model)
+		switch {
+		case hosted:
+			why := "set \"allow_cloud\": true in the config file, or pass --allow-cloud to index or doctor"
+			if own {
+				why = "the default model is never a hosted one: set \"model\" to a local model"
+			}
+			return fmt.Errorf("%w: the server at %s runs model %q on another machine, so nothing was sent; %s",
+				ErrCloudNotAllowed, provider.RedactURL(res.BaseURL), res.Model, why)
+		case err != nil && ctx.Err() != nil:
+			return ctx.Err()
+		case err != nil && res.Provider == provider.Ollama && !allowed:
+			return fmt.Errorf("cannot check that model %q runs on this machine, so nothing was sent: %w", res.Model, err)
+		}
+		return nil
+	}
 }
 
 func (e *embedder) Embed(ctx context.Context, texts []string) ([][]float32, error) {
+	if err := e.Check(ctx); err != nil {
+		return nil, err
+	}
 	vs, err := e.p.Embed(ctx, texts, provider.DocPrefixOf(e.p))
 	if err != nil {
 		return nil, err
@@ -78,6 +130,9 @@ func (e *embedder) Embed(ctx context.Context, texts []string) ([][]float32, erro
 }
 
 func (e *embedder) EmbedQuery(ctx context.Context, q string) ([]float32, error) {
+	if err := e.Check(ctx); err != nil {
+		return nil, err
+	}
 	return provider.Query(ctx, e.p, q)
 }
 
@@ -89,6 +144,9 @@ func (e *embedder) IsCloud() bool       { return e.cloud }
 func (e *embedder) Detect(ctx context.Context) error {
 	if e.p.Dims() != 0 {
 		return nil
+	}
+	if err := e.Check(ctx); err != nil {
+		return err
 	}
 	_, err := e.p.Embed(ctx, []string{"dimension probe"}, "")
 	return err
@@ -107,9 +165,12 @@ func fingerprintOf(ctx context.Context, e Embedder) (string, error) {
 
 // New builds the embedder for cfg. Provider "none" (or empty) returns a nil
 // Embedder and a nil error. The cloud decision is made from the configuration
-// alone, before any network I/O: Bedrock, Anthropic and any provider whose
-// base URL is not on a loopback host (localhost, 127.0.0.0/8, ::1) is cloud,
-// and returns ErrCloudNotAllowed unless allowCloud or cfg.AllowCloud is set.
+// alone, before any network I/O: Bedrock, Anthropic, any provider whose base
+// URL is not on a loopback host (localhost, 127.0.0.0/8, ::1) and any Ollama
+// hosted model name ("x:cloud", "x:120b-cloud") is cloud, and returns
+// ErrCloudNotAllowed unless allowCloud or cfg.AllowCloud is set. A hosted
+// model without such a name is refused with the same error before the first
+// text is sent, when the local server lists it as remote.
 func New(cfg config.Config, allowCloud bool) (Embedder, error) {
 	name := strings.ToLower(strings.TrimSpace(cfg.Provider.Embed))
 	if name == "" || name == config.None {
@@ -126,6 +187,9 @@ func New(cfg config.Config, allowCloud bool) (Embedder, error) {
 		if res.BaseURL != "" {
 			where = provider.RedactURL(res.BaseURL) // never echo credentials embedded in the URL
 		}
+		if provider.IsOllamaCloudName(res.Model) {
+			where += fmt.Sprintf(" with the hosted model %q", res.Model)
+		}
 		return nil, fmt.Errorf("%w: provider %q at %s would send document text off this machine; set \"allow_cloud\": true in the config file, or pass --allow-cloud to index or doctor",
 			ErrCloudNotAllowed, res.Provider, where)
 	}
@@ -140,19 +204,24 @@ func New(cfg config.Config, allowCloud bool) (Embedder, error) {
 	case *provider.OpenAIEmbedder:
 		hc = p.HTTP
 	}
+	e := &embedder{p: pe, cloud: cloud}
 	if hc != nil {
-		if !allowCloud && !cfg.AllowCloud {
+		allowed := allowCloud || cfg.AllowCloud
+		if !allowed {
 			provider.LocalRedirectsOnly(hc, ErrCloudNotAllowed)
 		}
 		if clientHook != nil {
 			clientHook(hc)
 		}
+		e.gate = hostedGate(res, hc, allowed)
 	}
-	return &embedder{p: pe, cloud: cloud}, nil
+	return e, nil
 }
 
 // isCloud reports whether the resolved config sends text off this machine.
-func isCloud(c provider.EmbedConfig) bool { return provider.LeavesMachine(c.Provider, c.BaseURL) }
+func isCloud(c provider.EmbedConfig) bool {
+	return provider.LeavesMachine(c.Provider, c.BaseURL, c.Model)
+}
 
 // loopback reports whether base names this machine.
 func loopback(base string) bool { return provider.Loopback(base) }
@@ -243,6 +312,12 @@ func Pending(ctx context.Context, st Store, e Embedder, vs vector.Store) (int, e
 		if fp != stored {
 			if !provider.OlderChunking(stored, fp) {
 				return 0, mismatch(stored, fp)
+			}
+			// an embedder that may not be sent to must not cost the vectors
+			if c, ok := e.(interface{ Check(context.Context) error }); ok {
+				if err := c.Check(ctx); err != nil {
+					return 0, err
+				}
 			}
 			if err := Reembed(ctx, st, vs); err != nil {
 				return 0, err

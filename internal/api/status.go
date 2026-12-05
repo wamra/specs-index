@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -313,7 +314,9 @@ func doctorIndex(ctx context.Context, root string, cfg config.Config, allowCloud
 		pctx, cancel := context.WithTimeout(ctx, probeTimeout)
 		_, perr := emb.Embed(pctx, []string{"doctor probe"})
 		cancel()
-		if perr != nil {
+		if errors.Is(perr, embed.ErrCloudNotAllowed) {
+			add("embedder", CheckSkip, "skipped (cloud not allowed): %v", perr)
+		} else if perr != nil {
 			add("embedder", CheckWarn, "%s %s is not reachable: %v", cfg.Provider.Embed, cfg.Model, perr)
 		} else {
 			add("embedder", CheckOK, "%s %s answered", cfg.Provider.Embed, cfg.Model)

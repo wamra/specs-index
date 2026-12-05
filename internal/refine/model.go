@@ -28,6 +28,7 @@ type Choice struct {
 	Note     string // why there is none, when the config asked for one
 	gen      provider.GenConfig
 	auto     bool // the model is picked among the installed ones
+	local    bool // refine.provider is auto: only ever a model on this machine
 }
 
 // Configured settles the pass from the config and the model "auto" picked
@@ -43,16 +44,21 @@ func Configured(cfg config.Config, pinned string) Choice {
 		return Choice{Note: "the model pass is off"}
 	case config.RefineAuto:
 		c.gen.Provider = provider.Ollama
-		c.auto = r.Model == ""
+		c.auto, c.local = r.Model == "", true
 	case provider.Ollama:
 		c.auto = r.Model == ""
 	}
-	if c.auto {
+	// only a model this program would pick itself: the index it was pinned in
+	// is a file of the project
+	if c.auto && slices.Contains(Preferred, pinned) {
 		c.gen.Model = pinned
 	}
 	c.gen = c.gen.Resolved()
 	if cloud := leaves(c.gen); cloud && !cfg.AllowCloud {
 		return Choice{Note: fmt.Sprintf("the model pass is skipped: provider %q would send document text off this machine; set \"allow_cloud\": true in the config file to allow it", c.gen.Provider)}
+	}
+	if c.local && leaves(c.gen) {
+		return Choice{Note: "the model pass is skipped: refine.provider \"auto\" only uses a model on this machine; to use another, set refine.provider to \"ollama\" and name refine.model"}
 	}
 	if c.gen.Model == "" && !c.auto {
 		return Choice{Note: fmt.Sprintf("the model pass is skipped: set refine.model for provider %q", c.gen.Provider)}
@@ -62,7 +68,7 @@ func Configured(cfg config.Config, pinned string) Choice {
 }
 
 func leaves(g provider.GenConfig) bool {
-	return provider.LeavesMachine(g.Provider, g.BaseURL) || g.Provider == provider.Ollama && provider.IsOllamaCloudName(g.Model)
+	return provider.LeavesMachine(g.Provider, g.BaseURL, g.Model)
 }
 
 // Model asks one model.
@@ -78,10 +84,12 @@ func NewModel(providerName, name string, gen provider.Generator) *Model {
 	return &Model{Identity: Identity(providerName, name), Name: name, gen: gen}
 }
 
-// Connect makes the model of a project ready to ask. For a local Ollama it
+// Connect makes the model of a project ready to ask. For an Ollama server it
 // looks at the installed models (it never pulls one): "auto" keeps the model
-// it picked before while it is installed, else takes the first of Preferred.
-// A nil model with a nil error means there is nothing to ask here, and note
+// it picked before while it is installed, else takes the first of Preferred,
+// and never one the server runs elsewhere. A model named in the config that
+// the server lists as remote needs allow_cloud, also on an OpenAI-compatible
+// loopback endpoint that turns out to be Ollama. A nil model with a nil error means there is nothing to ask here, and note
 // says why. ErrDown means the server did not answer.
 func Connect(ctx context.Context, cfg config.Config, pinned string) (m *Model, note string, err error) {
 	c := Configured(cfg, pinned)
@@ -94,10 +102,21 @@ func Connect(ctx context.Context, cfg config.Config, pinned string) (m *Model, n
 			provider.LocalRedirectsOnly(hc, ErrCloudNotAllowed)
 		}
 	}
+	remote := func() string {
+		return fmt.Sprintf("the model pass is skipped: the server runs model %q on another machine; set \"allow_cloud\": true in the config file to allow it", g.Model)
+	}
+	if g.Provider == provider.OpenAI && provider.Loopback(g.BaseURL) && !cfg.AllowCloud {
+		hc := &http.Client{}
+		gate(hc)
+		// the endpoint need not be Ollama: only its listing refuses
+		if hosted, err := provider.OllamaHosted(ctx, hc, strings.TrimSuffix(g.BaseURL, "/v1"), g.Model); err == nil && hosted {
+			return nil, remote(), nil
+		}
+	}
 	if g.Provider == provider.Ollama {
 		hc := &http.Client{}
 		gate(hc)
-		installed, err := provider.OllamaModels(ctx, hc, g.BaseURL)
+		installed, hosted, err := provider.OllamaListing(ctx, hc, g.BaseURL)
 		if err != nil {
 			return nil, "", err
 		}
@@ -107,7 +126,11 @@ func Connect(ctx context.Context, cfg config.Config, pinned string) (m *Model, n
 			if g.Model == "" {
 				return nil, "no local model for the model pass is installed (it looks for " + strings.Join(Preferred, ", ") + "; nothing is downloaded)", nil
 			}
-		case !provider.LeavesMachine(g.Provider, g.BaseURL) && !provider.IsOllamaCloudName(g.Model) && !has(installed, g.Model):
+		case provider.ListsModel(hosted, g.Model):
+			if c.local || !cfg.AllowCloud {
+				return nil, remote(), nil
+			}
+		case !leaves(g) && !has(installed, g.Model):
 			return nil, fmt.Sprintf("model %q is not installed in Ollama; the model pass waits (nothing is downloaded)", g.Model), nil
 		}
 	}

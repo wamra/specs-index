@@ -86,10 +86,10 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 	}
 	m, note, err := refine.Connect(ctx, cfg, pinned)
 	switch {
+	case err != nil && ctx.Err() == nil && pinned == "" && cfg.Refine.Provider == config.RefineAuto:
+		// "auto" that never found a model is no pass, whatever answers there
+		return StepSkipped, "no local model server answers: requirements are read by the rules alone"
 	case errors.Is(err, provider.ErrDown):
-		if pinned == "" && cfg.Refine.Provider == config.RefineAuto {
-			return StepSkipped, "no local model server answers: requirements are read by the rules alone"
-		}
 		return StepPending, "the model server is unreachable; cached answers keep applying"
 	case err != nil:
 		return StepFailed, err.Error()

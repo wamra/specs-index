@@ -22,6 +22,7 @@ import (
 type fakeOllama struct {
 	mu        sync.Mutex
 	installed []string
+	remote    []string // listed as run on another machine
 	chats     int
 	paths     []string
 	answer    func(units []string) string // overrides the rule above
@@ -36,6 +37,9 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		var ms []map[string]string
 		for _, n := range f.installed {
 			ms = append(ms, map[string]string{"name": n})
+		}
+		for _, n := range f.remote {
+			ms = append(ms, map[string]string{"name": n, "remote_model": n})
 		}
 		json.NewEncoder(w).Encode(map[string]any{"models": ms})
 	case "/api/chat":
@@ -414,5 +418,48 @@ func TestModelRequirementKeepsItsKeyThroughAnEdit(t *testing.T) {
 	}
 	if k := key("renew a loan"); k != before {
 		t.Errorf("key after the edit = %q, before %q", k, before)
+	}
+}
+
+func TestModelPassNeverSendsToAHostedModelUnasked(t *testing.T) {
+	f := &fakeOllama{installed: []string{"other:1b"}, remote: []string{"gemma4:e4b", "named:7b"}}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	p := newRefineProject(t)
+	// "auto" never takes a hosted model, whatever is allowed or was pinned
+	auto := autoConfig(srv.URL)
+	auto.AllowCloud = true
+	for _, pinned := range []string{"", "gemma4:e4b", "named:7b", "other:1b"} {
+		if err := p.st.SetMeta(metaRefineModel, pinned); err != nil {
+			t.Fatal(err)
+		}
+		p.index(auto)
+		if s := p.refine(auto); s.Outcome != StepSkipped || f.chats != 0 {
+			t.Errorf("auto, pinned %q: %+v, %d questions", pinned, s, f.chats)
+		}
+	}
+	autoNamed := auto
+	autoNamed.Refine.Model = "named:7b"
+	p.index(autoNamed)
+	if s := p.refine(autoNamed); s.Outcome != StepSkipped || f.chats != 0 {
+		t.Errorf("auto with a hosted model named: %+v", s)
+	}
+	for name, r := range map[string]config.Refine{
+		"remote":                     {Provider: config.Ollama, Model: "named:7b", BaseURL: srv.URL},
+		"remote, openai endpoint":    {Provider: config.OpenAI, Model: "named:7b", BaseURL: srv.URL + "/v1"},
+		"cloud name, openai":         {Provider: config.OpenAI, Model: "named:cloud", BaseURL: srv.URL + "/v1"},
+		"auto with a cloud name set": {Provider: config.RefineAuto, Model: "named:cloud", BaseURL: srv.URL},
+	} {
+		cfg := config.Config{Provider: config.Providers{Embed: config.None}, Refine: r}
+		p.index(cfg)
+		if s := p.refine(cfg); s.Outcome != StepSkipped || !strings.Contains(s.Summary, "allow_cloud") || f.chats != 0 {
+			t.Errorf("%s: %+v, %d questions", name, s, f.chats)
+		}
+	}
+	// named by the user and allowed
+	cfg := config.Config{Provider: config.Providers{Embed: config.None}, AllowCloud: true, Refine: config.Refine{Provider: config.Ollama, Model: "named:7b", BaseURL: srv.URL}}
+	p.index(cfg)
+	if s := p.refine(cfg); s.Outcome != StepOK || f.chats == 0 {
+		t.Errorf("allowed: %+v", s)
 	}
 }

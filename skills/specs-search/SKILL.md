@@ -101,4 +101,4 @@ Edge kinds: `parent_of`, `implements`, `verified_by`, `depends_on`, `conflicts_w
 
 ## Embeddings are optional
 
-With no embedder, everything except `--mode vector` / `--mode hybrid` works. The default provider is a local Ollama (`embeddinggemma`). Cloud providers are used only when `allow_cloud` is true in the config or `--allow-cloud` is passed to `index`; never enable that without the user asking. `specs-index doctor` checks the index and the embedder; `specs-index config` shows the effective configuration.
+With no embedder, everything except `--mode vector` / `--mode hybrid` works. The default provider is a local Ollama (`embeddinggemma`). Cloud providers are used only when `allow_cloud` is true in the config or `--allow-cloud` is passed to `index`; never enable that without the user asking. A model Ollama runs elsewhere counts as cloud even though the server is local: a name tagged `cloud` or ending `-cloud`, or one `ollama` lists as remote. `specs-index doctor` checks the index and the embedder; `specs-index config` shows the effective configuration.

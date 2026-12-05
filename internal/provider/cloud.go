@@ -10,15 +10,19 @@ import (
 )
 
 // The cloud gate: text only leaves this machine when the user allowed it.
-// Every caller that sends document text decides with these two functions.
+// Every caller that sends document text decides with the functions here and
+// with OllamaHosted.
 
-// LeavesMachine reports whether provider name at base sends text off this
-// machine: bedrock, anthropic and anything unknown always, Ollama and
-// OpenAI-compatible servers unless base is on a loopback host.
-func LeavesMachine(name, base string) bool {
+// LeavesMachine reports whether provider name at base sends text for model off
+// this machine: bedrock, anthropic and anything unknown always, Ollama and
+// OpenAI-compatible servers unless base is on a loopback host and model does
+// not name one of Ollama's hosted models (the local server would send the text
+// on, also through its OpenAI-compatible endpoint). A hosted model without
+// such a name shows only in the server's listing; see OllamaHosted.
+func LeavesMachine(name, base, model string) bool {
 	switch name {
 	case Ollama, OpenAI:
-		return !Loopback(base)
+		return !Loopback(base) || IsOllamaCloudName(model)
 	}
 	return true
 }

@@ -130,6 +130,9 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 		pctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 		_, perr := emb.Embed(pctx, []string{"reembed probe"})
 		cancel()
+		if errors.Is(perr, embed.ErrCloudNotAllowed) {
+			return res, fmt.Errorf("--reembed refused, existing vectors left untouched: %w", perr)
+		}
 		if perr != nil {
 			return res, fmt.Errorf("--reembed refused, existing vectors left untouched: the embedder does not answer: %w", perr)
 		}
@@ -153,6 +156,11 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 	}
 	n, err := embed.Pending(ctx, st, emb, vs)
 	switch {
+	case errors.Is(err, embed.ErrCloudNotAllowed):
+		res.Embedding.State = EmbedCloudBlocked
+		res.Embedding.Embedded = n
+		res.Embedding.Note = "text-only index: " + err.Error()
+		return res, nil
 	case errors.Is(err, provider.ErrDown):
 		res.Embedding.State = EmbedUnreachable
 		res.Embedding.Embedded = n
