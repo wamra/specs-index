@@ -263,6 +263,10 @@ func (r *runner) queueUnknown() error {
 			stale = append(stale, path)
 		}
 	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
 	rows.Close()
 	for _, p := range stale {
 		if _, err := r.db.Exec(`UPDATE documents SET sha256 = NULL, mtime = NULL, size = NULL WHERE path = ?`, p); err != nil {

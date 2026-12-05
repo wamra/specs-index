@@ -284,6 +284,10 @@ func (r *runner) finishLinks() error {
 			}
 			known[p] = true
 		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return err
+		}
 		rows.Close()
 	}
 	rows, err := r.db.QueryContext(r.ctx, `SELECT x.doc_id, x.src_key, x.dst_key, x.kind, COALESCE(x.origin, ''), x.confidence,
@@ -332,6 +336,10 @@ func (r *runner) finishLinks() error {
 			y.target, y.src = x.src, dst
 			out = append(out, y)
 		}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
 	}
 	if err := rows.Close(); err != nil {
 		return err

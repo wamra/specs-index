@@ -562,6 +562,10 @@ func (r *runner) clearDoc(tx *sql.Tx, docID int64) ([]string, error) {
 		ids = append(ids, id)
 		keys = append(keys, k)
 	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
 	rows.Close()
 	for _, id := range ids {
 		if err := deleteEntity(tx, id); err != nil {
@@ -649,6 +653,10 @@ func (r *runner) queueDuplicates(tx *sql.Tx, keys []string, exceptDoc int64) err
 				return err
 			}
 		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return err
+		}
 		rows.Close()
 	}
 	return nil
@@ -679,6 +687,10 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, src []byte, tree 
 			return err
 		}
 		old[k] = o
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
 	}
 	rows.Close()
 	if _, err := tx.Exec(`DELETE FROM edges WHERE doc_id = ?`, docID); err != nil {

@@ -437,6 +437,10 @@ func (r *runner) queueMentionChanges() error {
 		}
 		owners[p][id] = true
 	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
 	rows.Close()
 	othersHave := func(p string, doc int64) bool {
 		for id := range owners[p] {
@@ -465,6 +469,10 @@ func (r *runner) queueMentionChanges() error {
 		} else if !used && owners[p][id] {
 			stale[path] = true
 		}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
 	}
 	rows.Close()
 	paths := make([]string, 0, len(stale))

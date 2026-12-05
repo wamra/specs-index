@@ -361,6 +361,10 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 		}
 		r.Aliases = append(r.Aliases, a)
 	}
+	if err := arows.Err(); err != nil {
+		arows.Close()
+		return r, err
+	}
 	arows.Close()
 	hits, err := search.Search(ctx, st, search.Query{IDs: []string{key}}, search.Options{Mode: "exact", K: 1, Root: root})
 	if err != nil {
@@ -383,6 +387,10 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 		}
 		s.Keyword, s.Text, s.Line = kw.String, tx.String, int(ln.Int64)
 		r.Steps = append(r.Steps, s)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return r, err
 	}
 	rows.Close()
 
@@ -442,6 +450,10 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 		}
 		r.UnresolvedLinks = append(r.UnresolvedLinks, u)
 	}
+	if err := urows.Err(); err != nil {
+		urows.Close()
+		return r, err
+	}
 	urows.Close()
 	if r.Outgoing, err = edges(true); err != nil {
 		return r, err
@@ -475,6 +487,9 @@ func readLines(root, rel string, start, end int) string {
 		if n >= start {
 			out = append(out, strings.TrimRight(sc.Text(), "\r"))
 		}
+	}
+	if sc.Err() != nil {
+		return "" // a partial excerpt would pass for the whole one
 	}
 	return strings.Join(out, "\n")
 }

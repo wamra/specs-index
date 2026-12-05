@@ -130,6 +130,10 @@ func provenanceOf(ctx context.Context, db *sql.DB, keys []string) (map[string]*P
 		p.fill(author, source, by, rule, path, sl, el, sb, eb)
 		out[key], ids[key] = p, id
 	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
 	if err := rows.Close(); err != nil {
 		return nil, err
 	}

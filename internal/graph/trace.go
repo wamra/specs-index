@@ -231,6 +231,10 @@ func (w *walker) steps(ctx context.Context, key string, down bool) ([]step, erro
 			}
 			out = append(out, s)
 		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return nil, err
+		}
 		if err := rows.Close(); err != nil {
 			return nil, err
 		}

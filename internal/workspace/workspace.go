@@ -242,6 +242,9 @@ func appendOnce(file, entry string) error {
 			return nil
 		}
 	}
+	if err := sc.Err(); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 		return err
 	}

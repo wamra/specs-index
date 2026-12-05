@@ -267,6 +267,10 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 			}
 		}
 	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return r, err
+	}
 	if err := rows.Close(); err != nil {
 		return r, err
 	}
@@ -309,6 +313,10 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 			u.Evidence = &model.Evidence{StartLine: int(ev[0].Int64), EndLine: int(ev[1].Int64), StartByte: int(ev[2].Int64), EndByte: int(ev[3].Int64), Text: text.String}
 		}
 		r.Unresolved = append(r.Unresolved, u)
+	}
+	if err := urows.Err(); err != nil {
+		urows.Close()
+		return r, err
 	}
 	if err := urows.Close(); err != nil {
 		return r, err

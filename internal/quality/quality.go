@@ -136,6 +136,10 @@ func ForEntity(ctx context.Context, db *sql.DB, id int64) ([]Flag, error) {
 			}
 			others = append(others, s)
 		}
+		if err := r2.Err(); err != nil {
+			r2.Close()
+			return nil, err
+		}
 		r2.Close()
 		detail := "the ID is defined more than once"
 		if len(others) > 0 {
