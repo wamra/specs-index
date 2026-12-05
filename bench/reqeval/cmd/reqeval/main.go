@@ -22,9 +22,16 @@ func main() {
 	name := flag.String("detector", "baseline", "baseline (the v1.0.1 parser), rules (the rule-based detector) or oracle (the truth itself)")
 	dir := flag.String("corpus", "", "score the corpus in this directory (truth.json, documents, edits/<edit name>/...) instead of the in-repo one")
 	misses := flag.Bool("misses", false, "also list the false negatives and false positives (document, lines, rule, text) of detection, IDs, decoys and links")
+	set := flag.String("set", "bad", "in-repo corpus: bad, gen, untidy (the model prompt was worked out on it) or untidyb (scored only afterwards)")
 	flag.Parse()
-	docs := corpus.BadDocs()
-	source := "synthetic corpus; see internal/corpus/baddocs_sources.go"
+	sets := map[string]func() []corpus.BadDoc{"bad": corpus.BadDocs, "gen": corpus.GenDocs, "untidy": corpus.UntidyDevDocs, "untidyb": corpus.UntidyTestDocs}
+	mk, ok := sets[*set]
+	if !ok {
+		fmt.Fprintf(os.Stderr, "unknown set %q\n", *set)
+		os.Exit(2)
+	}
+	docs := mk()
+	source := "synthetic in-repo corpus " + *set + "; see internal/corpus"
 	if *dir != "" {
 		var err error
 		if docs, err = corpus.LoadBadDir(*dir); err != nil {
