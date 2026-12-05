@@ -204,23 +204,25 @@ const (
 	EvLabelled = "labelled"
 	EvOFT      = "oft"
 	EvField    = "id-field"
+	EvFields   = "fields"
 )
 
 // candidate is an ID token found in a defining position.
 type candidate struct {
-	tok        Token
-	start, end int // byte span of the token
-	pos        string
-	block      int
-	line       int
-	column     bool // the token sits in a column named like an identifier
-	field      bool // the token sits in an ID field line
-	statement  bool // the text after the token is a requirement statement
-	owns       bool // nothing follows the token: it labels the next block
-	sep        bool // a separator (colon, dash, bracket) follows the token
-	bracketed  bool
-	accepted   bool
-	evidence   string
+	tok         Token
+	start, end  int // byte span of the token
+	pos         string
+	block       int
+	line        int
+	column      bool // the token sits in a column named like an identifier
+	field       bool // the token sits in an ID field line
+	statement   bool // the text after the token is a requirement statement
+	owns        bool // nothing follows the token: it labels the next block
+	sep         bool // a separator (colon, dash, bracket) follows the token
+	bracketed   bool
+	fieldsBelow bool // a heading with field lines (Status:, Priority:) directly under it
+	accepted    bool
+	evidence    string
 }
 
 // Positions of a defining ID.
@@ -260,6 +262,8 @@ func (s Settings) accept(cands []*candidate) []Scheme {
 				c.accepted, c.evidence = true, EvLabelled
 			}
 		case denyPrefixes[pre]:
+		case c.pos == PosHeading && c.fieldsBelow && (c.tok.Shape == ShapePrefix || c.tok.Shape == ShapeDotted):
+			c.accepted, c.evidence = true, EvFields
 		case c.tok.Shape == ShapeOFT:
 			c.accepted, c.evidence = true, EvOFT
 		case count[pre] >= 2:
@@ -311,7 +315,7 @@ type Mention struct {
 // scanMentions finds every ID token of an accepted prefix in text (which
 // starts at byte offset base of the source). Section numbers are not
 // mentions. Tokens glued to a longer word are skipped.
-func (s Settings) scanMentions(text string, base int, accept func(prefix string) bool, line func(off int) int) []Mention {
+func (s Settings) scanMentions(text string, base int, accept func(prefix string) bool, note func(prefix string, accepted bool), line func(off int) int) []Mention {
 	var out []Mention
 	i := 0
 	for i < len(text) {
@@ -327,6 +331,11 @@ func (s Settings) scanMentions(text string, base int, accept func(prefix string)
 			continue
 		}
 		t, n, ok := s.scanToken(text[i:])
+		if ok && t.Shape != ShapeSection && t.Prefix != "" && (s.registered(t.Prefix) || !denyPrefixes[t.Prefix]) {
+			if note != nil {
+				note(t.Prefix, accept(t.Prefix))
+			}
+		}
 		if ok && t.Shape != ShapeSection && t.Prefix != "" && accept(t.Prefix) &&
 			(s.registered(t.Prefix) || !denyPrefixes[t.Prefix]) {
 			out = append(out, Mention{Text: t.Text, Prefix: t.Prefix, Start: base + i, End: base + i + n, Line: line(base + i)})

@@ -755,7 +755,7 @@ func TestIndexAfterModelChangeReportsMismatchNotFailure(t *testing.T) {
 func TestConfiguredTypesApplyToIndex(t *testing.T) {
 	root := newWorkspace(t)
 	home, _ := os.UserHomeDir()
-	os.WriteFile(filepath.Join(root, "docs", "zz.md"), []byte("## ZZ-001 Custom prefix\n\n## QQ-001 Unmapped prefix\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "docs", "zz.md"), []byte("## ZZ-001 Custom prefix\n\n## ZZ-002 Custom again\n\n## QQ-001 Unmapped prefix\n\n## QQ-002 Unmapped again\n"), 0o644)
 	mustOK(t, "add", "--root", root, filepath.Join(root, "docs"))
 	mustOK(t, "index", "--root", root)
 	contains(t, mustOK(t, "show", "--root", root, "ZZ-001"), "requirement")

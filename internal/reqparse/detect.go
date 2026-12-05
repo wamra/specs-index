@@ -73,6 +73,12 @@ type Result struct {
 	// MentionReq is, per mention, the index into Reqs of the requirement whose
 	// extent holds it, or -1.
 	MentionReq []int
+	// MentionUsed lists the prefixes of mentions accepted only because
+	// another document of the project (Options.Project) uses them;
+	// MentionMissed the prefixes of ID-shaped text left as plain text for want
+	// of a scheme. Both sorted. They tell the store when a document must be
+	// read again after the project's schemes change.
+	MentionUsed, MentionMissed []string
 }
 
 // Options are the inputs of Analyze besides the document.
@@ -115,6 +121,7 @@ type analyzer struct {
 	cands   []*candidate
 	candOf  map[int]*candidate // by block seq (non-table candidates)
 	rowCand map[int]*candidate
+	note    func(prefix string, accepted bool)
 	res     Result
 }
 
@@ -403,6 +410,10 @@ func (a *analyzer) collect() {
 			c.end += base
 			c.pos, c.block, c.line = PosHeading, b.Seq, b.StartLine
 			c.statement = false
+			if b.Seq+1 < len(a.t.Blocks) {
+				nb := &a.t.Blocks[b.Seq+1]
+				c.fieldsBelow = a.isTextBlock(nb) && a.fields[nb.Seq] && nb.StartLine == b.EndLine+1
+			}
 			a.add(&c)
 		case blocks.Paragraph, blocks.ListItem:
 			if a.fields[b.Seq] {
@@ -804,6 +815,25 @@ func (a *analyzer) findMentions() {
 		}
 		return prefixes[p] || a.o.Project[p]
 	}
+	used, missed := map[string]bool{}, map[string]bool{}
+	a.note = func(p string, ok bool) {
+		switch {
+		case !ok:
+			missed[p] = true
+		case !prefixes[p] && !a.o.Settings.registered(p):
+			used[p] = true
+		}
+	}
+	defer func() {
+		for p := range used {
+			a.res.MentionUsed = append(a.res.MentionUsed, p)
+		}
+		for p := range missed {
+			a.res.MentionMissed = append(a.res.MentionMissed, p)
+		}
+		sort.Strings(a.res.MentionUsed)
+		sort.Strings(a.res.MentionMissed)
+	}()
 	own := map[int]bool{}
 	for _, r := range a.res.Reqs {
 		if r.IDStart >= 0 {
@@ -814,10 +844,17 @@ func (a *analyzer) findMentions() {
 		b := &a.t.Blocks[i]
 		var from, to int
 		switch b.Kind {
-		case blocks.Paragraph, blocks.ListItem, blocks.Heading:
+		case blocks.Paragraph, blocks.ListItem:
 			from, to = b.TextStart, b.End
 		case blocks.TableRow:
-			for _, c := range b.Cells {
+			ti := a.tables[b.Parent]
+			for ci, c := range b.Cells {
+				if ti != nil && ci < len(ti.roles) {
+					switch ti.roles[ci] {
+					case RoleTraces, RoleParent, RoleDepends:
+						continue // link columns are read as links, with the cell text kept raw
+					}
+				}
 				a.scan(c.Start, c.End, accept, own)
 			}
 			continue
@@ -849,7 +886,7 @@ func (a *analyzer) scan(from, to int, accept func(string) bool, own map[int]bool
 	if from < 0 || to > len(a.src) || from >= to {
 		return
 	}
-	for _, m := range a.o.Settings.scanMentions(a.text(from, to), from, accept, a.lineOf) {
+	for _, m := range a.o.Settings.scanMentions(a.text(from, to), from, accept, a.note, a.lineOf) {
 		if !own[m.Start] {
 			a.res.Mentions = append(a.res.Mentions, m)
 		}

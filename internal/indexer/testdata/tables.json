@@ -379,6 +379,20 @@
    ""
   ],
   [
+   "GEN-A1W39HVYVY",
+   "First requirement again",
+   "Repeated heading.",
+   "",
+   ""
+  ],
+  [
+   "GEN-F3975J8NCZ",
+   "Export archive checksum",
+   "The archive must carry a checksum file so a recipient can verify it.",
+   "",
+   ""
+  ],
+  [
    "SCN-101",
    "Editor restores an earlier version",
    "Given I am signed in as an editor\nAnd a document with three versions\nWhen I restore version 1\nThen version 1 content is shown as the current document",
@@ -968,6 +982,18 @@
    "FDS-902",
    "FDS-902\nAnother row",
    "06f73541de6fe42a1787e6ddd2ae9f8db6c1462a6ffc59dac4279233092cea78",
+   ""
+  ],
+  [
+   "GEN-A1W39HVYVY",
+   "BRD-901\nFirst requirement again\nRepeated heading.",
+   "b6860ce91a2b2f658a9f2ea27136de2ab84d00e27db44799039a2a9c1290762c",
+   ""
+  ],
+  [
+   "GEN-F3975J8NCZ",
+   "AC-010\nExport archive checksum\nThe archive must carry a checksum file so a recipient can verify it.",
+   "f4d54b158042389477fd35f10d83a89e63a0e46003811b568ec06b016f5b9bc1",
    ""
   ],
   [
@@ -3303,6 +3329,32 @@
    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   ],
   [
+   "GEN-A1W39HVYVY",
+   "extra/loose.md",
+   "requirement",
+   "First requirement again",
+   "Repeated heading.",
+   "",
+   "",
+   "",
+   26,
+   28,
+   "196800eaeda31fae42cdaf46dbdddbe188a605e1e40e0691fc1c36e3fc345492"
+  ],
+  [
+   "GEN-F3975J8NCZ",
+   "docs/fds.md",
+   "acceptance",
+   "Export archive checksum",
+   "The archive must carry a checksum file so a recipient can verify it.",
+   "",
+   "",
+   "",
+   41,
+   42,
+   "6ff0c2527aa7fa7a86e6b92fdd6c5750121a38ee5a230c8e66e1ee7fd78682d8"
+  ],
+  [
    "SCN-101",
    "features/versions.feature",
    "scenario",
@@ -4083,6 +4135,16 @@
    "FDS-902",
    "FDS-902",
    "extra/loose.md"
+  ],
+  [
+   "GEN-A1W39HVYVY",
+   "GEN-A1W39HVYVY",
+   "extra/loose.md"
+  ],
+  [
+   "GEN-F3975J8NCZ",
+   "GEN-F3975J8NCZ",
+   "docs/fds.md"
   ],
   [
    "SCN-101",

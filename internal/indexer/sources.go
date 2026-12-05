@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/wamra/specs-index/internal/readers"
+	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/workspace"
 )
@@ -72,7 +73,7 @@ func RemoveSource(st *store.Store, root, p string, pats Patterns) error {
 	if n, _ := res.RowsAffected(); n == 0 {
 		return fmt.Errorf("source %q is not registered", rel)
 	}
-	_, err = run(context.Background(), st, root, true, nil, pats)
+	_, err = run(context.Background(), st, root, true, reqparse.Settings{}, pats)
 	return err
 }
 

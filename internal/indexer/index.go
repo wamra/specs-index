@@ -17,9 +17,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/wamra/specs-index/internal/markdown"
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/readers"
+	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -65,7 +65,14 @@ const MetaNoReader = "no_reader"
 // When it differs from the mapping of the previous run, every Markdown
 // document is parsed again.
 func Run(ctx context.Context, st *store.Store, root string, types map[string]string, pats Patterns) (Report, error) {
-	return run(ctx, st, root, false, types, pats)
+	return run(ctx, st, root, false, settingsFromTypes(types), pats)
+}
+
+// RunSettings is Run with the full requirement-parsing settings (the prefix
+// registry with patterns, strict mode, column names). When they differ from
+// the previous run's, every Markdown document is parsed again.
+func RunSettings(ctx context.Context, st *store.Store, root string, s reqparse.Settings, pats Patterns) (Report, error) {
+	return run(ctx, st, root, false, s, pats)
 }
 
 type docRow struct {
@@ -86,9 +93,10 @@ type runner struct {
 	failures  []Failure
 	pruneOnly bool
 	types     map[string]string // merged prefix -> type mapping for markdown.Parse
+	settings  reqparse.Settings
 }
 
-func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, types map[string]string, pats Patterns) (Report, error) {
+func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns) (Report, error) {
 	files, discFails, noReader, err := discover(ctx, st, root, pats)
 	if err != nil {
 		return Report{}, err
@@ -99,26 +107,37 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, type
 		parsed: map[string]bool{}, failed: map[string]bool{}, removed: map[string]bool{},
 		failures: discFails,
 	}
-	stored, err := st.Meta(metaTypes)
+	stored, err := st.Meta(metaParseSettings)
 	if err != nil {
 		return Report{}, err
 	}
-	var typesJSON string
 	if pruneOnly {
-		// remove has no configuration: re-parse with the mapping the index
+		// remove has no configuration: re-parse with the settings the index
 		// was built with.
-		var m map[string]string
-		if stored != "" {
-			if err := json.Unmarshal([]byte(stored), &m); err != nil {
-				return Report{}, fmt.Errorf("meta %s: %w", metaTypes, err)
+		switch {
+		case stored != "":
+			if r.settings, err = decodeSettings(stored); err != nil {
+				return Report{}, fmt.Errorf("meta %s: %w", metaParseSettings, err)
 			}
+		default:
+			old, err := st.Meta(metaTypes)
+			if err != nil {
+				return Report{}, err
+			}
+			var m map[string]string
+			if old != "" {
+				if err := json.Unmarshal([]byte(old), &m); err != nil {
+					return Report{}, fmt.Errorf("meta %s: %w", metaTypes, err)
+				}
+			}
+			r.settings = settingsFromTypes(m)
 		}
-		r.types = markdown.MergeTypes(m)
+		r.types = typesOf(r.settings)
 	} else {
-		r.types = markdown.MergeTypes(types)
-		b, _ := json.Marshal(r.types) // map keys are sorted
-		typesJSON = string(b)
-		if typesJSON != stored {
+		r.settings = settings
+		r.types = typesOf(settings)
+		cur := encodeSettings(settings)
+		if cur != stored {
 			// Forget the file state of every Markdown document so the run
 			// below (or the next one, if this one stops) parses it again.
 			if _, err := r.db.ExecContext(ctx, `UPDATE documents SET sha256 = NULL, mtime = NULL, size = NULL
@@ -127,8 +146,12 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, type
 			}
 			// Recorded now, not at the end: the cleared file state is what
 			// makes an interrupted run's documents parse again, and a later
-			// revert to the old mapping must still see a change.
-			if err := st.SetMeta(metaTypes, typesJSON); err != nil {
+			// revert to the old settings must still see a change.
+			if err := st.SetMeta(metaParseSettings, cur); err != nil {
+				return Report{}, err
+			}
+			b, _ := json.Marshal(r.types)
+			if err := st.SetMeta(metaTypes, string(b)); err != nil {
 				return Report{}, err
 			}
 		}
@@ -180,6 +203,13 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, type
 		}
 		if afterDoc != nil {
 			afterDoc()
+		}
+	}
+	if !pruneOnly {
+		// Documents read before another document brought a new ID scheme into
+		// the project may have missed mentions of it.
+		if err := r.queueMentionChanges(); err != nil {
+			return Report{}, err
 		}
 	}
 	// Documents whose duplicate-ID ownership may have changed.
@@ -338,12 +368,26 @@ func (r *runner) process(rel string, force bool) error {
 	if terr != nil {
 		tree = nil
 	}
+	var project []string
+	if tree != nil && rd.Kind() == "document" {
+		var perr error
+		if project, perr = projectPrefixes(r.db, exists2id(row, exists)); perr != nil {
+			return perr
+		}
+		doc = r.analyze(rel, src, doc, tree, project)
+	}
 	err = r.inTx(func(tx *sql.Tx) error {
 		id, err := upsertDoc(tx, rel, doc, fi, sha, statusOK, "")
 		if err != nil {
 			return err
 		}
 		if err := r.storeDoc(tx, id, rel, doc); err != nil {
+			return err
+		}
+		if err := storeSchemes(tx, id, doc.Schemes); err != nil {
+			return err
+		}
+		if err := storeMentionDeps(tx, id, doc.MentionUsed, doc.MentionMissed); err != nil {
 			return err
 		}
 		return storeTree(tx, id, tree)
@@ -353,6 +397,14 @@ func (r *runner) process(rel string, force bool) error {
 	}
 	r.parsed[rel] = true
 	return nil
+}
+
+// exists2id returns the document id of an existing row, 0 for a new document.
+func exists2id(row docRow, exists bool) int64 {
+	if exists {
+		return row.id
+	}
+	return 0
 }
 
 func isBinary(b []byte) bool {
@@ -459,6 +511,11 @@ func (r *runner) clearDoc(tx *sql.Tx, docID int64) ([]string, error) {
 	if err := deleteTree(tx, docID); err != nil {
 		return nil, err
 	}
+	for _, q := range []string{`DELETE FROM id_schemes WHERE doc_id = ?`, `DELETE FROM mention_deps WHERE doc_id = ?`} {
+		if _, err := tx.Exec(q, docID); err != nil {
+			return nil, err
+		}
+	}
 	return keys, nil
 }
 
@@ -467,6 +524,7 @@ func deleteEntity(tx *sql.Tx, id int64) error {
 		`DELETE FROM chunk_vec WHERE rowid IN (SELECT id FROM chunks WHERE entity_id = ?1)`,
 		`DELETE FROM chunks WHERE entity_id = ?1`,
 		`DELETE FROM steps WHERE entity_id = ?1`,
+		`DELETE FROM entity_attrs WHERE entity_id = ?1`,
 		`DELETE FROM chunk_fts WHERE rowid = ?1`,
 		`DELETE FROM id_fts WHERE rowid = ?1`,
 		`DELETE FROM entities WHERE id = ?1`,
@@ -518,7 +576,11 @@ func sha256Hex(s string) string {
 }
 
 func chunkText(e model.Entity) string {
-	parts := []string{e.Key, e.Title, e.Body}
+	label := e.Key
+	if reqparse.IsGeneratedKey(label) {
+		label = e.AuthorID // a minted key says nothing about the text
+	}
+	parts := []string{label, e.Title, e.Body}
 	for _, s := range e.Steps {
 		// a scenario's body already holds its step lines: add only the missing ones
 		if line := s.Keyword + " " + s.Text; !strings.Contains(e.Body, line) {
@@ -570,37 +632,48 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) er
 	}
 
 	owned := map[string]bool{}
+	firstLine := map[string]int{}
 	for _, e := range doc.Entities {
 		if owned[e.Key] {
-			if err := insertRepeat(tx, docID, model.Repeat{Key: e.Key, Line: e.StartLine}); err != nil {
+			// the same ID again in this file: a requirement of its own under a
+			// minted key, with a finding
+			if err := insertRepeat(tx, docID, model.Repeat{Key: e.Key, Line: e.StartLine, FirstLine: firstLine[e.Key]}); err != nil {
 				return err
 			}
-			continue
-		}
-		var ownerID, ownerDoc int64
-		var ownerPath string
-		err := tx.QueryRow(`SELECT e.id, e.doc_id, d.path FROM entities e JOIN documents d ON d.id = e.doc_id
-			WHERE e.key = ?`, e.Key).Scan(&ownerID, &ownerDoc, &ownerPath)
-		switch {
-		case errors.Is(err, sql.ErrNoRows):
-		case err != nil:
-			return err
-		case ownerDoc == docID:
-		case ownerPath < rel:
-			if _, err := tx.Exec(`INSERT INTO findings(kind, key, doc_id, line, detail) VALUES ('duplicate', ?, ?, ?, ?)`,
-				e.Key, docID, e.StartLine, "duplicate of "+e.Key+" defined in "+ownerPath); err != nil {
+			if err := mintKey(tx, docID, rel, &e, owned); err != nil {
 				return err
 			}
-			continue
-		default: // this document sorts first and takes the key over
-			if err := deleteEntity(tx, ownerID); err != nil {
+		} else {
+			var ownerID, ownerDoc int64
+			var ownerPath string
+			err := tx.QueryRow(`SELECT e.id, e.doc_id, d.path FROM entities e JOIN documents d ON d.id = e.doc_id
+				WHERE e.key = ?`, e.Key).Scan(&ownerID, &ownerDoc, &ownerPath)
+			switch {
+			case errors.Is(err, sql.ErrNoRows):
+			case err != nil:
 				return err
-			}
-			if err := r.queue(tx, ownerPath); err != nil {
-				return err
+			case ownerDoc == docID:
+			case ownerPath < rel:
+				if _, err := tx.Exec(`INSERT INTO findings(kind, key, doc_id, line, detail) VALUES ('duplicate', ?, ?, ?, ?)`,
+					e.Key, docID, e.StartLine, "duplicate of "+e.Key+" defined in "+ownerPath); err != nil {
+					return err
+				}
+				if err := mintKey(tx, docID, rel, &e, owned); err != nil {
+					return err
+				}
+			default: // this document sorts first and takes the key over
+				if err := deleteEntity(tx, ownerID); err != nil {
+					return err
+				}
+				if err := r.queue(tx, ownerPath); err != nil {
+					return err
+				}
 			}
 		}
 		owned[e.Key] = true
+		if _, seen := firstLine[e.Key]; !seen {
+			firstLine[e.Key] = e.StartLine
+		}
 		if err := storeEntity(tx, docID, rel, e, old); err != nil {
 			return err
 		}
@@ -635,6 +708,34 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) er
 		}
 	}
 	return nil
+}
+
+// mintKey gives an entity whose author ID is taken a key of its own: the
+// provisional key of reqparse.GeneratedKey, made unique in the project. The ID
+// stays as the entity's author ID.
+func mintKey(tx *sql.Tx, docID int64, rel string, e *model.Entity, owned map[string]bool) error {
+	if e.AuthorID == "" {
+		e.AuthorID = e.Key
+	}
+	e.IDSource = "declared"
+	text := e.Body
+	if text == "" {
+		text = e.Title
+	}
+	for occ := 0; ; occ++ {
+		k := reqparse.GeneratedKey(rel, e.SectionPath, text, occ)
+		if owned[k] {
+			continue
+		}
+		var n int
+		if err := tx.QueryRow(`SELECT count(*) FROM entities WHERE key = ? AND doc_id <> ?`, k, docID).Scan(&n); err != nil {
+			return err
+		}
+		if n == 0 {
+			e.Key = k
+			return nil
+		}
+	}
 }
 
 // insertRepeat records a key defined again in the same document as a
@@ -679,6 +780,9 @@ func storeEntity(tx *sql.Tx, docID int64, rel string, e model.Entity, old map[st
 		if id, err = res.LastInsertId(); err != nil {
 			return err
 		}
+	}
+	if err := storeRequirementFields(tx, id, e); err != nil {
+		return err
 	}
 	var stepText []string
 	for _, s := range e.Steps {

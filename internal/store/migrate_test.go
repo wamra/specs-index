@@ -104,8 +104,8 @@ func TestV1DatabaseOpensWithDataIntact(t *testing.T) {
 	}
 	defer s.Close()
 	db := s.DB()
-	if v := metaOf(t, db, "schema_version"); v != "2" {
-		t.Errorf("schema_version = %q; want 2", v)
+	if v := metaOf(t, db, "schema_version"); v != "3" {
+		t.Errorf("schema_version = %q; want 3", v)
 	}
 	if v := metaOf(t, db, "contract_version"); v != "1" {
 		t.Errorf("contract_version = %q; want 1 (unchanged)", v)
@@ -155,7 +155,7 @@ func TestMigrationIsIdempotentAndKeepsNewRows(t *testing.T) {
 		if n := tableCount(t, s.DB(), "sections"); n != 1 {
 			t.Errorf("sections rows after reopen = %d; want 1", n)
 		}
-		if v := metaOf(t, s.DB(), "schema_version"); v != "2" {
+		if v := metaOf(t, s.DB(), "schema_version"); v != "3" {
 			t.Errorf("schema_version = %q", v)
 		}
 		s.Close()
@@ -164,8 +164,8 @@ func TestMigrationIsIdempotentAndKeepsNewRows(t *testing.T) {
 
 func TestFreshDatabaseReachesCurrentVersion(t *testing.T) {
 	s, _ := openTemp(t)
-	if v := metaOf(t, s.DB(), "schema_version"); v != "2" {
-		t.Errorf("schema_version = %q; want 2", v)
+	if v := metaOf(t, s.DB(), "schema_version"); v != "3" {
+		t.Errorf("schema_version = %q; want 3", v)
 	}
 	if SchemaVersion != migrations[len(migrations)-1].version {
 		t.Errorf("SchemaVersion %d is not the last migration %d", SchemaVersion, migrations[len(migrations)-1].version)
@@ -276,7 +276,7 @@ func TestConcurrentOpenMigratesOnce(t *testing.T) {
 		t.Errorf("concurrent Open: %v", err)
 	}
 	for s := range stores {
-		if v := metaOf(t, s.DB(), "schema_version"); v != "2" {
+		if v := metaOf(t, s.DB(), "schema_version"); v != "3" {
 			t.Errorf("schema_version = %q", v)
 		}
 		if got := tableCount(t, s.DB(), "chunks"); got != 1 {
@@ -345,5 +345,66 @@ func TestBaselineSchemaIsFrozen(t *testing.T) {
 	}
 	if migrations[0].sql != v1Schema {
 		t.Fatal("migration 1 is not the frozen v1.0.1 schema")
+	}
+}
+
+// A v1.0.1 index gets every entity's key as its author ID, as declared, and
+// the new tables, with the old rows untouched.
+func TestV1UpgradeBackfillsAuthorIDs(t *testing.T) {
+	path := makeV1(t)
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	var author, source, by, rule, section string
+	if err := s.DB().QueryRow(`SELECT author_id, id_source, detected_by, detect_rule, section_path FROM entities WHERE key = 'BRD-001'`).
+		Scan(&author, &source, &by, &rule, &section); err != nil {
+		t.Fatal(err)
+	}
+	if author != "BRD-001" || source != "declared" || by != "declared" || rule != "" || section != "[]" {
+		t.Errorf("upgraded entity = %q %q %q %q %q", author, source, by, rule, section)
+	}
+	for _, tb := range []string{"entity_attrs", "id_schemes"} {
+		if n := tableCount(t, s.DB(), tb); n != 0 {
+			t.Errorf("%s has %d rows after the upgrade", tb, n)
+		}
+	}
+}
+
+// A database at schema version 2 (the block-tree phase) upgrades by one step.
+func TestPhaseOneDatabaseUpgrades(t *testing.T) {
+	path := makeV1(t)
+	db, err := openDB(path, url.Values{"_pragma": {"busy_timeout(30000)"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn, err := db.Conn(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := applyStep(context.Background(), conn, migrations[1], path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO sections(doc_id, seq, level, heading, path, start_line, end_line, start_byte, end_byte, text_sha256)
+		VALUES (1, 0, 0, '', '[]', 1, 5, 0, 99, 'x')`); err != nil {
+		t.Fatal(err)
+	}
+	conn.Close()
+	db.Close()
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if v := metaOf(t, s.DB(), "schema_version"); v != "3" {
+		t.Errorf("schema_version = %q", v)
+	}
+	if n := tableCount(t, s.DB(), "sections"); n != 1 {
+		t.Errorf("sections rows = %d; want 1 (kept)", n)
+	}
+	var a string
+	if err := s.DB().QueryRow(`SELECT author_id FROM entities`).Scan(&a); err != nil || a != "BRD-001" {
+		t.Errorf("author_id = %q, %v", a, err)
 	}
 }

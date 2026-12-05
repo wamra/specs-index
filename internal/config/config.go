@@ -4,6 +4,7 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +13,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/wamra/specs-index/internal/markdown"
+	"github.com/wamra/specs-index/internal/reqparse"
 )
 
 // Provider names accepted for Provider.Embed.
@@ -61,7 +65,18 @@ type Config struct {
 	// requirement, design or acceptance. It is merged over the defaults
 	// BRD=requirement, FDS=design, AC=acceptance; a prefix with no mapping
 	// is a requirement.
+	//
+	// An entry is either that type name or an object that also gives a
+	// pattern for IDs of an unusual shape:
+	//   "types": {"STK": "requirement", "CR": {"type": "requirement", "pattern": "re:CR[0-9]{4}[a-z]?"}}
+	// A pattern starts with "re:" (RE2 syntax, as in index.include) and must
+	// match a whole ID. Every prefix named here is a registered prefix: IDs
+	// with it are always accepted.
 	Types map[string]string `json:"types,omitempty"`
+	// TypePatterns holds the "pattern" of the types entries that have one.
+	TypePatterns map[string]string `json:"-"`
+	// Requirements steers requirement parsing; see Requirements.
+	Requirements Requirements `json:"requirements"`
 	// Paths holds the index database location; Repos overrides it for one
 	// project, keyed by the project root.
 	Paths Paths           `json:"paths"`
@@ -69,6 +84,59 @@ type Config struct {
 	// Index chooses the files indexed by pattern and steers the automatic
 	// runs; see Index.
 	Index Index `json:"index"`
+}
+
+// Requirements is the "requirements" section: StrictIDs limits IDs and
+// mentions to the registered prefixes (the keys of "types" and the defaults);
+// Columns adds table header names to a role (id, title, statement, rationale,
+// priority, status, owner, verification, kind, release, source, traces,
+// parent, depends), for example {"statement": ["Requirement text"]}.
+type Requirements struct {
+	StrictIDs bool                `json:"strict_ids,omitempty"`
+	Columns   map[string][]string `json:"columns,omitempty"`
+}
+
+// UnmarshalJSON reads the config file, accepting a string or an object as the
+// value of a "types" entry.
+func (c *Config) UnmarshalJSON(b []byte) error {
+	type plain Config
+	aux := struct {
+		Types map[string]json.RawMessage `json:"types"`
+		*plain
+	}{plain: (*plain)(c)}
+	if err := json.Unmarshal(b, &aux); err != nil {
+		return err
+	}
+	for k, raw := range aux.Types {
+		var name string
+		if err := json.Unmarshal(raw, &name); err == nil {
+			if c.Types == nil {
+				c.Types = map[string]string{}
+			}
+			c.Types[k] = name
+			continue
+		}
+		var obj struct {
+			Type    string `json:"type"`
+			Pattern string `json:"pattern"`
+		}
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&obj); err != nil {
+			return fmt.Errorf("types: %s: want a type name or an object with type and pattern: %w", k, err)
+		}
+		if c.Types == nil {
+			c.Types = map[string]string{}
+		}
+		c.Types[k] = obj.Type
+		if obj.Pattern != "" {
+			if c.TypePatterns == nil {
+				c.TypePatterns = map[string]string{}
+			}
+			c.TypePatterns[k] = obj.Pattern
+		}
+	}
+	return nil
 }
 
 // Paths is the "paths" section. DB is the index database of a project: empty
@@ -138,10 +206,64 @@ func Load() (Config, error) {
 		}
 		c.Types[k] = v
 	}
+	for k, p := range c.TypePatterns {
+		expr, ok := strings.CutPrefix(p, RegexPrefix)
+		if !ok {
+			return c, fmt.Errorf("types: %s pattern %q: want a regular expression starting with %q, as in index.include", k, p, RegexPrefix)
+		}
+		if _, err := regexp.Compile(expr); err != nil {
+			return c, fmt.Errorf("types: %s pattern %q: %v", k, p, err)
+		}
+	}
+	if err := c.validateRequirements(); err != nil {
+		return c, err
+	}
 	if err := c.validateIndex(); err != nil {
 		return c, err
 	}
 	return c, nil
+}
+
+// validateRequirements checks the requirements section.
+func (c Config) validateRequirements() error {
+	roles := map[string]bool{}
+	for _, r := range reqparse.ColumnRoles {
+		roles[r] = true
+	}
+	for role, names := range c.Requirements.Columns {
+		if !roles[role] {
+			return fmt.Errorf("requirements.columns: unknown role %q: want one of %s", role, strings.Join(reqparse.ColumnRoles, ", "))
+		}
+		for _, n := range names {
+			if strings.TrimSpace(n) == "" {
+				return fmt.Errorf("requirements.columns.%s: empty header name", role)
+			}
+		}
+	}
+	return nil
+}
+
+// ReqSettings returns the requirement-parsing settings: the registry (the
+// default prefixes BRD, FDS and AC and every "types" entry), strict mode and
+// the column names.
+func (c Config) ReqSettings() reqparse.Settings {
+	s := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: c.Requirements.StrictIDs}
+	for k, v := range markdown.MergeTypes(c.Types) {
+		p := reqparse.Prefix{Name: k, Type: v}
+		if pat, ok := c.TypePatterns[k]; ok {
+			if re, err := regexp.Compile("^(?:" + strings.TrimPrefix(pat, RegexPrefix) + ")"); err == nil {
+				p.Re = re
+			}
+		}
+		s.Registry[k] = p
+	}
+	if len(c.Requirements.Columns) > 0 {
+		s.Columns = map[string][]string{}
+		for r, n := range c.Requirements.Columns {
+			s.Columns[r] = append([]string(nil), n...)
+		}
+	}
+	return s
 }
 
 // merge copies o's non-empty fields over c.
@@ -171,6 +293,18 @@ func merge(c *Config, o Config) {
 		c.Profile = o.Profile
 	}
 	c.Index, c.Repos, c.Paths = o.Index, o.Repos, o.Paths
+	if o.Requirements.StrictIDs {
+		c.Requirements.StrictIDs = true
+	}
+	if o.Requirements.Columns != nil {
+		c.Requirements.Columns = o.Requirements.Columns
+	}
+	for k, v := range o.TypePatterns {
+		if c.TypePatterns == nil {
+			c.TypePatterns = map[string]string{}
+		}
+		c.TypePatterns[k] = v
+	}
 	for k, v := range o.Types {
 		if c.Types == nil {
 			c.Types = map[string]string{}

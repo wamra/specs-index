@@ -3,6 +3,7 @@ package indexer
 import (
 	"context"
 	"errors"
+	"github.com/wamra/specs-index/internal/reqparse"
 	"io/fs"
 	"path"
 	"path/filepath"
@@ -198,6 +199,6 @@ func Covers(st *store.Store, rel string) (bool, error) {
 // Prune drops the documents that neither a source nor a pattern covers any
 // more. Nothing is parsed.
 func Prune(ctx context.Context, st *store.Store, root string, p Patterns) error {
-	_, err := run(ctx, st, root, true, nil, p)
+	_, err := run(ctx, st, root, true, reqparse.Settings{}, p)
 	return err
 }

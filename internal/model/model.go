@@ -17,6 +17,43 @@ type Entity struct {
 	Tags                                     []string
 	StartLine, EndLine                       int
 	Steps                                    []Step
+
+	// Requirement parsing (see internal/reqparse). All zero for an entity a
+	// parser did not enrich: such an entity's author ID is its key, declared.
+	//
+	// AuthorID is the ID the author wrote ("" when there is none). IDSource is
+	// "declared" or "generated" ("" means declared with the key as author
+	// ID). DetectedBy is "declared" or "rule" ("" means declared).
+	AuthorID, IDSource      string
+	DetectedBy, Rule, Modal string
+	ModalCaps               bool
+	Parsed                  bool // the fields below were filled by the requirement parser
+	BlockSeq, SectionSeq    int
+	SectionPath             []string
+	Span                    Span
+	Attrs                   []Attr
+}
+
+// Span is a verbatim stretch of a file: 1-based lines, 0-based byte offsets,
+// End exclusive.
+type Span struct {
+	StartLine, EndLine int
+	Start, End         int
+}
+
+// Attr is an attribute of an entity: raw text as written, a normalised value
+// where the attribute has a vocabulary, and whether the document states it
+// ("explicit") or it was worked out ("derived"). Start and End are -1 for a
+// derived value.
+type Attr struct {
+	Name, Raw, Norm, Provenance string
+	Line, Start, End            int
+}
+
+// Scheme is an ID scheme a document uses.
+type Scheme struct {
+	Prefix, Shape, Evidence string
+	Count                   int
 }
 
 // EdgeKinds are the explicit link kinds, in the order they are documented.
@@ -55,4 +92,8 @@ type Doc struct {
 	Entities            []Entity
 	Edges               []Edge
 	Repeats             []Repeat
+	Schemes             []Scheme
+	// MentionUsed and MentionMissed are the prefixes the document's mentions
+	// depended on; see reqparse.Result.
+	MentionUsed, MentionMissed []string
 }

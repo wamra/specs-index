@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/wamra/specs-index/internal/corpus"
+	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -117,7 +118,18 @@ func TestIndexCorpusMatchesTruth(t *testing.T) {
 			wantPath[e.Key] = e.Path
 		}
 	}
-	rows, err := st.DB().Query(`SELECT e.key, d.path FROM entities e JOIN documents d ON d.id = e.doc_id`)
+	// A reused author ID is an entity of its own under a minted key (here
+	// AC-010 again in docs/fds.md); the truth's entities are the ones whose key
+	// is their author ID.
+	var minted, mintedAuthor, mintedPath string
+	if err := st.DB().QueryRow(`SELECT e.key, e.author_id, d.path FROM entities e JOIN documents d ON d.id = e.doc_id
+		WHERE e.key <> e.author_id`).Scan(&minted, &mintedAuthor, &mintedPath); err != nil {
+		t.Fatalf("minted duplicate: %v", err)
+	}
+	if !reqparse.IsGeneratedKey(minted) || mintedAuthor != "AC-010" || mintedPath != "docs/fds.md" {
+		t.Errorf("minted duplicate = %q %q %q", minted, mintedAuthor, mintedPath)
+	}
+	rows, err := st.DB().Query(`SELECT e.key, d.path FROM entities e JOIN documents d ON d.id = e.doc_id WHERE e.key = e.author_id`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,8 +151,8 @@ func TestIndexCorpusMatchesTruth(t *testing.T) {
 	if got["AC-010"] != "docs/acceptance.md" {
 		t.Errorf("AC-010 owner = %q", got["AC-010"])
 	}
-	if rep.Entities != len(wantPath) {
-		t.Errorf("Report.Entities = %d, want %d", rep.Entities, len(wantPath))
+	if rep.Entities != len(wantPath)+1 {
+		t.Errorf("Report.Entities = %d, want %d (the truth's entities and the minted duplicate)", rep.Entities, len(wantPath)+1)
 	}
 
 	wantEdges := map[string]bool{}
@@ -169,10 +181,10 @@ func TestIndexCorpusMatchesTruth(t *testing.T) {
 		}
 	}
 	// one chunk per entity, FTS rows present, scenarios carry steps
-	if c, e := count(t, st, `SELECT count(*) FROM chunks`), len(got); c != e {
+	if c, e := count(t, st, `SELECT count(*) FROM chunks`), len(got)+1; c != e {
 		t.Errorf("chunks = %d, want %d", c, e)
 	}
-	if n := count(t, st, `SELECT count(*) FROM chunk_fts`); n != len(got) {
+	if n := count(t, st, `SELECT count(*) FROM chunk_fts`); n != len(got)+1 {
 		t.Errorf("chunk_fts rows = %d", n)
 	}
 	if n := count(t, st, `SELECT count(*) FROM id_fts WHERE id_fts MATCH '"BRD-001"'`); n < 1 {
@@ -638,8 +650,12 @@ func TestInterruptedRunAfterTakeoverRecovers(t *testing.T) {
 	if o, f := ownerAndFindings(t, st, "BRD-001"); o != "a.md" || f != 1 {
 		t.Fatalf("owner=%q findings=%d", o, f)
 	}
-	if n := count(t, st, `SELECT count(*) FROM entities`); n != 1 {
+	// the second BRD-001 is an entity of its own under a minted key
+	if n := count(t, st, `SELECT count(*) FROM entities`); n != 2 {
 		t.Fatalf("entities=%d", n)
+	}
+	if n := count(t, st, `SELECT count(*) FROM entities WHERE author_id = 'BRD-001' AND key <> author_id`); n != 1 {
+		t.Fatalf("minted duplicates = %d", n)
 	}
 }
 
@@ -760,7 +776,7 @@ func TestInferredEdgesToVanishedEntitiesAreDropped(t *testing.T) {
 
 func TestTypesMappingAppliesAndChangesReparse(t *testing.T) {
 	root := evalDir(t, t.TempDir())
-	write(t, filepath.Join(root, "a.md"), "## ZZ-001 Thing\n\n## QQ-001 Other\n")
+	write(t, filepath.Join(root, "a.md"), "## ZZ-001 Thing\n\n## QQ-001 Other\n\n## QQ-002 More\n")
 	st := openStore(t, root)
 	AddSource(st, root, ".")
 	typeOf := func(key string) string {
