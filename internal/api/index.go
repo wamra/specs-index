@@ -51,12 +51,17 @@ type IndexResult struct {
 	Entities  int            `json:"entities"`
 	Edges     int            `json:"edges"`
 	Failures  []IndexFailure `json:"failures"`
-	// NoReader counts the files a pattern matched that cannot be parsed yet
-	// (Word, PDF); NoReaderFiles lists the first MaxNoReaderFiles of them. They
+	// NoReader counts the files a pattern matched that no reader can parse;
+	// NoReaderFiles lists the first MaxNoReaderFiles of them. They
 	// are not failures.
-	NoReader      int          `json:"no_reader"`
-	NoReaderFiles []string     `json:"no_reader_files"`
-	Embedding     EmbedSummary `json:"embedding"`
+	NoReader      int      `json:"no_reader"`
+	NoReaderFiles []string `json:"no_reader_files"`
+	// Pending lists the files that wait for the converter; Warnings says what
+	// could not be read of files that were otherwise read. Both are left out
+	// when empty and cut after MaxNoReaderFiles.
+	Pending   []string       `json:"pending,omitempty"`
+	Warnings  []IndexFailure `json:"warnings,omitempty"`
+	Embedding EmbedSummary   `json:"embedding"`
 	// Model is where the model pass stands; absent when it is off.
 	Model *ModelSummary `json:"model,omitempty"`
 }
@@ -103,6 +108,16 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 	}
 	if len(res.NoReaderFiles) > MaxNoReaderFiles {
 		res.NoReaderFiles = res.NoReaderFiles[:MaxNoReaderFiles]
+	}
+	res.Pending = rep.Pending
+	if len(res.Pending) > MaxNoReaderFiles {
+		res.Pending = res.Pending[:MaxNoReaderFiles]
+	}
+	for _, f := range rep.Warnings {
+		if len(res.Warnings) == MaxNoReaderFiles {
+			break
+		}
+		res.Warnings = append(res.Warnings, IndexFailure{Path: f.Path, Reason: f.Reason})
 	}
 	for _, f := range rep.Failures {
 		res.Failures = append(res.Failures, IndexFailure{Path: f.Path, Reason: f.Reason})

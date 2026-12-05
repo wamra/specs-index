@@ -36,12 +36,12 @@ func cmdTrace(args []string, out, errw io.Writer) int {
 	if err := api.ValidateTraceOptions(o); err != nil {
 		return usageErr(errw, "trace: %v", err)
 	}
-	st, _, err := c.openExisting()
+	st, root, err := c.openExisting()
 	if err != nil {
 		return fail(errw, err)
 	}
 	defer st.Close()
-	n, err := api.Trace(context.Background(), st, pos[0], o)
+	n, err := api.Trace(context.Background(), st, root, pos[0], o)
 	if err != nil {
 		return fail(errw, err)
 	}
@@ -73,6 +73,9 @@ func printTrace(out io.Writer, n api.TraceNode, depth int) {
 		fmt.Fprintf(out, "  %s:%d", n.LinkPath, n.LinkLine)
 	case n.Path != "": // the root, or a node reached over an inferred link
 		fmt.Fprintf(out, "  %s:%d", n.Path, n.Line)
+		if n.Location != "" {
+			fmt.Fprintf(out, " (%s)", n.Location)
+		}
 	}
 	fmt.Fprintln(out)
 	for _, c := range n.Children {

@@ -58,6 +58,9 @@ func cmdSearch(args []string, out, errw io.Writer) int {
 	for _, h := range r.Hits {
 		fmt.Fprintf(out, "%s  %s  %s\n", h.Key, h.Type, h.Title)
 		fmt.Fprintf(out, "  %s:%d-%d", h.Path, h.StartLine, h.EndLine)
+		if h.Location != "" {
+			fmt.Fprintf(out, " (%s)", h.Location)
+		}
 		if h.Status != "" {
 			fmt.Fprintf(out, "  status=%s", h.Status)
 		}
@@ -65,6 +68,9 @@ func cmdSearch(args []string, out, errw io.Writer) int {
 			fmt.Fprint(out, "  (stale: the file changed since indexing; run `specs-index index`)")
 		}
 		fmt.Fprintln(out)
+		if h.TextFile != "" {
+			fmt.Fprintf(out, "  the line numbers are of %s\n", h.TextFile)
+		}
 	}
 	return 0
 }
@@ -93,6 +99,9 @@ func cmdShow(args []string, out, errw io.Writer) int {
 	}
 	fmt.Fprintf(out, "%s  %s  %s\n", r.Key, r.Type, r.Title)
 	fmt.Fprintf(out, "%s:%d-%d", r.Path, r.StartLine, r.EndLine)
+	if r.Location != "" {
+		fmt.Fprintf(out, " (%s)", r.Location)
+	}
 	if r.Status != "" {
 		fmt.Fprintf(out, "  status=%s", r.Status)
 	}
@@ -106,6 +115,9 @@ func cmdShow(args []string, out, errw io.Writer) int {
 		fmt.Fprint(out, "  (stale: the file changed since indexing; run `specs-index index`)")
 	}
 	fmt.Fprintln(out)
+	if r.TextFile != "" {
+		fmt.Fprintf(out, "line numbers are of %s\n", r.TextFile)
+	}
 	if r.Source != "" {
 		fmt.Fprintln(out, "---")
 		fmt.Fprintln(out, r.Source)

@@ -46,9 +46,12 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 		fmt.Fprintf(out, "patterns:   %s\n", strings.Join(r.Patterns, "  "))
 	}
 	if r.NoReader > 0 {
-		fmt.Fprintf(out, "no reader:  %d matched files wait for a reader (Word and PDF are not read yet)\n", r.NoReader)
+		fmt.Fprintf(out, "no reader:  %d matched files have no reader for their type\n", r.NoReader)
 	}
 	fmt.Fprintf(out, "documents:  %d (%d failed)  %s\n", r.Documents, r.FailedDocs, byType(r.DocumentsByType))
+	if r.PendingDocs > 0 {
+		fmt.Fprintf(out, "pending:    %d documents wait for the converter\n", r.PendingDocs)
+	}
 	fmt.Fprintf(out, "entities:   %d  %s\n", r.Entities, byType(r.EntitiesByType))
 	fmt.Fprintf(out, "edges:      %d explicit, %d inferred\n", r.EdgesExplicit, r.EdgesInferred)
 	fmt.Fprintf(out, "chunks:     %d (%d embedded, %d of prose outside any entity)\n", r.Chunks, r.EmbeddedChunks, r.SectionChunks)

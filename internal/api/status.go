@@ -36,11 +36,13 @@ type EmbedderInfo struct {
 // StatusResult is the result of status. Sources is the number of registered
 // sources and SourcePaths lists them.
 type StatusResult struct {
-	DB              string         `json:"db"`
-	Sources         int            `json:"sources"`
-	SourcePaths     []SourceInfo   `json:"source_paths"`
-	Documents       int            `json:"documents"`
-	FailedDocs      int            `json:"failed_documents"`
+	DB          string       `json:"db"`
+	Sources     int          `json:"sources"`
+	SourcePaths []SourceInfo `json:"source_paths"`
+	Documents   int          `json:"documents"`
+	FailedDocs  int          `json:"failed_documents"`
+	// PendingDocs counts the documents that wait for the converter.
+	PendingDocs     int            `json:"pending_documents,omitempty"`
 	DocumentsByType map[string]int `json:"documents_by_type"`
 	Entities        int            `json:"entities"`
 	EntitiesByType  map[string]int `json:"entities_by_type"`
@@ -54,7 +56,7 @@ type StatusResult struct {
 	IndexedAt      string       `json:"indexed_at"`
 	Embedder       EmbedderInfo `json:"embedder"`
 	// Patterns are the include patterns in effect; NoReader counts the files
-	// they matched in the last run that cannot be parsed yet (Word, PDF).
+	// they matched in the last run that no reader can parse.
 	Patterns []string `json:"patterns"`
 	NoReader int      `json:"no_reader"`
 	Auto     AutoInfo `json:"auto"`
@@ -145,6 +147,9 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 		return r, err
 	}
 	r.FailedDocs, r.EmbeddedChunks = int(failed.Int64), int(embedded.Int64)
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM documents WHERE status = 'pending'`).Scan(&r.PendingDocs); err != nil {
+		return r, err
+	}
 	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM chunks WHERE kind = 'section'`).Scan(&r.SectionChunks); err != nil {
 		return r, err
 	}

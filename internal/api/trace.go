@@ -24,11 +24,13 @@ type TraceOptions struct {
 // reached it is written (empty on the root and for inferred links). Repeat
 // nodes are not expanded; Missing nodes are edge ends no entity defines.
 type TraceNode struct {
-	Key      string `json:"key"`
-	Type     string `json:"type"`
-	Title    string `json:"title"`
-	Path     string `json:"path"`
-	Line     int    `json:"line"`
+	Key   string `json:"key"`
+	Type  string `json:"type"`
+	Title string `json:"title"`
+	Path  string `json:"path"`
+	Line  int    `json:"line"`
+	// Where Line is, for a document that is not text.
+	SourceRef
 	LinkPath string `json:"link_path"`
 	LinkLine int    `json:"link_line"`
 	Via      string `json:"via"`
@@ -48,7 +50,7 @@ type TraceNode struct {
 
 // Trace walks the links from key. An unknown key returns
 // *graph.UnknownKeyError (with near matches).
-func Trace(ctx context.Context, st *store.Store, key string, o TraceOptions) (TraceNode, error) {
+func Trace(ctx context.Context, st *store.Store, root, key string, o TraceOptions) (TraceNode, error) {
 	if err := ValidateTraceOptions(o); err != nil {
 		return TraceNode{}, err
 	}
@@ -58,7 +60,26 @@ func Trace(ctx context.Context, st *store.Store, key string, o TraceOptions) (Tr
 	if err != nil {
 		return TraceNode{}, err
 	}
-	return convertNode(n), nil
+	t := convertNode(n)
+	if err := locateTree(newPlaces(ctx, st, root), &t); err != nil {
+		return TraceNode{}, err
+	}
+	return t, nil
+}
+
+func locateTree(at places, t *TraceNode) error {
+	if t.Path != "" {
+		var err error
+		if t.SourceRef, err = at.ref(t.Path, t.Line, t.Line); err != nil {
+			return err
+		}
+	}
+	for i := range t.Children {
+		if err := locateTree(at, &t.Children[i]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func convertNode(n *graph.Node) TraceNode {

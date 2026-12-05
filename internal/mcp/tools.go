@@ -504,7 +504,7 @@ func toolTrace(ctx context.Context, s *server, raw json.RawMessage) (any, error)
 		opts.Depth = *depth
 	}
 	return s.withRead(func(st *store.Store) (any, error) {
-		return api.Trace(ctx, st, key, opts)
+		return api.Trace(ctx, st, s.root, key, opts)
 	})
 }
 

@@ -654,7 +654,7 @@ var allEdgeKinds = []string{"parent_of", "implements", "verified_by", "depends_o
 func mappingRecall(ctx context.Context, st *store.Store, edges []corpus.TruthEdge, kinds []string) *MappingRecall {
 	m := &MappingRecall{Total: len(edges)}
 	for _, e := range edges {
-		n, err := api.Trace(ctx, st, e.Src, api.TraceOptions{Direction: "both", Depth: 1, Kinds: kinds})
+		n, err := api.Trace(ctx, st, "", e.Src, api.TraceOptions{Direction: "both", Depth: 1, Kinds: kinds})
 		if err != nil {
 			continue // an unknown source counts as not found
 		}

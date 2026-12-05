@@ -42,6 +42,8 @@ type HitInfo struct {
 	Score     float64 `json:"score"`
 	Stale     bool    `json:"stale"`
 	Source    string  `json:"source"`
+	// Where the lines are, for a document that is not text.
+	SourceRef
 	// How the hit was identified and where its statement is; see Provenance.
 	Provenance
 }
@@ -154,6 +156,9 @@ func Search(ctx context.Context, st *store.Store, root, query string, cfg config
 		hi := HitInfo{
 			Key: h.Key, Type: h.Type, Title: h.Title, Path: h.Path, StartLine: h.StartLine, EndLine: h.EndLine,
 			Status: h.Status, Snippet: h.Snippet, Score: round6(h.Score), Stale: h.Stale, Source: h.Source,
+		}
+		if hi.SourceRef, err = newPlaces(ctx, st, root).ref(h.Path, h.StartLine, h.EndLine); err != nil {
+			return res, err
 		}
 		if p := prov[h.Key]; p != nil {
 			hi.Provenance = *p
@@ -288,6 +293,8 @@ type ShowResult struct {
 	FirstSeen       string           `json:"first_seen"`
 	LastChanged     string           `json:"last_changed"`
 	IdentityStatus  string           `json:"identity_status"`
+	// Where the lines are, for a document that is not text.
+	SourceRef
 }
 
 // Show returns the entity key with its source lines and direct edges. An
@@ -371,7 +378,13 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 		return r, err
 	}
 	r.Stale = len(hits) == 1 && hits[0].Stale
-	r.Source = readLines(root, r.Path, r.StartLine, r.EndLine)
+	at := newPlaces(ctx, st, root)
+	if r.Source, err = at.source(r.Path, r.StartLine, r.EndLine); err != nil {
+		return r, err
+	}
+	if r.SourceRef, err = at.ref(r.Path, r.StartLine, r.EndLine); err != nil {
+		return r, err
+	}
 
 	rows, err := db.QueryContext(ctx, `SELECT seq, keyword, text, line FROM steps WHERE entity_id = ? ORDER BY seq`, id)
 	if err != nil {

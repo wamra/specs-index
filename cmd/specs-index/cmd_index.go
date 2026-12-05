@@ -84,7 +84,13 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 		fmt.Fprintf(out, "  failed: %s: %s\n", f.Path, f.Reason)
 	}
 	if r.NoReader > 0 {
-		fmt.Fprintf(out, "matched, no reader yet: %d files (Word and PDF are not read yet; they are not failures)\n", r.NoReader)
+		fmt.Fprintf(out, "matched, no reader yet: %d files (no reader for their type; they are not failures)\n", r.NoReader)
+	}
+	for _, f := range r.Warnings {
+		fmt.Fprintf(out, "  note: %s: %s\n", f.Path, f.Reason)
+	}
+	for _, f := range r.Pending {
+		fmt.Fprintf(out, "  waiting for the converter: %s\n", f)
 	}
 	if m := r.Model; m != nil {
 		switch m.State {
