@@ -81,6 +81,8 @@ type Result struct {
 	// of a scheme. Both sorted. They tell the store when a document must be
 	// read again after the project's schemes change.
 	MentionUsed, MentionMissed []string
+	// Links are the explicit links and plain mentions, see Link.
+	Links []Link
 }
 
 // Options are the inputs of Analyze besides the document.
@@ -89,6 +91,9 @@ type Options struct {
 	// Project holds the prefixes other documents of the project accepted;
 	// mentions use them as well as the document's own and the registry.
 	Project map[string]bool
+	// TypeOf returns the type of the requirement with an author ID (the
+	// indexer's entity type); some vocabulary entries depend on it. May be nil.
+	TypeOf func(authorID string) string
 }
 
 // negSection matches the headings of sections that are not requirements:
@@ -184,6 +189,7 @@ func Analyze(t *blocks.Tree, src []byte, o Options) Result {
 		return x.Span.End < y.Span.End
 	})
 	a.findMentions()
+	a.buildLinks()
 	return a.res
 }
 
@@ -279,7 +285,9 @@ func (a *analyzer) attrsFromFields(text string, base int) (attrs []Attr, id stri
 					}
 					continue
 				}
-				attrs = append(attrs, a.attr(attrOfRole[kv.role], kv.val, base+off+kv.start, base+off+kv.end, ProvExplicit))
+				at := a.attr(attrOfRole[kv.role], kv.val, base+off+kv.start, base+off+kv.end, ProvExplicit)
+				at.Key = kv.key
+				attrs = append(attrs, at)
 			}
 		}
 		off += len(l)

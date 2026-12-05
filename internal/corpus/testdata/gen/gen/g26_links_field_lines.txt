@@ -1,0 +1,18 @@
+# Infusion Pump Controller
+
+## PMP-1 Dose limit
+Priority: P0
+Traces to: SAF-4
+
+The pump shall refuse a dose above the programmed limit.
+
+## PMP-2 Occlusion alarm
+Derived from: PMP-1
+
+The pump shall raise an alarm within two seconds of an occlusion.
+
+## PMP-3 Alarm log
+Satisfies: SAF-9, SAF-11
+Depends on: PMP-2
+
+The pump shall store every alarm with a timestamp.

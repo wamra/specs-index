@@ -1,0 +1,23 @@
+# Library Loans
+
+## Requirements
+
+| ID | Requirement | Parent |
+|----|-------------|--------|
+| FR-1 | The system shall let a member borrow up to five books. |   |
+| FR-2 | The system shall block a member with unpaid fines. | FR-1 |
+| FR-3 | The system shall email a reminder two days before a due date. |  |
+
+## Coverage
+
+| Test case | Requirement |
+|-----------|-------------|
+| TC-7 | FR-1, FR-2 |
+| TC-8 | FR-3 |
+
+## Cross map
+
+| Requirement | Satisfies | Related to |
+|-------------|-----------|------------|
+| FR-1 | BR-2 | - |
+| FR-2 | " | FR-3 |

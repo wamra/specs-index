@@ -1,0 +1,17 @@
+# Ticket Kiosk
+
+## Sales
+
+- FR-1: The kiosk shall accept contactless cards.
+- FR-2: The kiosk shall print a receipt for every sale; this refines FR-1.
+- FR-3: The kiosk shall lock after five failed PIN entries.
+- FR-4: The kiosk shall lock after three failed PIN entries and it supersedes FR-3.
+- FR-5: The kiosk shall accept cash and it conflicts with FR-1 on an unattended platform.
+- FR-6: The kiosk shall show the fare computed by FR-2.
+- FR-7: The kiosk shall refund a cancelled sale, see "Refunds".
+- FR-8: The kiosk shall keep a sales journal that satisfies BRD-12 and BRD-14.
+- FR-9: The kiosk shall exercise the printer self test, which verifies FR-2.
+- FR-10: The kiosk shall encrypt card data in transit, in accordance with TLS-1.3 and ISO-27001.
+- FR-11: The kiosk shall run on battery and covers 3.5 hours of an outage.
+- FR-12: The kiosk shall greet the rider, see section 4.2.
+- FR-13: The kiosk shall derive the day pass price from the zone, as described in the appendix.

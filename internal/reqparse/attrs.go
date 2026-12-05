@@ -21,6 +21,9 @@ type Attr struct {
 	Provenance string
 	Line       int
 	Start, End int // byte span of the raw text; -1 when derived
+	// Key is the field key or column header the value was written under, as
+	// written; empty for a derived attribute. Link extraction reads it.
+	Key string
 }
 
 // Attribute names.

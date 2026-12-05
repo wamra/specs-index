@@ -81,6 +81,11 @@ func (s Settings) columnMap() ColumnMap {
 			m[normHeader(n)] = role
 		}
 	}
+	for _, e := range s.Links {
+		if n := normHeader(e.Phrase); n != "" && m[n] == "" {
+			m[n] = RoleTraces
+		}
+	}
 	return m
 }
 

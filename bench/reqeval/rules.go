@@ -18,8 +18,8 @@ type RuleTrace struct {
 }
 
 // RulesDetailed runs the rule-based detector (reqparse.Analyze over the
-// Markdown block tree) with the default settings. Links are those of the v1.0.1
-// parser, which the indexer still uses: links are phase 2b. A requirement's Key
+// Markdown block tree) with the default settings. Links are those of the link
+// extractor (fields, columns, matrices, cross-reference phrases, mentions). A requirement's Key
 // is its author ID when it has one, else a hash of its section path and
 // normalised text.
 func RulesDetailed(name string, text []byte) (DocResult, RuleTrace) {
@@ -39,7 +39,7 @@ func RulesDetailed(name string, text []byte) (DocResult, RuleTrace) {
 	for _, id := range r.IDs {
 		res.IDs = append(res.IDs, IDMention{Text: id.Text, Start: id.Start, End: id.End})
 	}
-	res.Links = Baseline(name, text).Links
+	res.Links = linksOf(r)
 	_ = blocks.Version
 	return res, tr
 }
@@ -116,4 +116,27 @@ func (s *ledgerSession) Detect(name string, text []byte) DocResult {
 		res.Requirements[i].Key = a.ID
 	}
 	return res
+}
+
+// linksOf turns the links of the rule-based parser into the harness's form: a
+// requirement endpoint by a byte offset inside it, an ID endpoint by its text,
+// and a section target by its number or title with the word "section" in
+// front, as the truth writes it.
+func linksOf(r reqparse.Result) []Link {
+	var out []Link
+	for _, l := range r.Links {
+		subj := Endpoint{ID: l.ReqID, At: -1}
+		if l.Req >= 0 {
+			subj = Endpoint{At: r.Reqs[l.Req].Span.Start}
+		}
+		tgt := Endpoint{ID: l.Target, At: l.TargetStart}
+		if l.Kind == reqparse.TargetSection {
+			tgt.ID = "section " + l.Target
+		}
+		if l.Reverse {
+			subj, tgt = tgt, subj
+		}
+		out = append(out, Link{Src: subj, Dst: tgt, Rel: l.Rel})
+	}
+	return out
 }

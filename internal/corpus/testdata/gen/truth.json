@@ -4345,6 +4345,639 @@
      "text": "The locker SHALL keep a tamper log for two years."
     }
    ]
+  },
+  {
+   "name": "gen/g26_links_field_lines.txt",
+   "covers": [
+    "field lines under ID headings: Traces to, Derived from, Satisfies, Depends on",
+    "a field naming an artifact no requirement defines"
+   ],
+   "requirements": [
+    {
+     "ref": "p1",
+     "kind": "functional",
+     "author_id": "PMP-1",
+     "id_span": {
+      "start_line": 3,
+      "end_line": 3,
+      "start_byte": 31,
+      "end_byte": 36,
+      "text": "PMP-1"
+     },
+     "section": [
+      "Infusion Pump Controller",
+      "PMP-1 Dose limit"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 79,
+     "end_byte": 135,
+     "text": "The pump shall refuse a dose above the programmed limit."
+    },
+    {
+     "ref": "p2",
+     "kind": "functional",
+     "author_id": "PMP-2",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 140,
+      "end_byte": 145,
+      "text": "PMP-2"
+     },
+     "section": [
+      "Infusion Pump Controller",
+      "PMP-2 Occlusion alarm"
+     ],
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 183,
+     "end_byte": 248,
+     "text": "The pump shall raise an alarm within two seconds of an occlusion."
+    },
+    {
+     "ref": "p3",
+     "kind": "functional",
+     "author_id": "PMP-3",
+     "id_span": {
+      "start_line": 14,
+      "end_line": 14,
+      "start_byte": 253,
+      "end_byte": 258,
+      "text": "PMP-3"
+     },
+     "section": [
+      "Infusion Pump Controller",
+      "PMP-3 Alarm log"
+     ],
+     "start_line": 18,
+     "end_line": 18,
+     "start_byte": 313,
+     "end_byte": 363,
+     "text": "The pump shall store every alarm with a timestamp."
+    }
+   ],
+   "links": [
+    {
+     "src": "p1",
+     "dst": "?SAF-4",
+     "rel": "traces_to",
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 72,
+     "end_byte": 77,
+     "text": "SAF-4"
+    },
+    {
+     "src": "p1",
+     "dst": "p2",
+     "rel": "parent_of",
+     "start_line": 10,
+     "end_line": 10,
+     "start_byte": 176,
+     "end_byte": 181,
+     "text": "PMP-1"
+    },
+    {
+     "src": "p3",
+     "dst": "?SAF-9",
+     "rel": "implements",
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 280,
+     "end_byte": 285,
+     "text": "SAF-9"
+    },
+    {
+     "src": "p3",
+     "dst": "?SAF-11",
+     "rel": "implements",
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 287,
+     "end_byte": 293,
+     "text": "SAF-11"
+    },
+    {
+     "src": "p3",
+     "dst": "p2",
+     "rel": "depends_on",
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 306,
+     "end_byte": 311,
+     "text": "PMP-2"
+    }
+   ]
+  },
+  {
+   "name": "gen/g27_links_prose.txt",
+   "covers": [
+    "refines, supersedes, conflicts with, verifies, satisfies, derived from, see section, see a quoted title",
+    "a plain mention of another requirement",
+    "standards named after a cross-reference phrase are not links",
+    "a number after covers or satisfies is not a section"
+   ],
+   "requirements": [
+    {
+     "ref": "k1",
+     "kind": "functional",
+     "author_id": "FR-1",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 28,
+      "end_byte": 32,
+      "text": "FR-1"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 34,
+     "end_byte": 75,
+     "text": "The kiosk shall accept contactless cards."
+    },
+    {
+     "ref": "k2",
+     "kind": "functional",
+     "author_id": "FR-2",
+     "id_span": {
+      "start_line": 6,
+      "end_line": 6,
+      "start_byte": 78,
+      "end_byte": 82,
+      "text": "FR-2"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 84,
+     "end_byte": 150,
+     "text": "The kiosk shall print a receipt for every sale; this refines FR-1."
+    },
+    {
+     "ref": "k3",
+     "kind": "functional",
+     "author_id": "FR-3",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 153,
+      "end_byte": 157,
+      "text": "FR-3"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 159,
+     "end_byte": 210,
+     "text": "The kiosk shall lock after five failed PIN entries."
+    },
+    {
+     "ref": "k4",
+     "kind": "functional",
+     "author_id": "FR-4",
+     "id_span": {
+      "start_line": 8,
+      "end_line": 8,
+      "start_byte": 213,
+      "end_byte": 217,
+      "text": "FR-4"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 219,
+     "end_byte": 294,
+     "text": "The kiosk shall lock after three failed PIN entries and it supersedes FR-3."
+    },
+    {
+     "ref": "k5",
+     "kind": "functional",
+     "author_id": "FR-5",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 297,
+      "end_byte": 301,
+      "text": "FR-5"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 303,
+     "end_byte": 384,
+     "text": "The kiosk shall accept cash and it conflicts with FR-1 on an unattended platform."
+    },
+    {
+     "ref": "k6",
+     "kind": "functional",
+     "author_id": "FR-6",
+     "id_span": {
+      "start_line": 10,
+      "end_line": 10,
+      "start_byte": 387,
+      "end_byte": 391,
+      "text": "FR-6"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 10,
+     "end_line": 10,
+     "start_byte": 393,
+     "end_byte": 440,
+     "text": "The kiosk shall show the fare computed by FR-2."
+    },
+    {
+     "ref": "k7",
+     "kind": "functional",
+     "author_id": "FR-7",
+     "id_span": {
+      "start_line": 11,
+      "end_line": 11,
+      "start_byte": 443,
+      "end_byte": 447,
+      "text": "FR-7"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 449,
+     "end_byte": 504,
+     "text": "The kiosk shall refund a cancelled sale, see \"Refunds\"."
+    },
+    {
+     "ref": "k8",
+     "kind": "functional",
+     "author_id": "FR-8",
+     "id_span": {
+      "start_line": 12,
+      "end_line": 12,
+      "start_byte": 507,
+      "end_byte": 511,
+      "text": "FR-8"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 513,
+     "end_byte": 583,
+     "text": "The kiosk shall keep a sales journal that satisfies BRD-12 and BRD-14."
+    },
+    {
+     "ref": "k9",
+     "kind": "functional",
+     "author_id": "FR-9",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 586,
+      "end_byte": 590,
+      "text": "FR-9"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 592,
+     "end_byte": 660,
+     "text": "The kiosk shall exercise the printer self test, which verifies FR-2."
+    },
+    {
+     "ref": "k10",
+     "kind": "nonfunctional",
+     "author_id": "FR-10",
+     "id_span": {
+      "start_line": 14,
+      "end_line": 14,
+      "start_byte": 663,
+      "end_byte": 668,
+      "text": "FR-10"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 670,
+     "end_byte": 757,
+     "text": "The kiosk shall encrypt card data in transit, in accordance with TLS-1.3 and ISO-27001."
+    },
+    {
+     "ref": "k11",
+     "kind": "nonfunctional",
+     "author_id": "FR-11",
+     "id_span": {
+      "start_line": 15,
+      "end_line": 15,
+      "start_byte": 760,
+      "end_byte": 765,
+      "text": "FR-11"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 767,
+     "end_byte": 832,
+     "text": "The kiosk shall run on battery and covers 3.5 hours of an outage."
+    },
+    {
+     "ref": "k12",
+     "kind": "functional",
+     "author_id": "FR-12",
+     "id_span": {
+      "start_line": 16,
+      "end_line": 16,
+      "start_byte": 835,
+      "end_byte": 840,
+      "text": "FR-12"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 842,
+     "end_byte": 891,
+     "text": "The kiosk shall greet the rider, see section 4.2."
+    },
+    {
+     "ref": "k13",
+     "kind": "functional",
+     "author_id": "FR-13",
+     "id_span": {
+      "start_line": 17,
+      "end_line": 17,
+      "start_byte": 894,
+      "end_byte": 899,
+      "text": "FR-13"
+     },
+     "section": [
+      "Ticket Kiosk",
+      "Sales"
+     ],
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 901,
+     "end_byte": 987,
+     "text": "The kiosk shall derive the day pass price from the zone, as described in the appendix."
+    }
+   ],
+   "links": [
+    {
+     "src": "k1",
+     "dst": "k2",
+     "rel": "parent_of",
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 145,
+     "end_byte": 149,
+     "text": "FR-1"
+    },
+    {
+     "src": "k4",
+     "dst": "k3",
+     "rel": "supersedes",
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 289,
+     "end_byte": 293,
+     "text": "FR-3"
+    },
+    {
+     "src": "k5",
+     "dst": "k1",
+     "rel": "conflicts_with",
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 353,
+     "end_byte": 357,
+     "text": "FR-1"
+    },
+    {
+     "src": "k6",
+     "dst": "k2",
+     "rel": "references",
+     "start_line": 10,
+     "end_line": 10,
+     "start_byte": 435,
+     "end_byte": 439,
+     "text": "FR-2"
+    },
+    {
+     "src": "k7",
+     "dst": "?section-Refunds",
+     "rel": "references",
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 494,
+     "end_byte": 503,
+     "text": "\"Refunds\""
+    },
+    {
+     "src": "k8",
+     "dst": "?BRD-12",
+     "rel": "implements",
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 565,
+     "end_byte": 571,
+     "text": "BRD-12"
+    },
+    {
+     "src": "k8",
+     "dst": "?BRD-14",
+     "rel": "implements",
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 576,
+     "end_byte": 582,
+     "text": "BRD-14"
+    },
+    {
+     "src": "k2",
+     "dst": "k9",
+     "rel": "verified_by",
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 655,
+     "end_byte": 659,
+     "text": "FR-2"
+    },
+    {
+     "src": "k12",
+     "dst": "?section-4.2",
+     "rel": "references",
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 879,
+     "end_byte": 890,
+     "text": "section 4.2"
+    }
+   ]
+  },
+  {
+   "name": "gen/g28_links_tables.txt",
+   "covers": [
+    "a Parent column, a reverse trace matrix with a Test case first column, a forward matrix with Satisfies and Related to, a ditto cell"
+   ],
+   "requirements": [
+    {
+     "ref": "m1",
+     "kind": "functional",
+     "author_id": "FR-1",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 96,
+      "end_byte": 100,
+      "text": "FR-1"
+     },
+     "section": [
+      "Library Loans",
+      "Requirements"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 103,
+     "end_byte": 157,
+     "text": "The system shall let a member borrow up to five books."
+    },
+    {
+     "ref": "m2",
+     "kind": "functional",
+     "author_id": "FR-2",
+     "id_span": {
+      "start_line": 8,
+      "end_line": 8,
+      "start_byte": 166,
+      "end_byte": 170,
+      "text": "FR-2"
+     },
+     "section": [
+      "Library Loans",
+      "Requirements"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 173,
+     "end_byte": 223,
+     "text": "The system shall block a member with unpaid fines."
+    },
+    {
+     "ref": "m3",
+     "kind": "functional",
+     "author_id": "FR-3",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 235,
+      "end_byte": 239,
+      "text": "FR-3"
+     },
+     "section": [
+      "Library Loans",
+      "Requirements"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 242,
+     "end_byte": 303,
+     "text": "The system shall email a reminder two days before a due date."
+    }
+   ],
+   "links": [
+    {
+     "src": "m1",
+     "dst": "m2",
+     "rel": "parent_of",
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 226,
+     "end_byte": 230,
+     "text": "FR-1"
+    },
+    {
+     "src": "m1",
+     "dst": "?TC-7",
+     "rel": "verified_by",
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 388,
+     "end_byte": 392,
+     "text": "FR-1"
+    },
+    {
+     "src": "m2",
+     "dst": "?TC-7",
+     "rel": "verified_by",
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 394,
+     "end_byte": 398,
+     "text": "FR-2"
+    },
+    {
+     "src": "m3",
+     "dst": "?TC-8",
+     "rel": "verified_by",
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 410,
+     "end_byte": 414,
+     "text": "FR-3"
+    },
+    {
+     "src": "m1",
+     "dst": "?BR-2",
+     "rel": "implements",
+     "start_line": 22,
+     "end_line": 22,
+     "start_byte": 523,
+     "end_byte": 527,
+     "text": "BR-2"
+    },
+    {
+     "src": "m2",
+     "dst": "m3",
+     "rel": "references",
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 547,
+     "end_byte": 551,
+     "text": "FR-3"
+    }
+   ]
   }
  ]
 }

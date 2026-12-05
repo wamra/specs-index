@@ -182,6 +182,9 @@ func (a *analyzer) collectTables() {
 // hasProse reports whether a cell holds words beyond IDs, numbers and
 // separators.
 func (a *analyzer) hasProse(text string) bool {
+	if isEmptyCell(text) {
+		return false // a ditto mark is not prose
+	}
 	for _, w := range strings.FieldsFunc(text, func(r rune) bool { return r == ' ' || r == ',' || r == ';' || r == '/' || r == '\n' || r == '\t' }) {
 		w = strings.Trim(w, "()[]*_`.:")
 		lw := strings.ToLower(w)
@@ -245,7 +248,9 @@ func (a *analyzer) rowFields(ti *tableInfo, r *blocks.Block) (stmt Span, title s
 		}
 		role := ti.roles[c]
 		if name, ok := attrOfRole[role]; ok {
-			attrs = append(attrs, a.attr(name, cell.Text, cell.Start, cell.End, ProvExplicit))
+			at := a.attr(name, cell.Text, cell.Start, cell.End, ProvExplicit)
+			at.Key = ti.header.Cells[c].Text
+			attrs = append(attrs, at)
 		}
 	}
 	if cell, ok := cellText(r, ti.titCol); ok && cell.Text != "" && ti.titCol != ti.stmtCol {

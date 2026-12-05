@@ -147,6 +147,10 @@ type Settings struct {
 	// kind, release, source, traces, parent, depends). Names are compared
 	// ignoring case and punctuation.
 	Columns map[string][]string
+	// Links adds entries to the link vocabulary (see LinkPhrase): a phrase read
+	// as a field key, column header or cross-reference phrase. An entry
+	// replaces the built-in entries of the same phrase.
+	Links []LinkPhrase
 }
 
 // Validate checks the settings and returns a clear error for the first
