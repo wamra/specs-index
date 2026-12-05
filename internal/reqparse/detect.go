@@ -40,7 +40,7 @@ type Req struct {
 	DefLine int
 	Block   int // the block the statement starts in (a table row for a table requirement)
 	Section int
-	// DetectedBy is declared or rule; Rule names the rule: for a declared
+	// DetectedBy is declared, rule or model; Rule names the rule: for a declared
 	// requirement the position of its ID ("id:heading", "id:table", ...), for
 	// a rule match the pattern ("keyword:strong", "ears", "user-story", ...).
 	DetectedBy string
@@ -88,6 +88,9 @@ type Result struct {
 	MentionUsed, MentionMissed []string
 	// Links are the explicit links and plain mentions, see Link.
 	Links []Link
+	// Dropped are the rule requirements the model pass took away or replaced
+	// by nothing; see Options.Refine.
+	Dropped []Req
 }
 
 // Options are the inputs of Analyze besides the document.
@@ -99,6 +102,9 @@ type Options struct {
 	// TypeOf returns the type of the requirement with an author ID (the
 	// indexer's entity type); some vocabulary entries depend on it. May be nil.
 	TypeOf func(authorID string) string
+	// Refine is the optional model pass; nil leaves the rules' reading. See
+	// refine.go.
+	Refine Refiner
 }
 
 // negSection matches the headings of sections that are not requirements:
@@ -238,6 +244,7 @@ func (a *analyzer) analyze() Result {
 	a.buildDeclared()
 	a.buildTableRules()
 	a.buildRules()
+	a.refine()
 	sort.SliceStable(a.res.Reqs, func(i, j int) bool {
 		x, y := a.res.Reqs[i], a.res.Reqs[j]
 		if x.Span.Start != y.Span.Start {
