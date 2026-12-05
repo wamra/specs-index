@@ -77,7 +77,7 @@ func (r *runner) render(rel string, rd readers.Renderer, data []byte, sha string
 	var native *textdoc.Document
 	var nerr error
 	if !wants || !conv.Always() {
-		native, nerr = rd.Render(r.ctx, name, data)
+		native, nerr = r.read(rel, rd, name, data, sha)
 		if err := r.ctx.Err(); err != nil {
 			return rendered{}, err
 		}
@@ -110,6 +110,36 @@ func (r *runner) render(rel string, rd readers.Renderer, data []byte, sha string
 		return rendered{}, fmt.Errorf("%w; the converter failed too: %v", nerr, err)
 	}
 	return rendered{}, fmt.Errorf("the converter failed: %w", err)
+}
+
+type limitError string
+
+func (e limitError) Error() string { return string(e) }
+func (e limitError) Unwrap() error { return textdoc.ErrTooBig }
+
+// read runs the built-in reader. Content it gave up on at a limit is not read
+// again by an automatic run: a file that takes the whole time limit would
+// otherwise use up the time of every run after an edit.
+func (r *runner) read(rel string, rd readers.Renderer, name string, data []byte, sha string) (*textdoc.Document, error) {
+	if !r.opt.Retry {
+		var reason string
+		err := r.db.QueryRow(`SELECT reason FROM read_limits WHERE path = ? AND source_sha = ? AND reader = ?`,
+			rel, sha, readerVersionCurrent()).Scan(&reason)
+		switch {
+		case err == nil:
+			return nil, limitError(reason)
+		case !errors.Is(err, sql.ErrNoRows):
+			return nil, err
+		}
+	}
+	d, err := rd.Render(r.ctx, name, data)
+	if errors.Is(err, textdoc.ErrTooBig) && r.ctx.Err() == nil {
+		if _, serr := r.db.Exec(`INSERT OR REPLACE INTO read_limits(path, source_sha, reader, reason) VALUES (?, ?, ?, ?)`,
+			rel, sha, readerVersionCurrent(), err.Error()); serr != nil {
+			return nil, serr
+		}
+	}
+	return d, err
 }
 
 // convert runs the converter, or answers from what it gave for this content

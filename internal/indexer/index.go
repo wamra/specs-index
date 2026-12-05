@@ -621,8 +621,10 @@ func (r *runner) remove(rel string, row docRow) error {
 		if _, err := tx.Exec(`DELETE FROM documents WHERE id = ?`, row.id); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(`DELETE FROM convert_cache WHERE path = ?`, rel); err != nil {
-			return err
+		for _, q := range []string{`DELETE FROM convert_cache WHERE path = ?`, `DELETE FROM read_limits WHERE path = ?`} {
+			if _, err := tx.Exec(q, rel); err != nil {
+				return err
+			}
 		}
 		return r.queueDuplicates(tx, keys, row.id)
 	})
