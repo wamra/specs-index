@@ -92,7 +92,7 @@ var tools = []tool{
 		name: "search",
 		description: "Find requirements, designs and scenarios by text, meaning, entity key or filters. Use this first to locate an entity (for example \"login lockout\", \"BRD-001\", or \"type:requirement status:draft -has:scenario\"); " +
 			"use show to read a hit and trace to follow its links. Hits marked stale were indexed before their file changed: run index. " +
-			"Each hit says how it was found: author_id (the ID the document wrote; empty for a requirement found only by a keyword such as shall or must), detected_by (declared or rule), rule, section_path and the span of the statement in the file.",
+			"A key that was renamed (an alias kept by the identity ledger) still hits its entity. Each hit says how it was found: author_id (the ID the document wrote; empty for a requirement found only by a keyword such as shall or must), detected_by (declared or rule), rule, section_path and the span of the statement in the file.",
 		readOnly:  true,
 		openWorld: true, // the query text goes to the configured embedder
 		props: map[string]any{
@@ -107,9 +107,9 @@ var tools = []tool{
 	{
 		name: "show",
 		description: "Read one entity by key (requirement ID, design ID, or scenario key): its source lines, metadata, and its direct incoming and outgoing links. " +
-			"It also returns how the entity was identified (author_id, id_source, detected_by, rule, section_path), the verbatim statement span (lines and bytes), and its attributes (status, priority, kind and others, each with the text as written, a normalised value that is empty when the text is not a known value, and whether the document states it or it was derived). An unknown key returns near matches.",
+			"It also returns how the entity was identified (author_id, id_source, detected_by, rule, section_path), the verbatim statement span (lines and bytes), and its attributes (status, priority, kind and others, each with the text as written, a normalised value that is empty when the text is not a known value, and whether the document states it or it was derived). Identity from the ledger: aliases (former keys and author IDs that still resolve to this entity), first_seen, last_changed and identity_status. A former key given as the key resolves to the current entity. An unknown key returns near matches.",
 		readOnly: true,
-		props:    map[string]any{"key": str("Entity key, for example BRD-001, as returned by search.")},
+		props:    map[string]any{"key": str("Entity key, for example BRD-001, as returned by search. A former key (an alias) works too.")},
 		required: []string{"key"},
 		run:      toolShow,
 	},
