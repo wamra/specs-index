@@ -569,12 +569,12 @@ func joined(label string, bullet bool, text string) string {
 // typedBullet splits a bullet the author typed (or a converter wrote) at the
 // start of a paragraph.
 func typedBullet(text string) (glyph, rest string, ok bool) {
-	t := strings.TrimLeft(text, " ")
+	t := strings.TrimLeft(text, " \t")
 	g, n := utf8.DecodeRuneInString(t)
 	if n == 0 || !strings.ContainsRune("•‣∙●◦▪■➢", g) {
 		return "", "", false
 	}
-	rest = strings.TrimLeft(t[n:], " ")
+	rest = strings.TrimLeft(t[n:], " \t")
 	if rest == t[n:] || rest == "" {
 		return "", "", false
 	}

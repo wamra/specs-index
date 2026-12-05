@@ -261,8 +261,10 @@ func TestTabAfterAnIDAndBoldLines(t *testing.T) {
 		doctest.Heading(1, "Watch"),
 		`<w:p><w:r><w:t>CW-4</w:t><w:tab/><w:t>Handover notes</w:t></w:r></w:p>`,
 		`<w:p><w:r><w:t>Ward</w:t><w:tab/><w:t>seven</w:t></w:r></w:p>`,
+		`<w:p><w:r><w:tab/><w:t>•</w:t><w:tab/><w:t>The door shall retry.</w:t></w:r></w:p>`,
+		`<w:p><w:r><w:tab/><w:t>CW-5</w:t><w:tab/><w:t>Night log</w:t></w:r></w:p>`,
 		`<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>4.3 Door fault</w:t></w:r></w:p>`,
 		`<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>The door shall report a fault.</w:t></w:r></w:p>`,
 	))
-	lines(t, text, "CW-4\tHandover notes", "Ward seven", "**4.3 Door fault**", "The door shall report a fault.")
+	lines(t, text, "CW-4\tHandover notes", "Ward seven", "- The door shall retry.", "CW-5\tNight log", "**4.3 Door fault**", "The door shall report a fault.")
 }

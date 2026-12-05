@@ -346,7 +346,7 @@ func escape(l string) string {
 // its text ("CW-4<tab>Handover notes"): there it separates an ID from a title,
 // which one space does not.
 func tabbed(p string) string {
-	if head, tail, ok := strings.Cut(p, "\t"); ok {
+	if head, tail, ok := strings.Cut(strings.TrimSpace(p), "\t"); ok {
 		h, t := Line(head), Line(tail)
 		if t != "" && len(h) <= 40 && !strings.Contains(h, " ") && strings.ContainsFunc(h, unicode.IsDigit) {
 			return h + "\t" + t
