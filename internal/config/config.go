@@ -27,6 +27,34 @@ const (
 	Bedrock = "bedrock"
 )
 
+// Values of refine.provider besides ollama, openai and bedrock.
+const (
+	RefineOff  = "off"
+	RefineAuto = "auto" // a preferred local model, if one is installed in Ollama
+)
+
+// DefaultRefine is refine.provider when the config file sets none.
+const DefaultRefine = RefineOff
+
+// Refine is the "refine" section: the optional model pass over the blocks the
+// requirement rules cannot decide well. Provider is off, auto, ollama, openai
+// or bedrock. A model that is not on this machine needs the top-level
+// allow_cloud as well.
+type Refine struct {
+	Provider  string `json:"provider,omitempty"`
+	Model     string `json:"model,omitempty"`
+	BaseURL   string `json:"base_url,omitempty"`
+	APIKeyEnv string `json:"api_key_env,omitempty"`
+	Region    string `json:"region,omitempty"`
+	Profile   string `json:"profile,omitempty"`
+	TimeoutS  int    `json:"timeout_s,omitempty"` // seconds one question may take
+}
+
+// RefineOn reports whether the config file asks for the model pass.
+func (c Config) RefineOn() bool {
+	return c.Refine.Provider != "" && c.Refine.Provider != None && c.Refine.Provider != RefineOff
+}
+
 // Entity types a Types entry may name.
 const (
 	TypeRequirement = "requirement"
@@ -76,6 +104,8 @@ type Config struct {
 	Types map[string]string `json:"types,omitempty"`
 	// TypePatterns holds the "pattern" of the types entries that have one.
 	TypePatterns map[string]string `json:"-"`
+	// Refine steers the optional model pass; see Refine.
+	Refine Refine `json:"refine"`
 	// Requirements steers requirement parsing; see Requirements.
 	Requirements Requirements `json:"requirements"`
 	// Paths holds the index database location; Repos overrides it for one
@@ -178,7 +208,7 @@ func Path() (string, error) {
 
 // Load reads the config file; a missing file means the defaults.
 func Load() (Config, error) {
-	c := Config{Provider: Providers{Embed: DefaultProvider}}
+	c := Config{Provider: Providers{Embed: DefaultProvider}, Refine: Refine{Provider: DefaultRefine}}
 	p, err := Path()
 	if err != nil {
 		return c, err
@@ -206,6 +236,17 @@ func Load() (Config, error) {
 	}
 	if c.Model == "" && c.Provider.Embed == Ollama {
 		c.Model = DefaultModel // only Ollama has a default model
+	}
+	c.Refine.Provider = strings.ToLower(strings.TrimSpace(c.Refine.Provider))
+	switch c.Refine.Provider {
+	case None:
+		c.Refine.Provider = RefineOff
+	case RefineOff, RefineAuto, Ollama, OpenAI, Bedrock:
+	default:
+		return c, fmt.Errorf("refine.provider %q: want %s, %s, %s, %s or %s", c.Refine.Provider, RefineOff, RefineAuto, Ollama, OpenAI, Bedrock)
+	}
+	if c.Refine.TimeoutS < 0 || c.Refine.TimeoutS > 600 {
+		return c, fmt.Errorf("refine.timeout_s %d: want 0 (the default) to 600", c.Refine.TimeoutS)
 	}
 	for k, v := range c.Types {
 		if !prefixRe.MatchString(k) {
@@ -333,6 +374,20 @@ func merge(c *Config, o Config) {
 	}
 	if o.Profile != "" {
 		c.Profile = o.Profile
+	}
+	for _, f := range []struct {
+		to   *string
+		from string
+	}{
+		{&c.Refine.Provider, o.Refine.Provider}, {&c.Refine.Model, o.Refine.Model}, {&c.Refine.BaseURL, o.Refine.BaseURL},
+		{&c.Refine.APIKeyEnv, o.Refine.APIKeyEnv}, {&c.Refine.Region, o.Refine.Region}, {&c.Refine.Profile, o.Refine.Profile},
+	} {
+		if f.from != "" {
+			*f.to = f.from
+		}
+	}
+	if o.Refine.TimeoutS != 0 {
+		c.Refine.TimeoutS = o.Refine.TimeoutS
 	}
 	c.Index, c.Repos, c.Paths = o.Index, o.Repos, o.Paths
 	if o.Requirements.StrictIDs {

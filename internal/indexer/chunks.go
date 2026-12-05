@@ -142,7 +142,7 @@ func owners(es []model.Entity) []owner {
 	out := make([]owner, 0, len(es))
 	for _, e := range es {
 		o := owner{startLine: e.StartLine, endLine: e.EndLine, says: map[string]bool{}}
-		if e.Parsed && e.DetectedBy == reqparse.DetectedRule && e.Span.End > e.Span.Start {
+		if e.Parsed && reqparse.Inferred(e.DetectedBy) && e.Span.End > e.Span.Start {
 			o.start, o.end = e.Span.Start, e.Span.End
 		}
 		said := e.Key + " " + e.AuthorID + " " + e.Title + " " + e.Body + " " + e.Status + " " + e.Priority + " " + strings.Join(e.Tags, " ")

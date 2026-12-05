@@ -86,6 +86,14 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 	if r.NoReader > 0 {
 		fmt.Fprintf(out, "matched, no reader yet: %d files (Word and PDF are not read yet; they are not failures)\n", r.NoReader)
 	}
+	if m := r.Model; m != nil {
+		switch m.State {
+		case api.ModelCurrent:
+			fmt.Fprintf(out, "model pass: %s, up to date\n", m.Model)
+		default:
+			fmt.Fprintf(out, "model pass: %s\n", m.Note)
+		}
+	}
 	e := r.Embedding
 	switch {
 	case e.Note != "":

@@ -27,6 +27,7 @@ type settingsDoc struct {
 	Links    []reqparse.LinkPhrase     `json:"links,omitempty"`
 	Vague    []string                  `json:"vague_terms,omitempty"`
 	Escape   []string                  `json:"escape_clauses,omitempty"`
+	Refine   string                    `json:"refine,omitempty"`
 }
 
 type settingsPrefix struct {
@@ -35,7 +36,7 @@ type settingsPrefix struct {
 }
 
 func encodeSettings(s reqparse.Settings) string {
-	d := settingsDoc{Registry: map[string]settingsPrefix{}, Strict: s.Strict, Columns: s.Columns, Links: s.Links, Vague: s.VagueTerms, Escape: s.EscapeClauses}
+	d := settingsDoc{Registry: map[string]settingsPrefix{}, Strict: s.Strict, Columns: s.Columns, Links: s.Links, Vague: s.VagueTerms, Escape: s.EscapeClauses, Refine: s.Refine}
 	for k, p := range s.Registry {
 		sp := settingsPrefix{Type: p.Type}
 		if p.Re != nil {
@@ -52,7 +53,7 @@ func decodeSettings(s string) (reqparse.Settings, error) {
 	if err := json.Unmarshal([]byte(s), &d); err != nil {
 		return reqparse.Settings{}, err
 	}
-	out := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: d.Strict, Columns: d.Columns, Links: d.Links, VagueTerms: d.Vague, EscapeClauses: d.Escape}
+	out := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: d.Strict, Columns: d.Columns, Links: d.Links, VagueTerms: d.Vague, EscapeClauses: d.Escape, Refine: d.Refine}
 	for k, sp := range d.Registry {
 		p := reqparse.Prefix{Name: k, Type: sp.Type}
 		if sp.Pattern != "" {
@@ -117,7 +118,10 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 	for _, p := range project {
 		proj[p] = true
 	}
-	res := reqparse.Analyze(tree, src, reqparse.Options{Settings: r.settings, Project: proj, TypeOf: r.typeOf})
+	res := reqparse.Analyze(tree, src, reqparse.Options{Settings: r.settings, Project: proj, TypeOf: r.typeOf, Refine: r.refiner()})
+	for _, q := range res.Dropped {
+		r.rejected = append(r.rejected, rejection{line: q.Span.StartLine, text: string(src[q.Span.Start:q.Span.End])})
+	}
 	for _, s := range res.Schemes {
 		doc.Schemes = append(doc.Schemes, model.Scheme{Prefix: s.Prefix, Shape: s.Shape, Evidence: s.Evidence, Count: s.Count})
 	}
@@ -208,7 +212,7 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 			e.Body = q.Body
 		}
 		e.StartLine, e.EndLine = q.Extent.StartLine, q.Extent.EndLine
-		if q.DetectedBy == reqparse.DetectedRule {
+		if reqparse.Inferred(q.DetectedBy) {
 			e.StartLine, e.EndLine = q.Span.StartLine, q.Span.EndLine
 		}
 		keyOf[i] = e.Key

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -130,8 +131,23 @@ func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
 			t.Errorf("%s: steps = %v, %v", off, c.IndexFor(home).Steps, err)
 		}
 	}
-	writeConfig(t, home, `{}`)
-	if c, _ = Load(); len(c.IndexFor(home).Steps) != len(KnownSteps) || c.IndexFor(home).Work != DefaultAutoWorkS {
-		t.Errorf("defaults: %+v", c.IndexFor(home))
+	// the refine step runs only when the model pass is asked for, first
+	writeConfig(t, home, `{"refine":{"provider":"off"}}`)
+	if c, _ = Load(); !slices.Equal(c.IndexFor(home).Steps, []string{StepEmbed}) || c.IndexFor(home).Work != DefaultAutoWorkS {
+		t.Errorf("off: %+v", c.IndexFor(home))
+	}
+	writeConfig(t, home, `{"refine":{"provider":"auto"}}`)
+	if c, _ = Load(); !slices.Equal(c.IndexFor(home).Steps, KnownSteps) {
+		t.Errorf("auto: %+v", c.IndexFor(home))
+	}
+	writeConfig(t, home, `{"refine":{"provider":"none"}}`)
+	if c, err = Load(); err != nil || c.RefineOn() {
+		t.Errorf("none: %+v, %v", c.Refine, err)
+	}
+	for _, bad := range []string{`{"refine":{"provider":"yes"}}`, `{"refine":{"provider":"auto","timeout_s":-1}}`} {
+		writeConfig(t, home, bad)
+		if _, err := Load(); err == nil {
+			t.Errorf("%s accepted", bad)
+		}
 	}
 }

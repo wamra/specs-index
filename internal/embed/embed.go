@@ -8,9 +8,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"net"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 
@@ -144,17 +142,7 @@ func New(cfg config.Config, allowCloud bool) (Embedder, error) {
 	}
 	if hc != nil {
 		if !allowCloud && !cfg.AllowCloud {
-			// The gate also covers redirects: a local endpoint must not be able
-			// to bounce the document text to another host.
-			hc.CheckRedirect = func(req *http.Request, via []*http.Request) error {
-				if !loopback(req.URL.String()) {
-					return fmt.Errorf("%w: redirect to %s refused", ErrCloudNotAllowed, req.URL.Redacted())
-				}
-				if len(via) >= 10 {
-					return errors.New("stopped after 10 redirects")
-				}
-				return nil
-			}
+			provider.LocalRedirectsOnly(hc, ErrCloudNotAllowed)
 		}
 		if clientHook != nil {
 			clientHook(hc)
@@ -164,29 +152,10 @@ func New(cfg config.Config, allowCloud bool) (Embedder, error) {
 }
 
 // isCloud reports whether the resolved config sends text off this machine.
-func isCloud(c provider.EmbedConfig) bool {
-	switch c.Provider {
-	case provider.Ollama, provider.OpenAI:
-		return !loopback(c.BaseURL)
-	}
-	return true // bedrock, anthropic, anything else
-}
+func isCloud(c provider.EmbedConfig) bool { return provider.LeavesMachine(c.Provider, c.BaseURL) }
 
-// loopback reports whether base names this machine: localhost, an address in
-// 127.0.0.0/8, or ::1.
-func loopback(base string) bool {
-	base, _ = provider.WithScheme(base)
-	u, err := url.Parse(base)
-	if err != nil {
-		return false
-	}
-	h := strings.ToLower(u.Hostname())
-	if h == "localhost" {
-		return true
-	}
-	ip := net.ParseIP(h)
-	return ip != nil && ip.IsLoopback()
-}
+// loopback reports whether base names this machine.
+func loopback(base string) bool { return provider.Loopback(base) }
 
 func mismatch(stored, have string) error {
 	if provider.OlderChunking(stored, have) {

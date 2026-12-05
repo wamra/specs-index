@@ -60,6 +60,8 @@ type StatusResult struct {
 	// Ledger is the identity ledger: how many requirement identities are
 	// active and how many retired (their documents vanished or failed).
 	Ledger LedgerInfo `json:"ledger"`
+	// Model is where the model pass stands; absent when it is off.
+	Model *ModelSummary `json:"model,omitempty"`
 }
 
 // AutoInfo describes the automatic runs: Mode is index.auto (off, session or
@@ -165,6 +167,9 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 	}
 	if r.Ledger, err = LedgerStatus(root); err != nil {
 		r.Ledger.Reason = err.Error()
+	}
+	if r.Model, err = modelSummary(ctx, st, cfg); err != nil {
+		return r, err
 	}
 	r.Embedder = embedderInfo(cfg, false)
 	if r.Embedder.Fingerprint, r.Embedder.Dims, err = embed.Stored(ctx, st); err != nil {

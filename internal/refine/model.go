@@ -1,0 +1,159 @@
+package refine
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/provider"
+)
+
+// ErrCloudNotAllowed: the model is not on this machine and the config file
+// does not allow cloud use. It is returned before any document text is sent.
+var ErrCloudNotAllowed = errors.New("cloud model not allowed")
+
+// Preferred are the local models the "auto" setting takes, first match first,
+// among those already installed in Ollama. Nothing is ever downloaded.
+var Preferred = []string{"gemma4:e4b"}
+
+// Choice is the model pass of a project as the config file and the index
+// settle it, without asking any server.
+type Choice struct {
+	Identity string // "" when there is no pass: rules alone
+	Note     string // why there is none, when the config asked for one
+	gen      provider.GenConfig
+	auto     bool // the model is picked among the installed ones
+}
+
+// Configured settles the pass from the config and the model "auto" picked
+// before (pinned, "" when it never picked one). It does no network I/O: what
+// the index reads like depends only on the config, the cache and the
+// documents.
+func Configured(cfg config.Config, pinned string) Choice {
+	r := cfg.Refine
+	c := Choice{gen: provider.GenConfig{Provider: r.Provider, BaseURL: r.BaseURL, Model: r.Model,
+		APIKeyEnv: r.APIKeyEnv, Region: r.Region, Profile: r.Profile, Timeout: time.Duration(r.TimeoutS) * time.Second}}
+	switch r.Provider {
+	case "", config.RefineOff, config.None:
+		return Choice{Note: "the model pass is off"}
+	case config.RefineAuto:
+		c.gen.Provider = provider.Ollama
+		c.auto = r.Model == ""
+	case provider.Ollama:
+		c.auto = r.Model == ""
+	}
+	if c.auto {
+		c.gen.Model = pinned
+	}
+	c.gen = c.gen.Resolved()
+	if cloud := leaves(c.gen); cloud && !cfg.AllowCloud {
+		return Choice{Note: fmt.Sprintf("the model pass is skipped: provider %q would send document text off this machine; set \"allow_cloud\": true in the config file to allow it", c.gen.Provider)}
+	}
+	if c.gen.Model == "" && !c.auto {
+		return Choice{Note: fmt.Sprintf("the model pass is skipped: set refine.model for provider %q", c.gen.Provider)}
+	}
+	c.Identity = Identity(c.gen.Provider, c.gen.Model)
+	return c
+}
+
+func leaves(g provider.GenConfig) bool {
+	return provider.LeavesMachine(g.Provider, g.BaseURL) || g.Provider == provider.Ollama && provider.IsOllamaCloudName(g.Model)
+}
+
+// Model asks one model.
+type Model struct {
+	Identity string
+	Name     string
+	gen      provider.Generator
+}
+
+// NewModel builds a model over a generator; tests and the evaluation harness
+// use it.
+func NewModel(providerName, name string, gen provider.Generator) *Model {
+	return &Model{Identity: Identity(providerName, name), Name: name, gen: gen}
+}
+
+// Connect makes the model of a project ready to ask. For a local Ollama it
+// looks at the installed models (it never pulls one): "auto" keeps the model
+// it picked before while it is installed, else takes the first of Preferred.
+// A nil model with a nil error means there is nothing to ask here, and note
+// says why. ErrDown means the server did not answer.
+func Connect(ctx context.Context, cfg config.Config, pinned string) (m *Model, note string, err error) {
+	c := Configured(cfg, pinned)
+	if c.Identity == "" && !c.auto {
+		return nil, c.Note, nil
+	}
+	g := c.gen
+	gate := func(hc *http.Client) {
+		if hc != nil && !cfg.AllowCloud {
+			provider.LocalRedirectsOnly(hc, ErrCloudNotAllowed)
+		}
+	}
+	if g.Provider == provider.Ollama {
+		hc := &http.Client{}
+		gate(hc)
+		installed, err := provider.OllamaModels(ctx, hc, g.BaseURL)
+		if err != nil {
+			return nil, "", err
+		}
+		switch {
+		case c.auto:
+			g.Model = pick(installed, g.Model)
+			if g.Model == "" {
+				return nil, "no local model for the model pass is installed (it looks for " + strings.Join(Preferred, ", ") + "; nothing is downloaded)", nil
+			}
+		case !provider.LeavesMachine(g.Provider, g.BaseURL) && !provider.IsOllamaCloudName(g.Model) && !has(installed, g.Model):
+			return nil, fmt.Sprintf("model %q is not installed in Ollama; the model pass waits (nothing is downloaded)", g.Model), nil
+		}
+	}
+	gen, hc, err := provider.NewGenerator(g)
+	if err != nil {
+		return nil, "", err
+	}
+	gate(hc)
+	return NewModel(g.Provider, g.Model, gen), "", nil
+}
+
+func has(installed []string, name string) bool {
+	return slices.Contains(installed, name) || !strings.Contains(name, ":") && slices.Contains(installed, name+":latest")
+}
+
+// pick is the model "auto" uses.
+func pick(installed []string, pinned string) string {
+	if pinned != "" && has(installed, pinned) {
+		return pinned
+	}
+	for _, p := range Preferred {
+		if has(installed, p) {
+			return p
+		}
+	}
+	return ""
+}
+
+// Answer is what a model said to one question, and what it took.
+type Answer struct {
+	Text                      string // "" when it gave nothing usable
+	InputTokens, OutputTokens int
+	Took                      time.Duration
+}
+
+// Ask puts one question. An answer cut at the token limit is empty. An error
+// is of the classes of package provider.
+func (m *Model) Ask(ctx context.Context, question string) (Answer, error) {
+	start := time.Now()
+	r, err := m.gen.Generate(ctx, provider.GenRequest{System: System, User: question, Schema: Schema, MaxTokens: outputBudget(unitCount(question), question)})
+	a := Answer{InputTokens: r.InputTokens, OutputTokens: r.OutputTokens, Took: time.Since(start)}
+	if err != nil {
+		return a, err
+	}
+	if !r.Truncated && len(r.Text) <= maxAnswer {
+		a.Text = r.Text
+	}
+	return a, nil
+}

@@ -1,0 +1,141 @@
+package api
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+
+	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/provider"
+	"github.com/wamra/specs-index/internal/refine"
+	"github.com/wamra/specs-index/internal/reqparse"
+	"github.com/wamra/specs-index/internal/store"
+)
+
+// metaRefineModel remembers the model "auto" picked, so the index reads the
+// same way while the model server is away.
+const metaRefineModel = "refine_model"
+
+// reqSettings is the parsing settings of the project: the configured ones and
+// the model pass whose cached answers apply.
+func reqSettings(st *store.Store, cfg config.Config) (reqparse.Settings, refine.Choice, error) {
+	pinned, err := st.Meta(metaRefineModel)
+	if err != nil {
+		return reqparse.Settings{}, refine.Choice{}, err
+	}
+	c := refine.Configured(cfg, pinned)
+	s := cfg.ReqSettings()
+	s.Refine = c.Identity
+	return s, c, nil
+}
+
+// Model pass states.
+const (
+	ModelCurrent = "current" // every question has its answer
+	ModelWaiting = "waiting" // blocks wait for the background worker
+	ModelSkipped = "skipped" // asked for, but not in effect; Note says why
+)
+
+// ModelSummary says where the model pass of a project stands. It is absent
+// when the pass is off.
+type ModelSummary struct {
+	State   string `json:"state"`
+	Model   string `json:"model"` // provider|model|prompt version, "" when none is in effect
+	Waiting int    `json:"waiting"`
+	Note    string `json:"note"`
+}
+
+func modelSummary(ctx context.Context, st *store.Store, cfg config.Config) (*ModelSummary, error) {
+	if !cfg.RefineOn() {
+		return nil, nil
+	}
+	_, c, err := reqSettings(st, cfg)
+	if err != nil {
+		return nil, err
+	}
+	m := &ModelSummary{State: ModelCurrent, Model: c.Identity, Note: ""}
+	if c.Identity == "" {
+		m.State, m.Note = ModelSkipped, c.Note
+		if m.Note == "" {
+			m.Note = "no local model has been picked yet; the background worker looks for one"
+		}
+		return m, nil
+	}
+	if m.Waiting, err = refine.Waiting(ctx, st.DB()); err != nil {
+		return nil, err
+	}
+	if m.Waiting > 0 {
+		m.State = ModelWaiting
+		m.Note = fmt.Sprintf("%d block(s) read by the rules alone until the model has answered: run `specs-index work --status`", m.Waiting)
+	}
+	return m, nil
+}
+
+// stepRefine asks the model about the blocks that wait for it and reads their
+// documents again. Answers are cached one by one, so a run that stops early
+// loses nothing.
+func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Config) (string, string) {
+	if !cfg.RefineOn() {
+		return StepSkipped, "the model pass is off"
+	}
+	pinned, err := st.Meta(metaRefineModel)
+	if err != nil {
+		return StepFailed, err.Error()
+	}
+	m, note, err := refine.Connect(ctx, cfg, pinned)
+	switch {
+	case errors.Is(err, provider.ErrDown):
+		if pinned == "" && cfg.Refine.Provider == config.RefineAuto {
+			return StepSkipped, "no local model server answers: requirements are read by the rules alone"
+		}
+		return StepPending, "the model server is unreachable; cached answers keep applying"
+	case err != nil:
+		return StepFailed, err.Error()
+	case m == nil:
+		return StepSkipped, note
+	}
+	if cfg.Refine.Model == "" && m.Name != pinned {
+		if err := st.SetMeta(metaRefineModel, m.Name); err != nil {
+			return StepFailed, err.Error()
+		}
+	}
+	reread := func() error {
+		release, err := LockIndex(ctx, root, io.Discard)
+		if err != nil {
+			return err
+		}
+		defer release()
+		_, err = Index(ctx, st, root, cfg, IndexOptions{NoEmbed: true})
+		return err
+	}
+	// queue the questions: the pass may be new to this index
+	if err := reread(); errors.Is(err, ErrNoSources) {
+		return StepSkipped, "nothing to index"
+	} else if err != nil {
+		return StepPending, "the index could not be read again: " + err.Error()
+	}
+	d, derr := refine.Drain(ctx, st.DB(), m)
+	if d.Answered+d.Failed > 0 {
+		// apply what was answered, also after the time limit
+		bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), IndexLockWait)
+		defer cancel()
+		ctx = bg
+		if err := reread(); err != nil {
+			return StepPending, fmt.Sprintf("%d answer(s) cached; they apply at the next index run: %v", d.Answered, err)
+		}
+	}
+	summary := fmt.Sprintf("%s: %d block(s) answered, %d unanswerable, %d waiting; %d input and %d output tokens",
+		m.Name, d.Answered, d.Failed, d.Left, d.InputTokens, d.OutputTokens)
+	switch {
+	case errors.Is(derr, provider.ErrDown):
+		return StepPending, summary + "; the model server is unreachable"
+	case errors.Is(derr, provider.ErrItem), errors.Is(derr, context.DeadlineExceeded), errors.Is(derr, context.Canceled):
+		return StepPending, summary + "; stopped at a time limit"
+	case derr != nil:
+		return StepFailed, summary + ": " + derr.Error()
+	case d.Left > 0:
+		return StepPending, summary
+	}
+	return StepOK, summary
+}

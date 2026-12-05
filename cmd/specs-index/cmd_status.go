@@ -53,6 +53,9 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 	fmt.Fprintf(out, "edges:      %d explicit, %d inferred\n", r.EdgesExplicit, r.EdgesInferred)
 	fmt.Fprintf(out, "chunks:     %d (%d embedded, %d of prose outside any entity)\n", r.Chunks, r.EmbeddedChunks, r.SectionChunks)
 	fmt.Fprintf(out, "ledger:     %d active identities, %d retired  (%s)\n", r.Ledger.Active, r.Ledger.Retired, r.Ledger.Path)
+	if m := r.Model; m != nil {
+		fmt.Fprintf(out, "model pass: %s %s\n", m.State, strings.TrimSpace(m.Model+"  "+m.Note))
+	}
 	if r.IndexedAt != "" {
 		fmt.Fprintf(out, "indexed at: %s\n", r.IndexedAt)
 	}

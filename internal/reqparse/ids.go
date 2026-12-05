@@ -155,6 +155,10 @@ type Settings struct {
 	// of the vague and escape_clause quality flags.
 	VagueTerms    []string
 	EscapeClauses []string
+	// Refine names the model pass whose cached answers apply (provider, model
+	// and prompt version), "" for none. It is not a parsing rule: Analyze takes
+	// the answers from Options.Refine.
+	Refine string
 }
 
 // Validate checks the settings and returns a clear error for the first

@@ -98,6 +98,12 @@ type runner struct {
 	types     map[string]string // merged prefix -> type mapping for markdown.Parse
 	settings  reqparse.Settings
 	led       *ledger.Ledger // the identity ledger, loaded for the run and saved at its end
+	// of the model pass, for the document being read: the questions that have
+	// no cached answer, the rule requirements the model took away and the
+	// first error of a cache lookup
+	asks     []question
+	rejected []rejection
+	askErr   error
 }
 
 func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns) (rep Report, rerr error) {
@@ -225,6 +231,12 @@ func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, 
 				return Report{}, err
 			}
 		}
+	}
+	// Documents with a queued question that has an answer by now are read
+	// again to apply it.
+	if _, err := r.db.ExecContext(ctx, `UPDATE documents SET sha256 = NULL, mtime = NULL, size = NULL
+		WHERE id IN (SELECT q.doc_id FROM model_queue q JOIN model_cache c ON c.key = q.key)`); err != nil {
+		return Report{}, err
 	}
 	for _, f := range files {
 		r.cands[f] = true
@@ -422,6 +434,7 @@ func (r *runner) process(rel string, force bool) error {
 	if !ok { // discovery only lists files with a reader; the registry may have changed since
 		return r.fail(rel, exists, row, fi, "no reader for this file type")
 	}
+	r.asks, r.rejected, r.askErr = nil, nil, nil
 	doc, err := rd.Entities(rel, src, r.types)
 	if err != nil {
 		return r.fail(rel, exists, row, fi, "parse: "+err.Error())
@@ -439,6 +452,9 @@ func (r *runner) process(rel string, force bool) error {
 			return perr
 		}
 		doc = r.analyze(rel, src, doc, tree, project)
+		if r.askErr != nil {
+			return fmt.Errorf("index %s: model cache: %w", rel, r.askErr)
+		}
 	}
 	err = r.inTx(func(tx *sql.Tx) error {
 		id, err := upsertDoc(tx, rel, doc, fi, sha, statusOK, "")
@@ -452,6 +468,9 @@ func (r *runner) process(rel string, force bool) error {
 			return err
 		}
 		if err := storeMentionDeps(tx, id, doc.MentionUsed, doc.MentionMissed); err != nil {
+			return err
+		}
+		if err := r.storeModelWork(tx, id); err != nil {
 			return err
 		}
 		return storeTree(tx, id, tree)
@@ -598,7 +617,8 @@ func (r *runner) clearDoc(tx *sql.Tx, docID int64) ([]string, error) {
 	if err := deleteTree(tx, docID); err != nil {
 		return nil, err
 	}
-	for _, q := range []string{`DELETE FROM id_schemes WHERE doc_id = ?`, `DELETE FROM mention_deps WHERE doc_id = ?`} {
+	for _, q := range []string{`DELETE FROM id_schemes WHERE doc_id = ?`, `DELETE FROM mention_deps WHERE doc_id = ?`,
+		`DELETE FROM model_queue WHERE doc_id = ?`} {
 		if _, err := tx.Exec(q, docID); err != nil {
 			return nil, err
 		}

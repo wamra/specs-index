@@ -31,12 +31,17 @@ const (
 // RegexPrefix marks an include or ignore pattern as a regular expression.
 const RegexPrefix = "re:"
 
+// StepRefine is the follow-up step that asks the model about the blocks the
+// requirement rules cannot decide well. It runs only when refine.provider is
+// not off.
+const StepRefine = "refine"
+
 // StepEmbed is the follow-up step that embeds the chunks waiting for a vector.
 const StepEmbed = "embed"
 
 // KnownSteps are the follow-up steps an automatic run can start, in the
 // order they run. A new step is added here and in the worker's table.
-var KnownSteps = []string{StepEmbed}
+var KnownSteps = []string{StepRefine, StepEmbed}
 
 // DefaultInclude are the index.include patterns used when the file sets none:
 // every Markdown and Gherkin file, and Word and PDF files whose name carries
@@ -219,7 +224,7 @@ func (c Config) IndexFor(root string) IndexSettings {
 	}
 	// The steps run in the order of KnownSteps, whatever order the file lists.
 	for _, k := range KnownSteps {
-		if (x.AutoSteps == nil || slices.Contains(x.AutoSteps, k)) && (k != StepEmbed || s.Embed) {
+		if (x.AutoSteps == nil || slices.Contains(x.AutoSteps, k)) && (k != StepEmbed || s.Embed) && (k != StepRefine || c.RefineOn()) {
 			s.Steps = append(s.Steps, k)
 		}
 	}

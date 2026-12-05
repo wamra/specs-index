@@ -57,6 +57,8 @@ type IndexResult struct {
 	NoReader      int          `json:"no_reader"`
 	NoReaderFiles []string     `json:"no_reader_files"`
 	Embedding     EmbedSummary `json:"embedding"`
+	// Model is where the model pass stands; absent when it is off.
+	Model *ModelSummary `json:"model,omitempty"`
 }
 
 // MaxNoReaderFiles bounds NoReaderFiles; NoReader is always the full count.
@@ -85,7 +87,11 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 	if len(srcs) == 0 && len(pats.Include) == 0 {
 		return IndexResult{}, ErrNoSources
 	}
-	rep, err := indexer.RunSettings(ctx, st, root, cfg.ReqSettings(), pats)
+	settings, _, err := reqSettings(st, cfg)
+	if err != nil {
+		return IndexResult{}, err
+	}
+	rep, err := indexer.RunSettings(ctx, st, root, settings, pats)
 	if err != nil {
 		return IndexResult{}, err
 	}
@@ -100,6 +106,9 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 	}
 	for _, f := range rep.Failures {
 		res.Failures = append(res.Failures, IndexFailure{Path: f.Path, Reason: f.Reason})
+	}
+	if res.Model, err = modelSummary(ctx, st, cfg); err != nil {
+		return res, err
 	}
 	res.Embedding = EmbedSummary{State: EmbedNone}
 	if o.NoEmbed {

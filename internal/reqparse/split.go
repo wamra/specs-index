@@ -417,6 +417,10 @@ func toStored(res *Result, orig []int) {
 		r := &res.Reqs[i]
 		r.Block, r.Heading, r.Table = back(r.Block), back(r.Heading), back(r.Table)
 	}
+	for i := range res.Dropped {
+		r := &res.Dropped[i]
+		r.Block, r.Heading, r.Table = back(r.Block), back(r.Heading), back(r.Table)
+	}
 }
 
 var (

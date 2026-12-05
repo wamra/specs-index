@@ -59,8 +59,13 @@ type StepFunc func(ctx context.Context, st *store.Store, root string, cfg config
 
 // steps is the table of follow-up steps. A new step is one entry here and
 // one name in config.KnownSteps.
-var steps = map[string]StepFunc{
-	config.StepEmbed: stepEmbed,
+var steps map[string]StepFunc
+
+func init() { // stepRefine reads the index again, which RunSteps itself reaches
+	steps = map[string]StepFunc{
+		config.StepRefine: stepRefine,
+		config.StepEmbed:  stepEmbed,
+	}
 }
 
 // stepEmbed embeds the chunks that have no vector from the configured

@@ -35,6 +35,8 @@ type ConfigResult struct {
 	Region     string            `json:"region"`
 	Profile    string            `json:"profile"`
 	Types      map[string]string `json:"types"`
+	// Refine is the refine section: the optional model pass.
+	Refine config.Refine `json:"refine"`
 	// TypePatterns holds the regular expression of the types entries that have
 	// one; Requirements the requirement-parsing settings in effect.
 	TypePatterns map[string]string `json:"type_patterns"`
@@ -95,6 +97,11 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 		Dims: cfg.Dims, APIKeyEnv: cfg.APIKeyEnv, Region: cfg.Region, Profile: cfg.Profile,
 		Types:        markdown.MergeTypes(cfg.Types),
 		TypePatterns: map[string]string{}, Requirements: RequirementsInfo{StrictIDs: cfg.Requirements.StrictIDs, Columns: map[string][]string{}},
+	}
+	r.Refine = cfg.Refine
+	r.Refine.BaseURL = RedactURL(r.Refine.BaseURL)
+	if r.Refine.Provider == "" {
+		r.Refine.Provider = config.RefineOff
 	}
 	for k, v := range cfg.TypePatterns {
 		r.TypePatterns[k] = v
@@ -168,11 +175,13 @@ func exampleConfig() string {
 		{"_comment_base_url", "Endpoint override. A host other than this machine counts as cloud."},
 		{"allow_cloud", false},
 		{"_comment_allow_cloud", "Must be true (or pass --allow-cloud) before document text is sent to a cloud provider."},
+		{"refine", map[string]string{"provider": config.DefaultRefine}},
+		{"_comment_refine", "An optional model pass over the blocks the requirement rules cannot decide well; the rules always run. provider: off, auto (a preferred local model, only if one is already installed in Ollama; nothing is downloaded), ollama, openai (any OpenAI-compatible endpoint) or bedrock; model, base_url, api_key_env, region, profile and timeout_s (seconds per question) as needed. A model off this machine also needs allow_cloud. It runs in the background worker; what it finds is marked detected_by model and does not count as declared."},
 		{"paths", map[string]string{"db": ""}},
 		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.db. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. An existing index at the default location is moved to the new one."},
 		{"index", map[string]any{"include": config.DefaultInclude, "ignore": config.DefaultIgnore, "auto": config.DefaultAuto,
 			"auto_debounce_ms": config.DefaultAutoDebounceMS, "auto_deadline_s": config.DefaultAutoDeadlineS, "auto_embed": true, "auto_create": true, "auto_steps": config.KnownSteps, "auto_work_s": config.DefaultAutoWorkS}},
-		{"_comment_index", "include: files of a project that are indexed without `add`, as patterns relative to the project root (** matches any number of directories, matching is case-sensitive); a pattern starting with re: is a regular expression searched for in the path, for example \"re:(?i)(brd|fds).*\\\\.md$\"; ignore: files and directories left out. A missing key means these defaults, an empty list means none. Word and PDF files are matched but not read yet. auto: off, session (index when a Claude Code session starts) or edit (also after a file edit); only changed files are parsed. auto_debounce_ms: least gap between automatic runs of one project. auto_deadline_s: time limit of one automatic run. auto_steps: the follow-up steps a background worker runs after the text index is current (embed: embed the chunks that wait for a vector; a run that stops early continues next time). auto_work_s: time limit of one worker run. auto_embed: false takes the embed step out. auto_create: an automatic run may build the first index of a git repository."},
+		{"_comment_index", "include: files of a project that are indexed without `add`, as patterns relative to the project root (** matches any number of directories, matching is case-sensitive); a pattern starting with re: is a regular expression searched for in the path, for example \"re:(?i)(brd|fds).*\\\\.md$\"; ignore: files and directories left out. A missing key means these defaults, an empty list means none. Word and PDF files are matched but not read yet. auto: off, session (index when a Claude Code session starts) or edit (also after a file edit); only changed files are parsed. auto_debounce_ms: least gap between automatic runs of one project. auto_deadline_s: time limit of one automatic run. auto_steps: the follow-up steps a background worker runs after the text index is current (refine: ask the model of the refine section, when one is set; embed: embed the chunks that wait for a vector; a run that stops early continues next time). auto_work_s: time limit of one worker run. auto_embed: false takes the embed step out. auto_create: an automatic run may build the first index of a git repository."},
 		{"repos", map[string]any{}},
 		{"_comment_repos", "Per-project settings, keyed by the project root. paths.db replaces the top-level one; index.include and index.ignore are added to the top-level ones (`specs-index add PATTERN` writes index.include here). Example: {\"~/work/portal\": {\"paths\": {\"db\": \"~/indexes/portal.sqlite\"}, \"index\": {\"include\": [\"specs/**/*SRS*.md\"]}}}."},
 		{"types", map[string]string{}},

@@ -67,6 +67,12 @@ type Verdict struct {
 // then stand.
 type Refiner func(RefineBlock) (verdicts []Verdict, ok bool)
 
+// Inferred reports whether a requirement of that provenance is a stretch of
+// the source that something read as one, not a definition the author marked.
+func Inferred(detectedBy string) bool {
+	return detectedBy == DetectedRule || detectedBy == DetectedModel
+}
+
 // Words counts the words of s.
 func Words(s string) int {
 	return len(strings.FieldsFunc(s, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '\'' && r != '-' }))
