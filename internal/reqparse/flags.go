@@ -73,6 +73,21 @@ var vagueTerms = joinTerms(
 // the escape clauses of that form are found first.
 const asPossible = `\bas\s+[a-z]+\s+as\s+possible`
 
+// escapePattern is the general form of the escape clauses those publications
+// list ("where possible", "if necessary", "so far as is possible", "to the
+// extent practical"): an opener that makes the obligation conditional, a few
+// filler words, and one of their stems.
+const escapePattern = `\b(?:where|wherever|when|whenever|if|unless|so\s+far\s+as|as\s+far\s+as|in\s+so\s+far\s+as|insofar\s+as|to\s+the\s+(?:[a-z]+\s+)?extent)\s+` +
+	`(?:(?:(?:it|this|that)\s+)?(?:is|be)\s+)?(?:(?:not|reasonably|at\s+all|commercially|technically|deemed)\s+){0,2}` +
+	`(?:possible|practicable|practical|necessary|appropriate)\b`
+
+// conditionOf reports whether a match of escapePattern is a real condition
+// with an object ("if it is necessary to restart"), not a way out.
+func conditionOf(s string, from, to int) bool {
+	return strings.Contains(strings.ToLower(s[from:to]), " is ") && !strings.HasPrefix(strings.ToLower(s[from:to]), "so ") &&
+		strings.HasPrefix(strings.ToLower(strings.TrimLeft(s[to:], " \t\r\n")), "to ")
+}
+
 var escapeClauses = joinTerms(
 	// this tool's list since flags were added
 	[]string{"where possible", "wherever possible", "if possible", "when possible", "where practicable", "if practicable",
@@ -236,7 +251,7 @@ func hasLetteredLine(s string) bool {
 // flagReqs finds the document-only quality flags of every requirement.
 func (a *analyzer) flagReqs() {
 	vague := wordList(vagueTerms, a.o.VagueTerms, asPossible)
-	escape := wordList(escapeClauses, a.o.EscapeClauses)
+	escape := wordList(escapeClauses, a.o.EscapeClauses, escapePattern)
 	for i := range a.res.Reqs {
 		r := &a.res.Reqs[i]
 		add := func(name string, sp Span, detail string) {
@@ -278,7 +293,7 @@ func (a *analyzer) flagReqs() {
 			}
 		}
 		for _, m := range escape.FindAllStringIndex(string(masked), -1) {
-			if !wholeWord(stmt, m[0], m[1]) || quoted(stmt, m[0]) {
+			if !wholeWord(stmt, m[0], m[1]) || quoted(stmt, m[0]) || conditionOf(stmt, m[0], m[1]) {
 				continue
 			}
 			add(FlagEscape, a.span(r.Span.Start+m[0], r.Span.Start+m[1]), "")

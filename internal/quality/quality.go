@@ -43,10 +43,13 @@ const duplicateCond = `((COALESCE(e.author_id, '') <> '' AND EXISTS (SELECT 1 FR
 //   - an ID that nothing defines, of a scheme some entity of the project
 //     uses as an author ID (FT-44 where FT-1 is defined), or
 //   - a section number or title that the document it is written in lacks,
-//     when that document has numbered section headings.
+//     when that document has numbered section headings, or
+//   - a numbered section the text names as such ("section 3.2") that the
+//     document lacks.
 //
 // A scheme nothing defines (an upstream or test artefact kept elsewhere), a
-// URL and a section of a document without numbered sections are not flagged.
+// URL, and a section title or bare number in a document without numbered
+// sections, are not flagged.
 
 // schemeSQL is the SQL expression for the scheme of the ID in col: "FT" for
 // FT-12, FT_12 and FT-3.2-a, "req" for req~login~2; lower case.
@@ -61,11 +64,17 @@ func schemeSQL(col string) string {
 const numberedHeadingSQL = `(ltrim(qh.heading) GLOB '[0-9][ .):]*' OR ltrim(qh.heading) GLOB '[0-9][0-9][ .):]*'
 	OR ltrim(qh.heading) GLOB '[0-9][0-9][0-9][ .):]*' OR lower(ltrim(qh.heading)) GLOB 'section [0-9]*')`
 
+// namedSectionSQL holds for an unresolved section number written with the word
+// "section" or the section sign.
+const namedSectionSQL = `(u.target_text GLOB '[0-9]*' AND (lower(COALESCE(u.evidence_text, '')) LIKE '%section%'
+	OR COALESCE(u.evidence_text, '') LIKE '%§%'))`
+
 // danglingLink holds for a row of unresolved_links, aliased u, that raises
 // dangling_ref.
 var danglingLink = `((u.reason = 'undefined_id' AND ` + schemeSQL("u.target_text") + ` IN
 		(SELECT ` + schemeSQL("qn.author_id") + ` FROM entities qn WHERE COALESCE(qn.author_id, '') <> ''))
-	OR (u.reason = 'unknown_section' AND EXISTS (SELECT 1 FROM sections qh WHERE qh.doc_id = u.doc_id AND qh.level > 0 AND ` + numberedHeadingSQL + `)))`
+	OR (u.reason = 'unknown_section' AND (` + namedSectionSQL + `
+		OR EXISTS (SELECT 1 FROM sections qh WHERE qh.doc_id = u.doc_id AND qh.level > 0 AND ` + numberedHeadingSQL + `))))`
 
 var danglingCond = `EXISTS (SELECT 1 FROM unresolved_links u WHERE u.src_key = e.key AND ` + danglingLink + `)`
 

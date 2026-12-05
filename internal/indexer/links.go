@@ -387,5 +387,5 @@ func (r *runner) finishLinks() error {
 // documents were parsed with; a different value parses every document again.
 const (
 	metaLinkVersion    = "link_version"
-	linkVersionCurrent = "4" // 2: quality flags are read with the links; 3: adjacent requirement lines are divided; 4: more requirement forms, look-alikes and word lists, headings found as section targets
+	linkVersionCurrent = "5" // 2: quality flags are read with the links; 3: adjacent requirement lines are divided; 4: more requirement forms, look-alikes and word lists, headings found as section targets; 5: escape clauses read by their stems
 )

@@ -319,9 +319,6 @@ We checked when the standard was published and while we were at it we added the 
 {{r ref=v5 kind=functional flags=tbd+compound}}The service shall encrypt backups with a method TBD{{/}} and {{r ref=v6 kind=functional flags=compound}}shall support at least 3 retention schedules.{{/}}
 `),
 
-	// Neither "section 3.2" nor FR-99 raises dangling_ref: the document has no
-	// numbered headings that could hold a section 3.2, and nothing in it uses
-	// the FR scheme, as with BR-7 below. Both stay unresolved references.
 	"baddocs/13_crossrefs_dangling.md": src(`
 # Order Management
 
@@ -337,11 +334,11 @@ We checked when the standard was published and while we were at it we added the 
 
 ### {{i of=o3}}OM-3{{/}} Refund
 
-{{r ref=o3 kind=functional}}The system shall refund a cancelled order to the original payment method, see {{l src=o3 dst=?section-3.2 rel=references}}section 3.2{{/}}.{{/}}
+{{r ref=o3 kind=functional}}The system shall refund a cancelled order to the original payment method, see {{l src=o3 dst=?section-3.2 rel=references flags=dangling_ref}}section 3.2{{/}}.{{/}}
 
 ### {{i of=o4}}OM-4{{/}} Invoice
 
-{{r ref=o4 kind=functional}}The system shall issue an invoice for every shipped order, as per {{l src=o4 dst=?FR-99 rel=references}}FR-99{{/}}.{{/}}
+{{r ref=o4 kind=functional}}The system shall issue an invoice for every shipped order, as per {{l src=o4 dst=?FR-99 rel=references flags=dangling_ref}}FR-99{{/}}.{{/}}
 
 ### {{i of=o5}}OM-5{{/}} Customer record
 

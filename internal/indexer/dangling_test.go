@@ -67,7 +67,7 @@ AL-3: The ledger shall record a hose, see section 9.
 
 // dangling_ref is raised only by a reference that looks as if it should
 // resolve: an undefined ID of a scheme some entity defines, or a section a
-// document with numbered sections lacks. The unresolved rows themselves, which
+// document with numbered sections lacks or the text names as "section N". The unresolved rows themselves, which
 // show and coverage report, stay.
 func TestDanglingRefFlag(t *testing.T) {
 	root := evalDir(t, t.TempDir())
@@ -76,7 +76,7 @@ func TestDanglingRefFlag(t *testing.T) {
 	st := openStore(t, root)
 	AddSource(st, root, ".")
 	runIdx(t, st, root)
-	want := []string{"FT-11", "FT-12", "FT-5", "FT-6", "FT-7"}
+	want := []string{"AL-1", "AL-3", "FT-11", "FT-12", "FT-5", "FT-6", "FT-7"}
 	if got := flagged(t, st, "dangling_ref"); !slices.Equal(got, want) {
 		t.Errorf("flag:dangling_ref = %v, want %v", got, want)
 	}
@@ -106,7 +106,7 @@ func TestDanglingRefFlag(t *testing.T) {
 		t.Errorf("unresolved rows:\n%q\nwant\n%q", got, wantRows)
 	}
 	ctx := context.Background()
-	for key, n := range map[string]int{"FT-5": 1, "FT-8": 0, "FT-10": 0, "AL-1": 0} {
+	for key, n := range map[string]int{"FT-5": 1, "FT-8": 0, "FT-10": 0, "AL-1": 1, "AL-2": 0} {
 		var id int64
 		if err := st.DB().QueryRow(`SELECT id FROM entities WHERE key = ?`, key).Scan(&id); err != nil {
 			t.Fatal(err)
