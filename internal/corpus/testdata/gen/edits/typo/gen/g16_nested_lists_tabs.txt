@@ -1,0 +1,9 @@
+# Hospital Bed Management
+
+1. Admissions
+   - The system shall record the time when a patient is admitted.
+   - The system shall assign a bed from the ward of the admitting doctor.
+     - The system must not assign an occupied bed.
+2. Transfers
+	- The system shall ask for a reason when a patient is moved between wards.  
+	- The system shall notify the receiving ward.

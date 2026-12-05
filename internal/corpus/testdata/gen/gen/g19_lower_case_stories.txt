@@ -1,0 +1,9 @@
+# Parking App Stories
+
+## Reservation
+
+as a driver, i want to reserve a space for tomorrow in order to avoid circling the block.
+
+As an attendant I want to see which spaces are reserved, in order to direct visitors correctly.
+
+As a driver I want to extend my parking from the phone so that I do not need to return to the car.

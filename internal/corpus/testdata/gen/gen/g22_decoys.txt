@@ -1,0 +1,17 @@
+# Gateway Security Notes
+
+## ISO-27001 controls
+
+GW-1: The gateway shall negotiate TLS-1.3 or newer on every connection.
+
+GW-2: The gateway shall serve the admin pages over HTTP-2 only.
+
+GW-3: The gateway shall store each password as a SHA-512 hash with a salt.
+
+The admin console must run on Windows-11 or a supported Linux release.
+
+Printed audit reports shall fit on A4 paper and name the B2B partner.
+
+The firmware release v2.1.0 shall be rolled out before Q3-2025.
+
+The enclosure shall use the bracket with part number PN-4471-C.

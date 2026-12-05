@@ -1,0 +1,16 @@
+# Ticket Machine
+
+## Payment
+
+Payment rules for the ticket machine:
+(a) The machine shall accept coins up to 2 euro.
+(b) The machine shall accept contactless cards.
+(c) The machine shall not accept banknotes.
+
+## Reports
+
+TM-30: The machine shall export a sales report in these formats:
+(a) PDF;
+(b) CSV.
+
+TM-31: The machine shall keep the sales of the last 90 days.

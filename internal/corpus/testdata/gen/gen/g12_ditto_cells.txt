@@ -1,0 +1,10 @@
+# Gate Scanner
+
+| Ref | Statement |
+|-----|-----------|
+| TK-1 | The scanner shall read a QR code. |
+| " | The scanner shall read a barcode. |
+|  | The scanner shall read an NFC tag. |
+| same as above | The scanner shall read a magnetic stripe. |
+| TK-2 | The scanner shall open the gate within one second of a valid read. |
+| TK-3 | The scanner shall keep the gate closed after an invalid read. |

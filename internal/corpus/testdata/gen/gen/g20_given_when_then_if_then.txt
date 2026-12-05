@@ -1,0 +1,9 @@
+# Smart Lock Acceptance
+
+Given a locked door
+When the owner presses the unlock button
+Then the door opens within one second
+
+Given a parked car, when the owner taps the key, then the doors unlock.
+
+- If the card is declined, then the terminal shall show the decline reason.

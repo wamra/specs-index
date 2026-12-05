@@ -1,0 +1,9 @@
+# Smart Meter
+
+FR-1: The meter shall record consumption every 15 minutes.
+
+FR-2: The meter shall report consumption to the utility once a day.
+
+FR-2: The meter shall log a tamper event with its time.
+
+FR-3: The meter shall keep its clock within one second a week.

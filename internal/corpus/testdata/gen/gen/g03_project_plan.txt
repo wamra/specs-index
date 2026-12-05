@@ -1,0 +1,26 @@
+# Billing Migration Project Plan
+
+## Background
+
+The old billing system will be switched off after the migration. It must have been replaced years ago, but nobody owned the budget.
+
+## Plan
+
+Phase 1 will start in April. The data team will clean the customer table. Testing may take longer than planned.
+
+## Schedule
+
+| Phase | Start | Owner |
+|-------|-------|-------|
+| Clean-up | April | Data team |
+| Cut-over | October | Operations |
+
+## History
+
+The first plan should have been approved in 2021. The vendor must have been told about the delay.
+
+## What the new billing system must do
+
+The new billing system shall invoice every customer in the customer's own currency.
+
+The billing system must keep every invoice for ten years.

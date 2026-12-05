@@ -1,0 +1,16 @@
+# Tram Door Specification
+
+3 Safety
+
+3.2 The doors shall reopen when an obstacle is detected.
+
+3.1 The doors shall not close on a passenger.
+
+**4 Operation**
+
+- 4.1.1 The driver shall be able to release all doors with one switch.
+- 4.1.2 The driver shall see which doors are open.
+
+**4.3 Door fault**
+
+The system shall report a door fault to the driver within one second.

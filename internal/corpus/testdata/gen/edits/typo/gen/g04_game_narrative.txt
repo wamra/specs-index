@@ -1,0 +1,13 @@
+# Studio Handbook: how the launcher grew
+
+## How we got here
+
+We shipped the first title in 2012. The launcher must have been rewritten twice by 2014. Players will notice the new patcher only when it fails. The studio may drop the console port next year. This will not be migrated again.
+
+## Launcher behaviour
+
+The launcher shall verify each downloaded patch against its checksum.
+
+The launcher should show the download size before it starts.
+
+The patcher will resume an interrupted download from the last complete block.

@@ -1,0 +1,8 @@
+﻿# Warehouse Scanner
+
+- The scanner shall read a pallet label even when the label is partly
+  covered by shrink film, as long as the digits are readable.
+- The scanner must upload the scan to the server when the
+  connection returns after a loss.
+- Packing notes: gloves are kept in the red box.
+- The scanner should vibrate once for every successful scan, and twice for an unsuccessful one.

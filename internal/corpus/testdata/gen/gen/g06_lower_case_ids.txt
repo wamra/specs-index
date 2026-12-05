@@ -1,0 +1,8 @@
+# Vending Firmware
+
+## Requirements
+
+- fr-1: The firmware shall reject a coin that is not on the accepted list.
+- fr-2: The firmware shall dispense the product only after payment is complete.
+- fr-3: The firmware shall refund the coins when a selection is cancelled.
+- nfr-1: A purchase shall complete within five seconds.

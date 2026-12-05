@@ -1,0 +1,19 @@
+# Patient Registry
+
+## PAT-12 Patient lookup
+
+PAT-12: The registry shall return a patient record within two seconds of a lookup by national number.
+
+## PAT-13 Duplicate detection
+
+**PAT-13** The registry must flag a new patient whose name and birth date match an existing record.
+
+## PAT-14 Merge records
+
+A clinician with the merge role shall be able to combine two patient records into one.
+
+## PAT-16 The registry shall log every lookup with the user and the time.
+
+## PAT-17 Retention
+
+Inactive records shall be archived after ten years.

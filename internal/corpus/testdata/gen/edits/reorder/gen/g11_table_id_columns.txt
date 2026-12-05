@@ -1,0 +1,16 @@
+# Ticket Kiosk Specification
+
+## Functions
+
+| # | Requirement | Priority | Ref |
+|---|-------------|----------|-----|
+| 3 | The kiosk should keep working offline for ten minutes. | Low | KS-03 |
+| 2 | The kiosk shall refund a cancelled ticket to the card. | High | KS-02 |
+| 1 | The kiosk shall print a receipt for every sale. | High | KS-01 |
+
+## Constraints
+
+| Priority | Ref | Constraint |
+|----------|-----|------------|
+| High | KC-1 | The kiosk must run on a 12 V supply. |
+| Low | KC-2 | The enclosure shall resist rain. |

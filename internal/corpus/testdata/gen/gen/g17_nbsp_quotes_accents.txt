@@ -1,0 +1,13 @@
+﻿# Café Ordering App
+
+## Menu
+
+CAF-1 The app shall show every price in euros (€) with two decimals.
+
+CAF-2: The app shall display the “Annuler” button on every payment screen.
+
+CAF-3: The app shall let a customer choose “à emporter” or “sur place”.
+
+CAF-4: The app shall remember the customer’s last order.
+
+- The app must keep the basket for 30 minutes.

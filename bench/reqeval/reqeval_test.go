@@ -216,3 +216,24 @@ func TestMissesListsDisagreements(t *testing.T) {
 		t.Errorf("no header in %q", buf.String())
 	}
 }
+
+// The generalisation corpus loads from its directory, the oracle scores 100%
+// on it, and the rule detector runs over it. The rule detector's numbers on it
+// are reported by the harness, not asserted here.
+func TestGenCorpusLoadsAndScores(t *testing.T) {
+	docs, err := corpus.LoadBadDir("../../internal/corpus/testdata/gen")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(docs) < 20 {
+		t.Fatalf("%d documents", len(docs))
+	}
+	o := ScoreDocs(OracleFor(docs), docs)
+	if o.Detection.F1 != 1 || o.IDs.F1 != 1 || o.FalseIDs.Num != 0 || o.Stability.Rate != 1 || o.Stability.Den == 0 {
+		t.Errorf("oracle on the gen set: %+v", o)
+	}
+	r := ScoreDocs(Stateless(Rules), docs)
+	if r.Detection.TP == 0 || r.FalseIDs.Den == 0 {
+		t.Errorf("rules on the gen set: %+v", r)
+	}
+}

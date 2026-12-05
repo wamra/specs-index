@@ -1,0 +1,15 @@
+# Infusion Pump Controller
+
+## Safety
+
+**FR-21:** The pump shall stop the infusion when an occlusion is detected.
+
+**FR-22:** The pump shall sound an alarm within three seconds of stopping.
+
+**FR-23** - The pump must not restart without a nurse confirmation.
+
+## Display
+
+*FR-24:* The display shall show the remaining volume in millilitres.
+
+__NFR-5:__ The display shall remain readable in direct sunlight.

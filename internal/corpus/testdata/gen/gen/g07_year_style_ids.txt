@@ -1,0 +1,7 @@
+﻿# Procurement Portal Requirements 2024
+
+REQ-2024-015 The portal shall list every open tender on its start page.
+
+REQ-2024-016 A supplier must be able to download the tender pack as one archive with a SHA-512 checksum.
+
+REQ-2025-001: The portal shall publish the award decision before the end of Q3-2025.

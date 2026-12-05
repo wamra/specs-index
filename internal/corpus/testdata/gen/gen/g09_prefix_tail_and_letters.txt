@@ -1,0 +1,18 @@
+# Radar Tracking Software
+
+## High level
+
+HLR-12.3 The tracker shall keep a track for every echo that persists for three sweeps.
+
+HLR-12.4 The tracker shall drop a track after ten sweeps without an echo.
+
+HLR-13.1 The tracker shall report the speed of every track.
+
+## Low level
+
+- F-7 The filter shall run once per sweep.
+- F-8 The filter shall reset when the antenna stops.
+
+T12: The timer shall be accurate to one millisecond.
+
+T13: The timer shall restart after a power loss.

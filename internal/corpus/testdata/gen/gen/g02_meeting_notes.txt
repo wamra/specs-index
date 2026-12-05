@@ -1,0 +1,20 @@
+# Steering Committee: Minutes of 14 March
+
+## Attendees
+
+The sponsor will attend by video. The project manager may join late.
+
+## Minutes
+
+The team will review the vendor contract next week. The sponsor may stop the project if the budget is exceeded. The legacy gateway must have been installed in 2009, because the logs start then. This module will not be migrated again.
+
+SC-2: The export shall include the approval date of every document.
+
+## Actions
+
+- Dana will send the revised plan to the board.
+- The vendor may be asked to reduce the price.
+
+## Requirements raised
+
+SC-1: The portal shall log every board member login.

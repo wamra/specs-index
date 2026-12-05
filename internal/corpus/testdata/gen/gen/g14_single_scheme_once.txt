@@ -1,0 +1,11 @@
+# Vault API Notes
+
+## Overview
+
+The vault stores secrets for internal services. Operations track incidents as JIRA-4471 and similar tickets.
+
+## Rules
+
+SAF-7: The vault shall refuse a request without a valid token.
+
+The vault shall rotate its keys every 90 days.

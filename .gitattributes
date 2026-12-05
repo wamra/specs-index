@@ -2,3 +2,5 @@
 * text=auto eol=lf
 # The loader fixture keeps CRLF and a byte order mark exactly as written.
 internal/corpus/testdata/baddir/** -text
+# The gen corpus keeps CRLF, a byte order mark and non-breaking spaces exactly as written.
+internal/corpus/testdata/gen/** -text

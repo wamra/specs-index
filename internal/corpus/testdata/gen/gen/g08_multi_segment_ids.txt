@@ -1,0 +1,14 @@
+# Avionics Interface Document
+
+## System level
+
+- SYS_REQ_17 The unit shall report its status on bus A every 100 ms.
+- SYS_REQ_18 The unit shall switch to bus B when bus A is silent for one second.
+
+## Security and performance
+
+NFR.SEC.3: Every message shall carry a signature.
+
+NFR.SEC.4: The unit shall reject an unsigned message.
+
+NFR.PERF.1: Signature checking shall add no more than 2 ms to a message.

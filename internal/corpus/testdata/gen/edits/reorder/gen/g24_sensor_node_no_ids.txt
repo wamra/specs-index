@@ -1,0 +1,11 @@
+# Soil Sensor Node
+
+## Behaviour
+
+The node must enter deep sleep between measurements.
+
+The node shall transmit the last reading when asked by the gateway.
+
+The node shall measure soil moisture every ten minutes.
+
+Maintenance: the field team will replace the batteries once a year.

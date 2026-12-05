@@ -116,24 +116,39 @@ const badNote = "Synthetic corpus: every document and label was written by hand 
 var (
 	badOnce sync.Once
 	badDocs []BadDoc
+	genOnce sync.Once
+	genDocs []BadDoc
 )
 
 // BadDocs returns the documents of the bad-document corpus with their truth,
 // in name order. It panics when a source is malformed (a test covers that).
 func BadDocs() []BadDoc {
-	badOnce.Do(func() {
+	badOnce.Do(func() { badDocs = buildSet(badSources, badEdits) })
+	return badDocs
+}
+
+// GenDocs returns the documents of the generalisation corpus (gen_sources.go)
+// with their truth, in name order.
+func GenDocs() []BadDoc {
+	genOnce.Do(func() { genDocs = buildSet(genSources, genEdits) })
+	return genDocs
+}
+
+func buildSet(sources map[string]string, edits map[string][]edit) []BadDoc {
+	var out []BadDoc
+	{
 		var names []string
-		for n := range badSources {
+		for n := range sources {
 			names = append(names, n)
 		}
 		sort.Strings(names)
 		for _, n := range names {
-			d, err := buildBadDoc(n, badSources[n])
+			d, err := buildBadDoc(n, sources[n])
 			if err != nil {
 				panic(fmt.Sprintf("corpus: bad document %s: %v", n, err))
 			}
-			for _, e := range badEdits[n] {
-				after, err := buildBadDoc(n, e.Apply(badSources[n]))
+			for _, e := range edits[n] {
+				after, err := buildBadDoc(n, e.Apply(sources[n]))
 				if err != nil {
 					panic(fmt.Sprintf("corpus: edit %s of %s: %v", e.Name, n, err))
 				}
@@ -151,10 +166,10 @@ func BadDocs() []BadDoc {
 				}
 				d.Truth.Edits = append(d.Truth.Edits, sc)
 			}
-			badDocs = append(badDocs, d)
+			out = append(out, d)
 		}
-	})
-	return badDocs
+	}
+	return out
 }
 
 // BadTruthFile returns the truth as testdata/baddocs/truth.json holds it.

@@ -1,0 +1,21 @@
+# Loan Origination
+
+## Background
+
+The bank may change its scoring model next year. The old scorecard must have been approved by the regulator in 2016.
+
+## Requirements
+
+LO-1: The system shall calculate the monthly instalment from amount, rate and term.
+
+LO-2: The system should show the total interest over the loan term.
+
+An applicant may withdraw an application until the offer is signed.
+
+## Actions
+
+- The credit team will review the thresholds in May.
+
+## History
+
+Version 1.2 was approved in March. The team should have added tests earlier.

@@ -1,0 +1,9 @@
+# Library App Backlog
+
+Story 7: As a member, I want to renew a loan from my phone, so that I do not have to visit the desk.
+
+Story 8: As a librarian, I want to see overdue loans on one screen, so that I can write to the members.
+
+Requirement 12: The app shall send a reminder two days before a loan is due.
+
+Requirement 13: The app shall let a member hold a book that is on loan.
