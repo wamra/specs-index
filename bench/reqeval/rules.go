@@ -23,8 +23,12 @@ type RuleTrace struct {
 // is its author ID when it has one, else a hash of its section path and
 // normalised text.
 func RulesDetailed(name string, text []byte) (DocResult, RuleTrace) {
+	return detailed(name, text, reqparse.Options{})
+}
+
+func detailed(name string, text []byte, o reqparse.Options) (DocResult, RuleTrace) {
 	tree := markdown.ReadTree(name, text)
-	r := reqparse.Analyze(tree, text, reqparse.Options{})
+	r := reqparse.Analyze(tree, text, o)
 	var res DocResult
 	var tr RuleTrace
 	for _, q := range r.Reqs {
@@ -71,15 +75,17 @@ func RulesFactory() Factory {
 type ledgerSession struct {
 	led  *ledger.Ledger
 	last string
+	// options of the parser; the zero value is the rules alone
+	options reqparse.Options
 }
 
 // Resolve maps a former key to the current one (the session is an Aliaser).
 func (s *ledgerSession) Resolve(key string) (string, bool) { return s.led.Resolve(key) }
 
 func (s *ledgerSession) Detect(name string, text []byte) DocResult {
-	res, _ := RulesDetailed(name, text)
+	res, _ := detailed(name, text, s.options)
 	tree := markdown.ReadTree(name, text)
-	r := reqparse.Analyze(tree, text, reqparse.Options{})
+	r := reqparse.Analyze(tree, text, s.options)
 	if s.last != "" && s.last != name {
 		s.led.RetireDocument(s.last, "removed")
 	}
