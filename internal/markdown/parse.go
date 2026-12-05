@@ -268,6 +268,8 @@ func (p *parser) closeTo(level, end int) {
 
 // addBody appends a line to the innermost open entity and, for ordinary text,
 // records ID mentions as references edges.
+// With no open entity the line is dropped here; ReadTree (tree.go) keeps it in
+// the block tree, which does not depend on entities.
 func (p *parser) addBody(line string, no int, scan bool) {
 	w := p.top()
 	if w == nil {
