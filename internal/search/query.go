@@ -32,6 +32,7 @@ type Filter struct {
 
 var (
 	idRe       = regexp.MustCompile(`^[A-Z][A-Z0-9]*-\d+(?:\.\d+)*[a-z]?$`)
+	bareIDRe   = regexp.MustCompile(`^[A-Za-z]{1,10}_?[0-9]+[A-Za-z]?$`)
 	plainWord  = regexp.MustCompile(`^[A-Za-z0-9_]+\*?$`)
 	filterKeys = map[string]bool{"type": true, "status": true, "priority": true, "tag": true, "path": true, "detected": true}
 	hasKeys    = map[string]bool{"scenario": true, "fds": true}
@@ -149,6 +150,15 @@ func ParseQuery(s string) (Query, error) {
 		case idRe.MatchString(t.text):
 			q.IDs = append(q.IDs, t.text)
 		case t.text == "AND" || t.text == "OR" || t.text == "NOT" || plainWord.MatchString(t.text):
+			if bareIDRe.MatchString(t.text) {
+				// FR12, fr12, REQ_001, CR0042b: no hyphen marks it as an ID, so
+				// also look it up exactly (as written and upper-cased); the
+				// word stays in the full-text part
+				q.IDs = append(q.IDs, t.text)
+				if up := strings.ToUpper(t.text); up != t.text {
+					q.IDs = append(q.IDs, up)
+				}
+			}
 			text = append(text, t.text)
 		default:
 			if up := strings.ToUpper(t.text); idRe.MatchString(up) {

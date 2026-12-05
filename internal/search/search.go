@@ -262,7 +262,7 @@ func (s *searcher) exact() ([]found, error) {
 	where, args := s.excludeSQL()
 	for _, id := range s.q.IDs {
 		rows, err := s.db.QueryContext(s.ctx, baseSelect+`, substr(COALESCE(e.body,''),1,200), 0
-			FROM entities e JOIN documents d ON d.id = e.doc_id WHERE (e.key = ? OR e.author_id = ?)`+where+`
+			FROM entities e JOIN documents d ON d.id = e.doc_id WHERE (e.key = ? COLLATE NOCASE OR e.author_id = ? COLLATE NOCASE)`+where+`
 			ORDER BY (e.key <> ?), e.id`,
 			append(append([]any{id, id}, args...), id)...)
 		if err != nil {

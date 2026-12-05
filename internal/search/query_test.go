@@ -21,6 +21,8 @@ func TestParseQuery(t *testing.T) {
 		{"type:requirement -has:fds", Query{Filters: []Filter{{Field: "type", Value: "requirement"}}, HasNot: []string{"fds"}}},
 		{"BRD-004", Query{IDs: []string{"BRD-004"}}},
 		{"BRD-004 upload FDS-002", Query{Text: "upload", IDs: []string{"BRD-004", "FDS-002"}}},
+		{"FR12", Query{Text: "FR12", IDs: []string{"FR12"}}},
+		{"fr12 upload", Query{Text: "fr12 upload", IDs: []string{"fr12", "FR12"}}},
 		{"SRS-4.2.1", Query{IDs: []string{"SRS-4.2.1"}}},
 		{"REQ-001a upload", Query{Text: "upload", IDs: []string{"REQ-001a"}}},
 		{"detected:rule kiosk", Query{Text: "kiosk", Filters: []Filter{{Field: "detected", Value: "rule"}}}},

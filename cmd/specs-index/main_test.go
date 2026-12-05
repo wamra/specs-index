@@ -907,3 +907,20 @@ func TestSecondIndexWaitsThenFails(t *testing.T) {
 	l.Release()
 	mustOK(t, "index", "--root", root)
 }
+
+func TestIDsWithoutAHyphenAreFoundByExactLookup(t *testing.T) {
+	root := newWorkspace(t)
+	doc := "## FR12 Login\n\nThe system shall log users in.\n\n## FR13 Logout\n\nThe system shall log users out; see FR12.\n\n" +
+		"## REQ_001 Audit\n\nThe system shall write an audit log.\n\n## REQ_002 Export\n\nThe system shall export what REQ_001 logs.\n"
+	os.WriteFile(filepath.Join(root, "docs", "shapes.md"), []byte(doc), 0o644)
+	mustOK(t, "add", "--root", root, filepath.Join(root, "docs"))
+	mustOK(t, "index", "--root", root)
+	for _, q := range []string{"FR12", "fr12", "REQ_001", "req_001"} {
+		out := mustOK(t, "search", "--root", root, "--json", q)
+		var r api.SearchResult
+		if err := json.Unmarshal([]byte(out), &r); err != nil || len(r.Hits) == 0 || !strings.EqualFold(r.Hits[0].Key, q) || r.Hits[0].Source != "exact" {
+			t.Errorf("search %q: first hit %+v (%v)", q, r.Hits, err)
+		}
+	}
+	contains(t, mustOK(t, "trace", "--root", root, "--kinds", "references", "--direction", "both", "--", "REQ_001"), "REQ_002")
+}
