@@ -24,7 +24,11 @@ func genFiles(t *testing.T) map[string][]byte {
 		tr.Docs = append(tr.Docs, d.Truth)
 		files[d.Name] = []byte(d.Text)
 		for _, e := range d.Truth.Edits {
-			files["edits/"+e.Name+"/"+d.Name] = []byte(e.Text())
+			name := d.Name
+			if e.Rename != "" {
+				name = e.Rename
+			}
+			files["edits/"+e.Name+"/"+name] = []byte(e.Text())
 		}
 	}
 	b, err := json.MarshalIndent(tr, "", " ")

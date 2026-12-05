@@ -51,14 +51,39 @@
    "F1": 0.85
   },
   "Stability": {
-   "Num": 119,
-   "Den": 121,
-   "Rate": 0.9834710743801653
+   "Num": 151,
+   "Den": 151,
+   "Rate": 1
   },
   "StabilityByKind": {
+   "add-id": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "change-id": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
    "insert": {
     "Num": 45,
     "Den": 45,
+    "Rate": 1
+   },
+   "merge": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "move": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "rename": {
+    "Num": 4,
+    "Den": 4,
     "Rate": 1
    },
    "reorder": {
@@ -66,21 +91,56 @@
     "Den": 38,
     "Rate": 1
    },
+   "restore": {
+    "Num": 5,
+    "Den": 5,
+    "Rate": 1
+   },
+   "split": {
+    "Num": 5,
+    "Den": 5,
+    "Rate": 1
+   },
    "typo": {
-    "Num": 36,
+    "Num": 38,
     "Den": 38,
-    "Rate": 0.9473684210526315
+    "Rate": 1
    }
   },
   "StabilityLenient": {
-   "Num": 119,
-   "Den": 121,
-   "Rate": 0.9834710743801653
+   "Num": 151,
+   "Den": 151,
+   "Rate": 1
   },
   "StabilityLenientByKind": {
+   "add-id": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "change-id": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
    "insert": {
     "Num": 45,
     "Den": 45,
+    "Rate": 1
+   },
+   "merge": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "move": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "rename": {
+    "Num": 4,
+    "Den": 4,
     "Rate": 1
    },
    "reorder": {
@@ -88,10 +148,20 @@
     "Den": 38,
     "Rate": 1
    },
+   "restore": {
+    "Num": 5,
+    "Den": 5,
+    "Rate": 1
+   },
+   "split": {
+    "Num": 5,
+    "Den": 5,
+    "Rate": 1
+   },
    "typo": {
-    "Num": 36,
+    "Num": 38,
     "Den": 38,
-    "Rate": 0.9473684210526315
+    "Rate": 1
    }
   },
   "PerDoc": [

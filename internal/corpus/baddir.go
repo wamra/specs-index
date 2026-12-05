@@ -46,14 +46,18 @@ func LoadBadDir(dir string) ([]BadDoc, error) {
 			if e.Name == "" || strings.ContainsAny(e.Name, `/\`) || e.Name == "." || e.Name == ".." {
 				return nil, fmt.Errorf("%s: edit scenario name %q is not a plain name", dt.Name, e.Name)
 			}
-			p := filepath.Join("edits", e.Name, filepath.FromSlash(dt.Name))
+			docName := dt.Name
+			if e.Rename != "" {
+				docName = e.Rename
+			}
+			p := filepath.Join("edits", e.Name, filepath.FromSlash(docName))
 			et, err := readUnder(dir, p)
 			if err != nil {
 				return nil, err
 			}
 			e.text = et
 			if e.After.Name == "" {
-				e.After.Name = dt.Name
+				e.After.Name = docName
 			}
 			if err := checkSpans(e.After, et); err != nil {
 				return nil, fmt.Errorf("%s (edit %s): %w", dt.Name, e.Name, err)

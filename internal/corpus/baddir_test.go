@@ -115,7 +115,11 @@ func TestLoadBadDirRoundTripsTheInRepoCorpus(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "truth.json"), b, 0o644)
 	for _, d := range BadDocs() {
 		for _, e := range d.Truth.Edits {
-			p := filepath.Join(dir, "edits", e.Name, filepath.FromSlash(d.Name))
+			name := d.Name
+			if e.Rename != "" {
+				name = e.Rename
+			}
+			p := filepath.Join(dir, "edits", e.Name, filepath.FromSlash(name))
 			os.MkdirAll(filepath.Dir(p), 0o755)
 			os.WriteFile(p, []byte(e.Text()), 0o644)
 		}

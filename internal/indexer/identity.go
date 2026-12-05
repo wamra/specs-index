@@ -95,6 +95,12 @@ func candidateText(e model.Entity) string {
 func (r *runner) planKeys(tx *sql.Tx, docID int64, rel string, doc model.Doc) ([]keyPlan, []ledger.Candidate, error) {
 	plans := make([]keyPlan, len(doc.Entities))
 	var cands []ledger.Candidate
+	defs := map[string]int{} // definitions of each author ID in this document
+	for _, e := range doc.Entities {
+		if a := authorKey(e); a != "" {
+			defs[a]++
+		}
+	}
 	firstLine := map[string]int{}
 	occ := map[string]int{}
 	for i, e := range doc.Entities {
@@ -123,7 +129,8 @@ func (r *runner) planKeys(tx *sql.Tx, docID int64, rel string, doc model.Doc) ([
 		if p.tracked {
 			unique := p.author != "" && (p.kind == dupNone || p.kind == dupTakeover)
 			c := ledger.Candidate{AuthorID: p.author, UniqueAuthor: unique, DocPath: rel,
-				SectionPath: e.SectionPath, Text: candidateText(e), Position: i, Kind: e.Type, Seed: p.seed}
+				SectionPath: e.SectionPath, Text: candidateText(e), Position: i, Kind: e.Type, Seed: p.seed,
+				Contested: p.author != "" && defs[p.author] > 1}
 			if !unique {
 				ident := strings.Join(c.SectionPath, "\x1f") + "\x00" + ledger.Normalise(c.Text)
 				c.Occurrence = occ[ident]

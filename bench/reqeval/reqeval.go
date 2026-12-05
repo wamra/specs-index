@@ -511,28 +511,76 @@ func identities(truth corpus.DocTruth, res DocResult, lenient bool) (map[string]
 	return keys, all
 }
 
+// Aliaser is implemented by a Session that can say which current key a former
+// key (the GEN- key of a requirement that has since gained an author ID, or a
+// changed author ID) now resolves to.
+type Aliaser interface {
+	Resolve(key string) (string, bool)
+}
+
 // stability checks one edit scenario with one fresh session that reads the
-// original document and then the edited one: every kept ref must get the same
-// non-empty Key before and after; every added ref must get a Key that no
-// requirement of the earlier version had. It returns the expectations met with
-// the IoU match, those met with the lenient match, and the total.
+// original document and then the edited one (under the new name for a rename):
+// every kept ref must get the same non-empty Key before and after (or a key
+// the session resolves to it as an alias); every added ref must get a Key that
+// no requirement of the earlier version had; every retired ref must lose its
+// Key (no requirement of the edited version may carry it). For the restore
+// kind the session then reads the original again: the removed requirements
+// must get their first Key back. It returns the expectations met with the IoU
+// match, those met with the lenient match, and the total.
 func stability(f Factory, d corpus.BadDoc, e corpus.EditScenario) (ok, lenientOK, total int) {
 	sess := f()
 	beforeRes := sess.Detect(d.Name, []byte(d.Text))
-	afterRes := sess.Detect(d.Name, []byte(e.Text()))
-	total = len(e.Kept) + len(e.Added)
+	name := d.Name
+	if e.Rename != "" {
+		name = e.Rename
+	}
+	afterRes := sess.Detect(name, []byte(e.Text()))
+	var againRes DocResult
+	if e.Kind == "restore" {
+		againRes = sess.Detect(d.Name, []byte(d.Text))
+	}
+	same := func(b, a string) bool {
+		if b == "" || a == "" {
+			return false
+		}
+		if b == a {
+			return true
+		}
+		if al, is := sess.(Aliaser); is {
+			cur, found := al.Resolve(b)
+			return found && cur == a
+		}
+		return false
+	}
+	total = len(e.Kept) + len(e.Added) + len(e.Retired)
+	if e.Kind == "restore" {
+		total += len(e.Retired)
+	}
 	for i, lenient := range []bool{false, true} {
 		before, beforeAll := identities(d.Truth, beforeRes, lenient)
-		after, _ := identities(e.After, afterRes, lenient)
+		after, afterAll := identities(e.After, afterRes, lenient)
 		met := 0
 		for _, ref := range e.Kept {
-			if b, a := before[ref], after[ref]; b != "" && b == a {
+			if same(before[ref], after[ref]) {
 				met++
 			}
 		}
 		for _, ref := range e.Added {
 			if a := after[ref]; a != "" && !beforeAll[a] {
 				met++
+			}
+		}
+		for _, ref := range e.Retired {
+			if b := before[ref]; b != "" && !afterAll[b] {
+				met++
+			}
+		}
+		if e.Kind == "restore" {
+			again, _ := identities(d.Truth, againRes, lenient)
+			for _, ref := range e.Retired {
+				if same(before[ref], again[ref]) {
+					met++
+				}
 			}
 		}
 		if i == 0 {

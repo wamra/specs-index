@@ -1,7 +1,11 @@
 package reqeval
 
 import (
+	"strings"
+	"time"
+
 	"github.com/wamra/specs-index/internal/blocks"
+	"github.com/wamra/specs-index/internal/ledger"
 	"github.com/wamra/specs-index/internal/markdown"
 	"github.com/wamra/specs-index/internal/reqparse"
 )
@@ -43,5 +47,73 @@ func RulesDetailed(name string, text []byte) (DocResult, RuleTrace) {
 // Rules is RulesDetailed without the trace.
 func Rules(name string, text []byte) DocResult {
 	res, _ := RulesDetailed(name, text)
+	return res
+}
+
+// RulesFactory starts sessions of the rule-based detector with the identity
+// ledger: a requirement's Key is the one the ledger gives it, so a session that
+// reads a document and then its edited version shows whether identities
+// survive the edit. The candidates are built as the indexer builds them: the
+// author ID is unique when it is the first definition of that ID in the
+// document, the text is the body of an ID heading or else the statement, and
+// a document that vanishes (a renamed file) retires its identities first.
+func RulesFactory() Factory {
+	return func() Session {
+		n := 0
+		clock := func() time.Time {
+			n++
+			return time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC).Add(time.Duration(n) * time.Minute)
+		}
+		return &ledgerSession{led: ledger.New(clock)}
+	}
+}
+
+type ledgerSession struct {
+	led  *ledger.Ledger
+	last string
+}
+
+// Resolve maps a former key to the current one (the session is an Aliaser).
+func (s *ledgerSession) Resolve(key string) (string, bool) { return s.led.Resolve(key) }
+
+func (s *ledgerSession) Detect(name string, text []byte) DocResult {
+	res, _ := RulesDetailed(name, text)
+	tree := markdown.ReadTree(name, text)
+	r := reqparse.Analyze(tree, text, reqparse.Options{})
+	if s.last != "" && s.last != name {
+		s.led.RetireDocument(s.last, "removed")
+	}
+	s.last = name
+	seen := map[string]bool{}
+	defs := map[string]int{}
+	for _, q := range r.Reqs {
+		if q.AuthorID != "" {
+			defs[q.AuthorID]++
+		}
+	}
+	occ := map[string]int{}
+	cands := make([]ledger.Candidate, len(r.Reqs))
+	for i, q := range r.Reqs {
+		body := string(text[q.Span.Start:q.Span.End])
+		if q.Body != "" {
+			body = q.Body
+		}
+		c := ledger.Candidate{AuthorID: q.AuthorID, DocPath: name, SectionPath: tree.Sections[q.Section].Path, Text: body, Position: i}
+		if q.AuthorID != "" && !seen[q.AuthorID] {
+			c.UniqueAuthor = true
+		}
+		c.Contested = q.AuthorID != "" && defs[q.AuthorID] > 1
+		seen[q.AuthorID] = true
+		if !c.UniqueAuthor {
+			ident := strings.Join(c.SectionPath, "\x1f") + "\x00" + ledger.Normalise(body)
+			c.Occurrence = occ[ident]
+			occ[ident]++
+		}
+		cands[i] = c
+	}
+	out := s.led.Apply(name, cands, ledger.Options{})
+	for i, a := range out.Assignments {
+		res.Requirements[i].Key = a.ID
+	}
 	return res
 }

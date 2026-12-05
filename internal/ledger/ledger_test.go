@@ -510,3 +510,21 @@ func TestSeedKeepsTheEntryIDOnRename(t *testing.T) {
 		t.Fatalf("second run changed the ID: %v", ids(r))
 	}
 }
+
+func TestContestedIDsFollowTheTextNotThePosition(t *testing.T) {
+	l := New(clock())
+	a := Candidate{AuthorID: "INV-2", UniqueAuthor: true, Contested: true, DocPath: "d.md", Text: "The system shall count stock every night.", Position: 0}
+	b := Candidate{AuthorID: "INV-2", Contested: true, DocPath: "d.md", Text: "The system shall archive closed orders after a year.", Position: 1}
+	first := l.Apply("d.md", []Candidate{a, b}, Options{})
+	if first.Assignments[0].ID != "INV-2" || first.Assignments[1].ID == "INV-2" {
+		t.Fatalf("the first definition takes the ID on first sight: %v", ids(first))
+	}
+	// the definitions swap places
+	a2, b2 := b, a
+	a2.UniqueAuthor, a2.Position = true, 0
+	b2.UniqueAuthor, b2.Position = false, 1
+	second := l.Apply("d.md", []Candidate{a2, b2}, Options{})
+	if second.Assignments[0].ID != first.Assignments[1].ID || second.Assignments[1].ID != first.Assignments[0].ID {
+		t.Fatalf("a reorder swapped identities: %v then %v", ids(first), ids(second))
+	}
+}

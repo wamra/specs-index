@@ -103,6 +103,12 @@ type Candidate struct {
 	// a matched entry keeps its own ID, and the seed becomes an alias when it
 	// differs. A new entry takes the seed as its ID.
 	Seed bool
+	// Contested says the document defines AuthorID more than once: no
+	// definition may take the entry of that ID by the ID alone, so a reorder
+	// of the definitions cannot swap their identities. They match by text
+	// like requirements without an ID; the first one still takes the ID as
+	// key when no entry has it.
+	Contested bool
 }
 
 // Assignment says which identity a candidate received.

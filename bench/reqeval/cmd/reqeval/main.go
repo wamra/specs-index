@@ -38,7 +38,7 @@ func main() {
 	case "baseline":
 		det = reqeval.Stateless(reqeval.Baseline)
 	case "rules":
-		det = reqeval.Stateless(reqeval.Rules)
+		det = reqeval.RulesFactory()
 	case "oracle":
 		det = reqeval.OracleFor(docs)
 	default:

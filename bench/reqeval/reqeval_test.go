@@ -118,14 +118,19 @@ func TestSessionsAreFreshPerScenarioAndSeeBeforeThenAfter(t *testing.T) {
 		})
 	}
 	Score(f)
-	scenarios := 0
+	scenarios, restores := 0, 0
 	for _, d := range corpus.BadDocs() {
 		scenarios += len(d.Truth.Edits)
+		for _, e := range d.Truth.Edits {
+			if e.Kind == "restore" {
+				restores++ // a restore reads the original a second time
+			}
+		}
 	}
 	if want := len(corpus.BadDocs()) + scenarios; sessions != want {
 		t.Errorf("%d sessions; want one per document and one per scenario (%d)", sessions, want)
 	}
-	if want := len(corpus.BadDocs()) + 2*scenarios; calls != want {
+	if want := len(corpus.BadDocs()) + 2*scenarios + restores; calls != want {
 		t.Errorf("%d detections; want %d", calls, want)
 	}
 }
@@ -235,5 +240,21 @@ func TestGenCorpusLoadsAndScores(t *testing.T) {
 	r := ScoreDocs(Stateless(Rules), docs)
 	if r.Detection.TP == 0 || r.FalseIDs.Den == 0 {
 		t.Errorf("rules on the gen set: %+v", r)
+	}
+}
+
+// The ledger-backed rule detector keeps identities through every edit kind of
+// both corpora.
+func TestRulesWithLedgerKeepsIdentityOnBothCorpora(t *testing.T) {
+	for name, docs := range map[string][]corpus.BadDoc{"in-repo": corpus.BadDocs(), "generalisation": corpus.GenDocs()} {
+		r := ScoreDocs(RulesFactory(), docs)
+		if r.Stability.Rate != 1 {
+			t.Errorf("%s: identity stability %+v; want every expectation met (%v)", name, r.Stability, r.StabilityByKind)
+		}
+		for _, k := range []string{"typo", "reorder", "insert", "move", "rename", "restore", "split", "merge", "add-id", "change-id"} {
+			if _, ok := r.StabilityByKind[k]; !ok {
+				t.Errorf("%s: no scenario of kind %s", name, k)
+			}
+		}
 	}
 }

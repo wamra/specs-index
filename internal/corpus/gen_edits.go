@@ -8,6 +8,7 @@ var genEdits = map[string][]edit{
 		{"reorder", "reorder", swapContaining("\n## ", "ref=a2 ", "ref=a3 ")},
 		{"insert", "insert", replaceOnce("## {{i of=a5}}",
 			"## {{i of=a6}}PAT-18{{/}} Consent\n\n{{r ref=a6 kind=functional}}The registry shall store the consent flag of every patient.{{/}}\n\n## {{i of=a5}}")},
+		{"change-id", "change-id", replaceOnce("## {{i of=a5}}PAT-17{{/}} Retention", "## {{i of=a5}}PAT-27{{/}} Retention")},
 	},
 	"gen/g04_game_narrative.txt": {
 		{"typo", "typo", replaceOnce("verify every downloaded patch against its checksum", "verify each downloaded patch against its checksum")},
@@ -42,5 +43,17 @@ var genEdits = map[string][]edit{
 		{"reorder", "reorder", swapContaining("\n\n", "ref=z1 ", "ref=z3 ")},
 		{"insert", "insert", replaceOnce("{{r ref=z3 ",
 			"{{r ref=z4 kind=functional}}The node shall store the last 100 readings while the gateway is away.{{/}}\n\n{{r ref=z3 ")},
+		{"move", "move", chain(
+			replaceOnce("{{r ref=z3 kind=functional}}The node must enter deep sleep between measurements.{{/}}\n\n", ""),
+			replaceOnce("Maintenance: the field", "## Power\n\n{{r ref=z3 kind=functional}}The node must enter deep sleep between measurements.{{/}}\n\nMaintenance: the field"))},
+		{"rename", "rename", identity},
+		{"restore", "restore", replaceOnce("{{r ref=z2 kind=functional}}The node shall transmit the last reading when asked by the gateway.{{/}}\n\n", "")},
+		{"split", "split", replaceOnce("{{r ref=z2 kind=functional}}The node shall transmit the last reading when asked by the gateway.{{/}}",
+			"{{r ref=z9 kind=functional}}The node shall transmit the last reading.{{/}} {{r ref=z2 kind=functional}}The node shall only transmit when asked by the gateway.{{/}}")},
+		{"merge", "merge", chain(
+			replaceOnce("{{r ref=z1 kind=functional}}The node shall measure soil moisture every ten minutes.{{/}}\n\n", ""),
+			replaceOnce("{{r ref=z2 kind=functional}}The node shall transmit the last reading when asked by the gateway.{{/}}",
+				"{{r ref=z2 kind=functional}}The node shall measure soil moisture every ten minutes and transmit the last reading when asked by the gateway.{{/}}"))},
+		{"add-id", "add-id", replaceOnce("{{r ref=z1 kind=functional}}The node shall measure", "{{i of=z1}}SN-1{{/}}: {{r ref=z1 kind=functional}}The node shall measure")},
 	},
 }

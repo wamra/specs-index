@@ -68,7 +68,7 @@ func (l *Ledger) Apply(doc string, cs []Candidate, o Options) Result {
 
 	// tier 1: author ID
 	for ci, c := range cs {
-		if c.AuthorID == "" || !c.UniqueAuthor {
+		if c.AuthorID == "" || !c.UniqueAuthor || c.Contested {
 			continue
 		}
 		if ei, ok := idx[c.AuthorID]; ok {
@@ -188,7 +188,13 @@ func (l *Ledger) Apply(doc string, cs []Candidate, o Options) Result {
 
 	// apply matches
 	res := Result{Assignments: make([]Assignment, len(cs)), Merged: map[string]string{}}
-	for ci, ei := range cMatch {
+	matched := make([]int, 0, len(cMatch))
+	for ci := range cMatch {
+		matched = append(matched, ci)
+	}
+	sort.Ints(matched)
+	for _, ci := range matched {
+		ei := cMatch[ci]
 		e := &l.Entries[ei]
 		c := cs[ci]
 		a := Assignment{Index: ci, Tier: tier[ci], Score: score[ci], Revived: e.Status == Retired}

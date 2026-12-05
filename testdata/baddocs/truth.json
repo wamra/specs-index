@@ -298,6 +298,447 @@
        }
       ]
      }
+    },
+    {
+     "name": "move",
+     "kind": "move",
+     "kept": [
+      "n1",
+      "n2",
+      "n3",
+      "n4"
+     ],
+     "after": {
+      "name": "baddocs/01_no_ids_prose.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 264,
+        "end_byte": 356,
+        "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+       },
+       {
+        "ref": "n2",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 456,
+        "end_byte": 555,
+        "text": "The service must let a customer switch off marketing messages without switching off order messages."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 13,
+        "end_line": 14,
+        "start_byte": 615,
+        "end_byte": 701,
+        "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+       },
+       {
+        "ref": "n4",
+        "kind": "constraint",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "Constraints"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 781,
+        "end_byte": 848,
+        "text": "Messages may not contain the full card number or the security code."
+       }
+      ]
+     }
+    },
+    {
+     "name": "rename",
+     "kind": "rename",
+     "kept": [
+      "n1",
+      "n2",
+      "n3",
+      "n4"
+     ],
+     "rename": "baddocs/01_notification_notes.md",
+     "after": {
+      "name": "baddocs/01_notification_notes.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 264,
+        "end_byte": 356,
+        "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+       },
+       {
+        "ref": "n2",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 456,
+        "end_byte": 555,
+        "text": "The service must let a customer switch off marketing messages without switching off order messages."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 13,
+        "end_line": 14,
+        "start_byte": 615,
+        "end_byte": 701,
+        "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+       },
+       {
+        "ref": "n4",
+        "kind": "constraint",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 765,
+        "end_byte": 832,
+        "text": "Messages may not contain the full card number or the security code."
+       }
+      ]
+     }
+    },
+    {
+     "name": "restore",
+     "kind": "restore",
+     "kept": [
+      "n1",
+      "n3",
+      "n4"
+     ],
+     "retired": [
+      "n2"
+     ],
+     "after": {
+      "name": "baddocs/01_no_ids_prose.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 264,
+        "end_byte": 356,
+        "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 12,
+        "start_byte": 432,
+        "end_byte": 518,
+        "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+       },
+       {
+        "ref": "n4",
+        "kind": "constraint",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 582,
+        "end_byte": 649,
+        "text": "Messages may not contain the full card number or the security code."
+       }
+      ]
+     }
+    },
+    {
+     "name": "split",
+     "kind": "split",
+     "kept": [
+      "n1",
+      "n2",
+      "n3",
+      "n4"
+     ],
+     "added": [
+      "n9"
+     ],
+     "after": {
+      "name": "baddocs/01_no_ids_prose.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 264,
+        "end_byte": 356,
+        "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+       },
+       {
+        "ref": "n2",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 456,
+        "end_byte": 518,
+        "text": "The service must let a customer switch off marketing messages."
+       },
+       {
+        "ref": "n9",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 519,
+        "end_byte": 587,
+        "text": "The service must keep sending order messages while marketing is off."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 13,
+        "end_line": 14,
+        "start_byte": 647,
+        "end_byte": 733,
+        "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+       },
+       {
+        "ref": "n4",
+        "kind": "constraint",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 797,
+        "end_byte": 864,
+        "text": "Messages may not contain the full card number or the security code."
+       }
+      ]
+     }
+    },
+    {
+     "name": "merge",
+     "kind": "merge",
+     "kept": [
+      "n1",
+      "n2",
+      "n3"
+     ],
+     "retired": [
+      "n4"
+     ],
+     "after": {
+      "name": "baddocs/01_no_ids_prose.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 264,
+        "end_byte": 356,
+        "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+       },
+       {
+        "ref": "n2",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 456,
+        "end_byte": 555,
+        "text": "The service must let a customer switch off marketing messages without switching off order messages."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 615,
+        "end_byte": 751,
+        "text": "Notification delivery shall survive the loss of one data centre with no message lost and no card number or security code in any message."
+       }
+      ]
+     }
+    },
+    {
+     "name": "add-id",
+     "kind": "add-id",
+     "kept": [
+      "n1",
+      "n2",
+      "n3",
+      "n4"
+     ],
+     "after": {
+      "name": "baddocs/01_no_ids_prose.md",
+      "covers": [
+       "no IDs at all",
+       "requirements buried in prose paragraphs",
+       "a requirement wrapped over two lines",
+       "introduction, glossary and revision history that are not requirements"
+      ],
+      "requirements": [
+       {
+        "ref": "n1",
+        "kind": "functional",
+        "author_id": "NTF-1",
+        "id_span": {
+         "start_line": 9,
+         "end_line": 9,
+         "start_byte": 264,
+         "end_byte": 269,
+         "text": "NTF-1"
+        },
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 271,
+        "end_byte": 363,
+        "text": "The system shall send a shipping confirmation email within five minutes of the carrier scan."
+       },
+       {
+        "ref": "n2",
+        "kind": "functional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 463,
+        "end_byte": 562,
+        "text": "The service must let a customer switch off marketing messages without switching off order messages."
+       },
+       {
+        "ref": "n3",
+        "kind": "nonfunctional",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 13,
+        "end_line": 14,
+        "start_byte": 622,
+        "end_byte": 708,
+        "text": "Notification delivery should survive the loss of one data centre\nwith no message lost."
+       },
+       {
+        "ref": "n4",
+        "kind": "constraint",
+        "section": [
+         "Customer Notifications: Working Notes",
+         "What we agreed"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 772,
+        "end_byte": 839,
+        "text": "Messages may not contain the full card number or the security code."
+       }
+      ]
+     }
     }
    ]
   },
@@ -5151,6 +5592,141 @@
         "end_line": 31,
         "start_byte": 686,
         "end_byte": 693,
+        "text": "BRD-101"
+       }
+      ]
+     }
+    },
+    {
+     "name": "change-id",
+     "kind": "change-id",
+     "kept": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+     ],
+     "after": {
+      "name": "baddocs/16_well_formed.md",
+      "covers": [
+       "a control document in the layout the current parser expects",
+       "field-line links (Parent, Depends on)"
+      ],
+      "requirements": [
+       {
+        "ref": "b1",
+        "kind": "business",
+        "author_id": "BRD-101",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 66,
+         "end_byte": 73,
+         "text": "BRD-101"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-101 Track a parcel"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 123,
+        "end_byte": 196,
+        "text": "The service shall let a customer follow a parcel from pickup to delivery."
+       },
+       {
+        "ref": "b2",
+        "kind": "business",
+        "author_id": "BRD-112",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 201,
+         "end_byte": 208,
+         "text": "BRD-112"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-112 Delivery estimate"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 281,
+        "end_byte": 359,
+        "text": "The service shall show an estimated delivery time for every parcel in transit."
+       },
+       {
+        "ref": "b3",
+        "kind": "business",
+        "author_id": "BRD-103",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 364,
+         "end_byte": 371,
+         "text": "BRD-103"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-103 Delivery alert"
+        ],
+        "start_line": 22,
+        "end_line": 22,
+        "start_byte": 434,
+        "end_byte": 502,
+        "text": "The service shall notify the customer when a delivery attempt fails."
+       },
+       {
+        "ref": "b4",
+        "kind": "business",
+        "author_id": "BRD-104",
+        "id_span": {
+         "start_line": 24,
+         "end_line": 24,
+         "start_byte": 507,
+         "end_byte": 514,
+         "text": "BRD-104"
+        },
+        "section": [
+         "Parcel Tracking Requirements",
+         "BRD-104 Proof of delivery"
+        ],
+        "start_line": 28,
+        "end_line": 28,
+        "start_byte": 583,
+        "end_byte": 655,
+        "text": "The service shall store a signature or photo as proof of every delivery."
+       }
+      ],
+      "links": [
+       {
+        "src": "b2",
+        "dst": "b1",
+        "rel": "depends_on",
+        "start_line": 14,
+        "end_line": 14,
+        "start_byte": 272,
+        "end_byte": 279,
+        "text": "BRD-101"
+       },
+       {
+        "src": "b1",
+        "dst": "b3",
+        "rel": "parent_of",
+        "start_line": 20,
+        "end_line": 20,
+        "start_byte": 425,
+        "end_byte": 432,
+        "text": "BRD-101"
+       },
+       {
+        "src": "b1",
+        "dst": "b4",
+        "rel": "parent_of",
+        "start_line": 26,
+        "end_line": 26,
+        "start_byte": 574,
+        "end_byte": 581,
         "text": "BRD-101"
        }
       ]

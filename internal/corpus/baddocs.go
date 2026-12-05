@@ -78,7 +78,14 @@ type EditScenario struct {
 	Kind  string   `json:"kind"` // typo, reorder, insert
 	Kept  []string `json:"kept"`
 	Added []string `json:"added,omitempty"`
-	After DocTruth `json:"after"`
+	// Retired lists the refs the edit removes: their identities must not be
+	// given to any requirement of the edited version (a split's other part is
+	// Added; a merge's absorbed part is Retired).
+	Retired []string `json:"retired,omitempty"`
+	// Rename is the new name of the document when the scenario renames the
+	// file (the edited document is stored under this name).
+	Rename string   `json:"rename,omitempty"`
+	After  DocTruth `json:"after"`
 
 	text string
 }
@@ -152,7 +159,11 @@ func buildSet(sources map[string]string, edits map[string][]edit) []BadDoc {
 				if err != nil {
 					panic(fmt.Sprintf("corpus: edit %s of %s: %v", e.Name, n, err))
 				}
-				sc := EditScenario{Name: e.Name, Kind: e.Kind, After: after.Truth, text: after.Text}
+				rename := editRenames[n+"|"+e.Name]
+				if rename != "" {
+					after.Truth.Name = rename
+				}
+				sc := EditScenario{Name: e.Name, Kind: e.Kind, Rename: rename, After: after.Truth, text: after.Text}
 				before := map[string]bool{}
 				for _, r := range d.Truth.Requirements {
 					before[r.Ref] = true
@@ -162,6 +173,15 @@ func buildSet(sources map[string]string, edits map[string][]edit) []BadDoc {
 						sc.Kept = append(sc.Kept, r.Ref)
 					} else {
 						sc.Added = append(sc.Added, r.Ref)
+					}
+				}
+				kept := map[string]bool{}
+				for _, r := range after.Truth.Requirements {
+					kept[r.Ref] = true
+				}
+				for _, r := range d.Truth.Requirements {
+					if !kept[r.Ref] {
+						sc.Retired = append(sc.Retired, r.Ref)
 					}
 				}
 				d.Truth.Edits = append(d.Truth.Edits, sc)
@@ -408,6 +428,10 @@ type edit struct {
 	Apply      func(string) string
 }
 
+// editRenames names the new document name of the edits that rename the file,
+// keyed by "document name|edit name".
+var editRenames = map[string]string{}
+
 // swapContaining swaps the two pieces of s (split at sep) that contain a and b.
 // Each anchor must be in exactly one piece.
 func swapContaining(sep, a, b string) func(string) string {
@@ -443,6 +467,19 @@ func replaceOnce(old, new string) func(string) string {
 		return strings.Replace(s, old, new, 1)
 	}
 }
+
+// chain applies the edits in order.
+func chain(fs ...func(string) string) func(string) string {
+	return func(s string) string {
+		for _, f := range fs {
+			s = f(s)
+		}
+		return s
+	}
+}
+
+// identity leaves the text alone (a rename changes the name only).
+func identity(s string) string { return s }
 
 // WriteBadDocs writes the documents of the bad-document corpus under dir (as
 // dir/baddocs/NN_name.md). The files are never tracked: Markdown fixtures are

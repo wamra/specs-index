@@ -517,6 +517,132 @@
        }
       ]
      }
+    },
+    {
+     "name": "change-id",
+     "kind": "change-id",
+     "kept": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "a5"
+     ],
+     "after": {
+      "name": "gen/g01_heading_and_body_ids.txt",
+      "covers": [
+       "an ID in a heading repeated at the start of the body statement (one requirement)",
+       "ID Title headings with the statement in the body",
+       "a heading whose text is the statement"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "PAT-12",
+        "id_span": {
+         "start_line": 3,
+         "end_line": 3,
+         "start_byte": 23,
+         "end_byte": 29,
+         "text": "PAT-12"
+        },
+        "section": [
+         "Patient Registry",
+         "PAT-12 Patient lookup"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 54,
+        "end_byte": 147,
+        "text": "The registry shall return a patient record within two seconds of a lookup by national number."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "author_id": "PAT-13",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 152,
+         "end_byte": 158,
+         "text": "PAT-13"
+        },
+        "section": [
+         "Patient Registry",
+         "PAT-13 Duplicate detection"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 191,
+        "end_byte": 279,
+        "text": "The registry must flag a new patient whose name and birth date match an existing record."
+       },
+       {
+        "ref": "a3",
+        "kind": "functional",
+        "author_id": "PAT-14",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 284,
+         "end_byte": 290,
+         "text": "PAT-14"
+        },
+        "section": [
+         "Patient Registry",
+         "PAT-14 Merge records"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 306,
+        "end_byte": 392,
+        "text": "A clinician with the merge role shall be able to combine two patient records into one."
+       },
+       {
+        "ref": "a4",
+        "kind": "functional",
+        "author_id": "PAT-16",
+        "id_span": {
+         "start_line": 15,
+         "end_line": 15,
+         "start_byte": 397,
+         "end_byte": 403,
+         "text": "PAT-16"
+        },
+        "section": [
+         "Patient Registry",
+         "PAT-16 The registry shall log every lookup with the user and the time."
+        ],
+        "start_line": 15,
+        "end_line": 15,
+        "start_byte": 404,
+        "end_byte": 467,
+        "text": "The registry shall log every lookup with the user and the time."
+       },
+       {
+        "ref": "a5",
+        "kind": "functional",
+        "author_id": "PAT-27",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 472,
+         "end_byte": 478,
+         "text": "PAT-27"
+        },
+        "section": [
+         "Patient Registry",
+         "PAT-27 Retention"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 490,
+        "end_byte": 541,
+        "text": "Inactive records shall be archived after ten years."
+       }
+      ]
+     }
     }
    ]
   },
@@ -3800,6 +3926,357 @@
         "end_line": 11,
         "start_byte": 231,
         "end_byte": 283,
+        "text": "The node must enter deep sleep between measurements."
+       }
+      ]
+     }
+    },
+    {
+     "name": "move",
+     "kind": "move",
+     "kept": [
+      "z1",
+      "z2",
+      "z3"
+     ],
+     "after": {
+      "name": "gen/g24_sensor_node_no_ids.txt",
+      "covers": [
+       "requirements without any ID",
+       "a sentence with will about people",
+       "edits of a document without IDs"
+      ],
+      "requirements": [
+       {
+        "ref": "z1",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 34,
+        "end_byte": 89,
+        "text": "The node shall measure soil moisture every ten minutes."
+       },
+       {
+        "ref": "z2",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 91,
+        "end_byte": 158,
+        "text": "The node shall transmit the last reading when asked by the gateway."
+       },
+       {
+        "ref": "z3",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Power"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 170,
+        "end_byte": 222,
+        "text": "The node must enter deep sleep between measurements."
+       }
+      ]
+     }
+    },
+    {
+     "name": "rename",
+     "kind": "rename",
+     "kept": [
+      "z1",
+      "z2",
+      "z3"
+     ],
+     "rename": "gen/g24_soil_node_renamed.txt",
+     "after": {
+      "name": "gen/g24_soil_node_renamed.txt",
+      "covers": [
+       "requirements without any ID",
+       "a sentence with will about people",
+       "edits of a document without IDs"
+      ],
+      "requirements": [
+       {
+        "ref": "z1",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 34,
+        "end_byte": 89,
+        "text": "The node shall measure soil moisture every ten minutes."
+       },
+       {
+        "ref": "z2",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 91,
+        "end_byte": 158,
+        "text": "The node shall transmit the last reading when asked by the gateway."
+       },
+       {
+        "ref": "z3",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 160,
+        "end_byte": 212,
+        "text": "The node must enter deep sleep between measurements."
+       }
+      ]
+     }
+    },
+    {
+     "name": "restore",
+     "kind": "restore",
+     "kept": [
+      "z1",
+      "z3"
+     ],
+     "retired": [
+      "z2"
+     ],
+     "after": {
+      "name": "gen/g24_sensor_node_no_ids.txt",
+      "covers": [
+       "requirements without any ID",
+       "a sentence with will about people",
+       "edits of a document without IDs"
+      ],
+      "requirements": [
+       {
+        "ref": "z1",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 34,
+        "end_byte": 89,
+        "text": "The node shall measure soil moisture every ten minutes."
+       },
+       {
+        "ref": "z3",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 91,
+        "end_byte": 143,
+        "text": "The node must enter deep sleep between measurements."
+       }
+      ]
+     }
+    },
+    {
+     "name": "split",
+     "kind": "split",
+     "kept": [
+      "z1",
+      "z2",
+      "z3"
+     ],
+     "added": [
+      "z9"
+     ],
+     "after": {
+      "name": "gen/g24_sensor_node_no_ids.txt",
+      "covers": [
+       "requirements without any ID",
+       "a sentence with will about people",
+       "edits of a document without IDs"
+      ],
+      "requirements": [
+       {
+        "ref": "z1",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 34,
+        "end_byte": 89,
+        "text": "The node shall measure soil moisture every ten minutes."
+       },
+       {
+        "ref": "z9",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 91,
+        "end_byte": 132,
+        "text": "The node shall transmit the last reading."
+       },
+       {
+        "ref": "z2",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 133,
+        "end_byte": 188,
+        "text": "The node shall only transmit when asked by the gateway."
+       },
+       {
+        "ref": "z3",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 190,
+        "end_byte": 242,
+        "text": "The node must enter deep sleep between measurements."
+       }
+      ]
+     }
+    },
+    {
+     "name": "merge",
+     "kind": "merge",
+     "kept": [
+      "z2",
+      "z3"
+     ],
+     "retired": [
+      "z1"
+     ],
+     "after": {
+      "name": "gen/g24_sensor_node_no_ids.txt",
+      "covers": [
+       "requirements without any ID",
+       "a sentence with will about people",
+       "edits of a document without IDs"
+      ],
+      "requirements": [
+       {
+        "ref": "z2",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 34,
+        "end_byte": 145,
+        "text": "The node shall measure soil moisture every ten minutes and transmit the last reading when asked by the gateway."
+       },
+       {
+        "ref": "z3",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 147,
+        "end_byte": 199,
+        "text": "The node must enter deep sleep between measurements."
+       }
+      ]
+     }
+    },
+    {
+     "name": "add-id",
+     "kind": "add-id",
+     "kept": [
+      "z1",
+      "z2",
+      "z3"
+     ],
+     "after": {
+      "name": "gen/g24_sensor_node_no_ids.txt",
+      "covers": [
+       "requirements without any ID",
+       "a sentence with will about people",
+       "edits of a document without IDs"
+      ],
+      "requirements": [
+       {
+        "ref": "z1",
+        "kind": "functional",
+        "author_id": "SN-1",
+        "id_span": {
+         "start_line": 5,
+         "end_line": 5,
+         "start_byte": 34,
+         "end_byte": 38,
+         "text": "SN-1"
+        },
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 5,
+        "end_line": 5,
+        "start_byte": 40,
+        "end_byte": 95,
+        "text": "The node shall measure soil moisture every ten minutes."
+       },
+       {
+        "ref": "z2",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 97,
+        "end_byte": 164,
+        "text": "The node shall transmit the last reading when asked by the gateway."
+       },
+       {
+        "ref": "z3",
+        "kind": "functional",
+        "section": [
+         "Soil Sensor Node",
+         "Behaviour"
+        ],
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 166,
+        "end_byte": 218,
         "text": "The node must enter deep sleep between measurements."
        }
       ]

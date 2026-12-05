@@ -71,10 +71,30 @@ func TestBadDocsAreWellFormed(t *testing.T) {
 				if len(e.Added) != 1 || len(e.Kept) != len(d.Truth.Requirements) {
 					t.Errorf("%s %s: added %v kept %d", d.Name, e.Name, e.Added, len(e.Kept))
 				}
+			case "move", "add-id", "change-id", "rename":
+				if len(e.Added) != 0 || len(e.Retired) != 0 || len(e.Kept) != len(d.Truth.Requirements) {
+					t.Errorf("%s %s: added %v retired %v kept %d", d.Name, e.Name, e.Added, e.Retired, len(e.Kept))
+				}
+			case "restore":
+				if len(e.Retired) != 1 || len(e.Added) != 0 {
+					t.Errorf("%s %s: retired %v added %v", d.Name, e.Name, e.Retired, e.Added)
+				}
+			case "split":
+				if len(e.Added) != 1 || len(e.Retired) != 0 {
+					t.Errorf("%s %s: added %v retired %v", d.Name, e.Name, e.Added, e.Retired)
+				}
+			case "merge":
+				if len(e.Retired) != 1 || len(e.Added) != 0 {
+					t.Errorf("%s %s: retired %v added %v", d.Name, e.Name, e.Retired, e.Added)
+				}
 			default:
 				t.Errorf("unknown edit kind %q", e.Kind)
 			}
-			if e.Text() == d.Text {
+			if e.Kind == "rename" {
+				if e.Rename == "" || e.Rename == d.Name || e.Text() != d.Text {
+					t.Errorf("%s %s: a rename keeps the text and changes the name (%q)", d.Name, e.Name, e.Rename)
+				}
+			} else if e.Text() == d.Text {
 				t.Errorf("%s %s: edit changed nothing", d.Name, e.Name)
 			}
 		}
