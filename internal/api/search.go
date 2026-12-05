@@ -14,6 +14,7 @@ import (
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/embed"
 	"github.com/wamra/specs-index/internal/graph"
+	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/provider"
 	"github.com/wamra/specs-index/internal/search"
 	"github.com/wamra/specs-index/internal/store"
@@ -212,6 +213,28 @@ type EdgeInfo struct {
 	Origin   string `json:"origin"`
 	Path     string `json:"path"`
 	Line     int    `json:"line"`
+	// Confidence, Phrase, TargetKind and Evidence are additive: how sure the
+	// reading of the link is (1 for a field, column or tag, 0.9 or 0.8 for a
+	// phrase in prose, 0.5 for a plain mention; null for an inferred edge
+	// without a score), the phrase or header that gave the relation, the kind
+	// of target written (id or section) and the verbatim source span.
+	Confidence *float64        `json:"confidence,omitempty"`
+	Phrase     string          `json:"phrase"`
+	TargetKind string          `json:"target_kind"`
+	Evidence   *model.Evidence `json:"evidence,omitempty"`
+}
+
+// UnresolvedInfo is a link of an entity whose target the index cannot point
+// at. Reason is undefined_id, unknown_section or external_artifact.
+type UnresolvedInfo struct {
+	Target     string          `json:"target"`
+	Relation   string          `json:"relation"`
+	Origin     string          `json:"origin"`
+	Reason     string          `json:"reason"`
+	Path       string          `json:"path"`
+	Confidence *float64        `json:"confidence,omitempty"`
+	Phrase     string          `json:"phrase"`
+	Evidence   *model.Evidence `json:"evidence,omitempty"`
 }
 
 // StepInfo is one Gherkin step.
@@ -253,17 +276,21 @@ type ShowResult struct {
 	// changed (RFC 3339, "" for an entity not yet re-read since the ledger
 	// began). IdentityStatus is always "active": a retired identity has no
 	// entity.
-	Aliases        []string `json:"aliases"`
-	FirstSeen      string   `json:"first_seen"`
-	LastChanged    string   `json:"last_changed"`
-	IdentityStatus string   `json:"identity_status"`
+	Aliases []string `json:"aliases"`
+	// UnresolvedLinks are the links written in this entity whose target the
+	// index cannot point at (an undefined ID, an unknown section, an external
+	// artifact), each with its reason and evidence.
+	UnresolvedLinks []UnresolvedInfo `json:"unresolved_links"`
+	FirstSeen       string           `json:"first_seen"`
+	LastChanged     string           `json:"last_changed"`
+	IdentityStatus  string           `json:"identity_status"`
 }
 
 // Show returns the entity key with its source lines and direct edges. An
 // unknown key returns *graph.UnknownKeyError.
 func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, error) {
 	db := st.DB()
-	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}, LinkCells: []LinkCell{}, QualityFlags: []string{}, Aliases: []string{}, IdentityStatus: "active"}
+	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}, LinkCells: []LinkCell{}, QualityFlags: []string{}, Aliases: []string{}, IdentityStatus: "active", UnresolvedLinks: []UnresolvedInfo{}}
 	var id int64
 	var title, status, priority, tags sql.NullString
 	var start, end sql.NullInt64
@@ -361,7 +388,8 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 			self, other = other, self
 		}
 		rows, err := db.QueryContext(ctx, `SELECT x.kind, x.`+other+`, EXISTS(SELECT 1 FROM entities WHERE key = x.`+other+`),
-				x.explicit, COALESCE(x.origin, ''), COALESCE(d.path, ''), COALESCE(x.line, 0)
+				x.explicit, COALESCE(x.origin, ''), COALESCE(d.path, ''), COALESCE(x.line, 0),
+				x.confidence, x.phrase, x.target_kind, x.evidence_start_line, x.evidence_end_line, x.evidence_start_byte, x.evidence_end_byte, x.evidence_text
 			FROM edges x LEFT JOIN documents d ON d.id = x.doc_id WHERE x.`+self+` = ?
 			ORDER BY x.kind, x.`+other+`, x.line, x.id`, key)
 		if err != nil {
@@ -372,14 +400,45 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 		for rows.Next() {
 			var e EdgeInfo
 			var exists, explicit int
-			if err := rows.Scan(&e.Kind, &e.Key, &exists, &explicit, &e.Origin, &e.Path, &e.Line); err != nil {
+			var conf sql.NullFloat64
+			var phrase, tk, text sql.NullString
+			var ev [4]sql.NullInt64
+			if err := rows.Scan(&e.Kind, &e.Key, &exists, &explicit, &e.Origin, &e.Path, &e.Line, &conf, &phrase, &tk, &ev[0], &ev[1], &ev[2], &ev[3], &text); err != nil {
 				return nil, err
+			}
+			e.Confidence = model.EdgeConfidence(conf.Float64, conf.Valid, explicit == 1, e.Origin)
+			e.Phrase, e.TargetKind = phrase.String, tk.String
+			if ev[0].Valid && text.Valid {
+				e.Evidence = &model.Evidence{StartLine: int(ev[0].Int64), EndLine: int(ev[1].Int64), StartByte: int(ev[2].Int64), EndByte: int(ev[3].Int64), Text: text.String}
 			}
 			e.Missing, e.Explicit = exists == 0, explicit == 1
 			list = append(list, e)
 		}
 		return list, rows.Err()
 	}
+	urows, err := db.QueryContext(ctx, `SELECT u.target_text, u.rel, u.origin, u.reason, COALESCE(d.path, ''), u.confidence, u.phrase,
+			u.evidence_start_line, u.evidence_end_line, u.evidence_start_byte, u.evidence_end_byte, u.evidence_text
+		FROM unresolved_links u LEFT JOIN documents d ON d.id = u.doc_id WHERE u.src_key = ? ORDER BY u.evidence_start_byte, u.id`, r.Key)
+	if err != nil {
+		return r, err
+	}
+	for urows.Next() {
+		var u UnresolvedInfo
+		var conf sql.NullFloat64
+		var phrase, text sql.NullString
+		var ev [4]sql.NullInt64
+		if err := urows.Scan(&u.Target, &u.Relation, &u.Origin, &u.Reason, &u.Path, &conf, &phrase, &ev[0], &ev[1], &ev[2], &ev[3], &text); err != nil {
+			urows.Close()
+			return r, err
+		}
+		u.Confidence = model.EdgeConfidence(conf.Float64, conf.Valid, true, u.Origin)
+		u.Phrase = phrase.String
+		if ev[0].Valid && text.Valid {
+			u.Evidence = &model.Evidence{StartLine: int(ev[0].Int64), EndLine: int(ev[1].Int64), StartByte: int(ev[2].Int64), EndByte: int(ev[3].Int64), Text: text.String}
+		}
+		r.UnresolvedLinks = append(r.UnresolvedLinks, u)
+	}
+	urows.Close()
 	if r.Outgoing, err = edges(true); err != nil {
 		return r, err
 	}

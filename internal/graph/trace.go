@@ -48,18 +48,22 @@ type TraceOpts struct {
 // edge, which no document holds). When several edges join the same pair, the
 // first explicit one (lowest id) is shown.
 type Node struct {
-	Key      string
-	Type     string
-	Title    string
-	Path     string
-	Line     int
-	LinkPath string
-	LinkLine int
-	Via      string
-	Explicit bool
-	Repeat   bool
-	Missing  bool
-	Children []*Node
+	Key        string
+	Type       string
+	Title      string
+	Path       string
+	Line       int
+	LinkPath   string
+	LinkLine   int
+	Via        string
+	Explicit   bool
+	Repeat     bool
+	Missing    bool
+	Origin     string
+	Confidence *float64
+	Phrase     string
+	Evidence   *model.Evidence
+	Children   []*Node
 }
 
 // UnknownKeyError is returned by Trace when no entity has the key.
@@ -176,6 +180,10 @@ type step struct {
 	explicit bool
 	linkPath string
 	linkLine int
+	origin   string
+	conf     *float64
+	phrase   string
+	ev       *model.Evidence
 }
 
 // steps lists the neighbours of key in one direction. implements is stored
@@ -198,7 +206,8 @@ func (w *walker) steps(ctx context.Context, key string, down bool) ([]step, erro
 			q += ` AND explicit = 1`
 		}
 		q += ` GROUP BY ` + oth
-		q = `SELECT g.o, g.ex, COALESCE(d.path, ''), COALESCE(x.line, 0)
+		q = `SELECT g.o, g.ex, COALESCE(d.path, ''), COALESCE(x.line, 0), COALESCE(x.origin, ''), x.confidence, x.phrase,
+			x.evidence_start_line, x.evidence_end_line, x.evidence_start_byte, x.evidence_end_byte, x.evidence_text
 			FROM (` + q + `) g JOIN edges x ON x.id = g.eid LEFT JOIN documents d ON d.id = x.doc_id ORDER BY g.o`
 		rows, err := w.db.QueryContext(ctx, q, key, kind)
 		if err != nil {
@@ -207,11 +216,19 @@ func (w *walker) steps(ctx context.Context, key string, down bool) ([]step, erro
 		for rows.Next() {
 			s := step{kind: kind, forward: forward}
 			var ex int
-			if err := rows.Scan(&s.other, &ex, &s.linkPath, &s.linkLine); err != nil {
+			var conf sql.NullFloat64
+			var phrase, text sql.NullString
+			var ev [4]sql.NullInt64
+			if err := rows.Scan(&s.other, &ex, &s.linkPath, &s.linkLine, &s.origin, &conf, &phrase, &ev[0], &ev[1], &ev[2], &ev[3], &text); err != nil {
 				rows.Close()
 				return nil, err
 			}
 			s.explicit = ex != 0
+			s.conf = model.EdgeConfidence(conf.Float64, conf.Valid, s.explicit, s.origin)
+			s.phrase = phrase.String
+			if ev[0].Valid && text.Valid {
+				s.ev = &model.Evidence{StartLine: int(ev[0].Int64), EndLine: int(ev[1].Int64), StartByte: int(ev[2].Int64), EndByte: int(ev[3].Int64), Text: text.String}
+			}
 			out = append(out, s)
 		}
 		if err := rows.Close(); err != nil {
@@ -247,7 +264,7 @@ func (w *walker) children(ctx context.Context, key string, down bool) ([]*Node, 
 			if err != nil {
 				return nil, err
 			}
-			n := &Node{Key: s.other, Explicit: s.explicit, Via: s.kind + " forward", LinkPath: s.linkPath, LinkLine: s.linkLine}
+			n := &Node{Key: s.other, Explicit: s.explicit, Via: s.kind + " forward", LinkPath: s.linkPath, LinkLine: s.linkLine, Origin: s.origin, Confidence: s.conf, Phrase: s.phrase, Evidence: s.ev}
 			if !s.forward {
 				n.Via = s.kind + " reversed"
 			}

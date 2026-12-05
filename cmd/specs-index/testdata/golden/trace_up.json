@@ -10,6 +10,8 @@
   "explicit": true,
   "repeat": false,
   "missing": false,
+  "origin": "",
+  "phrase": "",
   "children": [
     {
       "key": "FDS-001",
@@ -23,6 +25,16 @@
       "explicit": true,
       "repeat": false,
       "missing": false,
+      "origin": "table",
+      "confidence": 1,
+      "phrase": "FDS",
+      "evidence": {
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 227,
+        "end_byte": 234,
+        "text": "FDS-001"
+      },
       "children": [
         {
           "key": "BRD-001",
@@ -36,6 +48,16 @@
           "explicit": true,
           "repeat": false,
           "missing": false,
+          "origin": "table",
+          "confidence": 1,
+          "phrase": "Mapped BRDs",
+          "evidence": {
+            "start_line": 9,
+            "end_line": 9,
+            "start_byte": 200,
+            "end_byte": 216,
+            "text": "BRD-001, BRD-002"
+          },
           "children": []
         },
         {
@@ -50,6 +72,16 @@
           "explicit": true,
           "repeat": false,
           "missing": false,
+          "origin": "table",
+          "confidence": 1,
+          "phrase": "Mapped BRDs",
+          "evidence": {
+            "start_line": 9,
+            "end_line": 9,
+            "start_byte": 200,
+            "end_byte": 216,
+            "text": "BRD-001, BRD-002"
+          },
           "children": []
         }
       ]

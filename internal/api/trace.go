@@ -24,18 +24,26 @@ type TraceOptions struct {
 // reached it is written (empty on the root and for inferred links). Repeat
 // nodes are not expanded; Missing nodes are edge ends no entity defines.
 type TraceNode struct {
-	Key      string      `json:"key"`
-	Type     string      `json:"type"`
-	Title    string      `json:"title"`
-	Path     string      `json:"path"`
-	Line     int         `json:"line"`
-	LinkPath string      `json:"link_path"`
-	LinkLine int         `json:"link_line"`
-	Via      string      `json:"via"`
-	Explicit bool        `json:"explicit"`
-	Repeat   bool        `json:"repeat"`
-	Missing  bool        `json:"missing"`
-	Children []TraceNode `json:"children"`
+	Key      string `json:"key"`
+	Type     string `json:"type"`
+	Title    string `json:"title"`
+	Path     string `json:"path"`
+	Line     int    `json:"line"`
+	LinkPath string `json:"link_path"`
+	LinkLine int    `json:"link_line"`
+	Via      string `json:"via"`
+	Explicit bool   `json:"explicit"`
+	Repeat   bool   `json:"repeat"`
+	Missing  bool   `json:"missing"`
+	// Origin, Confidence, Phrase and Evidence describe the link that reached
+	// the node (empty or null on the root): where it is written (field,
+	// table, matrix, prose, mention, tag), how sure the reading is, the
+	// phrase or header that gave the relation, and the verbatim source span.
+	Origin     string          `json:"origin"`
+	Confidence *float64        `json:"confidence,omitempty"`
+	Phrase     string          `json:"phrase"`
+	Evidence   *model.Evidence `json:"evidence,omitempty"`
+	Children   []TraceNode     `json:"children"`
 }
 
 // Trace walks the links from key. An unknown key returns
@@ -56,7 +64,7 @@ func Trace(ctx context.Context, st *store.Store, key string, o TraceOptions) (Tr
 func convertNode(n *graph.Node) TraceNode {
 	t := TraceNode{
 		Key: n.Key, Type: n.Type, Title: n.Title, Path: n.Path, Line: n.Line, LinkPath: n.LinkPath, LinkLine: n.LinkLine, Via: n.Via,
-		Explicit: n.Explicit, Repeat: n.Repeat, Missing: n.Missing, Children: make([]TraceNode, 0, len(n.Children)),
+		Explicit: n.Explicit, Repeat: n.Repeat, Missing: n.Missing, Origin: n.Origin, Confidence: n.Confidence, Phrase: n.Phrase, Evidence: n.Evidence, Children: make([]TraceNode, 0, len(n.Children)),
 	}
 	for _, c := range n.Children {
 		t.Children = append(t.Children, convertNode(c))

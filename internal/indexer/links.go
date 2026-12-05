@@ -309,7 +309,7 @@ func (r *runner) finishLinks() error {
 			rows.Close()
 			return err
 		}
-		mention := x.org == "mention"
+		mention := x.org == "mention" || x.org == "prose"
 		prefix := func(s string) string {
 			if t, ok := reqparse.ParseToken(s); ok {
 				return t.Prefix

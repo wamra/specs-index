@@ -122,3 +122,33 @@ type Doc struct {
 	// depended on; see reqparse.Result.
 	MentionUsed, MentionMissed []string
 }
+
+// Evidence is the verbatim source stretch that states an edge: 1-based
+// lines, 0-based byte offsets (End exclusive) and the text.
+type Evidence struct {
+	StartLine int    `json:"start_line"`
+	EndLine   int    `json:"end_line"`
+	StartByte int    `json:"start_byte"`
+	EndByte   int    `json:"end_byte"`
+	Text      string `json:"text"`
+}
+
+// EdgeConfidence is the confidence reported for an edge: the stored value
+// when there is one (a phrase read in prose, an inferred score); otherwise 1.0
+// for an explicit field, column, matrix or tag edge (the author's own
+// statement), 0.5 for a plain mention, and none for an inferred edge without a
+// score.
+func EdgeConfidence(stored float64, has, explicit bool, origin string) *float64 {
+	var c float64
+	switch {
+	case has:
+		c = stored
+	case explicit && origin == "mention":
+		c = 0.5
+	case explicit:
+		c = 1.0
+	default:
+		return nil
+	}
+	return &c
+}

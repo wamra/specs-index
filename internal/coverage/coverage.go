@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/wamra/specs-index/internal/markdown"
+	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/vector"
@@ -44,6 +45,30 @@ type Dangling struct {
 	Path     string
 	Line     int
 	Mention  bool
+	// Origin, Phrase, Confidence and Evidence say how the edge is written: where
+	// (field, table, matrix, prose, mention, tag), the phrase or header, the
+	// confidence of the reading and the verbatim source span (nil when the
+	// edge has none).
+	Origin     string
+	Phrase     string
+	Confidence *float64
+	Evidence   *model.Evidence
+}
+
+// Unresolved is a link whose target is not an ID the index could define: a
+// section the document does not have (unknown_section) or a URL
+// (external_artifact). Referrer is the requirement the link is written in.
+type Unresolved struct {
+	Target     string
+	Relation   string
+	Reason     string
+	Referrer   string
+	Origin     string
+	Path       string
+	Line       int
+	Phrase     string
+	Confidence *float64
+	Evidence   *model.Evidence
 }
 
 // Duplicate is a later definition of an ID already defined elsewhere. Path and
@@ -80,6 +105,7 @@ type Report struct {
 	DesignsWithoutVerification []Item
 	UnlinkedScenarios          []Item
 	Dangling                   []Dangling
+	Unresolved                 []Unresolved
 	Duplicates                 []Duplicate
 	Conflicts                  []Pair
 	Candidates                 []Pair
@@ -146,7 +172,7 @@ var candidateLimit = CandidateMaxVectors // tests lower it
 // Run computes the report.
 func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 	db := st.DB()
-	r := Report{Dangling: []Dangling{}, Duplicates: []Duplicate{}, Conflicts: []Pair{}, Candidates: []Pair{}}
+	r := Report{Unresolved: []Unresolved{}, Dangling: []Dangling{}, Duplicates: []Duplicate{}, Conflicts: []Pair{}, Candidates: []Pair{}}
 	var err error
 	declaredOnly := ` AND e.detected_by = 'declared'`
 	if o.IncludeDetected {
@@ -176,6 +202,7 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 	}
 
 	rows, err := db.QueryContext(ctx, `SELECT x.src_key, x.dst_key, x.kind, x.origin, COALESCE(d.path, ''), COALESCE(x.line, 0),
+			x.confidence, x.phrase, x.evidence_start_line, x.evidence_end_line, x.evidence_start_byte, x.evidence_end_byte, x.evidence_text,
 			EXISTS(SELECT 1 FROM entities WHERE key = x.src_key), EXISTS(SELECT 1 FROM entities WHERE key = x.dst_key)
 		FROM edges x LEFT JOIN documents d ON d.id = x.doc_id WHERE x.explicit = 1
 		ORDER BY x.id`)
@@ -193,22 +220,34 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 		var origin sql.NullString
 		var line int
 		var srcOK, dstOK bool
-		if err := rows.Scan(&src, &dst, &kind, &origin, &path, &line, &srcOK, &dstOK); err != nil {
+		var conf sql.NullFloat64
+		var phrase, text sql.NullString
+		var ev [4]sql.NullInt64
+		if err := rows.Scan(&src, &dst, &kind, &origin, &path, &line, &conf, &phrase, &ev[0], &ev[1], &ev[2], &ev[3], &text, &srcOK, &dstOK); err != nil {
 			rows.Close()
 			return r, err
 		}
-		mention := origin.String == "mention" // ID-shaped text in prose or a table cell
-		if mention && !known[prefixOf(dst)] {
+		mention := origin.String == "mention"        // ID-shaped text in prose or a table cell
+		guess := mention || origin.String == "prose" // read from running text: silent unless the prefix is known
+		if guess && !known[prefixOf(dst)] {
 			dstOK = true // ID-shaped prose such as UTF-8 or SHA-256, not a reference
 		}
-		if mention && !known[prefixOf(src)] {
+		if guess && !known[prefixOf(src)] {
 			srcOK = true
 		}
+		detail := func(d Dangling) Dangling {
+			d.Origin, d.Phrase = origin.String, phrase.String
+			d.Confidence = model.EdgeConfidence(conf.Float64, conf.Valid, true, origin.String)
+			if ev[0].Valid && text.Valid {
+				d.Evidence = &model.Evidence{StartLine: int(ev[0].Int64), EndLine: int(ev[1].Int64), StartByte: int(ev[2].Int64), EndByte: int(ev[3].Int64), Text: text.String}
+			}
+			return d
+		}
 		if !dstOK {
-			r.Dangling = append(r.Dangling, Dangling{ID: dst, Kind: kind, Referrer: src, Side: "target", Path: path, Line: line, Mention: mention})
+			r.Dangling = append(r.Dangling, detail(Dangling{ID: dst, Kind: kind, Referrer: src, Side: "target", Path: path, Line: line, Mention: mention}))
 		}
 		if !srcOK {
-			r.Dangling = append(r.Dangling, Dangling{ID: src, Kind: kind, Referrer: dst, Side: "source", Path: path, Line: line, Mention: mention})
+			r.Dangling = append(r.Dangling, detail(Dangling{ID: src, Kind: kind, Referrer: dst, Side: "source", Path: path, Line: line, Mention: mention}))
 		}
 		if kind == "conflicts_with" {
 			a, b := src, dst
@@ -241,6 +280,32 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 		}
 		return a.B < b.B
 	})
+
+	urows, err := db.QueryContext(ctx, `SELECT u.target_text, u.rel, u.reason, u.src_key, u.origin, COALESCE(d.path, ''), COALESCE(u.evidence_start_line, 0),
+			u.phrase, u.confidence, u.evidence_start_line, u.evidence_end_line, u.evidence_start_byte, u.evidence_end_byte, u.evidence_text
+		FROM unresolved_links u LEFT JOIN documents d ON d.id = u.doc_id WHERE u.reason <> 'undefined_id' ORDER BY d.path, u.evidence_start_byte, u.id`)
+	if err != nil {
+		return r, err
+	}
+	for urows.Next() {
+		var u Unresolved
+		var conf sql.NullFloat64
+		var phrase, text sql.NullString
+		var ev [4]sql.NullInt64
+		if err := urows.Scan(&u.Target, &u.Relation, &u.Reason, &u.Referrer, &u.Origin, &u.Path, &u.Line, &phrase, &conf, &ev[0], &ev[1], &ev[2], &ev[3], &text); err != nil {
+			urows.Close()
+			return r, err
+		}
+		u.Phrase = phrase.String
+		u.Confidence = model.EdgeConfidence(conf.Float64, conf.Valid, true, u.Origin)
+		if ev[0].Valid && text.Valid {
+			u.Evidence = &model.Evidence{StartLine: int(ev[0].Int64), EndLine: int(ev[1].Int64), StartByte: int(ev[2].Int64), EndByte: int(ev[3].Int64), Text: text.String}
+		}
+		r.Unresolved = append(r.Unresolved, u)
+	}
+	if err := urows.Close(); err != nil {
+		return r, err
+	}
 
 	drows, err := db.QueryContext(ctx, `SELECT f.key, COALESCE(d.path, ''), COALESCE(f.line, 0), COALESCE(f.detail, '')
 		FROM findings f LEFT JOIN documents d ON d.id = f.doc_id WHERE f.kind = 'duplicate' ORDER BY f.key, d.path, f.line`)

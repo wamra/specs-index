@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/wamra/specs-index/internal/coverage"
+	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -36,6 +37,27 @@ type DanglingRef struct {
 	Path     string `json:"path"`
 	Line     int    `json:"line"`
 	Mention  bool   `json:"mention"`
+	// Reason is always undefined_id here (see Unresolved for the others).
+	Reason     string          `json:"reason"`
+	Origin     string          `json:"origin"`
+	Phrase     string          `json:"phrase"`
+	Confidence *float64        `json:"confidence,omitempty"`
+	Evidence   *model.Evidence `json:"evidence,omitempty"`
+}
+
+// UnresolvedRef is a link whose target is a section the document does not
+// have (unknown_section) or a URL (external_artifact).
+type UnresolvedRef struct {
+	Target     string          `json:"target"`
+	Relation   string          `json:"relation"`
+	Reason     string          `json:"reason"`
+	Referrer   string          `json:"referrer"`
+	Origin     string          `json:"origin"`
+	Path       string          `json:"path"`
+	Line       int             `json:"line"`
+	Phrase     string          `json:"phrase"`
+	Confidence *float64        `json:"confidence,omitempty"`
+	Evidence   *model.Evidence `json:"evidence,omitempty"`
 }
 
 // DuplicateDef is a later definition of an ID already defined elsewhere.
@@ -59,14 +81,15 @@ type KeyPair struct {
 // pairs. CandidatesNote is non-empty when the candidate scan was skipped
 // (on request, or above coverage.CandidateMaxVectors embedded chunks).
 type CoverageResult struct {
-	RequirementsWithoutDesign  []CoverageItem `json:"requirements_without_design"`
-	DesignsWithoutVerification []CoverageItem `json:"designs_without_verification"`
-	UnlinkedScenarios          []CoverageItem `json:"unlinked_scenarios"`
-	Dangling                   []DanglingRef  `json:"dangling"`
-	Duplicates                 []DuplicateDef `json:"duplicates"`
-	Conflicts                  []KeyPair      `json:"conflicts"`
-	Candidates                 []KeyPair      `json:"candidates"`
-	CandidatesNote             string         `json:"candidates_note"`
+	RequirementsWithoutDesign  []CoverageItem  `json:"requirements_without_design"`
+	DesignsWithoutVerification []CoverageItem  `json:"designs_without_verification"`
+	UnlinkedScenarios          []CoverageItem  `json:"unlinked_scenarios"`
+	Dangling                   []DanglingRef   `json:"dangling"`
+	Unresolved                 []UnresolvedRef `json:"unresolved"`
+	Duplicates                 []DuplicateDef  `json:"duplicates"`
+	Conflicts                  []KeyPair       `json:"conflicts"`
+	Candidates                 []KeyPair       `json:"candidates"`
+	CandidatesNote             string          `json:"candidates_note"`
 	// DeclaredRequirements counts the requirements with an author ID; the
 	// lists above (requirements_without_design) cover those only, unless
 	// include_detected was asked for.
@@ -109,6 +132,7 @@ func Coverage(ctx context.Context, st *store.Store, o CoverageOptions) (Coverage
 		DesignsWithoutVerification: items(rep.DesignsWithoutVerification),
 		UnlinkedScenarios:          items(rep.UnlinkedScenarios),
 		Dangling:                   make([]DanglingRef, 0, len(rep.Dangling)),
+		Unresolved:                 make([]UnresolvedRef, 0, len(rep.Unresolved)),
 		Duplicates:                 make([]DuplicateDef, 0, len(rep.Duplicates)),
 		Conflicts:                  pairs(rep.Conflicts),
 		Candidates:                 pairs(rep.Candidates),
@@ -118,7 +142,12 @@ func Coverage(ctx context.Context, st *store.Store, o CoverageOptions) (Coverage
 			WithoutDesignCount: len(rep.RuleDetected.WithoutDesign), WithoutDesign: items(rep.RuleDetected.WithoutDesign)},
 	}
 	for _, d := range rep.Dangling {
-		r.Dangling = append(r.Dangling, DanglingRef{ID: d.ID, Kind: d.Kind, Referrer: d.Referrer, Side: d.Side, Path: d.Path, Line: d.Line, Mention: d.Mention})
+		r.Dangling = append(r.Dangling, DanglingRef{ID: d.ID, Kind: d.Kind, Referrer: d.Referrer, Side: d.Side, Path: d.Path, Line: d.Line, Mention: d.Mention,
+			Reason: "undefined_id", Origin: d.Origin, Phrase: d.Phrase, Confidence: d.Confidence, Evidence: d.Evidence})
+	}
+	for _, u := range rep.Unresolved {
+		r.Unresolved = append(r.Unresolved, UnresolvedRef{Target: u.Target, Relation: u.Relation, Reason: u.Reason, Referrer: u.Referrer, Origin: u.Origin,
+			Path: u.Path, Line: u.Line, Phrase: u.Phrase, Confidence: u.Confidence, Evidence: u.Evidence})
 	}
 	for _, d := range rep.Duplicates {
 		r.Duplicates = append(r.Duplicates, DuplicateDef{Key: d.Key, Path: d.Path, Line: d.Line, Detail: d.Detail})

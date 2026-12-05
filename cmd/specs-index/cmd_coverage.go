@@ -57,6 +57,10 @@ func cmdCoverage(args []string, out, errw io.Writer) int {
 		}
 		fmt.Fprintf(out, "  %s  %s, referenced by %s  %s:%d\n", d.ID, what, d.Referrer, d.Path, d.Line)
 	}
+	fmt.Fprintf(out, "Unresolved links, not IDs (%d)\n", len(r.Unresolved))
+	for _, u := range r.Unresolved {
+		fmt.Fprintf(out, "  %s  %s of %s, %s, written by %s  %s:%d\n", u.Target, u.Reason, u.Relation, u.Origin, u.Referrer, u.Path, u.Line)
+	}
 	fmt.Fprintf(out, "Duplicate IDs (%d)\n", len(r.Duplicates))
 	for _, d := range r.Duplicates {
 		fmt.Fprintf(out, "  %s  %s:%d  %s\n", d.Key, d.Path, d.Line, d.Detail)
