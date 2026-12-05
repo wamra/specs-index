@@ -1,0 +1,18 @@
+# Tide Mill
+
+## Sluice
+
+Rules for the sluice
+SL-1: The sluice shall open at low water.
+SL-2: The sluice shall close at high water.
+
+## Wheel
+
+WH-1. The wheel shall stop when the brake is set
+WH-3. The wheel shall count its turns
+
+## Hopper
+
+HP-1: The panel shall show which hopper is switched on
+HP-2: The panel shall show which hopper is clogged
+HP-3: The panel shall show the weight of flour

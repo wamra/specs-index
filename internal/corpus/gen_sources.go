@@ -34,38 +34,39 @@ var genFlagsScored = map[string][]string{
 }
 
 var genCovers = map[string][]string{
-	"gen/g31_adjacent_id_lines.txt":       {"one requirement per line without blank lines: ID: text, ID - text, [ID], bold, tab-separated and lower-case IDs, with and without full stops", "field lines between them", "wrapped sentences whose continuation line starts with an ID mention"},
-	"gen/g32_adjacent_plain_lines.txt":    {"normative lines without IDs and full stops, also as lazy lines of a list item", "lettered lines under an intro line and with an ID behind the letter", "wrapped sentences with a capital or a modal on the continuation line", "CRLF line breaks and a byte order mark"},
-	"gen/g33_adjacent_schemes.txt":        {"adjacent story labels, dotted IDs, section numbers, dash, dot and bracket separators, bold IDs with owner lines"},
-	"gen/g34_similar_without_ids.txt":     {"identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"},
-	"gen/g35_short_lines_no_stops.txt":    {"identity of short requirements written one per line without full stops"},
-	"gen/g29_greenhouse_flags.txt":        {"quality flags: vague wording, escape clauses, TBD and TBR, compound statements, missing modal and missing verification"},
-	"gen/g30_library_flags.txt":           {"quality flags: escape clauses, vague wording, dangling reference, a retired ID used again, a duplicated ID"},
-	"gen/g25_actors_and_plans.txt":        {"weak modals with a locker, courier or role subject as requirements", "council, operator, named-person and schedule sentences as negatives", "a strong capitalised modal inside a Plan section still counts"},
-	"gen/g01_heading_and_body_ids.txt":    {"an ID in a heading repeated at the start of the body statement (one requirement)", "ID Title headings with the statement in the body", "a heading whose text is the statement"},
-	"gen/g02_meeting_notes.txt":           {"will and may in minutes and attendee lists", "a past-perfect must have been", "declared IDs inside a Minutes section still count"},
-	"gen/g03_project_plan.txt":            {"plan, schedule, background and history sections with weak modals", "should have been in history", "requirements without IDs in a scope section"},
-	"gen/g04_game_narrative.txt":          {"weak modals in narrative text as negatives, weak modals with a system actor as requirements", "edits of a document without IDs"},
-	"gen/g05_bold_and_colon_ids.txt":      {"IDs in bold, in italics and with a trailing colon inside the markup"},
-	"gen/g06_lower_case_ids.txt":          {"lower-case IDs fr-1 and nfr-1"},
-	"gen/g07_year_style_ids.txt":          {"REQ-2024-015 style IDs", "SHA-512, Q3-2025 decoys inside requirements", "a byte order mark"},
-	"gen/g08_multi_segment_ids.txt":       {"SYS_REQ_17, NFR.SEC.3 and NFR.PERF.1 style IDs"},
-	"gen/g09_prefix_tail_and_letters.txt": {"HLR-12.3 prefix, number and dotted tail", "single-letter prefixes F-7 and T12"},
-	"gen/g10_word_number_labels.txt":      {"Story 7 and Requirement 12 labels"},
-	"gen/g11_table_id_columns.txt":        {"IDs in the last and in a middle table column", "a running number in the first column", "edits that move and add table rows"},
-	"gen/g12_ditto_cells.txt":             {"empty, ditto and same-as-above cells that must not inherit the ID above"},
-	"gen/g13_section_number_ids.txt":      {"section numbers as IDs", "numbered headings without #", "bold lines used as headings"},
-	"gen/g14_single_scheme_once.txt":      {"an ID scheme that appears only once, in a defining position with a statement", "a ticket number mentioned in prose"},
-	"gen/g15_lettered_subitems.txt":       {"lettered sub-items under an unnumbered intro (each its own requirement)", "lettered sub-items under a requirement with an ID (part of it)"},
-	"gen/g16_nested_lists_tabs.txt":       {"nested lists, tab indentation and trailing spaces", "edits inside a nested list"},
-	"gen/g17_nbsp_quotes_accents.txt":     {"non-breaking spaces, smart quotes, accents and the euro sign", "CRLF line breaks and a byte order mark"},
-	"gen/g18_wrapped_items.txt":           {"list items wrapped over two lines", "a list item that is not a requirement", "a byte order mark"},
-	"gen/g19_lower_case_stories.txt":      {"lower-case user stories and in order to", "edits of stories"},
-	"gen/g20_given_when_then_if_then.txt": {"Given, When, Then over three lines", "Given, when, then in one sentence", "If then in a list item"},
-	"gen/g21_duplicate_id_lines.txt":      {"the same ID on two ID: text lines", "an ID reused for another statement"},
-	"gen/g22_decoys.txt":                  {"TLS-1.3, HTTP-2, SHA-512, Windows-11, A4, B2B, v2.1.0, Q3-2025 and PN-4471-C inside requirements", "ISO-27001 at the start of a heading"},
-	"gen/g23_loan_weak_modals.txt":        {"should and may with a system or role actor as requirements", "must have been and should have been as negatives", "will in an Actions list"},
-	"gen/g24_sensor_node_no_ids.txt":      {"requirements without any ID", "a sentence with will about people", "edits of a document without IDs"},
+	"gen/g36_lines_that_lose_neighbours.txt": {"adjacent lines read the same after a neighbouring line is deleted: after an intro line, with dot labels, and with a line that ends in a preposition"},
+	"gen/g31_adjacent_id_lines.txt":          {"one requirement per line without blank lines: ID: text, ID - text, [ID], bold, tab-separated and lower-case IDs, with and without full stops", "field lines between them", "wrapped sentences whose continuation line starts with an ID mention"},
+	"gen/g32_adjacent_plain_lines.txt":       {"normative lines without IDs and full stops, also as lazy lines of a list item", "lettered lines under an intro line and with an ID behind the letter", "wrapped sentences with a capital or a modal on the continuation line", "CRLF line breaks and a byte order mark"},
+	"gen/g33_adjacent_schemes.txt":           {"adjacent story labels, dotted IDs, section numbers, dash, dot and bracket separators, bold IDs with owner lines"},
+	"gen/g34_similar_without_ids.txt":        {"identity of requirements without IDs that read almost alike, boilerplate repeated in two sections, very short statements and a duplicated ID"},
+	"gen/g35_short_lines_no_stops.txt":       {"identity of short requirements written one per line without full stops"},
+	"gen/g29_greenhouse_flags.txt":           {"quality flags: vague wording, escape clauses, TBD and TBR, compound statements, missing modal and missing verification"},
+	"gen/g30_library_flags.txt":              {"quality flags: escape clauses, vague wording, dangling reference, a retired ID used again, a duplicated ID"},
+	"gen/g25_actors_and_plans.txt":           {"weak modals with a locker, courier or role subject as requirements", "council, operator, named-person and schedule sentences as negatives", "a strong capitalised modal inside a Plan section still counts"},
+	"gen/g01_heading_and_body_ids.txt":       {"an ID in a heading repeated at the start of the body statement (one requirement)", "ID Title headings with the statement in the body", "a heading whose text is the statement"},
+	"gen/g02_meeting_notes.txt":              {"will and may in minutes and attendee lists", "a past-perfect must have been", "declared IDs inside a Minutes section still count"},
+	"gen/g03_project_plan.txt":               {"plan, schedule, background and history sections with weak modals", "should have been in history", "requirements without IDs in a scope section"},
+	"gen/g04_game_narrative.txt":             {"weak modals in narrative text as negatives, weak modals with a system actor as requirements", "edits of a document without IDs"},
+	"gen/g05_bold_and_colon_ids.txt":         {"IDs in bold, in italics and with a trailing colon inside the markup"},
+	"gen/g06_lower_case_ids.txt":             {"lower-case IDs fr-1 and nfr-1"},
+	"gen/g07_year_style_ids.txt":             {"REQ-2024-015 style IDs", "SHA-512, Q3-2025 decoys inside requirements", "a byte order mark"},
+	"gen/g08_multi_segment_ids.txt":          {"SYS_REQ_17, NFR.SEC.3 and NFR.PERF.1 style IDs"},
+	"gen/g09_prefix_tail_and_letters.txt":    {"HLR-12.3 prefix, number and dotted tail", "single-letter prefixes F-7 and T12"},
+	"gen/g10_word_number_labels.txt":         {"Story 7 and Requirement 12 labels"},
+	"gen/g11_table_id_columns.txt":           {"IDs in the last and in a middle table column", "a running number in the first column", "edits that move and add table rows"},
+	"gen/g12_ditto_cells.txt":                {"empty, ditto and same-as-above cells that must not inherit the ID above"},
+	"gen/g13_section_number_ids.txt":         {"section numbers as IDs", "numbered headings without #", "bold lines used as headings"},
+	"gen/g14_single_scheme_once.txt":         {"an ID scheme that appears only once, in a defining position with a statement", "a ticket number mentioned in prose"},
+	"gen/g15_lettered_subitems.txt":          {"lettered sub-items under an unnumbered intro (each its own requirement)", "lettered sub-items under a requirement with an ID (part of it)"},
+	"gen/g16_nested_lists_tabs.txt":          {"nested lists, tab indentation and trailing spaces", "edits inside a nested list"},
+	"gen/g17_nbsp_quotes_accents.txt":        {"non-breaking spaces, smart quotes, accents and the euro sign", "CRLF line breaks and a byte order mark"},
+	"gen/g18_wrapped_items.txt":              {"list items wrapped over two lines", "a list item that is not a requirement", "a byte order mark"},
+	"gen/g19_lower_case_stories.txt":         {"lower-case user stories and in order to", "edits of stories"},
+	"gen/g20_given_when_then_if_then.txt":    {"Given, When, Then over three lines", "Given, when, then in one sentence", "If then in a list item"},
+	"gen/g21_duplicate_id_lines.txt":         {"the same ID on two ID: text lines", "an ID reused for another statement"},
+	"gen/g22_decoys.txt":                     {"TLS-1.3, HTTP-2, SHA-512, Windows-11, A4, B2B, v2.1.0, Q3-2025 and PN-4471-C inside requirements", "ISO-27001 at the start of a heading"},
+	"gen/g23_loan_weak_modals.txt":           {"should and may with a system or role actor as requirements", "must have been and should have been as negatives", "will in an Actions list"},
+	"gen/g24_sensor_node_no_ids.txt":         {"requirements without any ID", "a sentence with will about people", "edits of a document without IDs"},
 }
 
 var genSources = map[string]string{
@@ -730,6 +731,27 @@ Owner: designer
 {{i of=b1}}RC-1{{/}}: {{r ref=b1 kind=functional}}The oven shall store twenty recipes{{/}}
 {{i of=b2}}RC-2{{/}}: {{r ref=b2 kind=functional}}The oven shall lock a recipe with a code{{/}}
 {{i of=b3}}RC-3{{/}}: {{r ref=b3 kind=functional}}The oven shall copy a recipe to a stick{{/}}
+`),
+	"gen/g36_lines_that_lose_neighbours.txt": gsrc(`
+# Tide Mill
+
+## Sluice
+
+Rules for the sluice
+{{i of=a1}}SL-1{{/}}: {{r ref=a1 kind=functional}}The sluice shall open at low water.{{/}}
+{{i of=a2}}SL-2{{/}}: {{r ref=a2 kind=functional}}The sluice shall close at high water.{{/}}
+
+## Wheel
+
+{{i of=b1}}WH-1{{/}}. {{r ref=b1 kind=functional}}The wheel shall stop when the brake is set{{/}}
+{{i of=b2}}WH-2{{/}}. {{r ref=b2 kind=functional}}The wheel shall report its speed{{/}}
+{{i of=b3}}WH-3{{/}}. {{r ref=b3 kind=functional}}The wheel shall count its turns{{/}}
+
+## Hopper
+
+{{i of=c1}}HP-1{{/}}: {{r ref=c1 kind=functional}}The panel shall show which hopper is switched on{{/}}
+{{i of=c2}}HP-2{{/}}: {{r ref=c2 kind=functional}}The panel shall show which hopper is clogged{{/}}
+{{i of=c3}}HP-3{{/}}: {{r ref=c3 kind=functional}}The panel shall show the weight of flour{{/}}
 `),
 }
 

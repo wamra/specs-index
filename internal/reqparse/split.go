@@ -23,12 +23,17 @@ import (
 //   - the line before it ends a sentence, or is a field line; or
 //   - the line before it does not end in a way that asks for more (a comma, an
 //     open bracket, a word such as "in", "the", "and" or "section", an
-//     abbreviation), and either the unit so far is itself headed by an ID or
-//     the block holds several lines headed by IDs of this scheme; or
+//     abbreviation), and the unit so far is itself headed by an ID, or the line
+//     states a requirement, or the block holds several lines headed by IDs of
+//     this scheme; or
+//   - the line before it ends in such a word, but the unit is headed by the
+//     same scheme and the line states a requirement behind a clear label; or
 //   - every line of the block (field lines aside) is headed by an ID of one
 //     scheme with a separator, three times or more.
 //
-// How much is asked depends on the label. A colon, dash, bracket, bold marks or
+// What a line says on its own is preferred over how many lines surround it, so
+// that deleting a neighbour does not change how a line is read. How much is
+// asked depends on the label. A colon, dash, bracket, bold marks or
 // a tab mark a label clearly. A lone dot also ends sentences ("... see\nFR-12."),
 // and an ID followed only by text, or by nothing, is as likely a mention, so
 // these need a finished line before them or a unit headed by the same scheme.
@@ -129,6 +134,7 @@ type lineLabel struct {
 	skip   int  // bytes of the list marker before the ID
 	lower  bool // the text after the label starts in lower case
 	empty  bool // nothing follows the label
+	states bool // the text after the label is a requirement statement
 }
 
 func (l lineLabel) same(o lineLabel) bool {
@@ -152,7 +158,7 @@ func (a *analyzer) labelOfLine(line string) lineLabel {
 	if !ok || IsGeneratedKey(c.tok.Text) || (isDenied(c.tok.Prefix) && !a.o.Settings.registered(c.tok.Prefix)) {
 		return lineLabel{}
 	}
-	out.prefix, out.shape = c.tok.Prefix, c.tok.Shape
+	out.prefix, out.shape, out.states = c.tok.Prefix, c.tok.Shape, c.statement
 	rest := strings.TrimSpace(s[after:])
 	if _, n, ok := a.o.Settings.scanToken(rest); ok && n > 0 && c.sep && !c.bracketed && !isField {
 		if strings.TrimLeft(rest[n:], " .,;") == "" {
@@ -283,18 +289,20 @@ func (a *analyzer) lineCuts() (cuts map[int][]unitCut, first map[int]int) {
 				case done, uniform:
 					split = true
 				case open:
+					// "... who is logged in" before a statement of the same scheme
+					split = same && lb.states && !lb.lower && depth == 0 && !strings.HasSuffix(strings.TrimSpace(prev), ",")
 				case lb.empty:
 					split = same
 				case lb.lower:
 					split = same
 				default:
-					split = head.form != labelNone || repeats >= 2
+					split = head.form != labelNone || lb.states || repeats >= 2
 				}
 				if lb.shape == ShapeSection && !done && !same {
 					split = false
 				}
 			case labelDot:
-				split = done || (repeats >= 3 && !open)
+				split = done || (!open && (repeats >= 3 || same && lb.states))
 			case labelBare:
 				split = done || (same && !open)
 			case labelAlone:

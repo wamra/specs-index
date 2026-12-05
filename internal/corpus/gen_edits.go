@@ -100,4 +100,10 @@ var genEdits = map[string][]edit{
 		{"restore", "restore", replaceOnce("{{r ref=a2 kind=functional}}The panel shall show the steam level{{/}}\n", "")},
 		{"add-id", "add-id", replaceOnce("{{r ref=a1 ", "{{i of=a1}}PN-1{{/}}: {{r ref=a1 ")},
 	},
+	"gen/g36_lines_that_lose_neighbours.txt": {
+		{"delete-after-intro", "restore", replaceOnce("{{i of=a2}}SL-2{{/}}: {{r ref=a2 kind=functional}}The sluice shall close at high water.{{/}}\n", "")},
+		{"delete-dot", "restore", replaceOnce("{{i of=b2}}WH-2{{/}}. {{r ref=b2 kind=functional}}The wheel shall report its speed{{/}}\n", "")},
+		{"delete-after-preposition", "restore", replaceOnce("{{i of=c3}}HP-3{{/}}: {{r ref=c3 kind=functional}}The panel shall show the weight of flour{{/}}\n", "")},
+		{"typo", "typo", replaceOnce("count its turns", "count its revolutions")},
+	},
 }

@@ -127,6 +127,8 @@ func TestWrappedProseStaysWhole(t *testing.T) {
 	one("capital without opener", "", "The arm shall warn the Duty\nOfficer should the lane be blocked.")
 	one("modal in lower case", "", "The arm shall lift within a second\nunless the driver must wait.")
 	one("a title in capitals", "", "The arm shall display a banner reading\nThe Lane Will Close at noon.")
+	one("capital subject of a clause without a relative", "", "The arm shall flag any lorry the Duty\nOfficer must inspect.")
+	one("ID mention alone after a comma", "TL-1", "TL-1: The arm shall admit holders of a pass, per tariff\nTL-9.")
 	one("two modals wrapped", "", "The arm must stay down while the guard\nsays the lane shall remain closed.")
 	want(t, "given when then", "Given a car at the arm\nWhen the tag is read\nThen the arm must lift\n",
 		"=Given a car at the arm When the tag is read Then the arm must lift")

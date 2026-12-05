@@ -13199,6 +13199,887 @@
      }
     }
    ]
+  },
+  {
+   "name": "gen/g36_lines_that_lose_neighbours.txt",
+   "covers": [
+    "adjacent lines read the same after a neighbouring line is deleted: after an intro line, with dot labels, and with a line that ends in a preposition"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "functional",
+     "author_id": "SL-1",
+     "id_span": {
+      "start_line": 6,
+      "end_line": 6,
+      "start_byte": 45,
+      "end_byte": 49,
+      "text": "SL-1"
+     },
+     "section": [
+      "Tide Mill",
+      "Sluice"
+     ],
+     "start_line": 6,
+     "end_line": 6,
+     "start_byte": 51,
+     "end_byte": 86,
+     "text": "The sluice shall open at low water."
+    },
+    {
+     "ref": "a2",
+     "kind": "functional",
+     "author_id": "SL-2",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 87,
+      "end_byte": 91,
+      "text": "SL-2"
+     },
+     "section": [
+      "Tide Mill",
+      "Sluice"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 93,
+     "end_byte": 130,
+     "text": "The sluice shall close at high water."
+    },
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "author_id": "WH-1",
+     "id_span": {
+      "start_line": 11,
+      "end_line": 11,
+      "start_byte": 142,
+      "end_byte": 146,
+      "text": "WH-1"
+     },
+     "section": [
+      "Tide Mill",
+      "Wheel"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 148,
+     "end_byte": 190,
+     "text": "The wheel shall stop when the brake is set"
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "author_id": "WH-2",
+     "id_span": {
+      "start_line": 12,
+      "end_line": 12,
+      "start_byte": 191,
+      "end_byte": 195,
+      "text": "WH-2"
+     },
+     "section": [
+      "Tide Mill",
+      "Wheel"
+     ],
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 197,
+     "end_byte": 229,
+     "text": "The wheel shall report its speed"
+    },
+    {
+     "ref": "b3",
+     "kind": "functional",
+     "author_id": "WH-3",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 230,
+      "end_byte": 234,
+      "text": "WH-3"
+     },
+     "section": [
+      "Tide Mill",
+      "Wheel"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 236,
+     "end_byte": 267,
+     "text": "The wheel shall count its turns"
+    },
+    {
+     "ref": "c1",
+     "kind": "functional",
+     "author_id": "HP-1",
+     "id_span": {
+      "start_line": 17,
+      "end_line": 17,
+      "start_byte": 280,
+      "end_byte": 284,
+      "text": "HP-1"
+     },
+     "section": [
+      "Tide Mill",
+      "Hopper"
+     ],
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 286,
+     "end_byte": 334,
+     "text": "The panel shall show which hopper is switched on"
+    },
+    {
+     "ref": "c2",
+     "kind": "functional",
+     "author_id": "HP-2",
+     "id_span": {
+      "start_line": 18,
+      "end_line": 18,
+      "start_byte": 335,
+      "end_byte": 339,
+      "text": "HP-2"
+     },
+     "section": [
+      "Tide Mill",
+      "Hopper"
+     ],
+     "start_line": 18,
+     "end_line": 18,
+     "start_byte": 341,
+     "end_byte": 385,
+     "text": "The panel shall show which hopper is clogged"
+    },
+    {
+     "ref": "c3",
+     "kind": "functional",
+     "author_id": "HP-3",
+     "id_span": {
+      "start_line": 19,
+      "end_line": 19,
+      "start_byte": 386,
+      "end_byte": 390,
+      "text": "HP-3"
+     },
+     "section": [
+      "Tide Mill",
+      "Hopper"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 392,
+     "end_byte": 432,
+     "text": "The panel shall show the weight of flour"
+    }
+   ],
+   "edits": [
+    {
+     "name": "delete-after-intro",
+     "kind": "restore",
+     "kept": [
+      "a1",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2",
+      "c3"
+     ],
+     "retired": [
+      "a2"
+     ],
+     "after": {
+      "name": "gen/g36_lines_that_lose_neighbours.txt",
+      "covers": [
+       "adjacent lines read the same after a neighbouring line is deleted: after an intro line, with dot labels, and with a line that ends in a preposition"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "SL-1",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 45,
+         "end_byte": 49,
+         "text": "SL-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Sluice"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 51,
+        "end_byte": 86,
+        "text": "The sluice shall open at low water."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "WH-1",
+        "id_span": {
+         "start_line": 10,
+         "end_line": 10,
+         "start_byte": 98,
+         "end_byte": 102,
+         "text": "WH-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 10,
+        "end_line": 10,
+        "start_byte": 104,
+        "end_byte": 146,
+        "text": "The wheel shall stop when the brake is set"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "WH-2",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 147,
+         "end_byte": 151,
+         "text": "WH-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 153,
+        "end_byte": 185,
+        "text": "The wheel shall report its speed"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "WH-3",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 186,
+         "end_byte": 190,
+         "text": "WH-3"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 192,
+        "end_byte": 223,
+        "text": "The wheel shall count its turns"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "HP-1",
+        "id_span": {
+         "start_line": 16,
+         "end_line": 16,
+         "start_byte": 236,
+         "end_byte": 240,
+         "text": "HP-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 242,
+        "end_byte": 290,
+        "text": "The panel shall show which hopper is switched on"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "HP-2",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 291,
+         "end_byte": 295,
+         "text": "HP-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 297,
+        "end_byte": 341,
+        "text": "The panel shall show which hopper is clogged"
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "author_id": "HP-3",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 342,
+         "end_byte": 346,
+         "text": "HP-3"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 348,
+        "end_byte": 388,
+        "text": "The panel shall show the weight of flour"
+       }
+      ]
+     }
+    },
+    {
+     "name": "delete-dot",
+     "kind": "restore",
+     "kept": [
+      "a1",
+      "a2",
+      "b1",
+      "b3",
+      "c1",
+      "c2",
+      "c3"
+     ],
+     "retired": [
+      "b2"
+     ],
+     "after": {
+      "name": "gen/g36_lines_that_lose_neighbours.txt",
+      "covers": [
+       "adjacent lines read the same after a neighbouring line is deleted: after an intro line, with dot labels, and with a line that ends in a preposition"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "SL-1",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 45,
+         "end_byte": 49,
+         "text": "SL-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Sluice"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 51,
+        "end_byte": 86,
+        "text": "The sluice shall open at low water."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "author_id": "SL-2",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 87,
+         "end_byte": 91,
+         "text": "SL-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Sluice"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 93,
+        "end_byte": 130,
+        "text": "The sluice shall close at high water."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "WH-1",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 142,
+         "end_byte": 146,
+         "text": "WH-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 148,
+        "end_byte": 190,
+        "text": "The wheel shall stop when the brake is set"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "WH-3",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 191,
+         "end_byte": 195,
+         "text": "WH-3"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 197,
+        "end_byte": 228,
+        "text": "The wheel shall count its turns"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "HP-1",
+        "id_span": {
+         "start_line": 16,
+         "end_line": 16,
+         "start_byte": 241,
+         "end_byte": 245,
+         "text": "HP-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 16,
+        "end_line": 16,
+        "start_byte": 247,
+        "end_byte": 295,
+        "text": "The panel shall show which hopper is switched on"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "HP-2",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 296,
+         "end_byte": 300,
+         "text": "HP-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 302,
+        "end_byte": 346,
+        "text": "The panel shall show which hopper is clogged"
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "author_id": "HP-3",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 347,
+         "end_byte": 351,
+         "text": "HP-3"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 353,
+        "end_byte": 393,
+        "text": "The panel shall show the weight of flour"
+       }
+      ]
+     }
+    },
+    {
+     "name": "delete-after-preposition",
+     "kind": "restore",
+     "kept": [
+      "a1",
+      "a2",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2"
+     ],
+     "retired": [
+      "c3"
+     ],
+     "after": {
+      "name": "gen/g36_lines_that_lose_neighbours.txt",
+      "covers": [
+       "adjacent lines read the same after a neighbouring line is deleted: after an intro line, with dot labels, and with a line that ends in a preposition"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "SL-1",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 45,
+         "end_byte": 49,
+         "text": "SL-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Sluice"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 51,
+        "end_byte": 86,
+        "text": "The sluice shall open at low water."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "author_id": "SL-2",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 87,
+         "end_byte": 91,
+         "text": "SL-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Sluice"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 93,
+        "end_byte": 130,
+        "text": "The sluice shall close at high water."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "WH-1",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 142,
+         "end_byte": 146,
+         "text": "WH-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 148,
+        "end_byte": 190,
+        "text": "The wheel shall stop when the brake is set"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "WH-2",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 191,
+         "end_byte": 195,
+         "text": "WH-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 197,
+        "end_byte": 229,
+        "text": "The wheel shall report its speed"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "WH-3",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 230,
+         "end_byte": 234,
+         "text": "WH-3"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 236,
+        "end_byte": 267,
+        "text": "The wheel shall count its turns"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "HP-1",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 280,
+         "end_byte": 284,
+         "text": "HP-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 286,
+        "end_byte": 334,
+        "text": "The panel shall show which hopper is switched on"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "HP-2",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 335,
+         "end_byte": 339,
+         "text": "HP-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 341,
+        "end_byte": 385,
+        "text": "The panel shall show which hopper is clogged"
+       }
+      ]
+     }
+    },
+    {
+     "name": "typo",
+     "kind": "typo",
+     "kept": [
+      "a1",
+      "a2",
+      "b1",
+      "b2",
+      "b3",
+      "c1",
+      "c2",
+      "c3"
+     ],
+     "after": {
+      "name": "gen/g36_lines_that_lose_neighbours.txt",
+      "covers": [
+       "adjacent lines read the same after a neighbouring line is deleted: after an intro line, with dot labels, and with a line that ends in a preposition"
+      ],
+      "requirements": [
+       {
+        "ref": "a1",
+        "kind": "functional",
+        "author_id": "SL-1",
+        "id_span": {
+         "start_line": 6,
+         "end_line": 6,
+         "start_byte": 45,
+         "end_byte": 49,
+         "text": "SL-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Sluice"
+        ],
+        "start_line": 6,
+        "end_line": 6,
+        "start_byte": 51,
+        "end_byte": 86,
+        "text": "The sluice shall open at low water."
+       },
+       {
+        "ref": "a2",
+        "kind": "functional",
+        "author_id": "SL-2",
+        "id_span": {
+         "start_line": 7,
+         "end_line": 7,
+         "start_byte": 87,
+         "end_byte": 91,
+         "text": "SL-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Sluice"
+        ],
+        "start_line": 7,
+        "end_line": 7,
+        "start_byte": 93,
+        "end_byte": 130,
+        "text": "The sluice shall close at high water."
+       },
+       {
+        "ref": "b1",
+        "kind": "functional",
+        "author_id": "WH-1",
+        "id_span": {
+         "start_line": 11,
+         "end_line": 11,
+         "start_byte": 142,
+         "end_byte": 146,
+         "text": "WH-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 11,
+        "end_line": 11,
+        "start_byte": 148,
+        "end_byte": 190,
+        "text": "The wheel shall stop when the brake is set"
+       },
+       {
+        "ref": "b2",
+        "kind": "functional",
+        "author_id": "WH-2",
+        "id_span": {
+         "start_line": 12,
+         "end_line": 12,
+         "start_byte": 191,
+         "end_byte": 195,
+         "text": "WH-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 12,
+        "end_line": 12,
+        "start_byte": 197,
+        "end_byte": 229,
+        "text": "The wheel shall report its speed"
+       },
+       {
+        "ref": "b3",
+        "kind": "functional",
+        "author_id": "WH-3",
+        "id_span": {
+         "start_line": 13,
+         "end_line": 13,
+         "start_byte": 230,
+         "end_byte": 234,
+         "text": "WH-3"
+        },
+        "section": [
+         "Tide Mill",
+         "Wheel"
+        ],
+        "start_line": 13,
+        "end_line": 13,
+        "start_byte": 236,
+        "end_byte": 273,
+        "text": "The wheel shall count its revolutions"
+       },
+       {
+        "ref": "c1",
+        "kind": "functional",
+        "author_id": "HP-1",
+        "id_span": {
+         "start_line": 17,
+         "end_line": 17,
+         "start_byte": 286,
+         "end_byte": 290,
+         "text": "HP-1"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 17,
+        "end_line": 17,
+        "start_byte": 292,
+        "end_byte": 340,
+        "text": "The panel shall show which hopper is switched on"
+       },
+       {
+        "ref": "c2",
+        "kind": "functional",
+        "author_id": "HP-2",
+        "id_span": {
+         "start_line": 18,
+         "end_line": 18,
+         "start_byte": 341,
+         "end_byte": 345,
+         "text": "HP-2"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 18,
+        "end_line": 18,
+        "start_byte": 347,
+        "end_byte": 391,
+        "text": "The panel shall show which hopper is clogged"
+       },
+       {
+        "ref": "c3",
+        "kind": "functional",
+        "author_id": "HP-3",
+        "id_span": {
+         "start_line": 19,
+         "end_line": 19,
+         "start_byte": 392,
+         "end_byte": 396,
+         "text": "HP-3"
+        },
+        "section": [
+         "Tide Mill",
+         "Hopper"
+        ],
+        "start_line": 19,
+        "end_line": 19,
+        "start_byte": 398,
+        "end_byte": 438,
+        "text": "The panel shall show the weight of flour"
+       }
+      ]
+     }
+    }
+   ]
   }
  ]
 }
