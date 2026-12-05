@@ -50,6 +50,9 @@ type Document struct {
 	// Notes say what could not be read although the document as a whole
 	// could (pages without text, parts left out).
 	Notes []string
+	// Incomplete says that much of the document could not be read (most
+	// pages are pictures): a converter would do better.
+	Incomplete bool
 }
 
 // Place is where a block comes from in the original.
