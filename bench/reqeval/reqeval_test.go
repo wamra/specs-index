@@ -3,6 +3,7 @@ package reqeval
 import (
 	"bytes"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/wamra/specs-index/internal/corpus"
@@ -256,5 +257,29 @@ func TestRulesWithLedgerKeepsIdentityOnBothCorpora(t *testing.T) {
 				t.Errorf("%s: no scenario of kind %s", name, k)
 			}
 		}
+	}
+}
+
+// The quality flags are scored through the indexed product; the labels of the
+// two generalisation documents written for them are met in full.
+func TestFlagsOfTheFlagDocuments(t *testing.T) {
+	var docs []corpus.BadDoc
+	for _, d := range corpus.GenDocs() {
+		if strings.Contains(d.Name, "_flags") {
+			docs = append(docs, d)
+		}
+	}
+	if len(docs) != 2 {
+		t.Fatalf("flag documents = %d", len(docs))
+	}
+	stats, misses, err := ScoreFlags(docs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stats) == 0 {
+		t.Fatal("no flag was scored")
+	}
+	for _, m := range misses {
+		t.Errorf("%s %s %s:%d %s", m.Kind, m.Flag, m.Doc, m.Line, m.Text)
 	}
 }

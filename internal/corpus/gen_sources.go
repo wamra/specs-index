@@ -395,9 +395,9 @@ Then the door opens within one second{{/}}
 
 {{i of=r1}}FR-1{{/}}: {{r ref=r1 kind=functional}}The meter shall record consumption every 15 minutes.{{/}}
 
-{{i of=r2}}FR-2{{/}}: {{r ref=r2 kind=functional}}The meter shall report consumption to the utility once a day.{{/}}
+{{i of=r2}}FR-2{{/}}: {{r ref=r2 kind=functional flags=duplicate_id}}The meter shall report consumption to the utility once a day.{{/}}
 
-{{i of=r3}}FR-2{{/}}: {{r ref=r3 kind=functional}}The meter shall log a tamper event with its time.{{/}}
+{{i of=r3}}FR-2{{/}}: {{r ref=r3 kind=functional flags=duplicate_id}}The meter shall log a tamper event with its time.{{/}}
 
 {{i of=r4}}FR-3{{/}}: {{r ref=r4 kind=functional}}The meter shall keep its clock within one second a week.{{/}}
 `),

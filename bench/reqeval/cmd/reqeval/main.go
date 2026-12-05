@@ -52,12 +52,25 @@ func main() {
 		rules = reqeval.RulePrecision(docs)
 		reqeval.WriteRuleTable(os.Stdout, rules)
 	}
+	var flags []reqeval.FlagStat
+	var flagMisses []reqeval.FlagMiss
+	if *name == "rules" {
+		var err error
+		if flags, flagMisses, err = reqeval.ScoreFlags(docs); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		reqeval.WriteFlagTable(os.Stdout, flags)
+	}
 	if *misses {
 		var tr reqeval.Traced
 		if *name == "rules" {
 			tr = reqeval.RulesDetailed
 		}
 		reqeval.WriteMisses(os.Stdout, reqeval.FindMisses(det, tr, docs))
+		if *name == "rules" {
+			reqeval.WriteFlagMisses(os.Stdout, flagMisses)
+		}
 	}
 	if *jsonOut != "" {
 		b, err := json.MarshalIndent(struct {
@@ -65,7 +78,8 @@ func main() {
 			Note     string
 			Report   reqeval.Report
 			Rules    []reqeval.RuleStat `json:",omitempty"`
-		}{*name, source, rep, rules}, "", " ")
+			Flags    []reqeval.FlagStat `json:",omitempty"`
+		}{*name, source, rep, rules, flags}, "", " ")
 		if err == nil {
 			err = os.WriteFile(*jsonOut, append(b, '\n'), 0o644)
 		}

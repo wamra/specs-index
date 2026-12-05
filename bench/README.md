@@ -10,7 +10,9 @@ Benchmark runner for specs-index. The measured results are the JSON files under 
 
   Edit scenarios (`kind` of an entry in `edits`) and the identity each expects. `Kept` refs must get the same key before and after (or a key the session resolves as an alias of it), `Added` refs a key no earlier requirement had, `Retired` refs lose their key (no later requirement carries it). `typo`, `reorder`, `insert`: as before. `move`: the requirement goes to another section; it keeps its key. `rename`: the file gets a new name (`rename` in the entry; the edited file is stored under that name); every requirement keeps its key. `restore`: a requirement is deleted (it is `Retired`), then the original returns; the same text gets the first key back. `split`: one requirement becomes two; the part with the larger overlap with the old text keeps the key and the other is `Added`. `merge`: two requirements become one; the merged one keeps the key of the larger part and the other is `Retired` (the ledger notes it as `merged_into`). `add-id`: an ID-less requirement gains an author ID; its key becomes the author ID and the old `GEN-` key stays resolvable as an alias. `change-id`: the author ID changes with the text; same outcome. A session that has an identity ledger (`-detector rules`) is a `reqeval.Aliaser`.
 
-  `-corpus DIR` scores a corpus kept outside the repository, laid out like this:
+  With `-detector rules` it also prints precision and recall per quality flag (and `-misses` lists the missed and spurious ones), measured on each document indexed alone as the product does it: `missing_modal` and `no_verification` are scored only on documents whose truth lists them in `flags_scored`, `dangling_ref` is labelled on a requirement or on one of its links, and `case` is a coverage tag, not a flag. A document indexed alone cannot resolve links into other documents, so those count as spurious `dangling_ref`.
+
+ `-corpus DIR` scores a corpus kept outside the repository, laid out like this:
 
   ```
   DIR/truth.json                          same schema as testdata/baddocs/truth.json
