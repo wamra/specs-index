@@ -4978,6 +4978,443 @@
      "text": "FR-3"
     }
    ]
+  },
+  {
+   "name": "gen/g29_greenhouse_flags.txt",
+   "covers": [
+    "quality flags: vague wording, escape clauses, TBD and TBR, compound statements, missing modal and missing verification"
+   ],
+   "flags_scored": [
+    "missing_modal",
+    "no_verification"
+   ],
+   "requirements": [
+    {
+     "ref": "h1",
+     "author_id": "GH-1",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 49,
+      "end_byte": 53,
+      "text": "GH-1"
+     },
+     "section": [
+      "Greenhouse Climate Controller",
+      "Ventilation"
+     ],
+     "flags": [
+      "vague",
+      "no_verification"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 55,
+     "end_byte": 129,
+     "text": "The controller shall open the roof vents rapidly when the air is too warm."
+    },
+    {
+     "ref": "h2",
+     "author_id": "GH-2",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 131,
+      "end_byte": 135,
+      "text": "GH-2"
+     },
+     "section": [
+      "Greenhouse Climate Controller",
+      "Ventilation"
+     ],
+     "flags": [
+      "escape_clause",
+      "no_verification"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 137,
+     "end_byte": 205,
+     "text": "The controller shall close the vents during rain, wherever feasible."
+    },
+    {
+     "ref": "h3",
+     "author_id": "GH-3",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 207,
+      "end_byte": 211,
+      "text": "GH-3"
+     },
+     "section": [
+      "Greenhouse Climate Controller",
+      "Ventilation"
+     ],
+     "flags": [
+      "tbd",
+      "no_verification"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 213,
+     "end_byte": 263,
+     "text": "The fan speed limit in the north bay shall be TBD."
+    },
+    {
+     "ref": "h4",
+     "author_id": "GH-4",
+     "id_span": {
+      "start_line": 11,
+      "end_line": 11,
+      "start_byte": 265,
+      "end_byte": 269,
+      "text": "GH-4"
+     },
+     "section": [
+      "Greenhouse Climate Controller",
+      "Ventilation"
+     ],
+     "flags": [
+      "missing_modal",
+      "no_verification"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 271,
+     "end_byte": 307,
+     "text": "Humidity readings every ten minutes."
+    },
+    {
+     "ref": "h5",
+     "author_id": "GH-5",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 309,
+      "end_byte": 313,
+      "text": "GH-5"
+     },
+     "section": [
+      "Greenhouse Climate Controller",
+      "Ventilation"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 315,
+     "end_byte": 363,
+     "text": "The controller shall record every vent movement."
+    },
+    {
+     "ref": "h6",
+     "author_id": "GH-6",
+     "id_span": {
+      "start_line": 18,
+      "end_line": 18,
+      "start_byte": 401,
+      "end_byte": 405,
+      "text": "GH-6"
+     },
+     "section": [
+      "Greenhouse Climate Controller",
+      "Alarms"
+     ],
+     "flags": [
+      "compound",
+      "no_verification"
+     ],
+     "start_line": 18,
+     "end_line": 18,
+     "start_byte": 407,
+     "end_byte": 474,
+     "text": "The panel shall sound a horn and the gateway shall text the grower."
+    },
+    {
+     "ref": "h7",
+     "author_id": "GH-7",
+     "id_span": {
+      "start_line": 20,
+      "end_line": 20,
+      "start_byte": 476,
+      "end_byte": 480,
+      "text": "GH-7"
+     },
+     "section": [
+      "Greenhouse Climate Controller",
+      "Alarms"
+     ],
+     "flags": [
+      "vague",
+      "no_verification"
+     ],
+     "start_line": 20,
+     "end_line": 20,
+     "start_byte": 482,
+     "end_byte": 548,
+     "text": "The pump should run for a reasonable period after the valve opens."
+    },
+    {
+     "ref": "h8",
+     "section": [
+      "Greenhouse Climate Controller",
+      "Open points"
+     ],
+     "flags": [
+      "tbr"
+     ],
+     "start_line": 24,
+     "end_line": 24,
+     "start_byte": 566,
+     "end_byte": 623,
+     "text": "The alarm log shall be kept for 90 days (to be reviewed)."
+    },
+    {
+     "ref": "h9",
+     "section": [
+      "Greenhouse Climate Controller",
+      "Open points"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 26,
+     "end_line": 26,
+     "start_byte": 625,
+     "end_byte": 671,
+     "text": "The system shall poll each sensor every minute"
+    },
+    {
+     "ref": "h10",
+     "section": [
+      "Greenhouse Climate Controller",
+      "Open points"
+     ],
+     "flags": [
+      "compound"
+     ],
+     "start_line": 26,
+     "end_line": 26,
+     "start_byte": 676,
+     "end_byte": 718,
+     "text": "shall discard readings older than an hour."
+    }
+   ]
+  },
+  {
+   "name": "gen/g30_library_flags.txt",
+   "covers": [
+    "quality flags: escape clauses, vague wording, dangling reference, a retired ID used again, a duplicated ID"
+   ],
+   "flags_scored": [
+    "missing_modal"
+   ],
+   "requirements": [
+    {
+     "ref": "b1",
+     "author_id": "LB-1",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 33,
+      "end_byte": 37,
+      "text": "LB-1"
+     },
+     "section": [
+      "Library Lending",
+      "Loans",
+      "LB-1 Renewal"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 47,
+     "end_byte": 106,
+     "text": "A member shall be able to renew a loan online if necessary."
+    },
+    {
+     "ref": "b2",
+     "author_id": "LB-2",
+     "id_span": {
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 112,
+      "end_byte": 116,
+      "text": "LB-2"
+     },
+     "section": [
+      "Library Lending",
+      "Loans",
+      "LB-2 Holds"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 124,
+     "end_byte": 201,
+     "text": "The system shall notify a member of an available hold as soon as practicable."
+    },
+    {
+     "ref": "b3",
+     "author_id": "LB-3",
+     "id_span": {
+      "start_line": 13,
+      "end_line": 13,
+      "start_byte": 207,
+      "end_byte": 211,
+      "text": "LB-3"
+     },
+     "section": [
+      "Library Lending",
+      "Loans",
+      "LB-3 Fines"
+     ],
+     "flags": [
+      "missing_modal",
+      "tbd"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 219,
+     "end_byte": 267,
+     "text": "The fine for an overdue item is to be confirmed."
+    },
+    {
+     "ref": "b4",
+     "author_id": "LB-4",
+     "id_span": {
+      "start_line": 17,
+      "end_line": 17,
+      "start_byte": 273,
+      "end_byte": 277,
+      "text": "LB-4"
+     },
+     "section": [
+      "Library Lending",
+      "Loans",
+      "LB-4 Kiosk"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 285,
+     "end_byte": 330,
+     "text": "The kiosk shall be intuitive and easy to use."
+    },
+    {
+     "ref": "b5",
+     "author_id": "LB-5",
+     "id_span": {
+      "start_line": 21,
+      "end_line": 21,
+      "start_byte": 336,
+      "end_byte": 340,
+      "text": "LB-5"
+     },
+     "section": [
+      "Library Lending",
+      "Loans",
+      "LB-5 Returns"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 350,
+     "end_byte": 412,
+     "text": "The system shall mark a returned item as available, see LB-40."
+    },
+    {
+     "ref": "b6",
+     "author_id": "LB-6",
+     "id_span": {
+      "start_line": 29,
+      "end_line": 29,
+      "start_byte": 499,
+      "end_byte": 503,
+      "text": "LB-6"
+     },
+     "section": [
+      "Library Lending",
+      "Catalogue",
+      "LB-6 Search"
+     ],
+     "flags": [
+      "reused_id"
+     ],
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 512,
+     "end_byte": 557,
+     "text": "The catalogue shall support search by author."
+    },
+    {
+     "ref": "b7",
+     "author_id": "LB-7",
+     "id_span": {
+      "start_line": 33,
+      "end_line": 33,
+      "start_byte": 563,
+      "end_byte": 567,
+      "text": "LB-7"
+     },
+     "section": [
+      "Library Lending",
+      "Catalogue",
+      "LB-7 Receipts"
+     ],
+     "flags": [
+      "duplicate_id"
+     ],
+     "start_line": 35,
+     "end_line": 35,
+     "start_byte": 578,
+     "end_byte": 624,
+     "text": "The desk shall print a receipt for every loan."
+    },
+    {
+     "ref": "b8",
+     "author_id": "LB-7",
+     "id_span": {
+      "start_line": 37,
+      "end_line": 37,
+      "start_byte": 630,
+      "end_byte": 634,
+      "text": "LB-7"
+     },
+     "section": [
+      "Library Lending",
+      "Catalogue",
+      "LB-7 Reminders"
+     ],
+     "flags": [
+      "duplicate_id"
+     ],
+     "start_line": 39,
+     "end_line": 39,
+     "start_byte": 646,
+     "end_byte": 706,
+     "text": "The desk shall send a reminder two days before the due date."
+    }
+   ],
+   "links": [
+    {
+     "src": "b5",
+     "dst": "?LB-40",
+     "rel": "references",
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 406,
+     "end_byte": 411,
+     "text": "LB-40"
+    }
+   ]
   }
  ]
 }

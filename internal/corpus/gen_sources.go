@@ -26,7 +26,16 @@ func gsrc(s string) string { return genText.Replace(strings.TrimPrefix(s, "\n"))
 var genCRLF = map[string]bool{"gen/g17_nbsp_quotes_accents.txt": true}
 var genBOM = map[string]bool{"gen/g17_nbsp_quotes_accents.txt": true, "gen/g18_wrapped_items.txt": true, "gen/g07_year_style_ids.txt": true}
 
+// genFlagsScored lists, per document, the quality flags beyond the ones every
+// document is scored on that its labels cover completely.
+var genFlagsScored = map[string][]string{
+	"gen/g29_greenhouse_flags.txt": {"missing_modal", "no_verification"},
+	"gen/g30_library_flags.txt":    {"missing_modal"},
+}
+
 var genCovers = map[string][]string{
+	"gen/g29_greenhouse_flags.txt":        {"quality flags: vague wording, escape clauses, TBD and TBR, compound statements, missing modal and missing verification"},
+	"gen/g30_library_flags.txt":           {"quality flags: escape clauses, vague wording, dangling reference, a retired ID used again, a duplicated ID"},
 	"gen/g25_actors_and_plans.txt":        {"weak modals with a locker, courier or role subject as requirements", "council, operator, named-person and schedule sentences as negatives", "a strong capitalised modal inside a Plan section still counts"},
 	"gen/g01_heading_and_body_ids.txt":    {"an ID in a heading repeated at the start of the body statement (one requirement)", "ID Title headings with the statement in the body", "a heading whose text is the statement"},
 	"gen/g02_meeting_notes.txt":           {"will and may in minutes and attendee lists", "a past-perfect must have been", "declared IDs inside a Minutes section still count"},
@@ -472,6 +481,75 @@ Anna will visit the depot next week.
 {{r ref=y4 kind=nonfunctional}}The locker SHALL keep a tamper log for two years.{{/}}
 
 The pilot should have started in May.
+`),
+	"gen/g29_greenhouse_flags.txt": gsrc(`
+# Greenhouse Climate Controller
+
+## Ventilation
+
+{{i of=h1}}GH-1{{/}}: {{r ref=h1 flags=vague+no_verification}}The controller shall open the roof vents rapidly when the air is too warm.{{/}}
+
+{{i of=h2}}GH-2{{/}}: {{r ref=h2 flags=escape_clause+no_verification}}The controller shall close the vents during rain, wherever feasible.{{/}}
+
+{{i of=h3}}GH-3{{/}}: {{r ref=h3 flags=tbd+no_verification}}The fan speed limit in the north bay shall be TBD.{{/}}
+
+{{i of=h4}}GH-4{{/}}: {{r ref=h4 flags=missing_modal+no_verification}}Humidity readings every ten minutes.{{/}}
+
+{{i of=h5}}GH-5{{/}}: {{r ref=h5}}The controller shall record every vent movement.{{/}}
+Verification: bench test
+
+## Alarms
+
+{{i of=h6}}GH-6{{/}}: {{r ref=h6 flags=compound+no_verification}}The panel shall sound a horn and the gateway shall text the grower.{{/}}
+
+{{i of=h7}}GH-7{{/}}: {{r ref=h7 flags=vague+no_verification}}The pump should run for a reasonable period after the valve opens.{{/}}
+
+## Open points
+
+{{r ref=h8 flags=tbr}}The alarm log shall be kept for 90 days (to be reviewed).{{/}}
+
+{{r ref=h9 flags=compound}}The system shall poll each sensor every minute{{/}} and {{r ref=h10 flags=compound}}shall discard readings older than an hour.{{/}}
+`),
+	"gen/g30_library_flags.txt": gsrc(`
+# Library Lending
+
+## Loans
+
+### {{i of=b1}}LB-1{{/}} Renewal
+
+{{r ref=b1 flags=escape_clause}}A member shall be able to renew a loan online if necessary.{{/}}
+
+### {{i of=b2}}LB-2{{/}} Holds
+
+{{r ref=b2 flags=escape_clause}}The system shall notify a member of an available hold as soon as practicable.{{/}}
+
+### {{i of=b3}}LB-3{{/}} Fines
+
+{{r ref=b3 flags=missing_modal+tbd}}The fine for an overdue item is to be confirmed.{{/}}
+
+### {{i of=b4}}LB-4{{/}} Kiosk
+
+{{r ref=b4 flags=vague}}The kiosk shall be intuitive and easy to use.{{/}}
+
+### {{i of=b5}}LB-5{{/}} Returns
+
+{{r ref=b5}}The system shall mark a returned item as available, see {{l src=b5 dst=?LB-40 rel=references flags=dangling_ref}}LB-40{{/}}.{{/}}
+
+## Catalogue
+
+The number LB-6 was retired last year and must not be used again.
+
+### {{i of=b6}}LB-6{{/}} Search
+
+{{r ref=b6 flags=reused_id}}The catalogue shall support search by author.{{/}}
+
+### {{i of=b7}}LB-7{{/}} Receipts
+
+{{r ref=b7 flags=duplicate_id}}The desk shall print a receipt for every loan.{{/}}
+
+### {{i of=b8}}LB-7{{/}} Reminders
+
+{{r ref=b8 flags=duplicate_id}}The desk shall send a reminder two days before the due date.{{/}}
 `),
 }
 

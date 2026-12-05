@@ -95,8 +95,12 @@ func (e EditScenario) Text() string { return e.text }
 
 // DocTruth is the truth of one document.
 type DocTruth struct {
-	Name         string         `json:"name"`
-	Covers       []string       `json:"covers,omitempty"`
+	Name   string   `json:"name"`
+	Covers []string `json:"covers,omitempty"`
+	// FlagsScored lists quality flags, beyond those every document is scored
+	// on, that this document labels completely (missing_modal,
+	// no_verification).
+	FlagsScored  []string       `json:"flags_scored,omitempty"`
 	Requirements []BadReq       `json:"requirements"`
 	Links        []BadLink      `json:"links,omitempty"`
 	NotIDs       []BadDecoy     `json:"not_ids,omitempty"`
@@ -280,7 +284,7 @@ func buildBadDoc(name, annotated string) (BadDoc, error) {
 		return BadDoc{}, err
 	}
 	paths := headingPaths(text)
-	d := BadDoc{Name: name, Text: text, Truth: DocTruth{Name: name, Covers: badCovers[name]}}
+	d := BadDoc{Name: name, Text: text, Truth: DocTruth{Name: name, Covers: badCovers[name], FlagsScored: genFlagsScored[name]}}
 	reqs := map[string]int{}
 	for _, m := range ms {
 		if m.tag != "r" {

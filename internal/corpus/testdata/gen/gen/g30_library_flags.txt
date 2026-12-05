@@ -1,0 +1,39 @@
+# Library Lending
+
+## Loans
+
+### LB-1 Renewal
+
+A member shall be able to renew a loan online if necessary.
+
+### LB-2 Holds
+
+The system shall notify a member of an available hold as soon as practicable.
+
+### LB-3 Fines
+
+The fine for an overdue item is to be confirmed.
+
+### LB-4 Kiosk
+
+The kiosk shall be intuitive and easy to use.
+
+### LB-5 Returns
+
+The system shall mark a returned item as available, see LB-40.
+
+## Catalogue
+
+The number LB-6 was retired last year and must not be used again.
+
+### LB-6 Search
+
+The catalogue shall support search by author.
+
+### LB-7 Receipts
+
+The desk shall print a receipt for every loan.
+
+### LB-7 Reminders
+
+The desk shall send a reminder two days before the due date.

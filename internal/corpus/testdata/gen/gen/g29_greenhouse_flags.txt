@@ -1,0 +1,26 @@
+# Greenhouse Climate Controller
+
+## Ventilation
+
+GH-1: The controller shall open the roof vents rapidly when the air is too warm.
+
+GH-2: The controller shall close the vents during rain, wherever feasible.
+
+GH-3: The fan speed limit in the north bay shall be TBD.
+
+GH-4: Humidity readings every ten minutes.
+
+GH-5: The controller shall record every vent movement.
+Verification: bench test
+
+## Alarms
+
+GH-6: The panel shall sound a horn and the gateway shall text the grower.
+
+GH-7: The pump should run for a reasonable period after the valve opens.
+
+## Open points
+
+The alarm log shall be kept for 90 days (to be reviewed).
+
+The system shall poll each sensor every minute and shall discard readings older than an hour.
