@@ -3806,6 +3806,68 @@
      }
     }
    ]
+  },
+  {
+   "name": "gen/g25_actors_and_plans.txt",
+   "covers": [
+    "weak modals with a locker, courier or role subject as requirements",
+    "council, operator, named-person and schedule sentences as negatives",
+    "a strong capitalised modal inside a Plan section still counts"
+   ],
+   "requirements": [
+    {
+     "ref": "y1",
+     "kind": "functional",
+     "section": [
+      "Parcel Locker Rollout",
+      "Locker behaviour"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 46,
+     "end_byte": 120,
+     "text": "The locker should open the compartment within two seconds of a valid code."
+    },
+    {
+     "ref": "y2",
+     "kind": "functional",
+     "section": [
+      "Parcel Locker Rollout",
+      "Locker behaviour"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 122,
+     "end_byte": 190,
+     "text": "A courier may reserve up to three compartments for one delivery run."
+    },
+    {
+     "ref": "y3",
+     "kind": "functional",
+     "section": [
+      "Parcel Locker Rollout",
+      "Locker behaviour"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 192,
+     "end_byte": 257,
+     "text": "The locker will send the recipient a pickup code by text message."
+    },
+    {
+     "ref": "y4",
+     "kind": "nonfunctional",
+     "section": [
+      "Parcel Locker Rollout",
+      "Plan"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 494,
+     "end_byte": 543,
+     "text": "The locker SHALL keep a tamper log for two years."
+    }
+   ]
   }
  ]
 }

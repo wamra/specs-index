@@ -1,0 +1,21 @@
+# Parcel Locker Rollout
+
+## Locker behaviour
+
+The locker should open the compartment within two seconds of a valid code.
+
+A courier may reserve up to three compartments for one delivery run.
+
+The locker will send the recipient a pickup code by text message.
+
+## Rollout notes
+
+The council will vote on the second site in August. Installation may run longer than planned. The operator must have been told about the power outage at the first site.
+
+Anna will visit the depot next week.
+
+## Plan
+
+The locker SHALL keep a tamper log for two years.
+
+The pilot should have started in May.

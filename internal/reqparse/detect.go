@@ -108,15 +108,17 @@ func isNegHeading(h string) bool {
 }
 
 type analyzer struct {
-	t      *blocks.Tree
-	src    []byte
-	o      Options
-	cm     ColumnMap
-	starts []int // byte offset of each line start
-	neg    []bool
+	t       *blocks.Tree
+	src     []byte
+	o       Options
+	cm      ColumnMap
+	starts  []int // byte offset of each line start
+	neg     []bool
+	weakNeg []bool // plan, minutes and background sections: weak modals do not count there
 	// block bookkeeping
-	taken   map[int]bool // blocks that belong to a requirement already (statement, field or swallowed body)
-	fields  map[int]bool // blocks that hold only field lines
+	taken   map[int]bool        // blocks that belong to a requirement already (statement, field or swallowed body)
+	merged  map[*candidate]bool // body labels folded into their heading requirement
+	fields  map[int]bool        // blocks that hold only field lines
 	tables  map[int]*tableInfo
 	cands   []*candidate
 	candOf  map[int]*candidate // by block seq (non-table candidates)
@@ -127,7 +129,7 @@ type analyzer struct {
 
 // Analyze reads one document. src must be the bytes the tree was built from.
 func Analyze(t *blocks.Tree, src []byte, o Options) Result {
-	a := &analyzer{t: t, src: src, o: o, cm: o.Settings.columnMap(), taken: map[int]bool{}, fields: map[int]bool{},
+	a := &analyzer{t: t, src: src, o: o, cm: o.Settings.columnMap(), taken: map[int]bool{}, merged: map[*candidate]bool{}, fields: map[int]bool{},
 		tables: map[int]*tableInfo{}, candOf: map[int]*candidate{}, rowCand: map[int]*candidate{}}
 	a.starts = []int{0}
 	for i, c := range src {
@@ -136,6 +138,23 @@ func Analyze(t *blocks.Tree, src []byte, o Options) Result {
 		}
 	}
 	a.neg = make([]bool, len(t.Sections))
+	a.weakNeg = make([]bool, len(t.Sections))
+	for i, s := range t.Sections {
+		// the document title (level 1 or the first path entry) never makes a plan section
+		p := s.Path
+		if len(p) > 0 {
+			p = p[1:]
+		}
+		heads := p
+		if s.Level > 1 {
+			heads = append([]string{s.Heading}, p...)
+		}
+		for _, h := range heads {
+			if isPlanHeading(h) {
+				a.weakNeg[i] = true
+			}
+		}
+	}
 	for i, s := range t.Sections {
 		for _, h := range s.Path {
 			if isNegHeading(h) {
@@ -506,7 +525,7 @@ func (a *analyzer) ownerHeading(b *blocks.Block) *candidate {
 // buildDeclared makes one requirement per accepted ID.
 func (a *analyzer) buildDeclared() {
 	for _, c := range a.cands {
-		if !c.accepted {
+		if !c.accepted || a.merged[c] {
 			continue
 		}
 		switch c.pos {
@@ -601,6 +620,29 @@ func (a *analyzer) declareHeading(c *candidate) {
 			continue
 		}
 		if cc, ok := a.candOf[b.Seq]; ok && cc.accepted {
+			if stmtBlock == nil && cc.tok.Text == c.tok.Text && a.isTextBlock(b) && cc.pos != PosField {
+				// the heading's ID repeated at the start of its statement:
+				// one requirement, the statement is the body's
+				rr, bb := a.raw(b)
+				end, fat := a.trailingFields(rr)
+				if fat >= 0 {
+					at, _, _, _ := a.attrsFromFields(rr[fat:], bb+fat)
+					r.Attrs = append(r.Attrs, at...)
+				}
+				_, after, _ := a.labelAt(rr)
+				if after > end {
+					after = end
+				}
+				body = append(body, strings.TrimSpace(rr[after:end]))
+				stmtBlock = b
+				s, e, m, ok := a.statementSpan(bb+after, bb+end)
+				r.Span = a.span(s, e)
+				r.Block = b.Seq
+				if ok {
+					r.Modal, r.ModalCaps = m.Modal, m.Caps
+				}
+				a.merged[cc] = true
+			}
 			continue // carries its own ID
 		}
 		if a.isTextBlock(b) {
@@ -805,6 +847,9 @@ func (a *analyzer) buildRules() {
 					}
 					cm = c2
 				}
+				if !cm.Strong && cm.Rule != RuleEARS && a.weakNeg[b.Section] {
+					continue
+				}
 				a.addRule(sa.start+cl.Start, sa.start+cl.End, b.Seq, cm)
 			}
 		}
@@ -903,4 +948,12 @@ func (a *analyzer) scan(from, to int, accept func(string) bool, own map[int]bool
 			a.res.Mentions = append(a.res.Mentions, m)
 		}
 	}
+}
+
+// isPlanHeading reports whether a heading names a plan, minutes or background
+// section, where "will" and "may" describe people and schedules.
+func isPlanHeading(h string) bool {
+	h = strings.ToLower(strings.TrimSpace(h))
+	h = strings.TrimSuffix(headingNumber.ReplaceAllString(h, ""), ":")
+	return planSectionRe.MatchString(strings.TrimSpace(h))
 }

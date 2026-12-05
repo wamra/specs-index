@@ -110,9 +110,21 @@ var (
 	labelRe  = regexp.MustCompile(`^[A-Za-z][A-Za-z ]{0,24}:\s+`)
 	// subjects that make a weak modal ("will", "may", "should") prose about
 	// people or the document, not a statement about the system
-	weakSubjectRe = regexp.MustCompile(`(?i)\b(we|i|our|ours|us|team|teams|lead|leads|manager|managers|sponsor|sponsors|reader|readers|committee|board|everyone|nobody|someone|document|draft|project|section|chapter|appendix)\b`)
-	subordinators = regexp.MustCompile(`(?i)^(unless|if|when|while|where|because|so|that|which|until|after|before|once|whenever|provided|although|though|as)\b`)
-	splitSepRe    = regexp.MustCompile(`(?i),\s*(?:and|or)\s+|;\s*(?:and|or)?\s*|,\s+|\s+(?:and|or)\s+`)
+	weakSubjectRe = regexp.MustCompile(`(?i)\b(we|i|our|ours|us|team|teams|lead|leads|manager|managers|sponsor|sponsors|reader|readers|committee|board|everyone|nobody|someone|document|draft|project|section|chapter|appendix|` +
+		`vendor|vendors|supplier|suppliers|contractor|contractors|studio|auditor|auditors|consultant|consultants|stakeholder|stakeholders|phase|phases|milestone|workshop|meeting|sprint|budget)\b`)
+	// perfect forms are history ("must have been ...", "will have been ...")
+	perfectRe     = regexp.MustCompile(`(?i)^\s+(?:have|has)\s+(?:been|had|being)\b`)
+	weakPerfectRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+have\s+\w+ed\b`)
+	// verbs that make a weak modal a statement about people or a plan
+	narrativeVerbRe = regexp.MustCompile(`(?i)^(?:\s+not)?\s+(?:attend|discuss|decide|consider|notice|circulate|visit|travel|hire|be\s+(?:asked|told|invited|consulted))\b`)
+	planTimeRe      = regexp.MustCompile(`(?i)\b(?:tomorrow|yesterday|again|soon|by\s+(?:then|now)|(?:next|last)\s+(?:week|weekend|month|quarter|year|sprint|release|time)|this\s+(?:week|month|quarter|year)|` +
+		`(?:in|by|on|during|until|from|since|after)\s+(?:early\s+|late\s+|mid\s*)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|` +
+		`(?:in|by|since)\s+(?:19|20)\d\d\b)`)
+	hedgeRe        = regexp.MustCompile(`(?i)\b(?:(?:take|takes|run|runs)\s+longer|slip|slips|than\s+(?:planned|expected|anticipated)|if\s+(?:the\s+)?budget)\b`)
+	titledPersonRe = regexp.MustCompile(`^(?:Dr|Mr|Mrs|Ms|Prof|Nurse|Captain|Director|Chair)\.?\s+[A-Z]\w+\s+(?:will|may|should)\b`)
+	planSectionRe  = regexp.MustCompile(`^(?:minutes(?:\s+of\s+.*)?|actions?|action\s+items?|attendees|schedule|plan|project\s+plan|background|history|timeline|agenda|next\s+steps|decisions?|notes|meeting\s+notes)$`)
+	subordinators  = regexp.MustCompile(`(?i)^(unless|if|when|while|where|because|so|that|which|until|after|before|once|whenever|provided|although|though|as)\b`)
+	splitSepRe     = regexp.MustCompile(`(?i),\s*(?:and|or)\s+|;\s*(?:and|or)?\s*|,\s+|\s+(?:and|or)\s+`)
 )
 
 // Rule names reported as the detection rule.
@@ -171,6 +183,16 @@ func validModals(s string) []modalHit {
 			}
 		}
 		strong := low == "shall" || low == "must"
+		after := s[m[1]:]
+		if perfectRe.MatchString(after) {
+			continue // "must have been installed in 2009": history, not an obligation
+		}
+		if !strong {
+			if weakPerfectRe.MatchString(after) || narrativeVerbRe.MatchString(after) ||
+				planTimeRe.MatchString(s) || hedgeRe.MatchString(s) || titledPersonRe.MatchString(s) {
+				continue
+			}
+		}
 		if !strong {
 			before := s[:m[0]]
 			if i := strings.LastIndexAny(before, ",;:"); i >= 0 {

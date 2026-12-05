@@ -27,6 +27,7 @@ var genCRLF = map[string]bool{"gen/g17_nbsp_quotes_accents.txt": true}
 var genBOM = map[string]bool{"gen/g17_nbsp_quotes_accents.txt": true, "gen/g18_wrapped_items.txt": true, "gen/g07_year_style_ids.txt": true}
 
 var genCovers = map[string][]string{
+	"gen/g25_actors_and_plans.txt":        {"weak modals with a locker, courier or role subject as requirements", "council, operator, named-person and schedule sentences as negatives", "a strong capitalised modal inside a Plan section still counts"},
 	"gen/g01_heading_and_body_ids.txt":    {"an ID in a heading repeated at the start of the body statement (one requirement)", "ID Title headings with the statement in the body", "a heading whose text is the statement"},
 	"gen/g02_meeting_notes.txt":           {"will and may in minutes and attendee lists", "a past-perfect must have been", "declared IDs inside a Minutes section still count"},
 	"gen/g03_project_plan.txt":            {"plan, schedule, background and history sections with weak modals", "should have been in history", "requirements without IDs in a scope section"},
@@ -448,6 +449,29 @@ Version 1.2 was approved in March. The team should have added tests earlier.
 {{r ref=z3 kind=functional}}The node must enter deep sleep between measurements.{{/}}
 
 Maintenance: the field team will replace the batteries once a year.
+`),
+	"gen/g25_actors_and_plans.txt": gsrc(`
+# Parcel Locker Rollout
+
+## Locker behaviour
+
+{{r ref=y1 kind=functional}}The locker should open the compartment within two seconds of a valid code.{{/}}
+
+{{r ref=y2 kind=functional}}A courier may reserve up to three compartments for one delivery run.{{/}}
+
+{{r ref=y3 kind=functional}}The locker will send the recipient a pickup code by text message.{{/}}
+
+## Rollout notes
+
+The council will vote on the second site in August. Installation may run longer than planned. The operator must have been told about the power outage at the first site.
+
+Anna will visit the depot next week.
+
+## Plan
+
+{{r ref=y4 kind=nonfunctional}}The locker SHALL keep a tamper log for two years.{{/}}
+
+The pilot should have started in May.
 `),
 }
 
