@@ -15,7 +15,7 @@ func cmdCoverage(args []string, out, errw io.Writer) int {
 	var o api.CoverageOptions
 	fs := newFlags("coverage", errw, &c)
 	fs.BoolVar(&o.NoCandidates, "no-candidates", false, "skip the candidate conflicts from vector similarity")
-	fs.BoolVar(&o.IncludeDetected, "include-detected", false, "also list requirements found by rule (no author ID) among the requirements without a design")
+	fs.BoolVar(&o.IncludeDetected, "include-detected", false, "also list requirements found by rule or by the model pass (no author ID) among the requirements without a design")
 	pos, code := parseInterspersed(fs, args)
 	if code >= 0 {
 		return code

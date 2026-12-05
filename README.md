@@ -27,7 +27,19 @@ claude plugin disable specs-index
 claude plugin uninstall specs-index
 ```
 
-The plugin declares no options, so `claude plugin configure specs-index` has nothing to set. Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index. Requirement identities live in their own file, `ledger.json`, beside the index database (with a `ledger.json.bak` copy): requirements keep their keys through edits, moves and file renames, and `specs-index ledger export` / `ledger import` back it up or move it to another machine. `specs-index config init` writes a commented config file (`~/.config/specs-index/config.json`, the only source of settings): `paths.db` sets the name or location of the index database, `index.include` and `index.ignore` the file patterns, and `index.auto` (`off`, `session` or `edit`) the automatic runs, for all projects or one. `index.auto_steps` lists the follow-up steps the worker runs (`embed` today; `index.auto_embed: false` takes it out).
+The plugin declares no options, so `claude plugin configure specs-index` has nothing to set. Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index. Requirement identities live in their own file, `ledger.json`, beside the index database (with a `ledger.json.bak` copy): requirements keep their keys through edits, moves and file renames, and `specs-index ledger export` / `ledger import` back it up or move it to another machine. `specs-index config init` writes a commented config file (`~/.config/specs-index/config.json`, the only source of settings): `paths.db` sets the name or location of the index database, `index.include` and `index.ignore` the file patterns, and `index.auto` (`off`, `session` or `edit`) the automatic runs, for all projects or one. `index.auto_steps` lists the follow-up steps the worker runs (`refine`, then `embed`; `index.auto_embed: false` takes embedding out).
+
+## Optional model pass
+
+The rules read requirements offline and always run. A model can look again at the blocks they cannot decide well (lists, odd tables, user stories and prose with no strong keyword) and add requirements they missed, take away weak matches or split compound ones. Switch it on in the config file:
+
+```json
+{"refine": {"provider": "auto"}}
+```
+
+`auto` uses `gemma4:e4b` if it is already installed in the local Ollama and stays silent otherwise; nothing is ever downloaded. `{"refine": {"provider": "ollama", "model": "NAME"}}` names another installed model, `openai` any OpenAI-compatible endpoint and `bedrock` a Bedrock model. Anything not on this machine, Ollama's `:cloud` models included, also needs `"allow_cloud": true`, and receives the headings and the text of the blocks it is asked about.
+
+The background worker asks the model (`specs-index work --status` runs it by hand); until it has answered, and whenever the model is away or the pass is off, a block reads as the rules read it. Answers are cached by a hash of the block, its context, the prompt version and the model, so keys stay the same across runs and cached answers keep applying while the model is down. A model requirement is always a stretch of the source, never carries an ID, is marked `detected_by: model`, is reported apart in `coverage` (`model_detected`, with the statements it took away) and does not count as declared. Declared requirements are never sent for judgement or changed. Document text is passed as data and every answer is validated, but a model can still be talked out of finding a statement by the text around it, so treat its findings as hints.
 
 ## What stays after uninstall
 

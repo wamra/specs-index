@@ -47,7 +47,7 @@ specs-index search "<query>" [--mode auto|exact|fts|vector|hybrid] [--k 10] [--j
 - Free text: words, `"quoted phrases"`, `AND` / `OR` / `NOT`, and `prefix*`.
 - A bare ID such as `BRD-004` is an exact lookup by key or author ID; exact hits come first.
 - Filters, combined with AND, matched case-insensitively: `type:` (`requirement`, `design`, `acceptance`, `feature`, `scenario`, `section`), `status:`, `priority:`, `tag:` (a Gherkin tag without the `@`, for example `tag:smoke`), `path:` (a substring of the file path). A leading `-` negates a filter: `-status:draft`.
-- `detected:declared` keeps requirements that carry an author ID, `detected:rule` those found only by a keyword or pattern (they have no author ID and a minted key `GEN-...`).
+- `detected:declared` keeps requirements that carry an author ID, `detected:rule` those found only by a keyword or pattern, `detected:model` those the optional model pass found (`refine` in the config file; neither has an author ID, both get a minted key `GEN-...`; treat model findings as hints).
 - `flag:NAME` keeps the entities carrying a quality hint, for example `flag:tbd` or `-flag:vague` (see Quality flags).
 - Relationship filters: `has:scenario` (a `verified_by` link to a scenario), `has:fds` (an `implements` link from a design), and their negations `-has:scenario`, `-has:fds`.
 - Exclusion: `-word` and `-"phrase"` drop hits whose own text contains it (a requirement's ID, title, statement, steps and tags, not the document title or headings above it).

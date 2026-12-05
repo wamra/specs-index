@@ -92,11 +92,11 @@ var tools = []tool{
 		name: "search",
 		description: "Find requirements, designs and scenarios by text, meaning, entity key or filters. Use this first to locate an entity (for example \"login lockout\", \"BRD-001\", or \"type:requirement status:draft -has:scenario\"); " +
 			"use show to read a hit and trace to follow its links. Hits marked stale were indexed before their file changed: run index. " +
-			"A key that was renamed (an alias kept by the identity ledger) still hits its entity. Prose outside every entity is returned as hits of type section (key section:<path>:<line>; not an entity, so show and trace do not take it: read the file at start_line to end_line); filter them with type:section or -type:section. Each entity hit says how it was found: author_id (the ID the document wrote; empty for a requirement found only by a keyword such as shall or must), detected_by (declared or rule), rule, section_path and the span of the statement in the file.",
+			"A key that was renamed (an alias kept by the identity ledger) still hits its entity. Prose outside every entity is returned as hits of type section (key section:<path>:<line>; not an entity, so show and trace do not take it: read the file at start_line to end_line); filter them with type:section or -type:section. Each entity hit says how it was found: author_id (the ID the document wrote; empty for a requirement found only by a keyword such as shall or must), detected_by (declared, rule, or model for a finding of the optional model pass), rule, section_path and the span of the statement in the file.",
 		readOnly:  true,
 		openWorld: true, // the query text goes to the configured embedder
 		props: map[string]any{
-			"query": str("Search text, an entity key such as BRD-001, or text with filters type: (requirement, design, acceptance, feature, scenario, section), status:, priority:, tag:, path:, detected:declared|rule, flag: (a quality hint: compound, dangling_ref, duplicate_id, escape_clause, missing_modal, no_verification, reused_id, tbd, tbr, vague), has:scenario, has:fds (each can be negated with a leading minus). Required."),
+			"query": str("Search text, an entity key such as BRD-001, or text with filters type: (requirement, design, acceptance, feature, scenario, section), status:, priority:, tag:, path:, detected:declared|rule|model, flag: (a quality hint: compound, dangling_ref, duplicate_id, escape_clause, missing_modal, no_verification, reused_id, tbd, tbr, vague), has:scenario, has:fds (each can be negated with a leading minus). Required."),
 			"mode": map[string]any{"type": "string", "enum": []string{"auto", "exact", "fts", "vector", "hybrid"},
 				"description": "auto (default) uses meaning plus keywords when an embedder is configured and keywords alone otherwise; exact matches keys; fts is keyword search; vector and hybrid need an embedder."},
 			"k": map[string]any{"type": "integer", "minimum": 1, "maximum": maxK, "description": fmt.Sprintf("Maximum number of hits (default %d, at most %d).", defaultK, maxK)},
@@ -134,13 +134,13 @@ var tools = []tool{
 		name: "coverage",
 		description: "List the gaps in the indexed graph: requirements with no design, designs with no verifying scenario, scenarios linked to nothing, dangling or duplicate IDs, and conflicts. " +
 			"Only links the author declared count (field lines, table columns, trace matrices, Gherkin tags): a link read from a sentence, a phrase or a mention is reported by show, trace and search with its evidence but marks nothing implemented or verified. Run index first so the result reflects the current files. " +
-			"dangling lists IDs referenced but never defined and unresolved lists links to a section or URL that cannot be resolved, each with its evidence. quality_flags counts the entities carrying each quality hint (find them with the search filter flag:NAME). requirements_without_design covers the requirements that carry an author ID (declared); requirements found only by a keyword or pattern are counted and listed apart in rule_detected, and join the main list only with include_detected.",
+			"dangling lists IDs referenced but never defined and unresolved lists links to a section or URL that cannot be resolved, each with its evidence. quality_flags counts the entities carrying each quality hint (find them with the search filter flag:NAME). requirements_without_design covers the requirements that carry an author ID (declared); requirements found only by a keyword or pattern are counted and listed apart in rule_detected, and join the main list only with include_detected. What the optional model pass found, and the statements it took away from the rules, are in model_detected, present only when it did either; its findings join the main list only with include_detected.",
 		readOnly: true,
 		props: map[string]any{
 			"no_candidates": map[string]any{"type": "boolean",
 				"description": "Skip the candidate conflicts from vector similarity (they are skipped anyway above a limit of embedded chunks; the result's candidates_note says so). Default false."},
 			"include_detected": map[string]any{"type": "boolean",
-				"description": "Also list requirements found by rule (no author ID) in requirements_without_design. Default false."},
+				"description": "Also list requirements found by rule or by the model pass (no author ID) in requirements_without_design. Default false."},
 		},
 		run: toolCoverage,
 	},

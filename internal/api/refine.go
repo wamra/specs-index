@@ -11,6 +11,7 @@ import (
 	"github.com/wamra/specs-index/internal/refine"
 	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/store"
+	"github.com/wamra/specs-index/internal/workspace"
 )
 
 // metaRefineModel remembers the model "auto" picked, so the index reads the
@@ -106,8 +107,14 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 			return err
 		}
 		defer release()
-		_, err = Index(ctx, st, root, cfg, IndexOptions{NoEmbed: true})
-		return err
+		db := workspace.DBPath(root)
+		for {
+			// an automatic run that found the lock held left a request
+			seen := AutoRequest(db)
+			if _, err = Index(ctx, st, root, cfg, IndexOptions{NoEmbed: true}); err != nil || AutoRequest(db) == seen {
+				return err
+			}
+		}
 	}
 	// queue the questions: the pass may be new to this index
 	if err := reread(); errors.Is(err, ErrNoSources) {
