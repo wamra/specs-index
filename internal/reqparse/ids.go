@@ -1,0 +1,382 @@
+// Package reqparse reads requirements out of a block tree: it infers which ID
+// schemes a document uses, detects requirement statements by rule, maps table
+// columns and field lines to attributes and records where every piece of text
+// came from. It reads blocks and source bytes only; it knows no file format and
+// does no I/O. Every span it reports is an exact slice of the source.
+package reqparse
+
+import (
+	"fmt"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// Shapes of an ID token.
+const (
+	ShapePrefix  = "prefix"  // REQ-001, NFR_3, REQ.4, R1, SRD002
+	ShapeDotted  = "dotted"  // SRS-3.2.1, REQ-3.2.1-a, MA-2.1
+	ShapeOFT     = "oft"     // req~login~2, req~login#2 (OpenFastTrace)
+	ShapeSection = "section" // 3.2.1, used as an ID only where requirements are labelled so
+	ShapeCustom  = "custom"  // matched by a registered regular expression
+)
+
+// Token is a parsed ID token.
+type Token struct {
+	Text   string
+	Prefix string // REQ for REQ-001; the artifact type for an OFT ID; "" for a section number
+	Shape  string
+}
+
+var (
+	stdRe     = regexp.MustCompile(`^([A-Z]+(?:[A-Z0-9]*[A-Z])?)([-_.]?)([0-9]+)((?:\.[0-9]+)*)(-[a-z]|[a-z])?$`)
+	oftRe     = regexp.MustCompile(`^([a-z][a-z0-9_]*)~([A-Za-z0-9_.\-]+)[~#]([0-9]+)$`)
+	sectionRe = regexp.MustCompile(`^[0-9]+(?:\.[0-9]+)+$`)
+)
+
+// ParseToken parses s as a whole ID token of one of the built-in shapes.
+func ParseToken(s string) (Token, bool) {
+	if m := oftRe.FindStringSubmatch(s); m != nil {
+		return Token{Text: s, Prefix: m[1], Shape: ShapeOFT}, true
+	}
+	if m := stdRe.FindStringSubmatch(s); m != nil {
+		shape := ShapePrefix
+		if m[4] != "" || m[5] != "" {
+			shape = ShapeDotted
+		}
+		return Token{Text: s, Prefix: m[1], Shape: shape}, true
+	}
+	if sectionRe.MatchString(s) {
+		return Token{Text: s, Shape: ShapeSection}, true
+	}
+	return Token{}, false
+}
+
+// denyPrefixes are prefixes of technical names that look like IDs (SHA-256,
+// UTF-8, ISO-8601, RFC-2119, COVID-19, AES-128). They are never IDs and never
+// mentions unless the project registers the prefix.
+var denyPrefixes = map[string]bool{
+	"ISO": true, "IEC": true, "IEEE": true, "RFC": true, "SHA": true, "MD": true, "UTF": true, "AES": true,
+	"DES": true, "RSA": true, "TLS": true, "SSL": true, "TCP": true, "UDP": true, "IPV": true, "USB": true,
+	"COVID": true, "PCI": true, "GDPR": true, "ANSI": true, "DIN": true, "ECMA": true, "CRC": true,
+	"PKCS": true, "WCAG": true, "CVE": true, "CWE": true, "FIPS": true, "NIST": true, "HTTP": true,
+	"HTTPS": true, "BS": true, "OWASP": true, "SOC": true, "HIPAA": true, "UL": true, "ASTM": true,
+}
+
+// Prefix is one entry of the project prefix registry.
+type Prefix struct {
+	Name string
+	Type string         // entity type: requirement, design or acceptance
+	Re   *regexp.Regexp // optional: tokens of an unusual shape, matched whole
+}
+
+// Settings is what a project configures. The zero value is the default: no
+// registry beyond the built-in prefixes, inference on, built-in column names.
+type Settings struct {
+	Registry map[string]Prefix
+	// Strict limits IDs (and mentions) to registered prefixes.
+	Strict bool
+	// Columns adds header names to the built-in column synonyms, by role
+	// (id, title, statement, rationale, priority, status, owner, verification,
+	// kind, release, source, traces, parent, depends). Names are compared
+	// ignoring case and punctuation.
+	Columns map[string][]string
+}
+
+// Validate checks the settings and returns a clear error for the first
+// problem.
+func (s Settings) Validate() error {
+	for name := range s.Registry {
+		if name == "" {
+			return fmt.Errorf("prefix registry: empty prefix")
+		}
+	}
+	roles := map[string]bool{}
+	for _, r := range ColumnRoles {
+		roles[r] = true
+	}
+	for role := range s.Columns {
+		if !roles[role] {
+			return fmt.Errorf("columns: unknown role %q (want one of %s)", role, strings.Join(ColumnRoles, ", "))
+		}
+	}
+	return nil
+}
+
+func (s Settings) registered(prefix string) bool {
+	_, ok := s.Registry[prefix]
+	return ok
+}
+
+// matchRegistry reports the registered prefix whose regex matches the whole of
+// text.
+func (s Settings) matchRegistry(text string) (string, bool) {
+	for _, name := range s.registryNames() {
+		p := s.Registry[name]
+		if p.Re == nil {
+			continue
+		}
+		if loc := p.Re.FindStringIndex(text); loc != nil && loc[0] == 0 && loc[1] == len(text) {
+			return name, true
+		}
+	}
+	return "", false
+}
+
+func (s Settings) registryNames() []string {
+	out := make([]string, 0, len(s.Registry))
+	for n := range s.Registry {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// isIDByte reports whether b can be part of an ID token.
+func isIDByte(b byte) bool {
+	return b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b == '_' || b == '.' || b == '-' || b == '~' || b == '#'
+}
+
+func isAlnum(b byte) bool {
+	return b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
+}
+
+// scanToken reads an ID token at the start of s. It returns the token and its
+// length in bytes. The token must end at a boundary: the end of s, white
+// space, or punctuation other than a letter, digit, "_", "~" or "#", and a
+// "-" or "." directly after it must not be followed by a letter or digit
+// ("SHA-256-bit" is not an ID).
+func (s Settings) scanToken(str string) (Token, int, bool) {
+	for _, name := range s.registryNames() {
+		p := s.Registry[name]
+		if p.Re == nil {
+			continue
+		}
+		if loc := p.Re.FindStringIndex(str); loc != nil && loc[0] == 0 && loc[1] > 0 && boundaryAt(str, loc[1]) {
+			return Token{Text: str[:loc[1]], Prefix: name, Shape: ShapeCustom}, loc[1], true
+		}
+	}
+	n := 0
+	for n < len(str) && isIDByte(str[n]) {
+		n++
+	}
+	for n > 0 && (str[n-1] == '.' || str[n-1] == '-' || str[n-1] == '_' || str[n-1] == '~' || str[n-1] == '#') {
+		n--
+	}
+	if n == 0 {
+		return Token{}, 0, false
+	}
+	t, ok := ParseToken(str[:n])
+	if !ok || !boundaryAt(str, n) {
+		return Token{}, 0, false
+	}
+	return t, n, true
+}
+
+func boundaryAt(s string, end int) bool {
+	if end >= len(s) {
+		return true
+	}
+	c := s[end]
+	if c == '_' || c == '~' || c == '#' || isAlnum(c) {
+		return false
+	}
+	if (c == '-' || c == '.') && end+1 < len(s) && isAlnum(s[end+1]) {
+		return false
+	}
+	return true
+}
+
+// Scheme is an ID scheme a document uses: a prefix (or the artifact type of an
+// OFT ID) and how it was accepted.
+type Scheme struct {
+	Prefix   string
+	Shape    string
+	Evidence string // registry, id-column, recurs, labelled, oft, id-field
+	Count    int    // defining occurrences in the document
+}
+
+// Evidence names.
+const (
+	EvRegistry = "registry"
+	EvColumn   = "id-column"
+	EvRecurs   = "recurs"
+	EvLabelled = "labelled"
+	EvOFT      = "oft"
+	EvField    = "id-field"
+)
+
+// candidate is an ID token found in a defining position.
+type candidate struct {
+	tok        Token
+	start, end int // byte span of the token
+	pos        string
+	block      int
+	line       int
+	column     bool // the token sits in a column named like an identifier
+	field      bool // the token sits in an ID field line
+	statement  bool // the text after the token is a requirement statement
+	owns       bool // nothing follows the token: it labels the next block
+	sep        bool // a separator (colon, dash, bracket) follows the token
+	bracketed  bool
+	accepted   bool
+	evidence   string
+}
+
+// Positions of a defining ID.
+const (
+	PosHeading   = "heading"
+	PosParagraph = "paragraph"
+	PosList      = "list"
+	PosTable     = "table"
+	PosBracket   = "bracket"
+	PosField     = "field"
+)
+
+// accept decides which candidates are IDs of this document: an evidence rule
+// per candidate, see the package documentation of the design. cands is
+// modified in place.
+func (s Settings) accept(cands []*candidate) []Scheme {
+	count := map[string]int{}
+	for _, c := range cands {
+		if c.tok.Prefix != "" {
+			count[c.tok.Prefix]++
+		}
+	}
+	for _, c := range cands {
+		pre := c.tok.Prefix
+		switch {
+		case IsGeneratedKey(c.tok.Text):
+		case s.registered(pre) && c.tok.Shape != ShapeSection:
+			c.accepted, c.evidence = true, EvRegistry
+		case s.Strict:
+		case c.tok.Shape == ShapeCustom:
+		case c.column && !(denyPrefixes[pre] && c.tok.Shape != ShapeSection):
+			c.accepted, c.evidence = true, EvColumn
+		case c.field:
+			c.accepted, c.evidence = true, EvField
+		case c.tok.Shape == ShapeSection:
+			if c.pos != PosHeading && c.statement {
+				c.accepted, c.evidence = true, EvLabelled
+			}
+		case denyPrefixes[pre]:
+		case c.tok.Shape == ShapeOFT:
+			c.accepted, c.evidence = true, EvOFT
+		case count[pre] >= 2:
+			c.accepted, c.evidence = true, EvRecurs
+		case c.pos != PosHeading && c.pos != PosTable && c.statement:
+			c.accepted, c.evidence = true, EvLabelled
+		}
+	}
+	type key struct{ p, shape string }
+	seen := map[key]*Scheme{}
+	var order []key
+	for _, c := range cands {
+		if !c.accepted {
+			continue
+		}
+		k := key{c.tok.Prefix, c.tok.Shape}
+		sc := seen[k]
+		if sc == nil {
+			sc = &Scheme{Prefix: c.tok.Prefix, Shape: c.tok.Shape, Evidence: c.evidence}
+			seen[k] = sc
+			order = append(order, k)
+		}
+		sc.Count++
+		if c.evidence == EvRegistry {
+			sc.Evidence = EvRegistry
+		}
+	}
+	out := make([]Scheme, 0, len(order))
+	for _, k := range order {
+		out = append(out, *seen[k])
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].Prefix != out[j].Prefix {
+			return out[i].Prefix < out[j].Prefix
+		}
+		return out[i].Shape < out[j].Shape
+	})
+	return out
+}
+
+// Mention is an inline reference to an ID in running text.
+type Mention struct {
+	Text       string
+	Prefix     string
+	Start, End int
+	Line       int
+}
+
+// scanMentions finds every ID token of an accepted prefix in text (which
+// starts at byte offset base of the source). Section numbers are not
+// mentions. Tokens glued to a longer word are skipped.
+func (s Settings) scanMentions(text string, base int, accept func(prefix string) bool, line func(off int) int) []Mention {
+	var out []Mention
+	i := 0
+	for i < len(text) {
+		if !isAlnum(text[i]) {
+			i++
+			continue
+		}
+		if i > 0 && isIDByte(text[i-1]) && text[i-1] != '.' {
+			// inside a longer word or token: skip to its end
+			for i < len(text) && isIDByte(text[i]) {
+				i++
+			}
+			continue
+		}
+		t, n, ok := s.scanToken(text[i:])
+		if ok && t.Shape != ShapeSection && t.Prefix != "" && accept(t.Prefix) &&
+			(s.registered(t.Prefix) || !denyPrefixes[t.Prefix]) {
+			out = append(out, Mention{Text: t.Text, Prefix: t.Prefix, Start: base + i, End: base + i + n, Line: line(base + i)})
+			i += n
+			continue
+		}
+		for i < len(text) && isIDByte(text[i]) {
+			i++
+		}
+	}
+	return out
+}
+
+// generatedPrefix starts every key the index mints for a requirement that has
+// no (unique) author ID. Author IDs never take this form: acceptance refuses
+// them, see IsGeneratedKey.
+const generatedPrefix = "GEN-"
+
+const crockford = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+// GeneratedKey is the provisional internal key of a requirement without an
+// author ID: GEN- and ten Crockford base-32 characters of the SHA-256 of the
+// document path, the section path and the whitespace-normalised text (and the
+// occurrence number when the same text repeats in one section). The first
+// character is always a letter, so the key cannot be read as PREFIX-NUMBER.
+func GeneratedKey(docPath string, sectionPath []string, text string, occurrence int) string {
+	in := docPath + "\x00" + strings.Join(sectionPath, "\x1f") + "\x00" + strings.Join(strings.Fields(strings.ToLower(text)), " ")
+	if occurrence > 0 {
+		in += fmt.Sprintf("\x00#%d", occurrence)
+	}
+	sum := sha256Sum(in)
+	out := make([]byte, 10)
+	for i := range out {
+		out[i] = crockford[int(sum[i])%32]
+	}
+	if out[0] >= '0' && out[0] <= '9' {
+		out[0] = "ABCDEFGHJK"[out[0]-'0']
+	}
+	return generatedPrefix + string(out)
+}
+
+// IsGeneratedKey reports whether key has the form of a minted key.
+func IsGeneratedKey(key string) bool {
+	if len(key) != len(generatedPrefix)+10 || !strings.HasPrefix(key, generatedPrefix) {
+		return false
+	}
+	for _, c := range key[len(generatedPrefix):] {
+		if !strings.ContainsRune(crockford, c) {
+			return false
+		}
+	}
+	return key[len(generatedPrefix)] > '9'
+}
