@@ -27,7 +27,7 @@ import (
 // PromptVersion names the prompt, the question and answer format and the
 // validation. It is part of the cache key: change it when any of them changes
 // what a document reads as.
-const PromptVersion = "p1"
+const PromptVersion = "p2"
 
 // Identity names what answered: the provider, the model and the prompt
 // version. "" is no model pass.

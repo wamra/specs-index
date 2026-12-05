@@ -256,7 +256,8 @@ func (a *analyzer) lead(b *blocks.Block) string {
 
 // refine asks Options.Refine about the blocks the rules cannot decide well and
 // applies the answers: a rule requirement may be dropped or split, and a
-// statement the rules did not take may be added. A requirement with an author
+// statement the rules did not take may be added, unless the rules set its
+// keywords aside for a stated reason (setAside). A requirement with an author
 // ID is never touched, and every requirement made here is a stretch of the
 // source with no ID.
 func (a *analyzer) refine() {
@@ -393,6 +394,9 @@ func (a *analyzer) apply(b *blocks.Block, u RefineUnit, v Verdict, drop map[int]
 	}
 	if !v.Requirement || strings.HasSuffix(strings.TrimRight(u.Text, `"')*_ `), "?") {
 		return // a question asks for nothing yet, whatever the refiner says
+	}
+	if setAside(u.Text) {
+		return // the rules know why this is no requirement
 	}
 	switch {
 	case len(parts) == 0 || len(parts) == 1 && 5*(parts[0][1]-parts[0][0]) >= 4*(u.end-u.start):

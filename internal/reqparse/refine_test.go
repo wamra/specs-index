@@ -130,3 +130,62 @@ func TestRefineIgnoresBadVerdicts(t *testing.T) {
 		t.Errorf("unknown units changed the reading: %+v", res.Reqs)
 	}
 }
+
+// A model may not add back what the rules set aside for a stated reason, as a
+// whole statement or as parts of it; what they left open stays its call.
+func TestRefineCannotAddWhatTheRulesSetAside(t *testing.T) {
+	aside := []string{
+		"Ana reminded everyone that the fire curtain must be tested.",
+		"The stage manager noted that all exits must stay clear during the interval.",
+		"In this note we use “shall” for obligations.",
+		"The word must is reserved for safety rules.",
+		"The legacy gateway must have been installed in 2009, because the logs start then.",
+		"The caterers must have signed their contract before the end of August.",
+		"The importer should have rejected the file.",
+		"Lena may dial in from the depot.",
+		"Players will notice the new patcher only when it fails.",
+		"This module will not be migrated again.",
+		"The sponsor may stop the project if the budget is exceeded.",
+		"The old desk is to be removed next week.",
+	}
+	open := []string{
+		"We should be able to print a badge at the desk.",
+		"In order to finish before dark, we need more hands.",
+		"Guards want a list of the day's visitors.",
+		"Members can pay their fee in May at the desk.",
+		"Ana said the doors stay shut at night.", // no keyword: nothing was set aside
+	}
+	src := []byte("# Hall\n\n## Discussion\n\n- " + strings.Join(append(slices.Clone(aside), open...), "\n- ") + "\n")
+	for name, parts := range map[string]bool{"whole": false, "as a part": true} {
+		seen := map[string]bool{}
+		res := Analyze(markdown.ReadTree("hall.md", src), src, Options{Refine: func(b RefineBlock) ([]Verdict, bool) {
+			var out []Verdict
+			for i, u := range b.Units {
+				seen[u.Text] = true
+				v := Verdict{Unit: i, Requirement: true}
+				if parts {
+					v.Parts = [][2]int{{strings.Index(u.Text, " ") + 1, len(u.Text)}}
+				}
+				out = append(out, v)
+			}
+			return out, true
+		}})
+		var added []string
+		for _, r := range res.Reqs {
+			if r.DetectedBy == DetectedModel {
+				added = append(added, string(src[r.Span.Start:r.Span.End]))
+			}
+		}
+		for _, s := range aside {
+			if !seen[s] {
+				t.Errorf("%s: %q was never judged", name, s)
+			}
+			if slices.ContainsFunc(added, func(a string) bool { return strings.Contains(s, a) }) {
+				t.Errorf("%s: added back %q", name, s)
+			}
+		}
+		if len(added) != len(open) {
+			t.Errorf("%s: added %q, want the %d open statements", name, added, len(open))
+		}
+	}
+}

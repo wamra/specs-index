@@ -265,14 +265,34 @@ func labelEnd(s string) int {
 // validModals returns the normative keywords of s that count: not inside
 // quotes, not a month, and for the weak ones with a system-like subject.
 func validModals(s string) []modalHit {
-	var out []modalHit
+	hits, _, _ := readModals(s)
+	return hits
+}
+
+// setAside reports whether the rules read keywords in s and took none of them
+// as an obligation because each is reported speech, talk about the word,
+// history or a timetable ("must have been ...", "must have finished by
+// June"), what a person does or where one will be, or a plan or date. A
+// keyword set aside for another reason (a subject that names people) leaves
+// the question open.
+func setAside(s string) bool {
+	hits, aside, other := readModals(s)
+	return len(hits) == 0 && aside > 0 && other == 0
+}
+
+// readModals returns the keywords of s that count, and how many do not: aside
+// for one of the reasons of setAside, other for any other reason. The month
+// May is no keyword.
+func readModals(s string) (out []modalHit, aside, other int) {
 	from, to := reportedWords(s)
 	reported := func(off int) bool { return from >= 0 && off > from && off < to }
 	for _, m := range modalRe.FindAllStringSubmatchIndex(s, -1) {
 		word := s[m[2]:m[3]]
 		full := s[m[0]:m[1]]
 		low := strings.ToLower(word)
-		if mentioned(s, m[0], m[1]) || reported(m[0]) {
+		isAside := mentioned(s, m[0], m[1]) || reported(m[0])
+		if isAside && word != "May" {
+			aside++
 			continue
 		}
 		if word == "May" {
@@ -283,13 +303,19 @@ func validModals(s string) []modalHit {
 				continue // "held in May"
 			}
 		}
+		if isAside {
+			aside++
+			continue
+		}
 		strong := low == "shall" || low == "must"
 		after := s[m[1]:]
 		if perfectRe.MatchString(after) || scheduled(s, after) {
+			aside++
 			continue // "must have been installed in 2009", "must have finished by June": history or a timetable
 		}
 		if !strong {
 			if weakPerfectRe.MatchString(after) || narrative(s[:m[0]], after) || planned(s, m[1], low) {
+				aside++
 				continue
 			}
 			subject := subjectBefore(s, m[0])
@@ -297,22 +323,28 @@ func validModals(s string) []modalHit {
 				// "may view but may not edit" grants and withholds a right,
 				// whoever holds it
 				if firstPersonRe.MatchString(subject) {
+					other++
 					continue
 				}
 			} else if aboutPeople(subject) {
+				other++
 				continue
 			}
 		}
 		text := strings.ToLower(strings.Join(strings.Fields(full), " "))
 		out = append(out, modalHit{start: m[0], end: m[1], text: text, strong: strong})
 	}
-	for _, h := range passiveHits(s) {
-		if !reported(h.start) {
+	passive, passiveAside, passiveOther := passiveHits(s)
+	aside, other = aside+passiveAside, other+passiveOther
+	for _, h := range passive {
+		if reported(h.start) {
+			aside++
+		} else {
 			out = append(out, h)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].start < out[j].start })
-	return out
+	return out, aside, other
 }
 
 // planned reports whether a weak keyword ending at end speaks of a plan, a
@@ -468,16 +500,20 @@ func wordSet(words string) map[string]bool {
 
 // passiveHits returns the passive obligations of s. They are filtered like
 // weak keywords: about people, plans or dates they say what will happen.
-func passiveHits(s string) []modalHit {
-	var out []modalHit
+// aside and other count the filtered ones, as readModals does.
+func passiveHits(s string) (out []modalHit, aside, other int) {
 	for _, m := range passiveRe.FindAllStringSubmatchIndex(s, -1) {
 		p := strings.ToLower(s[m[2]:m[3]])
 		if openParticiples[p] || !(participles[p] || len(p) > 3 && strings.HasSuffix(p, "ed")) {
 			continue
 		}
 		subject := subjectBefore(s, m[0])
-		if describingRe.MatchString(subject) || intentRe.MatchString(subject) || aboutPeople(subject) ||
-			p == "interpreted" && keyWordRe.MatchString(s) || planned(s, m[1], "is") {
+		if p == "interpreted" && keyWordRe.MatchString(s) || planned(s, m[1], "is") {
+			aside++
+			continue
+		}
+		if describingRe.MatchString(subject) || intentRe.MatchString(subject) || aboutPeople(subject) {
+			other++
 			continue
 		}
 		verb := "is"
@@ -489,7 +525,7 @@ func passiveHits(s string) []modalHit {
 		}
 		out = append(out, modalHit{start: m[0], end: m[1], text: verb + " to be", passive: true})
 	}
-	return out
+	return out, aside, other
 }
 
 var (
