@@ -51,9 +51,9 @@ func TestRunIndexesPatternMatchesWithoutSources(t *testing.T) {
 	put(t, root, "deep/a/b/pay.feature", "Feature: Pay\n\n  Scenario: Card\n    Given a card\n")
 	put(t, root, "node_modules/pkg/README.md", "# pkg\n")
 	put(t, root, ".github/notes.md", "# hidden\n")
-	put(t, root, "docs/Portal BRD v2.docx", "PK\x03\x04 not text")
-	put(t, root, "docs/Portal FDS.pdf", "%PDF-1.7")
-	put(t, root, "docs/portal brd.docx", "lower case: not matched")
+	put(t, root, "docs/Portal BRD v2.doc", "an old Word file")
+	put(t, root, "docs/Portal FDS.rtf", "{\\rtf1}")
+	put(t, root, "docs/portal brd.doc", "lower case: not matched")
 	put(t, root, "src/main.go", "package main\n")
 	st, err := store.Open(filepath.Join(t.TempDir(), "x.db"))
 	if err != nil {
@@ -61,7 +61,7 @@ func TestRunIndexesPatternMatchesWithoutSources(t *testing.T) {
 	}
 	defer st.Close()
 	pats := Patterns{
-		Include: []string{"**/*.feature", "**/*.md", "**/*BRD*.docx", "**/*FDS*.pdf"},
+		Include: []string{"**/*.feature", "**/*.md", "**/*BRD*.doc", "**/*FDS*.rtf"},
 		Ignore:  []string{".*", "node_modules"},
 	}
 	rep, err := Run(context.Background(), st, root, nil, pats)
@@ -71,7 +71,7 @@ func TestRunIndexesPatternMatchesWithoutSources(t *testing.T) {
 	if rep.Scanned != 2 || rep.Parsed != 2 || rep.Failed != 0 {
 		t.Errorf("report = %+v, want 2 scanned and parsed, none failed", rep)
 	}
-	if want := []string{"docs/Portal BRD v2.docx", "docs/Portal FDS.pdf"}; !reflect.DeepEqual(rep.NoReader, want) {
+	if want := []string{"docs/Portal BRD v2.doc", "docs/Portal FDS.rtf"}; !reflect.DeepEqual(rep.NoReader, want) {
 		t.Errorf("NoReader = %v, want %v", rep.NoReader, want)
 	}
 	// A second run parses nothing; a changed file is the only one parsed.
@@ -101,7 +101,7 @@ func TestRunIndexesPatternMatchesWithoutSources(t *testing.T) {
 	if !HasCandidate(context.Background(), root, pats) {
 		t.Error("HasCandidate missed the feature file")
 	}
-	if HasCandidate(context.Background(), root, Patterns{Include: []string{"**/*BRD*.docx"}}) {
+	if HasCandidate(context.Background(), root, Patterns{Include: []string{"**/*BRD*.doc"}}) {
 		t.Error("HasCandidate counted a file with no reader")
 	}
 }

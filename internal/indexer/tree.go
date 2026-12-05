@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/wamra/specs-index/internal/blocks"
+	"github.com/wamra/specs-index/internal/readers"
 )
 
 // metaReaderVersion is the meta key holding the blocks.Version the stored
@@ -83,4 +84,6 @@ func storeTree(tx *sql.Tx, docID int64, t *blocks.Tree) error {
 }
 
 // readerVersionCurrent is the value of metaReaderVersion for this build.
-func readerVersionCurrent() string { return strconv.Itoa(blocks.Version) }
+func readerVersionCurrent() string {
+	return strconv.Itoa(blocks.Version) + "." + strconv.Itoa(readers.RenderVersion)
+}

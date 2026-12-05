@@ -118,8 +118,8 @@ func (p Patterns) Wanted(rel string) bool {
 	return false
 }
 
-// Readable reports whether a file of this name can be parsed today. A
-// pattern can match other files (Word, PDF); they wait for a reader.
+// Readable reports whether a file of this name can be parsed. A pattern can
+// match other files; they are counted and wait for a reader.
 func Readable(name string) bool { return supported(name) }
 
 var errFound = errors.New("found")
@@ -199,6 +199,6 @@ func Covers(st *store.Store, rel string) (bool, error) {
 // Prune drops the documents that neither a source nor a pattern covers any
 // more. Nothing is parsed.
 func Prune(ctx context.Context, st *store.Store, root string, p Patterns) error {
-	_, err := run(ctx, st, root, true, reqparse.Settings{}, p)
+	_, err := run(ctx, st, root, true, reqparse.Settings{}, p, Options{})
 	return err
 }

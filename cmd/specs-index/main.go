@@ -14,6 +14,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/readers/pdftext"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/workspace"
 )
@@ -91,7 +92,10 @@ func run(args []string, out, errw io.Writer) int {
 	return c.run(args[1:], out, errw)
 }
 
-func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
+func main() {
+	pdftext.HandleChild() // first: this process may be a PDF parsing child
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
 
 // common holds the flags every command shares.
 type common struct {

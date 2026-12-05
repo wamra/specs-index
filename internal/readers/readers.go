@@ -1,8 +1,8 @@
 // Package readers is the one registry of document readers, keyed by file
 // extension. The indexer asks it which files it can read, how to read them
 // and what kind of document they are; it knows no format by name. A new format
-// (Word, PDF, ...) is added by registering a Reader in Default, and nothing in
-// the indexer changes.
+// is added by registering a Reader in Default, one that is not text a
+// Renderer, and nothing in the indexer changes.
 package readers
 
 import (
@@ -89,6 +89,22 @@ var Default = New()
 func init() {
 	Default.Register(markdownReader{})
 	Default.Register(gherkinReader{})
+	Default.Register(wordReader{})
+	Default.Register(pdfReader{})
+}
+
+// RenderedExtensions returns the registered extensions of the formats that
+// are not text, sorted.
+func RenderedExtensions() []string {
+	var out []string
+	for _, e := range Default.Extensions() {
+		if r, ok := Default.For("x" + e); ok {
+			if _, is := r.(Renderer); is {
+				out = append(out, e)
+			}
+		}
+	}
+	return out
 }
 
 // For, Supported and Extensions use Default.

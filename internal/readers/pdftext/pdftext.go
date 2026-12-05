@@ -29,8 +29,10 @@ const (
 	maxTreeDepth = 32
 )
 
+func baseName(name string) string { return path.Base(strings.ReplaceAll(name, `\`, "/")) }
+
 func fileTitle(name string) string {
-	base := path.Base(strings.ReplaceAll(name, `\`, "/"))
+	base := baseName(name)
 	return strings.TrimSuffix(base, path.Ext(base))
 }
 

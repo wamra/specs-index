@@ -24,6 +24,7 @@ import (
 	"github.com/wamra/specs-index/internal/readers"
 	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/store"
+	"github.com/wamra/specs-index/internal/textdoc"
 )
 
 // Failure is a file that could not be indexed.
@@ -43,6 +44,10 @@ type Report struct {
 	// NoReader lists the files a pattern matched that cannot be parsed yet
 	// (Word, PDF). They are not failures.
 	NoReader []string
+	// Pending lists the files that wait for the converter, Warnings what
+	// could not be read of files that were otherwise read.
+	Pending  []string
+	Warnings []Failure
 }
 
 // afterDoc, when set by a test, runs after each document of the main pass.
@@ -68,14 +73,19 @@ const MetaNoReader = "no_reader"
 // When it differs from the mapping of the previous run, every Markdown
 // document is parsed again.
 func Run(ctx context.Context, st *store.Store, root string, types map[string]string, pats Patterns) (Report, error) {
-	return run(ctx, st, root, false, settingsFromTypes(types), pats)
+	return run(ctx, st, root, false, settingsFromTypes(types), pats, Options{})
 }
 
 // RunSettings is Run with the full requirement-parsing settings (the prefix
 // registry with patterns, strict mode, column names). When they differ from
 // the previous run's, every Markdown document is parsed again.
 func RunSettings(ctx context.Context, st *store.Store, root string, s reqparse.Settings, pats Patterns) (Report, error) {
-	return run(ctx, st, root, false, s, pats)
+	return run(ctx, st, root, false, s, pats, Options{})
+}
+
+// RunOptions is RunSettings with a converter.
+func RunOptions(ctx context.Context, st *store.Store, root string, s reqparse.Settings, pats Patterns, o Options) (Report, error) {
+	return run(ctx, st, root, false, s, pats, o)
 }
 
 type docRow struct {
@@ -104,9 +114,13 @@ type runner struct {
 	asks     []question
 	rejected []rejection
 	askErr   error
+	// for the documents that are not text
+	opt      Options
+	waiting  map[string]bool
+	warnings []Failure
 }
 
-func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns) (rep Report, rerr error) {
+func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns, opt Options) (rep Report, rerr error) {
 	ls := ledger.Open(filepath.Dir(st.Path()), nil)
 	led, _, err := ls.Load()
 	if err != nil {
@@ -122,10 +136,10 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, sett
 			rerr = fmt.Errorf("identity ledger: %w", err)
 		}
 	}()
-	return runWith(ctx, st, root, pruneOnly, settings, pats, led)
+	return runWith(ctx, st, root, pruneOnly, settings, pats, opt, led)
 }
 
-func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns, led *ledger.Ledger) (Report, error) {
+func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns, opt Options, led *ledger.Ledger) (Report, error) {
 	files, discFails, noReader, err := discover(ctx, st, root, pats)
 	if err != nil {
 		return Report{}, err
@@ -134,7 +148,7 @@ func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, 
 		ctx: ctx, db: st.DB(), root: root, pruneOnly: pruneOnly,
 		cands: map[string]bool{}, pending: map[string]bool{},
 		parsed: map[string]bool{}, failed: map[string]bool{}, removed: map[string]bool{},
-		failures: discFails, led: led,
+		failures: discFails, led: led, opt: opt, waiting: map[string]bool{},
 	}
 	stored, err := st.Meta(metaParseSettings)
 	if err != nil {
@@ -232,6 +246,11 @@ func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, 
 			}
 		}
 	}
+	if !pruneOnly {
+		if err := converterChanged(r.db, st.Meta, st.SetMeta, opt.Converter); err != nil {
+			return Report{}, err
+		}
+	}
 	// Documents with a queued question that has an answer by now are read
 	// again to apply it.
 	if _, err := r.db.ExecContext(ctx, `UPDATE documents SET sha256 = NULL, mtime = NULL, size = NULL
@@ -314,6 +333,15 @@ func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, 
 			touched++
 		}
 	}
+	for _, f := range files {
+		if r.waiting[f] {
+			rep.Pending = append(rep.Pending, f)
+			if !r.parsed[f] {
+				touched++
+			}
+		}
+	}
+	rep.Warnings = r.warnings
 	rep.Unchanged = len(files) - touched
 	if err := r.finishLinks(); err != nil {
 		return rep, err
@@ -329,6 +357,9 @@ func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, 
 	}
 	if err := r.db.QueryRow(`SELECT count(*) FROM edges`).Scan(&rep.Edges); err != nil {
 		return rep, err
+	}
+	if err := syncTexts(r.db, st.Path()); err != nil {
+		return rep, fmt.Errorf("write the derived texts: %w", err)
 	}
 	if !pruneOnly {
 		if err := st.SetMeta("indexed_at", time.Now().UTC().Format(time.RFC3339)); err != nil {
@@ -417,11 +448,22 @@ func (r *runner) process(rel string, force bool) error {
 	if !force && exists && row.status == statusOK && row.size == fi.Size() && row.mtime == fi.ModTime().UnixNano() {
 		return nil
 	}
+	rd, ok := readers.For(rel)
+	if !ok { // discovery only lists files with a reader; the registry may have changed since
+		return r.fail(rel, exists, row, fi, "no reader for this file type")
+	}
+	renderer, isRendered := rd.(readers.Renderer)
+	if isRendered && fi.Size() > readers.MaxRendered {
+		return r.unread(rel, exists, row, fi, statusFailed, fmt.Sprintf("%v: the file is over %d MB", textdoc.ErrTooBig, readers.MaxRendered>>20))
+	}
 	src, err := os.ReadFile(abs)
 	if err != nil {
+		if isRendered {
+			return r.unread(rel, exists, row, fi, statusFailed, "unreadable: "+err.Error())
+		}
 		return r.fail(rel, exists, row, fi, "unreadable: "+err.Error())
 	}
-	if isBinary(src) {
+	if !isRendered && isBinary(src) {
 		return r.fail(rel, exists, row, fi, "binary or non-UTF-8 file")
 	}
 	sum := sha256.Sum256(src)
@@ -430,13 +472,25 @@ func (r *runner) process(rel string, force bool) error {
 		_, err := r.db.Exec(`UPDATE documents SET size = ?, mtime = ? WHERE id = ?`, fi.Size(), fi.ModTime().UnixNano(), row.id)
 		return err
 	}
-	rd, ok := readers.For(rel)
-	if !ok { // discovery only lists files with a reader; the registry may have changed since
-		return r.fail(rel, exists, row, fi, "no reader for this file type")
+	var text *rendered
+	if isRendered {
+		x, err := r.render(rel, renderer, src, sha)
+		switch {
+		case r.ctx.Err() != nil:
+			return r.ctx.Err()
+		case errors.Is(err, errPending):
+			return r.unread(rel, exists, row, fi, statusPending, "waiting for the converter")
+		case err != nil:
+			return r.unread(rel, exists, row, fi, statusFailed, err.Error())
+		}
+		text, src = &x, x.doc.Text
 	}
 	r.asks, r.rejected, r.askErr = nil, nil, nil
 	doc, err := rd.Entities(rel, src, r.types)
 	if err != nil {
+		if isRendered {
+			return r.unread(rel, exists, row, fi, statusFailed, "parse: "+err.Error())
+		}
 		return r.fail(rel, exists, row, fi, "parse: "+err.Error())
 	}
 	// The block tree is additive: a reader that cannot produce one leaves the
@@ -457,8 +511,15 @@ func (r *runner) process(rel string, force bool) error {
 		}
 	}
 	err = r.inTx(func(tx *sql.Tx) error {
-		id, err := upsertDoc(tx, rel, doc, fi, sha, statusOK, "")
+		status, reason := statusOK, ""
+		if text != nil && text.pending {
+			status, reason = statusPending, "waiting for the converter"
+		}
+		id, err := upsertDoc(tx, rel, doc, fi, sha, status, reason)
 		if err != nil {
+			return err
+		}
+		if err := storeRendition(tx, id, sha, text); err != nil {
 			return err
 		}
 		if err := r.storeDoc(tx, id, rel, src, tree, doc); err != nil {
@@ -479,6 +540,14 @@ func (r *runner) process(rel string, force bool) error {
 		return fmt.Errorf("index %s: %w", rel, err)
 	}
 	r.parsed[rel] = true
+	if text != nil {
+		if text.pending {
+			r.waiting[rel] = true
+		}
+		if len(text.doc.Notes) > 0 {
+			r.warnings = append(r.warnings, Failure{Path: rel, Reason: strings.Join(text.doc.Notes, "; ")})
+		}
+	}
 	return nil
 }
 
@@ -552,6 +621,9 @@ func (r *runner) remove(rel string, row docRow) error {
 		if _, err := tx.Exec(`DELETE FROM documents WHERE id = ?`, row.id); err != nil {
 			return err
 		}
+		if _, err := tx.Exec(`DELETE FROM convert_cache WHERE path = ?`, rel); err != nil {
+			return err
+		}
 		return r.queueDuplicates(tx, keys, row.id)
 	})
 	if err != nil {
@@ -615,6 +687,9 @@ func (r *runner) clearDoc(tx *sql.Tx, docID int64) ([]string, error) {
 		return nil, err
 	}
 	if err := deleteTree(tx, docID); err != nil {
+		return nil, err
+	}
+	if err := deleteRendition(tx, docID); err != nil {
 		return nil, err
 	}
 	for _, q := range []string{`DELETE FROM id_schemes WHERE doc_id = ?`, `DELETE FROM mention_deps WHERE doc_id = ?`,

@@ -5,6 +5,8 @@ package workspace
 import (
 	"bufio"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -263,6 +265,29 @@ func appendOnce(file, entry string) error {
 	return f.Close()
 }
 
+// TextDir is the directory beside the index database that holds the derived
+// text of the documents that are not text themselves (Word, PDF).
+func TextDir(dbPath string) string { return dbPath + ".text" }
+
+// TextName is the file name in TextDir of the derived text of the document at
+// the root-relative path rel. It ends in .txt, which nothing indexes.
+func TextName(rel string) string {
+	base := rel[strings.LastIndexByte(rel, '/')+1:]
+	var b strings.Builder
+	for _, r := range base {
+		if b.Len() >= 60 {
+			break
+		}
+		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '.' || r == '-' || r == '_' {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte('_')
+		}
+	}
+	sum := sha256.Sum256([]byte(rel))
+	return strings.TrimLeft(b.String(), ".") + "-" + hex.EncodeToString(sum[:5]) + ".txt"
+}
+
 // ErrStateSymlink is returned by CheckState when the index directory or one of
 // the index files is a symbolic link.
 var ErrStateSymlink = errors.New("index location is a symbolic link")
@@ -287,7 +312,7 @@ func CheckState(root string) error {
 			return err
 		}
 	}
-	for _, suffix := range []string{"", "-wal", "-shm", ".lock", ".auto.json", ".auto.json.tmp", ".auto.lock", ".auto.req", ".work.json", ".work.json.tmp", ".work.lock", ".work.req", ".work.log"} {
+	for _, suffix := range []string{"", "-wal", "-shm", ".lock", ".auto.json", ".auto.json.tmp", ".auto.lock", ".auto.req", ".work.json", ".work.json.tmp", ".work.lock", ".work.req", ".work.log", ".text"} {
 		if err := refuseLink(db + suffix); err != nil {
 			return err
 		}

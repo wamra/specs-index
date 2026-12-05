@@ -12,6 +12,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/configtest"
+	"github.com/wamra/specs-index/internal/doctest"
 	"github.com/wamra/specs-index/internal/embedtest"
 	"github.com/wamra/specs-index/internal/workspace"
 )
@@ -106,14 +107,15 @@ func TestHookBuildsFirstIndexAtSessionStartThenFollowsEdits(t *testing.T) {
 	// a new feature file is picked up; the unchanged document is not parsed again
 	out, _ = hook(t, edit(root, putFile(t, root, "features/pay.feature", "Feature: Pay\n\n  Scenario: Card\n    Given a card\n")))
 	contains(t, out, "indexed 1 file(s), 1 unchanged")
-	// Word and PDF files are matched and wait for a reader: no failure
-	putFile(t, root, "docs/Portal BRD.docx", "PK\x03\x04")
+	// a Word file is picked up by the default patterns
+	putFile(t, root, "docs/Portal BRD.docx", string(doctest.Docx(doctest.Body(
+		doctest.Heading(1, "Portal"), doctest.Heading(2, "BRD-007 Sessions"), doctest.Para("A session ends after an hour.")))))
 	out, errw := hook(t, sessionStart(root))
-	contains(t, out, "0 failed, 1 matched with no reader yet")
+	contains(t, out, "indexed 1 file(s)")
 	if strings.Contains(errw, "failed") {
-		t.Errorf("a file with no reader was reported as a failure: %s", errw)
+		t.Errorf("a Word file was reported as a failure: %s", errw)
 	}
-	contains(t, mustOK(t, "status", "--root", root), "no reader:  1 matched")
+	contains(t, mustOK(t, "show", "BRD-007", "--root", root), "A session ends after an hour.")
 	// a deleted file leaves the index
 	os.Remove(filepath.Join(root, "features", "pay.feature"))
 	out, _ = hook(t, sessionStart(root))
@@ -210,7 +212,8 @@ func TestHookCreatesNothingWhereItMustNot(t *testing.T) {
 	// a repository with nothing to read
 	os.MkdirAll(filepath.Join(root, ".git"), 0o755)
 	os.Remove(filepath.Join(root, "docs", "brd.md"))
-	putFile(t, root, "docs/Portal BRD.docx", "PK")
+	configtest.Set(t, "index.include", []string{"**/*.md", "**/*BRD*.doc"})
+	putFile(t, root, "docs/Portal BRD.doc", "an old Word file")
 	out, _ = hook(t, sessionStart(root))
 	contains(t, out, "no file matches index.include")
 	noDB("only unreadable matches")

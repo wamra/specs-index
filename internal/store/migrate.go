@@ -30,6 +30,9 @@ var chunksSQL string
 //go:embed migrations/008_model.sql
 var modelSQL string
 
+//go:embed migrations/009_renditions.sql
+var renditionsSQL string
+
 // A migration is one forward-only step. Step n takes a database at schema
 // version n-1 to version n. SQL scripts and Go functions both run inside the
 // step's transaction, which also records the new version, so a step is applied
@@ -52,10 +55,11 @@ var migrations = []migration{
 	{version: 6, name: "quality flags", sql: flagsSQL},
 	{version: 7, name: "chunks", sql: chunksSQL},
 	{version: 8, name: "model pass", sql: modelSQL},
+	{version: 9, name: "renditions", sql: renditionsSQL},
 }
 
 // SchemaVersion is the schema version this build creates and understands.
-const SchemaVersion = 8
+const SchemaVersion = 9
 
 // metaSchemaVersion is the meta key holding the applied schema version.
 const metaSchemaVersion = "schema_version"

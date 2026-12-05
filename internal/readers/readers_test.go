@@ -19,10 +19,10 @@ func (fake) Entities(string, []byte, map[string]string) (model.Doc, error) { ret
 
 func TestDefaultReaders(t *testing.T) {
 	got := Extensions()
-	if !sort.StringsAreSorted(got) || len(got) != 2 || got[0] != ".feature" || got[1] != ".md" {
+	if !sort.StringsAreSorted(got) || len(got) != 4 || got[0] != ".docx" || got[1] != ".feature" || got[2] != ".md" || got[3] != ".pdf" {
 		t.Errorf("Extensions = %v", got)
 	}
-	for name, want := range map[string]bool{"a.md": true, "a.MD": true, "dir/b.feature": true, "c.docx": false, "d.pdf": false, "noext": false} {
+	for name, want := range map[string]bool{"a.md": true, "a.MD": true, "dir/b.feature": true, "c.docx": true, "d.PDF": true, "e.doc": false, "noext": false} {
 		if Supported(name) != want {
 			t.Errorf("Supported(%q) = %v", name, !want)
 		}

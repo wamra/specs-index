@@ -137,7 +137,7 @@ func Read(ctx context.Context, name string, data []byte) (*textdoc.Document, err
 	}
 	tctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
-	cmd := exec.CommandContext(tctx, exe, childArg, fileTitle(name))
+	cmd := exec.CommandContext(tctx, exe, childArg, baseName(name))
 	cmd.Stdin = bytes.NewReader(data)
 	out := &capped{max: maxReply}
 	cmd.Stdout = out
