@@ -107,7 +107,7 @@ var tools = []tool{
 	{
 		name: "show",
 		description: "Read one entity by key (requirement ID, design ID, or scenario key): its source lines, metadata, and its direct incoming and outgoing links. " +
-			"It also returns how the entity was identified (author_id, id_source, detected_by, rule, section_path), the verbatim statement span (lines and bytes), and its attributes (status, priority, kind and others, each with the text as written, a normalised value that is empty when the text is not a known value, and whether the document states it or it was derived). Identity from the ledger: aliases (former keys and author IDs that still resolve to this entity), first_seen, last_changed and identity_status. A former key given as the key resolves to the current entity. An unknown key returns near matches.",
+			"It also returns how the entity was identified (author_id, id_source, detected_by, rule, section_path), the verbatim statement span (lines and bytes), and its attributes (status, priority, kind and others, each with the text as written, a normalised value that is empty when the text is not a known value, and whether the document states it or it was derived). Identity from the ledger: aliases (former keys and author IDs that still resolve to this entity), first_seen, last_changed and identity_status. A former key given as the key resolves to the current entity. Links carry evidence: each edge in outgoing and incoming has origin, confidence, phrase, target_kind and evidence (the verbatim source span and text), and unresolved_links lists the entity's links whose target the index cannot point at, with the reason (undefined_id, unknown_section, external_artifact). An unknown key returns near matches.",
 		readOnly: true,
 		props:    map[string]any{"key": str("Entity key, for example BRD-001, as returned by search. A former key (an alias) works too.")},
 		required: []string{"key"},
@@ -116,6 +116,7 @@ var tools = []tool{
 	{
 		name: "trace",
 		description: "Follow explicit links from an entity to see what implements, verifies or depends on it: down from a requirement to designs and scenarios, up from a scenario to the requirements it verifies, or both. " +
+			"Each node says how the link that reached it is written: origin, confidence (1 for a field, column or tag, lower for a phrase in prose or a bare mention), phrase and the evidence span. " +
 			"Use it to judge impact or traceability; use coverage to find gaps across everything.",
 		readOnly: true,
 		props: map[string]any{
@@ -133,7 +134,7 @@ var tools = []tool{
 		name: "coverage",
 		description: "List the gaps in the indexed graph: requirements with no design, designs with no verifying scenario, scenarios linked to nothing, dangling or duplicate IDs, and conflicts. " +
 			"Only explicit links count; run index first so the result reflects the current files. " +
-			"requirements_without_design covers the requirements that carry an author ID (declared); requirements found only by a keyword or pattern are counted and listed apart in rule_detected, and join the main list only with include_detected.",
+			"dangling lists IDs referenced but never defined and unresolved lists links to a section or URL that cannot be resolved, each with its evidence. requirements_without_design covers the requirements that carry an author ID (declared); requirements found only by a keyword or pattern are counted and listed apart in rule_detected, and join the main list only with include_detected.",
 		readOnly: true,
 		props: map[string]any{
 			"no_candidates": map[string]any{"type": "boolean",

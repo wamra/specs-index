@@ -1,0 +1,129 @@
+BRD-001|BRD-002|parent_of|field|docs/brd.md|14|1
+BRD-001|BRD-005|parent_of|field|docs/brd.md|33|1
+BRD-001|BRD-008|parent_of|field|docs/brd.md|52|1
+BRD-001|BRD-010|parent_of|field|docs/brd.md|65|1
+BRD-001|BRD-015|parent_of|field|docs/brd.md|96|1
+BRD-001|BRD-016|parent_of|field|docs/brd.md|102|1
+BRD-001|BRD-018|parent_of|field|docs/brd.md|115|1
+BRD-001|BRD-020|parent_of|field|docs/brd.md|127|1
+BRD-001|BRD-022|parent_of|field|docs/brd.md|145|1
+BRD-001|BRD-023|parent_of|field|docs/brd.md|151|1
+BRD-001|BRD-024|parent_of|field|docs/brd.md|157|1
+BRD-001|BRD-025|parent_of|field|docs/brd.md|163|1
+BRD-002|BRD-003|parent_of|field|docs/brd.md|20|1
+BRD-002|features/upload.feature#Reject an oversized file|verified_by|tag|features/upload.feature|10|1
+BRD-002|features/upload.feature#Reject unsupported file types|verified_by|tag|features/upload.feature|17|1
+BRD-002|features/upload.feature#Upload a single document|verified_by|tag|features/upload.feature|4|1
+BRD-003|BRD-002|depends_on|field|docs/brd.md|21|1
+BRD-003|BRD-004|parent_of|field|docs/brd.md|27|1
+BRD-003|features/bulk_upload.feature#Upload a folder of documents|verified_by|tag|features/bulk_upload.feature|8|1
+BRD-004|features/bulk_upload.feature#Resume an interrupted upload|verified_by|tag|features/bulk_upload.feature|13|1
+BRD-005|BRD-006|parent_of|field|docs/brd.md|39|1
+BRD-005|BRD-007|parent_of|field|docs/brd.md|45|1
+BRD-006|features/search.feature#Exact title wins over text matches|verified_by|tag|features/search.feature|4|1
+BRD-007|BRD-006|depends_on|field|docs/brd.md|46|1
+BRD-007|features/search.feature#Excluded tag hides matching results|verified_by|tag|features/search.feature|16|1
+BRD-007|features/search.feature#Filter results by status|verified_by|tag|features/search.feature|10|1
+BRD-008|BRD-009|parent_of|field|docs/brd.md|58|1
+BRD-008|features/versions.feature#List the versions of a document|verified_by|tag|features/versions.feature|4|1
+BRD-009|BRD-008|depends_on|field|docs/brd.md|59|1
+BRD-009|SCN-101|verified_by|tag|features/versions.feature|10|1
+BRD-009|features/versions.feature#Restoring creates a new version|verified_by|tag|features/versions.feature|10|1
+BRD-009|features/versions.feature#Viewer cannot restore a version|verified_by|tag|features/versions.feature|10|1
+BRD-010|BRD-011|parent_of|field|docs/brd.md|71|1
+BRD-010|BRD-012|parent_of|field|docs/brd.md|77|1
+BRD-010|BRD-013|parent_of|field|docs/brd.md|83|1
+BRD-010|BRD-014|parent_of|field|docs/brd.md|90|1
+BRD-011|SCN-102|verified_by|tag|features/access.feature|3|1
+BRD-012|BRD-011|references|mention|docs/brd.md|79|1
+BRD-012|features/access.feature#Admin assigns a role to a group|verified_by|tag|features/access.feature|15|1
+BRD-012|features/access.feature#Viewer cannot edit a document|verified_by|tag|features/access.feature|9|1
+BRD-013|BRD-014|conflicts_with|field|docs/brd.md|84|1
+BRD-013|features/sharing.feature#Create an expiring share link|verified_by|tag|features/sharing.feature|4|1
+BRD-013|features/sharing.feature#Revoke a share link|verified_by|tag|features/sharing.feature|10|1
+BRD-014|features/sharing.feature#Disabled external sharing blocks new links|verified_by|tag|features/sharing.feature|16|1
+BRD-016|BRD-017|parent_of|field|docs/brd.md|108|1
+BRD-016|features/lifecycle.feature#Retention expiry archives a document|verified_by|tag|features/lifecycle.feature|4|1
+BRD-016|features/lifecycle.feature#Retention report lists expiring documents|verified_by|tag|features/lifecycle.feature|16|1
+BRD-017|BRD-016|depends_on|field|docs/brd.md|109|1
+BRD-017|features/lifecycle.feature#Legal hold blocks deletion|verified_by|tag|features/lifecycle.feature|10|1
+BRD-018|BRD-019|parent_of|field|docs/brd.md|121|1
+BRD-018|FDS-010|references|mention|docs/brd.md|117|1
+BRD-018|features/operations.feature#Render a PDF preview|verified_by|tag|features/operations.feature|3|1
+BRD-020|BRD-021|parent_of|field|docs/brd.md|139|1
+BRD-020|features/operations.feature#Notify watchers of a new version|verified_by|tag|features/operations.feature|9|1
+BRD-022|features/operations.feature#Export a folder as an archive|verified_by|tag|features/operations.feature|15|1
+BRD-025|BRD-099|depends_on|field|docs/brd.md|164|1
+FDS-001|AC-001|verified_by|table|docs/acceptance.md|9|1
+FDS-001|BRD-001|implements|table|docs/fds.md|9|1
+FDS-001|BRD-002|implements|table|docs/fds.md|9|1
+FDS-001|features/upload.feature#Reject an oversized file|verified_by|tag|features/upload.feature|1|1
+FDS-001|features/upload.feature#Reject unsupported file types|verified_by|tag|features/upload.feature|1|1
+FDS-001|features/upload.feature#Show progress while a file uploads|verified_by|tag|features/upload.feature|1|1
+FDS-001|features/upload.feature#Upload a single document|verified_by|tag|features/upload.feature|1|1
+FDS-002|AC-002|verified_by|table|docs/acceptance.md|10|1
+FDS-002|BRD-003|implements|table|docs/fds.md|10|1
+FDS-002|BRD-004|implements|table|docs/fds.md|10|1
+FDS-002|features/bulk_upload.feature#Resume an interrupted upload|verified_by|tag|features/bulk_upload.feature|1|1
+FDS-002|features/bulk_upload.feature#Skip duplicates in a batch|verified_by|tag|features/bulk_upload.feature|1|1
+FDS-002|features/bulk_upload.feature#Upload a folder of documents|verified_by|tag|features/bulk_upload.feature|1|1
+FDS-003|AC-003|verified_by|table|docs/acceptance.md|11|1
+FDS-003|BRD-006|implements|table|docs/fds.md|11|1
+FDS-003|FDS-005|references|mention|docs/fds.md|28|1
+FDS-003|features/search.feature#Exact title wins over text matches|verified_by|tag|features/search.feature|1|1
+FDS-003|features/search.feature#Excluded tag hides matching results|verified_by|tag|features/search.feature|1|1
+FDS-003|features/search.feature#Filter results by status|verified_by|tag|features/search.feature|1|1
+FDS-003|features/search.feature#Search inside one folder|verified_by|tag|features/search.feature|1|1
+FDS-003|features/search.feature#Show a message when nothing matches|verified_by|tag|features/search.feature|1|1
+FDS-004|AC-004|verified_by|table|docs/acceptance.md|12|1
+FDS-004|BRD-007|implements|table|docs/fds.md|12|1
+FDS-004|features/search.feature#Filter results by status|verified_by|tag|features/search.feature|10|1
+FDS-005|AC-004|verified_by|table|docs/acceptance.md|12|1
+FDS-005|BRD-005|implements|table|docs/fds.md|13|1
+FDS-005|BRD-006|implements|table|docs/fds.md|13|1
+FDS-005|BRD-007|implements|table|docs/fds.md|13|1
+FDS-005|BRD-008|references|mention|docs/fds.md|31|1
+FDS-005|features/search.feature#Exact title wins over text matches|verified_by|tag|features/search.feature|1|1
+FDS-005|features/search.feature#Excluded tag hides matching results|verified_by|tag|features/search.feature|1|1
+FDS-005|features/search.feature#Filter results by status|verified_by|tag|features/search.feature|1|1
+FDS-005|features/search.feature#Search inside one folder|verified_by|tag|features/search.feature|1|1
+FDS-005|features/search.feature#Show a message when nothing matches|verified_by|tag|features/search.feature|1|1
+FDS-006|AC-005|verified_by|table|docs/acceptance.md|13|1
+FDS-006|BRD-008|implements|table|docs/fds.md|14|1
+FDS-006|BRD-009|implements|table|docs/fds.md|14|1
+FDS-006|SCN-101|verified_by|tag|features/versions.feature|1|1
+FDS-006|features/versions.feature#List the versions of a document|verified_by|tag|features/versions.feature|1|1
+FDS-006|features/versions.feature#Restoring creates a new version|verified_by|tag|features/versions.feature|1|1
+FDS-006|features/versions.feature#Viewer cannot restore a version|verified_by|tag|features/versions.feature|1|1
+FDS-007|AC-006|verified_by|table|docs/acceptance.md|14|1
+FDS-007|BRD-010|implements|table|docs/fds.md|15|1
+FDS-007|BRD-011|implements|table|docs/fds.md|15|1
+FDS-007|SCN-102|verified_by|tag|features/access.feature|3|1
+FDS-008|AC-007|verified_by|table|docs/acceptance.md|15|1
+FDS-008|BRD-012|implements|table|docs/fds.md|16|1
+FDS-008|features/access.feature#Admin assigns a role to a group|verified_by|tag|features/access.feature|15|1
+FDS-008|features/access.feature#Viewer cannot edit a document|verified_by|tag|features/access.feature|9|1
+FDS-009|AC-008|verified_by|table|docs/acceptance.md|16|1
+FDS-009|BRD-013|implements|table|docs/fds.md|17|1
+FDS-009|BRD-014|implements|table|docs/fds.md|17|1
+FDS-009|features/sharing.feature#Create an expiring share link|verified_by|tag|features/sharing.feature|1|1
+FDS-009|features/sharing.feature#Disabled external sharing blocks new links|verified_by|tag|features/sharing.feature|1|1
+FDS-009|features/sharing.feature#Revoke a share link|verified_by|tag|features/sharing.feature|1|1
+FDS-009|features/sharing.feature#Share link opens a read-only preview|verified_by|tag|features/sharing.feature|1|1
+FDS-010|BRD-018|implements|table|docs/fds.md|18|1
+FDS-010|features/operations.feature#Render a PDF preview|verified_by|tag|features/operations.feature|3|1
+FDS-011|AC-009|verified_by|table|docs/acceptance.md|17|1
+FDS-011|BRD-016|implements|table|docs/fds.md|19|1
+FDS-011|BRD-017|implements|table|docs/fds.md|19|1
+FDS-011|features/lifecycle.feature#Legal hold blocks deletion|verified_by|tag|features/lifecycle.feature|1|1
+FDS-011|features/lifecycle.feature#Retention expiry archives a document|verified_by|tag|features/lifecycle.feature|1|1
+FDS-011|features/lifecycle.feature#Retention report lists expiring documents|verified_by|tag|features/lifecycle.feature|1|1
+FDS-012|BRD-020|implements|table|docs/fds.md|20|1
+FDS-012|BRD-021|implements|table|docs/fds.md|20|1
+FDS-012|features/operations.feature#Notify watchers of a new version|verified_by|tag|features/operations.feature|9|1
+FDS-013|AC-010|verified_by|table|docs/acceptance.md|18|1
+FDS-013|BRD-022|implements|table|docs/fds.md|21|1
+FDS-013|features/operations.feature#Export a folder as an archive|verified_by|tag|features/operations.feature|15|1
+FDS-014|BRD-022|implements|table|docs/fds.md|22|1
+FDS-015|BRD-024|implements|table|docs/fds.md|23|1
+FDS-015|BRD-025|implements|table|docs/fds.md|23|1
