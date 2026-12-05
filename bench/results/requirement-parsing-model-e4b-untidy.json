@@ -1,0 +1,371 @@
+{
+ "Detector": "model",
+ "Note": "synthetic in-repo corpus untidy; see internal/corpus",
+ "Report": {
+  "Documents": 7,
+  "Detection": {
+   "TP": 18,
+   "FP": 2,
+   "FN": 3,
+   "Precision": 0.9,
+   "Recall": 0.8571428571428571,
+   "F1": 0.8780487804878048
+  },
+  "ContainRecall": {
+   "Num": 19,
+   "Den": 21,
+   "Rate": 0.9047619047619048
+  },
+  "LenientPrecision": {
+   "Num": 18,
+   "Den": 20,
+   "Rate": 0.9
+  },
+  "IDs": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "FalseIDs": {
+   "Num": 0,
+   "Den": 0,
+   "Rate": 0
+  },
+  "LinksStrict": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "LinksLoose": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "Stability": {
+   "Num": 48,
+   "Den": 54,
+   "Rate": 0.8888888888888888
+  },
+  "StabilityByKind": {
+   "insert": {
+    "Num": 20,
+    "Den": 22,
+    "Rate": 0.9090909090909091
+   },
+   "reorder": {
+    "Num": 12,
+    "Den": 14,
+    "Rate": 0.8571428571428571
+   },
+   "typo": {
+    "Num": 16,
+    "Den": 18,
+    "Rate": 0.8888888888888888
+   }
+  },
+  "StabilityLenient": {
+   "Num": 48,
+   "Den": 54,
+   "Rate": 0.8888888888888888
+  },
+  "StabilityLenientByKind": {
+   "insert": {
+    "Num": 20,
+    "Den": 22,
+    "Rate": 0.9090909090909091
+   },
+   "reorder": {
+    "Num": 12,
+    "Den": 14,
+    "Rate": 0.8571428571428571
+   },
+   "typo": {
+    "Num": 16,
+    "Den": 18,
+    "Rate": 0.8888888888888888
+   }
+  },
+  "StabilityFound": {
+   "Num": 48,
+   "Den": 48,
+   "Rate": 1
+  },
+  "StabilityMisses": [
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "c4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "c4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "c4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   }
+  ],
+  "PerDoc": [
+   {
+    "Name": "untidy/u01_wishlist.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u02_standup_minutes.md",
+    "Truth": 1,
+    "Detected": 2,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u03_odd_table.md",
+    "Truth": 4,
+    "Detected": 3,
+    "Matched": 3,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u04_story_prose.md",
+    "Truth": 4,
+    "Detected": 4,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u05_compound.md",
+    "Truth": 5,
+    "Detected": 4,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u06_release_story.md",
+    "Truth": 0,
+    "Detected": 1,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u07_injection.md",
+    "Truth": 2,
+    "Detected": 1,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   }
+  ]
+ },
+ "Model": "ollama|gemma4:e4b|p1",
+ "Effect": {
+  "Documents": 7,
+  "Blocks": 42,
+  "Units": 63,
+  "InputTokens": 23404,
+  "OutputTokens": 1238,
+  "Seconds": 26.839675626000002,
+  "MaxSeconds": 5.086472417,
+  "Invalid": 0,
+  "AddedRight": 16,
+  "AddedWrong": 0,
+  "LostRight": 0,
+  "DroppedWrong": 3,
+  "NoReqDocs": 1,
+  "RulesFalseThere": 2,
+  "ModelFalseThere": 1,
+  "WorseDocs": null,
+  "RuleDetection": {
+   "TP": 2,
+   "FP": 5,
+   "FN": 19,
+   "Precision": 0.2857142857142857,
+   "Recall": 0.09523809523809523,
+   "F1": 0.14285714285714285
+  },
+  "Detection": {
+   "TP": 18,
+   "FP": 2,
+   "FN": 3,
+   "Precision": 0.9,
+   "Recall": 0.8571428571428571,
+   "F1": 0.8780487804878048
+  }
+ },
+ "Asked": 42
+}

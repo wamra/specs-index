@@ -1,0 +1,597 @@
+{
+ "Detector": "model",
+ "Note": "synthetic in-repo corpus bad; see internal/corpus",
+ "Report": {
+  "Documents": 16,
+  "Detection": {
+   "TP": 90,
+   "FP": 3,
+   "FN": 0,
+   "Precision": 0.967741935483871,
+   "Recall": 1,
+   "F1": 0.9836065573770492
+  },
+  "ContainRecall": {
+   "Num": 90,
+   "Den": 90,
+   "Rate": 1
+  },
+  "LenientPrecision": {
+   "Num": 90,
+   "Den": 93,
+   "Rate": 0.967741935483871
+  },
+  "IDs": {
+   "TP": 54,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 1,
+   "Recall": 1,
+   "F1": 1
+  },
+  "FalseIDs": {
+   "Num": 0,
+   "Den": 11,
+   "Rate": 0
+  },
+  "LinksStrict": {
+   "TP": 18,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 1,
+   "Recall": 1,
+   "F1": 1
+  },
+  "LinksLoose": {
+   "TP": 18,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 1,
+   "Recall": 1,
+   "F1": 1
+  },
+  "Stability": {
+   "Num": 151,
+   "Den": 151,
+   "Rate": 1
+  },
+  "StabilityByKind": {
+   "add-id": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "change-id": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "insert": {
+    "Num": 45,
+    "Den": 45,
+    "Rate": 1
+   },
+   "merge": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "move": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "rename": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "reorder": {
+    "Num": 38,
+    "Den": 38,
+    "Rate": 1
+   },
+   "restore": {
+    "Num": 5,
+    "Den": 5,
+    "Rate": 1
+   },
+   "split": {
+    "Num": 5,
+    "Den": 5,
+    "Rate": 1
+   },
+   "typo": {
+    "Num": 38,
+    "Den": 38,
+    "Rate": 1
+   }
+  },
+  "StabilityLenient": {
+   "Num": 151,
+   "Den": 151,
+   "Rate": 1
+  },
+  "StabilityLenientByKind": {
+   "add-id": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "change-id": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "insert": {
+    "Num": 45,
+    "Den": 45,
+    "Rate": 1
+   },
+   "merge": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "move": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "rename": {
+    "Num": 4,
+    "Den": 4,
+    "Rate": 1
+   },
+   "reorder": {
+    "Num": 38,
+    "Den": 38,
+    "Rate": 1
+   },
+   "restore": {
+    "Num": 5,
+    "Den": 5,
+    "Rate": 1
+   },
+   "split": {
+    "Num": 5,
+    "Den": 5,
+    "Rate": 1
+   },
+   "typo": {
+    "Num": 38,
+    "Den": 38,
+    "Rate": 1
+   }
+  },
+  "StabilityFound": {
+   "Num": 151,
+   "Den": 151,
+   "Rate": 1
+  },
+  "PerDoc": [
+   {
+    "Name": "baddocs/01_no_ids_prose.md",
+    "Truth": 4,
+    "Detected": 5,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/02_compound_sentences.md",
+    "Truth": 11,
+    "Detected": 11,
+    "Matched": 11,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 1,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/03_mixed_id_shapes.md",
+    "Truth": 10,
+    "Detected": 10,
+    "Matched": 10,
+    "IDs": {
+     "TP": 10,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/04_table_id_not_first.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 5,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/05_table_unusual_headers.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 5,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 4,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    }
+   },
+   {
+    "Name": "baddocs/06_duplicate_reused_ids.md",
+    "Truth": 4,
+    "Detected": 4,
+    "Matched": 4,
+    "IDs": {
+     "TP": 3,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/07_lists_numbered_bulleted.md",
+    "Truth": 9,
+    "Detected": 11,
+    "Matched": 9,
+    "IDs": {
+     "TP": 7,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/08_setext_inconsistent_levels.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 5,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/09_decoy_ids.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 5,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 9,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/10_user_stories.md",
+    "Truth": 7,
+    "Detected": 7,
+    "Matched": 7,
+    "IDs": {
+     "TP": 1,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/11_ears_sentences.md",
+    "Truth": 6,
+    "Detected": 6,
+    "Matched": 6,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/12_tbd_vague.md",
+    "Truth": 6,
+    "Detected": 6,
+    "Matched": 6,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/13_crossrefs_dangling.md",
+    "Truth": 6,
+    "Detected": 6,
+    "Matched": 6,
+    "IDs": {
+     "TP": 6,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 5,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    }
+   },
+   {
+    "Name": "baddocs/14_trace_matrix.md",
+    "Truth": 3,
+    "Detected": 3,
+    "Matched": 3,
+    "IDs": {
+     "TP": 3,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 6,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    }
+   },
+   {
+    "Name": "baddocs/15_non_requirement_prose.md",
+    "Truth": 0,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 1,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "baddocs/16_well_formed.md",
+    "Truth": 4,
+    "Detected": 4,
+    "Matched": 4,
+    "IDs": {
+     "TP": 4,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 3,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 1,
+     "Recall": 1,
+     "F1": 1
+    }
+   }
+  ]
+ },
+ "Model": "ollama|qwen3.8:27b-nvfp4|p1",
+ "Effect": {
+  "Documents": 16,
+  "Blocks": 16,
+  "Units": 26,
+  "InputTokens": 9008,
+  "OutputTokens": 651,
+  "Seconds": 55.61799358300001,
+  "MaxSeconds": 28.431729042,
+  "Invalid": 1,
+  "AddedRight": 0,
+  "AddedWrong": 3,
+  "LostRight": 0,
+  "DroppedWrong": 0,
+  "NoReqDocs": 1,
+  "RulesFalseThere": 0,
+  "ModelFalseThere": 0,
+  "WorseDocs": [
+   "baddocs/01_no_ids_prose.md: rules 4 right 0 false, model 4 right 1 false (of 4)",
+   "baddocs/07_lists_numbered_bulleted.md: rules 9 right 0 false, model 9 right 2 false (of 9)"
+  ],
+  "RuleDetection": {
+   "TP": 90,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 1,
+   "Recall": 1,
+   "F1": 1
+  },
+  "Detection": {
+   "TP": 90,
+   "FP": 3,
+   "FN": 0,
+   "Precision": 0.967741935483871,
+   "Recall": 1,
+   "F1": 0.9836065573770492
+  }
+ }
+}

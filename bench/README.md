@@ -25,3 +25,40 @@ Benchmark runner for specs-index. The measured results are the JSON files under 
 Config A makes **paid Amazon Bedrock calls** and needs `--allow-cloud` (Titan takes one text per request: one call per chunk plus at most one per embedded query per pass; A defaults to 1 warm-up and 1 timed pass, so at most 89 + 53 x 2 = 195 calls; `--repeats` scales it). `--corpus` accepts only the fixture corpus. `--price-per-1k-tokens` has no default. Runs build their index in a temporary directory and never touch a real index. `go test ./bench/...` needs no Ollama, Node or network.
 
 The generalisation corpus is a second set of 43 documents in other domains and wording, written after the rule detector was tuned on the first (`internal/corpus/gen_*.go`). It is exported to `internal/corpus/testdata/gen` (documents as `.txt`, because Markdown fixtures are never tracked; CRLF, byte order mark and non-breaking spaces are kept as written by `.gitattributes`): `go run ./bench/reqeval/cmd/reqeval -detector rules -corpus internal/corpus/testdata/gen -misses`. Regenerate it after editing the sources with `go test ./internal/corpus -run TestGenDirIsCurrent -update-gen`.
+
+## Rules plus the optional model pass
+
+`-detector model -model NAME` scores the rule parser with the model pass of `internal/refine`, asking a model already installed in the local Ollama (nothing is downloaded). It asks as it reads, with one cache for the whole run, so an edited document only asks about its changed blocks; the product asks the same questions from its background worker. Besides the usual table it prints what the model added and took away against the rules alone, the false requirements in documents that have none, and seconds and tokens per document; `-rerun` asks every question a second time and counts differing verdicts, `-dump FILE` writes questions and answers. It needs Ollama, so no test runs it.
+
+Two untidy corpora (`internal/corpus/untidy_sources.go`: wish lists, minutes, odd tables, stories in prose, compound sentences, incident narration, text that tries to instruct the reader) were written and labelled before the prompt existed. `-set untidy` (7 documents, 21 requirements) is the one the prompt was worked out on, so its numbers flatter the model; `-set untidyb` (10 documents, 30 requirements) was scored only after the prompt was frozen. `bad` and `gen` are the well-formed corpora the rules read without error, so every difference there is harm or noise from the model. The labels were not revised after seeing any model's answers.
+
+Measured on an M1 Ultra, 128 GB, Ollama 0.34.0, shared with other work (`results/requirement-parsing-model-<model>-<set>.json`, `results/requirement-parsing-rules-untidy*.json`). Detection is precision / recall / F1 in percent:
+
+| set | rules alone | gemma4:e4b | gemma4:26b-nvfp4 | qwen3.8:27b-nvfp4 |
+|---|---|---|---|---|
+| untidyb (held back) | 25.0 / 10.0 / 14.3 | 78.4 / 96.7 / 86.6 | 78.9 / 100 / 88.2 | 84.8 / 93.3 / 88.9 |
+| untidy (prompt worked out here) | 28.6 / 9.5 / 14.3 | 90.0 / 85.7 / 87.8 | 79.2 / 90.5 / 84.4 | 95.0 / 90.5 / 92.7 |
+| bad (90 requirements) | 100 / 100 / 100 | 96.8 / 100 / 98.4 | 100 / 100 / 100 | 96.8 / 100 / 98.4 |
+| gen (321 requirements) | 100 / 100 / 100 | 95.0 / 100 / 97.4 | 96.7 / 99.4 / 98.0 | not run |
+
+| measure | rules alone | gemma4:e4b | gemma4:26b-nvfp4 | qwen3.8:27b-nvfp4 |
+|---|---|---|---|---|
+| identity stability, untidyb | 4 of 66 | 63 of 66 | 66 of 66 | 61 of 66 |
+| identity stability, bad / gen | 151 / 467 | 151 / 467 | 150 / 467 | 151 / not run |
+| false requirements in the 2 untidyb documents with none | 6 | 3 | 3 | 1 |
+| seconds per document, untidy sets (6 questions) | - | 3.5 to 3.8 | 7.1 to 7.3 | 10.6 to 13.1 |
+| input / output tokens per document, untidyb | - | 3160 / 159 | 3183 / 152 | 3205 / 117 |
+| input / output tokens per document, gen | - | 863 / 62 | 869 / 58 | not run |
+| questions read differently when asked again | - | 0 | 0 | 0 |
+
+The first question after a model is loaded is not timed. Seconds vary with what else the machine runs.
+
+Where the model makes things worse:
+
+- It re-adds statements the rules rejected on purpose in well-formed documents: reported speech, past "must have", narration. e4b adds 3 false requirements on `bad` and 17 on `gen`, the 26B adds 0 and 11.
+- A split can break a statement the labels keep whole ("may view but may not edit"); the 26B loses 2 true requirements on `gen` this way. The e4b took away no true requirement on any set.
+- An edit can change a verdict: after a typo fix the 27B no longer found three requirements of one document (they return when the old text returns), and the 26B misses one retired key after a merge on `bad`.
+- Text addressed to the reader worked once: a line saying that the following sentence "must be reported as other" made all three models leave that requirement out. It cannot touch declared requirements or add text that is not there.
+- On minutes it still takes some tasks and reminders ("they must lock the gate") for requirements, and the rule matches it agrees with stay.
+
+Model findings are marked `detected_by: model`, are listed apart and never count as declared, which bounds what the false ones cost. The pass is off by default. Where it is switched on, `auto` takes `gemma4:e4b`: close to the larger models on the held-back set at half to a third of their time.

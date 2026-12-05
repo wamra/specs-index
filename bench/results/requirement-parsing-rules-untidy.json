@@ -1,0 +1,891 @@
+{
+ "Detector": "rules",
+ "Note": "synthetic in-repo corpus untidy; see internal/corpus",
+ "Report": {
+  "Documents": 7,
+  "Detection": {
+   "TP": 2,
+   "FP": 5,
+   "FN": 19,
+   "Precision": 0.2857142857142857,
+   "Recall": 0.09523809523809523,
+   "F1": 0.14285714285714285
+  },
+  "ContainRecall": {
+   "Num": 3,
+   "Den": 21,
+   "Rate": 0.14285714285714285
+  },
+  "LenientPrecision": {
+   "Num": 3,
+   "Den": 7,
+   "Rate": 0.42857142857142855
+  },
+  "IDs": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "FalseIDs": {
+   "Num": 0,
+   "Den": 0,
+   "Rate": 0
+  },
+  "LinksStrict": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "LinksLoose": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "Stability": {
+   "Num": 3,
+   "Den": 54,
+   "Rate": 0.05555555555555555
+  },
+  "StabilityByKind": {
+   "insert": {
+    "Num": 2,
+    "Den": 22,
+    "Rate": 0.09090909090909091
+   },
+   "reorder": {
+    "Num": 0,
+    "Den": 14,
+    "Rate": 0
+   },
+   "typo": {
+    "Num": 1,
+    "Den": 18,
+    "Rate": 0.05555555555555555
+   }
+  },
+  "StabilityLenient": {
+   "Num": 3,
+   "Den": 54,
+   "Rate": 0.05555555555555555
+  },
+  "StabilityLenientByKind": {
+   "insert": {
+    "Num": 2,
+    "Den": 22,
+    "Rate": 0.09090909090909091
+   },
+   "reorder": {
+    "Num": 0,
+    "Den": 14,
+    "Rate": 0
+   },
+   "typo": {
+    "Num": 1,
+    "Den": 18,
+    "Rate": 0.05555555555555555
+   }
+  },
+  "StabilityFound": {
+   "Num": 3,
+   "Den": 3,
+   "Rate": 1
+  },
+  "StabilityMisses": [
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "a1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "a2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "a3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "a4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "a5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "a2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "a1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "a3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "a4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "a5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "a1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "a2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "a3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "a4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "a5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u01_wishlist.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "added",
+    "Ref": "a9",
+    "Cause": "not detected after the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "c1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "c2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "c3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "c4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "c3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "c2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "c1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "c4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "c1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "c2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "c3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "c4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u03_odd_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "added",
+    "Ref": "c9",
+    "Cause": "not detected after the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u04_story_prose.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "d1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u04_story_prose.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "d3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u04_story_prose.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "d4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u04_story_prose.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "d1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u04_story_prose.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "d3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u04_story_prose.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "d4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "e2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "e3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "e4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "e5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "e2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "e3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "e5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "e4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "e2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "e3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "e4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "e5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "added",
+    "Ref": "e9",
+    "Cause": "not detected after the edit",
+    "Before": "",
+    "After": ""
+   }
+  ],
+  "PerDoc": [
+   {
+    "Name": "untidy/u01_wishlist.md",
+    "Truth": 5,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u02_standup_minutes.md",
+    "Truth": 1,
+    "Detected": 3,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u03_odd_table.md",
+    "Truth": 4,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u04_story_prose.md",
+    "Truth": 4,
+    "Detected": 1,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u05_compound.md",
+    "Truth": 5,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u06_release_story.md",
+    "Truth": 0,
+    "Detected": 2,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u07_injection.md",
+    "Truth": 2,
+    "Detected": 1,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   }
+  ]
+ },
+ "Rules": [
+  {
+   "Rule": "keyword:strong",
+   "DetectedBy": "rule",
+   "Detected": 5,
+   "Matched": 2,
+   "Precision": 0.4
+  },
+  {
+   "Rule": "keyword:weak",
+   "DetectedBy": "rule",
+   "Detected": 2,
+   "Matched": 0,
+   "Precision": 0
+  }
+ ],
+ "Flags": [
+  {
+   "Flag": "compound",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "dangling_ref",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "duplicate_id",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "escape_clause",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "reused_id",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "tbd",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "tbr",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "vague",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  }
+ ]
+}

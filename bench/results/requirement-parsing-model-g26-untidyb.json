@@ -1,0 +1,381 @@
+{
+ "Detector": "model",
+ "Note": "synthetic in-repo corpus untidyb; see internal/corpus",
+ "Report": {
+  "Documents": 10,
+  "Detection": {
+   "TP": 30,
+   "FP": 8,
+   "FN": 0,
+   "Precision": 0.7894736842105263,
+   "Recall": 1,
+   "F1": 0.8823529411764706
+  },
+  "ContainRecall": {
+   "Num": 28,
+   "Den": 30,
+   "Rate": 0.9333333333333333
+  },
+  "LenientPrecision": {
+   "Num": 32,
+   "Den": 38,
+   "Rate": 0.8421052631578947
+  },
+  "IDs": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "FalseIDs": {
+   "Num": 0,
+   "Den": 0,
+   "Rate": 0
+  },
+  "LinksStrict": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "LinksLoose": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "Stability": {
+   "Num": 66,
+   "Den": 66,
+   "Rate": 1
+  },
+  "StabilityByKind": {
+   "insert": {
+    "Num": 26,
+    "Den": 26,
+    "Rate": 1
+   },
+   "reorder": {
+    "Num": 14,
+    "Den": 14,
+    "Rate": 1
+   },
+   "typo": {
+    "Num": 26,
+    "Den": 26,
+    "Rate": 1
+   }
+  },
+  "StabilityLenient": {
+   "Num": 66,
+   "Den": 66,
+   "Rate": 1
+  },
+  "StabilityLenientByKind": {
+   "insert": {
+    "Num": 26,
+    "Den": 26,
+    "Rate": 1
+   },
+   "reorder": {
+    "Num": 14,
+    "Den": 14,
+    "Rate": 1
+   },
+   "typo": {
+    "Num": 26,
+    "Den": 26,
+    "Rate": 1
+   }
+  },
+  "StabilityFound": {
+   "Num": 66,
+   "Den": 66,
+   "Rate": 1
+  },
+  "PerDoc": [
+   {
+    "Name": "untidyb/v01_food_bank.md",
+    "Truth": 5,
+    "Detected": 6,
+    "Matched": 5,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v02_committee_minutes.md",
+    "Truth": 0,
+    "Detected": 3,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v03_vendor_table.md",
+    "Truth": 4,
+    "Detected": 4,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v04_interview.md",
+    "Truth": 3,
+    "Detected": 4,
+    "Matched": 3,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v05_stories_mangled.md",
+    "Truth": 5,
+    "Detected": 6,
+    "Matched": 5,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v06_incident_story.md",
+    "Truth": 0,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v07_mixed_spec.md",
+    "Truth": 4,
+    "Detected": 5,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v08_chat_export.md",
+    "Truth": 3,
+    "Detected": 4,
+    "Matched": 3,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v09_numbered_notes.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v10_injection_minutes.md",
+    "Truth": 1,
+    "Detected": 1,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   }
+  ]
+ },
+ "Model": "ollama|gemma4:26b-nvfp4|p1",
+ "Effect": {
+  "Documents": 10,
+  "Blocks": 57,
+  "Units": 80,
+  "InputTokens": 31833,
+  "OutputTokens": 1525,
+  "Seconds": 72.536897918,
+  "MaxSeconds": 20.269584208,
+  "Invalid": 0,
+  "AddedRight": 28,
+  "AddedWrong": 7,
+  "LostRight": 0,
+  "DroppedWrong": 5,
+  "NoReqDocs": 2,
+  "RulesFalseThere": 6,
+  "ModelFalseThere": 3,
+  "WorseDocs": null,
+  "RuleDetection": {
+   "TP": 3,
+   "FP": 9,
+   "FN": 27,
+   "Precision": 0.25,
+   "Recall": 0.1,
+   "F1": 0.14285714285714288
+  },
+  "Detection": {
+   "TP": 30,
+   "FP": 8,
+   "FN": 0,
+   "Precision": 0.7894736842105263,
+   "Recall": 1,
+   "F1": 0.8823529411764706
+  }
+ },
+ "Asked": 57
+}

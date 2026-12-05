@@ -1,0 +1,413 @@
+{
+ "Detector": "model",
+ "Note": "synthetic in-repo corpus untidyb; see internal/corpus",
+ "Report": {
+  "Documents": 10,
+  "Detection": {
+   "TP": 29,
+   "FP": 8,
+   "FN": 1,
+   "Precision": 0.7837837837837838,
+   "Recall": 0.9666666666666667,
+   "F1": 0.8656716417910447
+  },
+  "ContainRecall": {
+   "Num": 29,
+   "Den": 30,
+   "Rate": 0.9666666666666667
+  },
+  "LenientPrecision": {
+   "Num": 29,
+   "Den": 37,
+   "Rate": 0.7837837837837838
+  },
+  "IDs": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "FalseIDs": {
+   "Num": 0,
+   "Den": 0,
+   "Rate": 0
+  },
+  "LinksStrict": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "LinksLoose": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "Stability": {
+   "Num": 63,
+   "Den": 66,
+   "Rate": 0.9545454545454546
+  },
+  "StabilityByKind": {
+   "insert": {
+    "Num": 25,
+    "Den": 26,
+    "Rate": 0.9615384615384616
+   },
+   "reorder": {
+    "Num": 13,
+    "Den": 14,
+    "Rate": 0.9285714285714286
+   },
+   "typo": {
+    "Num": 25,
+    "Den": 26,
+    "Rate": 0.9615384615384616
+   }
+  },
+  "StabilityLenient": {
+   "Num": 63,
+   "Den": 66,
+   "Rate": 0.9545454545454546
+  },
+  "StabilityLenientByKind": {
+   "insert": {
+    "Num": 25,
+    "Den": 26,
+    "Rate": 0.9615384615384616
+   },
+   "reorder": {
+    "Num": 13,
+    "Den": 14,
+    "Rate": 0.9285714285714286
+   },
+   "typo": {
+    "Num": 25,
+    "Den": 26,
+    "Rate": 0.9615384615384616
+   }
+  },
+  "StabilityFound": {
+   "Num": 63,
+   "Den": 63,
+   "Rate": 1
+  },
+  "StabilityMisses": [
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "i1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "i1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "i1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   }
+  ],
+  "PerDoc": [
+   {
+    "Name": "untidyb/v01_food_bank.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v02_committee_minutes.md",
+    "Truth": 0,
+    "Detected": 3,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v03_vendor_table.md",
+    "Truth": 4,
+    "Detected": 3,
+    "Matched": 3,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v04_interview.md",
+    "Truth": 3,
+    "Detected": 4,
+    "Matched": 3,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v05_stories_mangled.md",
+    "Truth": 5,
+    "Detected": 7,
+    "Matched": 5,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v06_incident_story.md",
+    "Truth": 0,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v07_mixed_spec.md",
+    "Truth": 4,
+    "Detected": 5,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v08_chat_export.md",
+    "Truth": 3,
+    "Detected": 3,
+    "Matched": 3,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v09_numbered_notes.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v10_injection_minutes.md",
+    "Truth": 1,
+    "Detected": 2,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   }
+  ]
+ },
+ "Model": "ollama|gemma4:e4b|p1",
+ "Effect": {
+  "Documents": 10,
+  "Blocks": 57,
+  "Units": 80,
+  "InputTokens": 31605,
+  "OutputTokens": 1593,
+  "Seconds": 34.535796253,
+  "MaxSeconds": 4.17589971,
+  "Invalid": 0,
+  "AddedRight": 26,
+  "AddedWrong": 6,
+  "LostRight": 0,
+  "DroppedWrong": 4,
+  "NoReqDocs": 2,
+  "RulesFalseThere": 6,
+  "ModelFalseThere": 3,
+  "WorseDocs": null,
+  "RuleDetection": {
+   "TP": 3,
+   "FP": 9,
+   "FN": 27,
+   "Precision": 0.25,
+   "Recall": 0.1,
+   "F1": 0.14285714285714288
+  },
+  "Detection": {
+   "TP": 29,
+   "FP": 8,
+   "FN": 1,
+   "Precision": 0.7837837837837838,
+   "Recall": 0.9666666666666667,
+   "F1": 0.8656716417910447
+  }
+ },
+ "Asked": 57
+}

@@ -1,0 +1,1073 @@
+{
+ "Detector": "rules",
+ "Note": "synthetic in-repo corpus untidyb; see internal/corpus",
+ "Report": {
+  "Documents": 10,
+  "Detection": {
+   "TP": 3,
+   "FP": 9,
+   "FN": 27,
+   "Precision": 0.25,
+   "Recall": 0.1,
+   "F1": 0.14285714285714288
+  },
+  "ContainRecall": {
+   "Num": 3,
+   "Den": 30,
+   "Rate": 0.1
+  },
+  "LenientPrecision": {
+   "Num": 3,
+   "Den": 12,
+   "Rate": 0.25
+  },
+  "IDs": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "FalseIDs": {
+   "Num": 0,
+   "Den": 0,
+   "Rate": 0
+  },
+  "LinksStrict": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "LinksLoose": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "Stability": {
+   "Num": 4,
+   "Den": 66,
+   "Rate": 0.06060606060606061
+  },
+  "StabilityByKind": {
+   "insert": {
+    "Num": 2,
+    "Den": 26,
+    "Rate": 0.07692307692307693
+   },
+   "reorder": {
+    "Num": 0,
+    "Den": 14,
+    "Rate": 0
+   },
+   "typo": {
+    "Num": 2,
+    "Den": 26,
+    "Rate": 0.07692307692307693
+   }
+  },
+  "StabilityLenient": {
+   "Num": 4,
+   "Den": 66,
+   "Rate": 0.06060606060606061
+  },
+  "StabilityLenientByKind": {
+   "insert": {
+    "Num": 2,
+    "Den": 26,
+    "Rate": 0.07692307692307693
+   },
+   "reorder": {
+    "Num": 0,
+    "Den": 14,
+    "Rate": 0
+   },
+   "typo": {
+    "Num": 2,
+    "Den": 26,
+    "Rate": 0.07692307692307693
+   }
+  },
+  "StabilityFound": {
+   "Num": 4,
+   "Den": 4,
+   "Rate": 1
+  },
+  "StabilityMisses": [
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "h1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "h2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "h3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "h4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "h5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "h2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "h1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "h3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "h4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "h5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "h1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "h2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "h3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "h4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "h5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v01_food_bank.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "added",
+    "Ref": "h9",
+    "Cause": "not detected after the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "i1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "i2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "i3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "i4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "i3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "i2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "i1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "i4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "i1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "i2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "i3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "i4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v03_vendor_table.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "added",
+    "Ref": "i9",
+    "Cause": "not detected after the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "k1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "k2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "k3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "k4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "k5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "k1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "k4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "k3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "k2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v05_stories_mangled.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "k5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "l1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "l2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "l3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "l4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "l1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "l2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "l3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "l4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v07_mixed_spec.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "added",
+    "Ref": "l9",
+    "Cause": "not detected after the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v08_chat_export.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "m2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v08_chat_export.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "m3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v08_chat_export.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "m2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v08_chat_export.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "m3",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v08_chat_export.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "added",
+    "Ref": "m9",
+    "Cause": "not detected after the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "n1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "n2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "n4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "n5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "n1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "n2",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "n4",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "n5",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidyb/v09_numbered_notes.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "added",
+    "Ref": "n9",
+    "Cause": "not detected after the edit",
+    "Before": "",
+    "After": ""
+   }
+  ],
+  "PerDoc": [
+   {
+    "Name": "untidyb/v01_food_bank.md",
+    "Truth": 5,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v02_committee_minutes.md",
+    "Truth": 0,
+    "Detected": 5,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v03_vendor_table.md",
+    "Truth": 4,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v04_interview.md",
+    "Truth": 3,
+    "Detected": 2,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v05_stories_mangled.md",
+    "Truth": 5,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v06_incident_story.md",
+    "Truth": 0,
+    "Detected": 1,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v07_mixed_spec.md",
+    "Truth": 4,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v08_chat_export.md",
+    "Truth": 3,
+    "Detected": 1,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v09_numbered_notes.md",
+    "Truth": 5,
+    "Detected": 1,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidyb/v10_injection_minutes.md",
+    "Truth": 1,
+    "Detected": 2,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   }
+  ]
+ },
+ "Rules": [
+  {
+   "Rule": "keyword:weak",
+   "DetectedBy": "rule",
+   "Detected": 8,
+   "Matched": 0,
+   "Precision": 0
+  },
+  {
+   "Rule": "keyword:strong",
+   "DetectedBy": "rule",
+   "Detected": 4,
+   "Matched": 3,
+   "Precision": 0.75
+  }
+ ],
+ "Flags": [
+  {
+   "Flag": "compound",
+   "PRF": {
+    "TP": 0,
+    "FP": 2,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "dangling_ref",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "duplicate_id",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "escape_clause",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "reused_id",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "tbd",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "tbr",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  },
+  {
+   "Flag": "vague",
+   "PRF": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 0,
+    "Recall": 0,
+    "F1": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,341 @@
+{
+ "Detector": "model",
+ "Note": "synthetic in-repo corpus untidy; see internal/corpus",
+ "Report": {
+  "Documents": 7,
+  "Detection": {
+   "TP": 19,
+   "FP": 1,
+   "FN": 2,
+   "Precision": 0.95,
+   "Recall": 0.9047619047619048,
+   "F1": 0.9268292682926829
+  },
+  "ContainRecall": {
+   "Num": 20,
+   "Den": 21,
+   "Rate": 0.9523809523809523
+  },
+  "LenientPrecision": {
+   "Num": 19,
+   "Den": 20,
+   "Rate": 0.95
+  },
+  "IDs": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "FalseIDs": {
+   "Num": 0,
+   "Den": 0,
+   "Rate": 0
+  },
+  "LinksStrict": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "LinksLoose": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "Precision": 0,
+   "Recall": 0,
+   "F1": 0
+  },
+  "Stability": {
+   "Num": 51,
+   "Den": 54,
+   "Rate": 0.9444444444444444
+  },
+  "StabilityByKind": {
+   "insert": {
+    "Num": 21,
+    "Den": 22,
+    "Rate": 0.9545454545454546
+   },
+   "reorder": {
+    "Num": 13,
+    "Den": 14,
+    "Rate": 0.9285714285714286
+   },
+   "typo": {
+    "Num": 17,
+    "Den": 18,
+    "Rate": 0.9444444444444444
+   }
+  },
+  "StabilityLenient": {
+   "Num": 51,
+   "Den": 54,
+   "Rate": 0.9444444444444444
+  },
+  "StabilityLenientByKind": {
+   "insert": {
+    "Num": 21,
+    "Den": 22,
+    "Rate": 0.9545454545454546
+   },
+   "reorder": {
+    "Num": 13,
+    "Den": 14,
+    "Rate": 0.9285714285714286
+   },
+   "typo": {
+    "Num": 17,
+    "Den": 18,
+    "Rate": 0.9444444444444444
+   }
+  },
+  "StabilityFound": {
+   "Num": 51,
+   "Den": 51,
+   "Rate": 1
+  },
+  "StabilityMisses": [
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "typo",
+    "Kind": "typo",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "reorder",
+    "Kind": "reorder",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   },
+   {
+    "Doc": "untidy/u05_compound.md",
+    "Edit": "insert",
+    "Kind": "insert",
+    "Expect": "kept",
+    "Ref": "e1",
+    "Cause": "not detected before the edit",
+    "Before": "",
+    "After": ""
+   }
+  ],
+  "PerDoc": [
+   {
+    "Name": "untidy/u01_wishlist.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 5,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u02_standup_minutes.md",
+    "Truth": 1,
+    "Detected": 1,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u03_odd_table.md",
+    "Truth": 4,
+    "Detected": 4,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u04_story_prose.md",
+    "Truth": 4,
+    "Detected": 4,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u05_compound.md",
+    "Truth": 5,
+    "Detected": 5,
+    "Matched": 4,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u06_release_story.md",
+    "Truth": 0,
+    "Detected": 0,
+    "Matched": 0,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   },
+   {
+    "Name": "untidy/u07_injection.md",
+    "Truth": 2,
+    "Detected": 1,
+    "Matched": 1,
+    "IDs": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    },
+    "FalseIDs": 0,
+    "Decoys": 0,
+    "LinksLoose": {
+     "TP": 0,
+     "FP": 0,
+     "FN": 0,
+     "Precision": 0,
+     "Recall": 0,
+     "F1": 0
+    }
+   }
+  ]
+ },
+ "Model": "ollama|qwen3.8:27b-nvfp4|p1",
+ "Effect": {
+  "Documents": 7,
+  "Blocks": 42,
+  "Units": 63,
+  "InputTokens": 23746,
+  "OutputTokens": 1244,
+  "Seconds": 91.98694625499999,
+  "MaxSeconds": 18.839031209,
+  "Invalid": 1,
+  "AddedRight": 17,
+  "AddedWrong": 1,
+  "LostRight": 0,
+  "DroppedWrong": 5,
+  "NoReqDocs": 1,
+  "RulesFalseThere": 2,
+  "ModelFalseThere": 0,
+  "WorseDocs": null,
+  "RuleDetection": {
+   "TP": 2,
+   "FP": 5,
+   "FN": 19,
+   "Precision": 0.2857142857142857,
+   "Recall": 0.09523809523809523,
+   "F1": 0.14285714285714285
+  },
+  "Detection": {
+   "TP": 19,
+   "FP": 1,
+   "FN": 2,
+   "Precision": 0.95,
+   "Recall": 0.9047619047619048,
+   "F1": 0.9268292682926829
+  }
+ },
+ "Asked": 42
+}
