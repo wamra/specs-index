@@ -99,6 +99,7 @@ func chainBool(chain []*style, get func(*style) *bool) *bool {
 
 var (
 	headingName = regexp.MustCompile(`^heading ([1-9])$`)
+	tocStyleID  = regexp.MustCompile(`^TOC[1-9]$`)
 	tocName     = regexp.MustCompile(`^(toc [1-9]|table of figures|table of authorities|index [1-9]|toa heading)$`)
 )
 

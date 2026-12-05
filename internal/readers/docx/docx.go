@@ -455,7 +455,8 @@ func (r *reader) paragraph(n *node, out *[]block, pending *carry, cell string) {
 		place.Label = "paragraph " + strconv.Itoa(no)
 	}
 	text := p.text.String()
-	toc := len(p.chain) > 0 && tocName.MatchString(p.chain[0].name)
+	toc := len(p.chain) > 0 && tocName.MatchString(p.chain[0].name) ||
+		len(p.chain) == 0 && tocStyleID.MatchString(styleID) // a style the file does not define
 	if toc {
 		text = ""
 	}
