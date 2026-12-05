@@ -4,6 +4,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/wamra/specs-index/internal/blocks"
 )
@@ -110,6 +112,7 @@ func isNegHeading(h string) bool {
 type analyzer struct {
 	t       *blocks.Tree
 	src     []byte
+	str     string
 	o       Options
 	cm      ColumnMap
 	starts  []int // byte offset of each line start
@@ -129,7 +132,7 @@ type analyzer struct {
 
 // Analyze reads one document. src must be the bytes the tree was built from.
 func Analyze(t *blocks.Tree, src []byte, o Options) Result {
-	a := &analyzer{t: t, src: src, o: o, cm: o.Settings.columnMap(), taken: map[int]bool{}, merged: map[*candidate]bool{}, fields: map[int]bool{},
+	a := &analyzer{t: t, src: src, str: string(src), o: o, cm: o.Settings.columnMap(), taken: map[int]bool{}, merged: map[*candidate]bool{}, fields: map[int]bool{},
 		tables: map[int]*tableInfo{}, candOf: map[int]*candidate{}, rowCand: map[int]*candidate{}}
 	a.starts = []int{0}
 	for i, c := range src {
@@ -299,6 +302,10 @@ func (a *analyzer) sentencesOf(start, end int) []sentAbs {
 			s.Start += n
 			st = text[s.Start:s.End]
 		}
+		if loc := letteredLine.FindStringIndex(st); loc != nil && loc[1] < len(st) {
+			s.Start += loc[1]
+			st = text[s.Start:s.End]
+		}
 		out = append(out, sentAbs{start + s.Start, start + s.End, st})
 	}
 	return out
@@ -328,13 +335,7 @@ func (a *analyzer) statementSpan(start, end int) (s, e int, m match, ok bool) {
 		e = sa.end
 	}
 	if !ok {
-		s, e = start, end
-		for s < e && isSpaceByte(a.src[s]) {
-			s++
-		}
-		for e > s && isSpaceByte(a.src[e-1]) {
-			e--
-		}
+		s, e = trimBounds(a.str, start, end)
 	}
 	return
 }
@@ -345,18 +346,26 @@ func (a *analyzer) isTextBlock(b *blocks.Block) bool {
 
 var (
 	fieldIDPrefix = regexp.MustCompile(`(?i)^(?:uid|id|req(?:uirement)?\.?\s*id|ref(?:erence)?|identifier)\s*:\s*`)
-	sepAfterToken = regexp.MustCompile(`^[ \t]*(?:([:)\]\-\x{2013}\x{2014}])|\.(?:[ \t]|$))?[ \t\r\n]*`)
+	sepAfterToken = regexp.MustCompile(`^[ \t\x{a0}]*(?:([:)\]\-\x{2013}\x{2014}])|\.(?:[ \t\x{a0}]|$))?[ \t\r\n\x{a0}]*`)
+	closingEmph   = regexp.MustCompile(`^[:.]?[*_]{1,3}`)
+	leadingEmph   = regexp.MustCompile(`^[*_]{1,3}`)
+	wordLabelRe   = regexp.MustCompile(`^(?i:(?:story|user story|requirement|req|use case|epic|feature))[ \t\x{a0}]+[0-9]+(?:\.[0-9]+)*`)
 )
 
 // labelAt reads an ID label at the start of raw: "[REQ-12] text", "ID: FR-1
-// text", "FR-12: text", "NFR_3 text". It returns the candidate (without
-// block and positions filled in) and the offset where the text after the
-// label starts.
+// text", "FR-12: text", "**FR-12:** text", "NFR_3 text", "Story 7: text". It
+// returns the candidate (without block and positions filled in) and the offset
+// where the text after the label starts.
 func (a *analyzer) labelAt(raw string) (c candidate, after int, ok bool) {
 	i := 0
 	if loc := fieldIDPrefix.FindStringIndex(raw); loc != nil {
 		i = loc[1]
 		c.field = true
+	}
+	emph := false
+	if loc := leadingEmph.FindStringIndex(raw[i:]); loc != nil {
+		i += loc[1]
+		emph = true
 	}
 	bracket := false
 	if i < len(raw) && raw[i] == '[' {
@@ -369,14 +378,28 @@ func (a *analyzer) labelAt(raw string) (c candidate, after int, ok bool) {
 		}
 	}
 	if !bracket {
-		t, n, tok := a.o.Settings.scanToken(raw[i:])
+		var t Token
+		var n int
+		var tok bool
+		if loc := wordLabelRe.FindStringIndex(raw[i:]); loc != nil && boundaryAt(raw[i:], loc[1]) {
+			t, tok = ParseToken(raw[i : i+loc[1]])
+			n = loc[1]
+		} else {
+			t, n, tok = a.o.Settings.scanToken(raw[i:])
+		}
 		if !tok {
 			return c, 0, false
 		}
 		c.tok, c.start, c.end = t, i, i+n
 		after = i + n
+		if emph {
+			if loc := closingEmph.FindStringIndex(raw[after:]); loc != nil {
+				after += loc[1]
+				c.sep = true
+			}
+		}
 		if m := sepAfterToken.FindStringSubmatchIndex(raw[after:]); m != nil {
-			c.sep = m[2] >= 0 || strings.HasPrefix(strings.TrimLeft(raw[after:after+m[1]], " \t"), ".")
+			c.sep = c.sep || m[2] >= 0 || strings.HasPrefix(strings.TrimLeft(raw[after:after+m[1]], " \t"), ".")
 			after += m[1]
 		}
 	} else if m := sepAfterToken.FindStringSubmatchIndex(raw[after:]); m != nil {
@@ -392,17 +415,24 @@ func (a *analyzer) labelAt(raw string) (c candidate, after int, ok bool) {
 			}
 		}
 	}
-	sentenceStart := rest != "" && (rest[0] >= 'A' && rest[0] <= 'Z' || rest[0] >= '0' && rest[0] <= '9' || rest[0] == '"' || rest[0] == '\'' || rest[0] == '`' || rest[0] == '*' || rest[0] == '_' || rest[0] == '(')
+	r0, _ := utf8.DecodeRuneInString(rest)
+	sentenceStart := rest != "" && (unicode.IsUpper(r0) || unicode.IsDigit(r0) || strings.ContainsRune("\"'`*_(\u201c\u2018\u00bf\u00a1", r0))
 	switch {
 	case c.bracketed, c.field, c.sep, c.owns:
 	case c.statement && sentenceStart:
+	case emph && c.tok.Shape == ShapeSection && boldTitle(rest):
+		// "**4.3 Door fault**": a bold line numbered like a section
+		c.owns, c.boldHead = true, true
 	default:
 		return c, 0, false // "INV-003 was withdrawn": the ID is the subject of a sentence, not a label
 	}
-	if !c.sep && !c.owns && !c.bracketed && !c.field {
-		c.sep = false
-	}
 	return c, after, true
+}
+
+// boldTitle reports whether rest is a short title closed by emphasis marks.
+func boldTitle(rest string) bool {
+	t := strings.TrimSpace(rest)
+	return len(t) > 2 && len(t) < 120 && strings.HasSuffix(t, "**") && !strings.Contains(t[:len(t)-2], "**")
 }
 
 // collect finds the ID candidates of every block in a defining position.
@@ -465,6 +495,17 @@ func (a *analyzer) collect() {
 				c.pos = PosBracket
 			} else if b.Kind == blocks.ListItem {
 				c.pos = PosList
+			}
+			if c.owns && b.Seq+1 < len(a.t.Blocks) {
+				nb := &a.t.Blocks[b.Seq+1]
+				if a.isTextBlock(nb) && !a.fields[nb.Seq] && nb.Section == b.Section {
+					for _, m := range validModals(nb.Text) {
+						if m.strong {
+							c.statementBelow = true
+							break
+						}
+					}
+				}
 			}
 			a.add(&c)
 		}
@@ -736,9 +777,7 @@ func (a *analyzer) declareLabel(c *candidate) {
 		extEnd, endByte = next.EndLine, next.End
 	}
 	a.taken[b.Seq] = true
-	for start < end && isSpaceByte(a.src[start]) {
-		start++
-	}
+	start, end = trimBounds(a.str, start, end)
 	if start >= end {
 		start, end = c.start, c.end
 	}

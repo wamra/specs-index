@@ -31,6 +31,16 @@ var strongStatement = map[string]bool{
 	"acceptance criterion": true, "acceptance criteria": true, "criterion": true, "criteria": true,
 }
 
+// dittoCell matches the cells that stand for "the value above": a ditto mark,
+// "same as above", a dash. Such a cell is empty for identity purposes; it never
+// inherits the ID or the text of the row above.
+var dittoCell = regexp.MustCompile(`(?i)^(?:["'\x{201c}\x{201d}\x{2033}\x{3003}]+|do|ditto|idem|same|same as above|as above|see above|[-\x{2013}\x{2014}]+|n/?a|tbd)$`)
+
+func isEmptyCell(text string) bool {
+	t := strings.TrimSpace(text)
+	return t == "" || dittoCell.MatchString(t)
+}
+
 func stripMarks(s string) string { return strings.Trim(strings.TrimSpace(s), "`*_") }
 
 func cellText(b *blocks.Block, col int) (blocks.Cell, bool) {
@@ -295,7 +305,7 @@ func (a *analyzer) buildTableRules() {
 				continue
 			}
 			if ti.idCol >= 0 {
-				if idc, ok := cellText(r, ti.idCol); ok && idc.Text != "" {
+				if idc, ok := cellText(r, ti.idCol); ok && !isEmptyCell(idc.Text) {
 					continue // an ID the evidence rule refused: not a statement either
 				}
 			}

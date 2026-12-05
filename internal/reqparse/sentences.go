@@ -30,15 +30,9 @@ func segment(text string) []sent {
 	var out []sent
 	start := 0
 	emit := func(end int) {
-		s, e := start, end
-		for s < e && isSpaceByte(text[s]) {
-			s++
-		}
-		for e > s && isSpaceByte(text[e-1]) {
-			e--
-		}
+		s, e := trimBounds(text, start, end)
 		if e > s {
-			out = append(out, sent{s, e})
+			out = append(out, splitLettered(text, sent{s, e})...)
 		}
 	}
 	for i := 0; i < len(text); i++ {
@@ -75,6 +69,56 @@ func segment(text string) []sent {
 }
 
 func isSpaceByte(b byte) bool { return b == ' ' || b == '\t' || b == '\n' || b == '\r' }
+
+// trimBounds narrows [from, to) of s past white space at both ends: ASCII
+// white space and the non-breaking space.
+func trimBounds(s string, from, to int) (int, int) {
+	for from < to {
+		if isSpaceByte(s[from]) {
+			from++
+		} else if strings.HasPrefix(s[from:to], "\u00a0") {
+			from += 2
+		} else {
+			break
+		}
+	}
+	for to > from {
+		if isSpaceByte(s[to-1]) {
+			to--
+		} else if strings.HasSuffix(s[from:to], "\u00a0") {
+			to -= 2
+		} else {
+			break
+		}
+	}
+	return from, to
+}
+
+// letteredLine matches the start of a line of a lettered sub-item: "(a) ",
+// "b) ", "(iv) ".
+var letteredLine = regexp.MustCompile(`^[ \t]*\(?(?:[a-z]|[ivx]{1,4})\)[ \t\x{a0}]+`)
+
+// splitLettered cuts a sentence at every line that starts a lettered
+// sub-item, so "(a) ...\n(b) ..." gives one piece per item.
+func splitLettered(text string, s sent) []sent {
+	var out []sent
+	start := s.Start
+	for i := s.Start; i < s.End; i++ {
+		if text[i] != '\n' || i+1 >= s.End || !letteredLine.MatchString(text[i+1:s.End]) {
+			continue
+		}
+		f, t := trimBounds(text, start, i)
+		if t > f {
+			out = append(out, sent{f, t})
+		}
+		start = i + 1
+	}
+	f, t := trimBounds(text, start, s.End)
+	if t > f {
+		out = append(out, sent{f, t})
+	}
+	return out
+}
 
 // endsAbbreviation reports whether the dot at text[dot] ends an abbreviation,
 // an initial, or "No." before a number (next is the next word's offset).

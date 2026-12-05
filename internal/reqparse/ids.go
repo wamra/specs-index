@@ -19,6 +19,7 @@ const (
 	ShapeOFT     = "oft"     // req~login~2, req~login#2 (OpenFastTrace)
 	ShapeSection = "section" // 3.2.1, used as an ID only where requirements are labelled so
 	ShapeCustom  = "custom"  // matched by a registered regular expression
+	ShapeWord    = "word"    // "Story 7", "Requirement 12": a label word and a number
 )
 
 // Token is a parsed ID token.
@@ -26,6 +27,9 @@ type Token struct {
 	Text   string
 	Prefix string // REQ for REQ-001; the artifact type for an OFT ID; "" for a section number
 	Shape  string
+	// Lower is set for a lower-case ID (fr-3). Its prefix is upper-cased, the
+	// text stays as written.
+	Lower bool
 }
 
 // digitPrefixRe is the classic v1.0.1 shape with a digit at the end of the
@@ -45,26 +49,68 @@ func notAnID(prefix, num string) bool {
 
 var classicHeadingID = regexp.MustCompile(`^[A-Z][A-Z0-9]*-[0-9]+$`)
 
+// segRe is one alphabetic segment of a prefix; a prefix may chain segments
+// with "_", "." or "-" (SYS_REQ, NFR.SEC).
+const segRe = `[A-Z]+(?:[A-Z0-9]*[A-Z])?`
+
 var (
-	stdRe     = regexp.MustCompile(`^([A-Z]+(?:[A-Z0-9]*[A-Z])?)([-_.]?)([0-9]+)((?:\.[0-9]+)*)(-[a-z]|[a-z])?$`)
+	// REQ-001, SYS_REQ_17, NFR.SEC.3, HLR-12.3, REQ-2024-015, REQ-3.2.1-a
+	stdRe     = regexp.MustCompile(`^(` + segRe + `(?:[-_.]` + segRe + `)*)([-_.]?)([0-9]+)((?:\.[0-9]+)*)((?:-[0-9]+)*)(-[a-z]|[a-z])?$`)
+	lowerRe   = regexp.MustCompile(`^([a-z]{2,}(?:_[a-z]+)*)[-_]([0-9]+)((?:\.[0-9]+)*)$`)
+	wordRe    = regexp.MustCompile(`^(?i:(story|user story|requirement|req|use case|epic|feature))[ \t\x{a0}]+([0-9]+(?:\.[0-9]+)*)$`)
 	oftRe     = regexp.MustCompile(`^([a-z][a-z0-9_]*)~([A-Za-z0-9_.\-]+)[~#]([0-9]+)$`)
 	sectionRe = regexp.MustCompile(`^[0-9]+(?:\.[0-9]+)+$`)
+	segSplit  = regexp.MustCompile(`[-_.]`)
 )
+
+// isDenied reports whether any segment of a prefix is a deny-listed name.
+func isDenied(prefix string) bool {
+	for _, seg := range segSplit.Split(prefix, -1) {
+		if denyPrefixes[seg] {
+			return true
+		}
+	}
+	return false
+}
+
+// WordLabel normalises "story 7" to "Story 7": the label word capitalised
+// and a single space.
+func wordLabel(m []string) (text, prefix string) {
+	w := strings.ToLower(m[1])
+	words := strings.Fields(w)
+	for i, x := range words {
+		words[i] = strings.ToUpper(x[:1]) + x[1:]
+	}
+	return strings.Join(words, " ") + " " + m[2], strings.ToUpper(strings.Join(words, "_"))
+}
 
 // ParseToken parses s as a whole ID token of one of the built-in shapes.
 func ParseToken(s string) (Token, bool) {
 	if m := oftRe.FindStringSubmatch(s); m != nil {
 		return Token{Text: s, Prefix: m[1], Shape: ShapeOFT}, true
 	}
-	if m := stdRe.FindStringSubmatch(s); m != nil {
+	// a "-NNN" tail needs a separator before the first number: REQ-2024-015 is
+	// an ID, Q3-2025 and S3-12 are read by the digit-prefix rule below
+	if m := stdRe.FindStringSubmatch(s); m != nil && (m[2] != "" || m[5] == "") {
 		shape := ShapePrefix
-		if m[4] != "" || m[5] != "" {
+		if m[4] != "" || m[5] != "" || m[6] != "" {
 			shape = ShapeDotted
 		}
 		return Token{Text: s, Prefix: m[1], Shape: shape}, true
 	}
 	if m := digitPrefixRe.FindStringSubmatch(s); m != nil && !notAnID(m[1], m[2]) {
 		return Token{Text: s, Prefix: m[1], Shape: ShapePrefix}, true
+	}
+	if m := lowerRe.FindStringSubmatch(s); m != nil {
+		shape := ShapePrefix
+		if m[3] != "" {
+			shape = ShapeDotted
+		}
+		return Token{Text: s, Prefix: strings.ToUpper(m[1]), Shape: shape, Lower: true}, true
+	}
+	if m := wordRe.FindStringSubmatch(s); m != nil {
+		text, prefix := wordLabel(m)
+		return Token{Text: text, Prefix: prefix, Shape: ShapeWord}, true
 	}
 	if sectionRe.MatchString(s) {
 		return Token{Text: s, Shape: ShapeSection}, true
@@ -242,6 +288,7 @@ type candidate struct {
 	owns           bool // nothing follows the token: it labels the next block
 	sep            bool // a separator (colon, dash, bracket) follows the token
 	bracketed      bool
+	boldHead       bool // a bold line numbered like a section (**4.3 Door fault**)
 	fieldsBelow    bool // a heading with field lines (Status:, Priority:) directly under it
 	statementBelow bool // a heading whose first text block holds a shall or must
 	accepted       bool
@@ -276,7 +323,7 @@ func (s Settings) accept(cands []*candidate) []Scheme {
 			c.accepted, c.evidence = true, EvRegistry
 		case s.Strict:
 		case c.tok.Shape == ShapeCustom:
-		case c.column && !(denyPrefixes[pre] && c.tok.Shape != ShapeSection):
+		case c.column && !(isDenied(pre) && c.tok.Shape != ShapeSection):
 			c.accepted, c.evidence = true, EvColumn
 		case c.field:
 			c.accepted, c.evidence = true, EvField
@@ -298,6 +345,19 @@ func (s Settings) accept(cands []*candidate) []Scheme {
 		case count[pre] >= 2:
 			c.accepted, c.evidence = true, EvRecurs
 		case c.pos != PosHeading && c.pos != PosTable && c.statement:
+			c.accepted, c.evidence = true, EvLabelled
+		}
+	}
+	// a bold line numbered like a section counts when the document numbers its
+	// requirements by section elsewhere and a statement follows the line
+	anySection := false
+	for _, c := range cands {
+		if c.accepted && c.tok.Shape == ShapeSection {
+			anySection = true
+		}
+	}
+	for _, c := range cands {
+		if anySection && !c.accepted && c.boldHead && c.statementBelow && c.tok.Shape == ShapeSection {
 			c.accepted, c.evidence = true, EvLabelled
 		}
 	}
@@ -360,13 +420,13 @@ func (s Settings) scanMentions(text string, base int, accept func(prefix string)
 			continue
 		}
 		t, n, ok := s.scanToken(text[i:])
-		if ok && t.Shape != ShapeSection && t.Prefix != "" && (s.registered(t.Prefix) || !denyPrefixes[t.Prefix]) {
+		if ok && t.Shape != ShapeSection && t.Prefix != "" && (s.registered(t.Prefix) || !isDenied(t.Prefix)) {
 			if note != nil {
 				note(t.Prefix, accept(t.Prefix))
 			}
 		}
 		if ok && t.Shape != ShapeSection && t.Prefix != "" && accept(t.Prefix) &&
-			(s.registered(t.Prefix) || !denyPrefixes[t.Prefix]) {
+			(s.registered(t.Prefix) || !isDenied(t.Prefix)) {
 			out = append(out, Mention{Text: t.Text, Prefix: t.Prefix, Start: base + i, End: base + i + n, Line: line(base + i)})
 			i += n
 			continue
