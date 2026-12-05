@@ -132,13 +132,13 @@ func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
 			t.Errorf("%s: steps = %v, %v", off, c.IndexFor(home).Steps, err)
 		}
 	}
-	// the refine step runs unless the model pass is off, first
+	// the refine step runs unless the model pass is off
 	writeConfig(t, home, `{"refine":{"provider":"off"}}`)
 	if c, _ = Load(); !slices.Equal(c.IndexFor(home).Steps, []string{StepEmbed}) || c.IndexFor(home).Work != DefaultAutoWorkS {
 		t.Errorf("off: %+v", c.IndexFor(home))
 	}
 	writeConfig(t, home, `{"refine":{"provider":"auto"}}`)
-	if c, _ = Load(); !slices.Equal(c.IndexFor(home).Steps, KnownSteps) {
+	if c, _ = Load(); !slices.Equal(c.IndexFor(home).Steps, noConverter(t)) {
 		t.Errorf("auto: %+v", c.IndexFor(home))
 	}
 	writeConfig(t, home, `{"refine":{"provider":"none"}}`)
@@ -154,25 +154,26 @@ func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
 }
 
 func TestModelPassIsOnByDefault(t *testing.T) {
+	usual := noConverter(t)
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
 	c, err := Load() // no file
-	if err != nil || c.Refine.Provider != RefineAuto || !c.Refine.Defaulted || !slices.Equal(c.IndexFor(home).Steps, KnownSteps) {
+	if err != nil || c.Refine.Provider != RefineAuto || !c.Refine.Defaulted || !slices.Equal(c.IndexFor(home).Steps, usual) {
 		t.Fatalf("no file: %+v, %v, %v", c.Refine, c.IndexFor(home).Steps, err)
 	}
 	for body, want := range map[string][]string{
 		// the step list `config init` of earlier releases wrote
-		`{"index":{"auto_steps":["embed"]}}`:             KnownSteps,
+		`{"index":{"auto_steps":["embed"]}}`:             usual,
 		`{"refine":{},"index":{"auto_steps":["embed"]}}`: {StepEmbed},
 		// a model named later in a starter file of an earlier release
-		`{"refine":{"provider":"ollama","model":"x"},"index":{"auto_steps":["embed"]},"_comment_index":"steps run after the text index is current (embed: embed)"}`: KnownSteps,
+		`{"refine":{"provider":"ollama","model":"x"},"index":{"auto_steps":["embed"]},"_comment_index":"steps run after the text index is current (embed: embed)"}`: usual,
 		`{"refine":{"provider":"off"},"index":{"auto_steps":["embed"]}}`:                                                                                            {StepEmbed},
 		`{"refine":{"provider":"off"}}`:                                           {StepEmbed},
 		`{"index":{"auto_steps":[]}}`:                                             nil,
 		`{"index":{"auto_embed":false,"auto_steps":["embed"]}}`:                   {StepRefine},
-		`{"refine":{"model":"x"}}`:                                                KnownSteps,
-		`{"provider":{"embed":"ollama"},"index":{"auto_steps":null},"refine":{}}`: KnownSteps,
+		`{"refine":{"model":"x"}}`:                                                usual,
+		`{"provider":{"embed":"ollama"},"index":{"auto_steps":null},"refine":{}}`: usual,
 	} {
 		writeConfig(t, home, body)
 		if c, err = Load(); err != nil || !slices.Equal(c.IndexFor(home).Steps, want) {
@@ -186,4 +187,12 @@ func TestModelPassIsOnByDefault(t *testing.T) {
 	if (Config{}).RefineOn() {
 		t.Error("the zero config asks a model")
 	}
+}
+
+// noConverter takes any installed converter off PATH and returns the steps of
+// an automatic run without one.
+func noConverter(t *testing.T) []string {
+	t.Helper()
+	t.Setenv("PATH", t.TempDir())
+	return []string{StepRefine, StepEmbed}
 }

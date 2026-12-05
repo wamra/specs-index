@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/convert"
 	"github.com/wamra/specs-index/internal/embed"
 	"github.com/wamra/specs-index/internal/indexer"
 	"github.com/wamra/specs-index/internal/provider"
@@ -24,6 +25,11 @@ type IndexOptions struct {
 	Infer      bool
 	AllowCloud bool
 	NoEmbed    bool
+	// An automatic run leaves the converter to the background worker
+	// (DeferConvert) and does not try again what it failed on
+	// (KeepFailures). A manual run does both itself.
+	DeferConvert bool
+	KeepFailures bool
 }
 
 // IndexFailure is a file that could not be indexed.
@@ -96,7 +102,12 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 	if err != nil {
 		return IndexResult{}, err
 	}
-	rep, err := indexer.RunSettings(ctx, st, root, settings, pats)
+	opts := indexer.Options{Defer: o.DeferConvert, Retry: !o.KeepFailures}
+	conv, convNote := convert.New(cfg)
+	if conv != nil {
+		opts.Converter = conv
+	}
+	rep, err := indexer.RunOptions(ctx, st, root, settings, pats, opts)
 	if err != nil {
 		return IndexResult{}, err
 	}
@@ -118,6 +129,9 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 			break
 		}
 		res.Warnings = append(res.Warnings, IndexFailure{Path: f.Path, Reason: f.Reason})
+	}
+	if convNote != "" {
+		res.Warnings = append(res.Warnings, IndexFailure{Path: "convert", Reason: convNote})
 	}
 	for _, f := range rep.Failures {
 		res.Failures = append(res.Failures, IndexFailure{Path: f.Path, Reason: f.Reason})

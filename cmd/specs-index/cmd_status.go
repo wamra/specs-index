@@ -49,6 +49,9 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 		fmt.Fprintf(out, "no reader:  %d matched files have no reader for their type\n", r.NoReader)
 	}
 	fmt.Fprintf(out, "documents:  %d (%d failed)  %s\n", r.Documents, r.FailedDocs, byType(r.DocumentsByType))
+	if r.Converter != "" {
+		fmt.Fprintf(out, "converter:  %s\n", r.Converter)
+	}
 	if r.PendingDocs > 0 {
 		fmt.Fprintf(out, "pending:    %d documents wait for the converter\n", r.PendingDocs)
 	}

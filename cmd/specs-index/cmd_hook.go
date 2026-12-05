@@ -10,6 +10,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -344,7 +345,7 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 	parsed, removed, passes := 0, 0, 0
 	for {
 		seen := api.AutoRequest(dbPath)
-		r, err = api.Index(ctx, st, root, cfg, api.IndexOptions{NoEmbed: true})
+		r, err = api.Index(ctx, st, root, cfg, api.IndexOptions{NoEmbed: true, DeferConvert: true, KeepFailures: true})
 		passes++
 		parsed, removed = parsed+r.Parsed, removed+r.Removed
 		if afterPass != nil {
@@ -369,6 +370,12 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 	}
 	if r.NoReader > 0 {
 		summary += fmt.Sprintf(", %d matched with no reader yet", r.NoReader)
+	}
+	if len(r.Pending) > 0 {
+		summary += fmt.Sprintf(", %d waiting for the converter", len(r.Pending))
+		if !slices.Contains(x.Steps, config.StepConvert) {
+			summary += " (index.auto_steps leaves out convert: run specs-index index)"
+		}
 	}
 	if len(x.Steps) > 0 {
 		// The request is written before the worker starts: a worker that is

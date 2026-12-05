@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/convert"
 	"github.com/wamra/specs-index/internal/embed"
 	"github.com/wamra/specs-index/internal/indexer"
 	"github.com/wamra/specs-index/internal/store"
@@ -42,7 +43,10 @@ type StatusResult struct {
 	Documents   int          `json:"documents"`
 	FailedDocs  int          `json:"failed_documents"`
 	// PendingDocs counts the documents that wait for the converter.
-	PendingDocs     int            `json:"pending_documents,omitempty"`
+	PendingDocs int `json:"pending_documents,omitempty"`
+	// Converter describes the external converter in use, or says why the one
+	// asked for is not there.
+	Converter       string         `json:"converter,omitempty"`
 	DocumentsByType map[string]int `json:"documents_by_type"`
 	Entities        int            `json:"entities"`
 	EntitiesByType  map[string]int `json:"entities_by_type"`
@@ -155,6 +159,11 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 	}
 	if r.IndexedAt, err = st.Meta("indexed_at"); err != nil {
 		return r, err
+	}
+	if conv, note := convert.New(cfg); conv != nil {
+		r.Converter = conv.Describe()
+	} else {
+		r.Converter = note
 	}
 	r.Patterns = srcs.Patterns
 	if v, _ := st.Meta(indexer.MetaNoReader); v != "" {

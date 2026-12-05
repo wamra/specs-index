@@ -9,8 +9,10 @@ import (
 	"time"
 
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/convert"
 	"github.com/wamra/specs-index/internal/embed"
 	"github.com/wamra/specs-index/internal/filelock"
+	"github.com/wamra/specs-index/internal/indexer"
 	"github.com/wamra/specs-index/internal/provider"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/vector"
@@ -63,9 +65,50 @@ var steps map[string]StepFunc
 
 func init() { // stepRefine reads the index again, which RunSteps itself reaches
 	steps = map[string]StepFunc{
-		config.StepRefine: stepRefine,
-		config.StepEmbed:  stepEmbed,
+		config.StepConvert: stepConvert,
+		config.StepRefine:  stepRefine,
+		config.StepEmbed:   stepEmbed,
 	}
+}
+
+// stepConvert runs the converter on the documents that wait for it, without
+// the index lock, and then reads them into the index.
+func stepConvert(ctx context.Context, st *store.Store, root string, cfg config.Config) (string, string) {
+	conv, note := convert.New(cfg)
+	if conv == nil {
+		if note == "" {
+			note = "no converter is installed or configured"
+		}
+		return StepSkipped, note
+	}
+	var n int
+	if err := st.DB().QueryRowContext(ctx, `SELECT count(*) FROM documents WHERE status = 'pending'`).Scan(&n); err != nil {
+		return StepFailed, err.Error()
+	}
+	if n == 0 {
+		return StepOK, "no document waits for the converter"
+	}
+	// like the model pass, leave a share of the run to the steps that follow
+	cctx, cancel := drainContext(ctx, cfg)
+	done, failed, err := indexer.ConvertPending(cctx, st, root, conv)
+	stopped := cctx.Err() != nil
+	cancel()
+	summary := fmt.Sprintf("%d file(s) converted, %d failed", done, failed)
+	if err != nil && !stopped {
+		return StepFailed, summary + ", then: " + err.Error()
+	}
+	if done+failed > 0 {
+		// apply what was converted, also after the time limit
+		bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), IndexLockWait)
+		defer cancel()
+		if err := rereadIndex(bg, st, root, cfg); err != nil {
+			return StepPending, summary + "; they apply at the next index run: " + err.Error()
+		}
+	}
+	if stopped {
+		return StepPending, summary + "; stopped at the time limit, the rest waits for the next run"
+	}
+	return StepOK, summary
 }
 
 // stepEmbed embeds the chunks that have no vector from the configured

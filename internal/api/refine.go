@@ -99,6 +99,24 @@ func drainContext(ctx context.Context, cfg config.Config) (context.Context, cont
 	return context.WithDeadline(ctx, time.Now().Add(time.Until(end)*3/4))
 }
 
+// rereadIndex runs the index again on behalf of a follow-up step, so that what
+// the step cached applies. Like an automatic run it starts no conversion.
+func rereadIndex(ctx context.Context, st *store.Store, root string, cfg config.Config) error {
+	release, err := LockIndex(ctx, root, io.Discard)
+	if err != nil {
+		return err
+	}
+	defer release()
+	db := workspace.DBPath(root)
+	for {
+		// an automatic run that found the lock held left a request
+		seen := AutoRequest(db)
+		if _, err = Index(ctx, st, root, cfg, IndexOptions{NoEmbed: true, DeferConvert: true, KeepFailures: true}); err != nil || AutoRequest(db) == seen {
+			return err
+		}
+	}
+}
+
 // stepRefine asks the model about the blocks that wait for it and reads their
 // documents again. Answers are cached one by one, so a run that stops early
 // loses nothing.
@@ -127,21 +145,7 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 			return StepFailed, err.Error()
 		}
 	}
-	reread := func() error {
-		release, err := LockIndex(ctx, root, io.Discard)
-		if err != nil {
-			return err
-		}
-		defer release()
-		db := workspace.DBPath(root)
-		for {
-			// an automatic run that found the lock held left a request
-			seen := AutoRequest(db)
-			if _, err = Index(ctx, st, root, cfg, IndexOptions{NoEmbed: true}); err != nil || AutoRequest(db) == seen {
-				return err
-			}
-		}
-	}
+	reread := func() error { return rereadIndex(ctx, st, root, cfg) }
 	// queue the questions: the pass may be new to this index
 	if err := reread(); errors.Is(err, ErrNoSources) {
 		return StepSkipped, "nothing to index"

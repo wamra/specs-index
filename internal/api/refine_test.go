@@ -537,11 +537,12 @@ func TestModelPassByDefaultIsSilentWithoutAModel(t *testing.T) {
 // The file `config init` writes pins neither the pass off nor its step.
 func TestConfigInitKeepsTheModelPassDefault(t *testing.T) {
 	root := newRefineProject(t).root
+	t.Setenv("PATH", t.TempDir()) // no converter, whatever this machine has
 	if _, err := ConfigInit(); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := config.Load()
-	if err != nil || cfg.Refine.Provider != config.RefineAuto || !cfg.Refine.Defaulted || !slices.Equal(cfg.IndexFor(root).Steps, config.KnownSteps) {
+	if err != nil || cfg.Refine.Provider != config.RefineAuto || !cfg.Refine.Defaulted || !slices.Equal(cfg.IndexFor(root).Steps, []string{config.StepRefine, config.StepEmbed}) {
 		t.Errorf("%+v, %v, %v", cfg.Refine, cfg.IndexFor(root).Steps, err)
 	}
 }

@@ -2,7 +2,9 @@ package indexer
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,6 +16,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/readers"
+	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/textdoc"
 	"github.com/wamra/specs-index/internal/workspace"
 )
@@ -246,6 +249,59 @@ func converterChanged(db *sql.DB, meta func(string) (string, error), set func(st
 		}
 	}
 	return set(metaConverter, c.Fingerprint())
+}
+
+// ConvertPending runs the converter for the documents that wait for it and
+// keeps what it gives in the cache, where the next Run finds it. It needs no
+// index lock: conversions take long, and runs go on meanwhile. It returns how
+// many files it converted or failed on; each is recorded as soon as it is
+// done.
+func ConvertPending(ctx context.Context, st *store.Store, root string, c Converter) (done, failed int, err error) {
+	r := &runner{ctx: ctx, db: st.DB(), root: root, opt: Options{Converter: c}}
+	rows, err := r.db.QueryContext(ctx, `SELECT path FROM documents WHERE status = ? ORDER BY path`, statusPending)
+	if err != nil {
+		return 0, 0, err
+	}
+	defer rows.Close()
+	var paths []string
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			return 0, 0, err
+		}
+		paths = append(paths, p)
+	}
+	if err := rows.Err(); err != nil {
+		return 0, 0, err
+	}
+	rows.Close()
+	for _, rel := range paths {
+		if err := ctx.Err(); err != nil {
+			return done, failed, err
+		}
+		if _, err := workspace.Rel(root, rel); err != nil || !c.Wants(rel) {
+			continue // the next run removes or reports it
+		}
+		abs := filepath.Join(root, filepath.FromSlash(rel))
+		if fi, err := os.Stat(abs); err != nil || !fi.Mode().IsRegular() || fi.Size() > readers.MaxRendered {
+			continue
+		}
+		data, err := os.ReadFile(abs)
+		if err != nil {
+			continue
+		}
+		sum := sha256.Sum256(data)
+		_, cerr := r.convert(rel, path.Base(rel), data, hex.EncodeToString(sum[:]))
+		if err := ctx.Err(); err != nil {
+			return done, failed, err
+		}
+		if cerr != nil {
+			failed++
+		} else {
+			done++
+		}
+	}
+	return done, failed, nil
 }
 
 // syncTexts keeps a file with the derived text of every non-text document

@@ -112,6 +112,8 @@ type Config struct {
 	TypePatterns map[string]string `json:"-"`
 	// Refine steers the model pass; see Refine.
 	Refine Refine `json:"refine"`
+	// Convert steers the external converter; see Convert.
+	Convert Convert `json:"convert"`
 	// Requirements steers requirement parsing; see Requirements.
 	Requirements Requirements `json:"requirements"`
 	// Paths holds the index database location; Repos overrides it for one
@@ -220,7 +222,8 @@ const earlierStepsComment = "after the text index is current (embed: "
 
 // Load reads the config file; a missing file means the defaults.
 func Load() (Config, error) {
-	c := Config{Provider: Providers{Embed: DefaultProvider}, Refine: Refine{Provider: DefaultRefine, Defaulted: true}}
+	c := Config{Provider: Providers{Embed: DefaultProvider}, Refine: Refine{Provider: DefaultRefine, Defaulted: true},
+		Convert: Convert{Provider: ConvertAuto}}
 	p, err := Path()
 	if err != nil {
 		return c, err
@@ -293,6 +296,9 @@ func Load() (Config, error) {
 		if _, err := regexp.Compile(expr); err != nil {
 			return c, fmt.Errorf("types: %s pattern %q: %v", k, p, err)
 		}
+	}
+	if err := c.validateConvert(); err != nil {
+		return c, err
 	}
 	if err := c.validateRequirements(); err != nil {
 		return c, err
@@ -415,6 +421,10 @@ func merge(c *Config, o Config) {
 		c.Refine.TimeoutS = o.Refine.TimeoutS
 	}
 	c.Index, c.Repos, c.Paths = o.Index, o.Repos, o.Paths
+	if o.Convert.Provider == "" {
+		o.Convert.Provider = c.Convert.Provider
+	}
+	c.Convert = o.Convert
 	if o.Requirements.StrictIDs {
 		c.Requirements.StrictIDs = true
 	}
