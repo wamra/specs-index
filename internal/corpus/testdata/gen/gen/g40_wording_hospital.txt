@@ -1,0 +1,55 @@
+# Hospital Laundry
+
+## Intake
+
+The intake belt shall weigh a significant share of the bags.
+
+The scanner shall read most tags without help.
+
+The intake screen shall be clear to new staff.
+
+The belt shall run with minimal noise.
+
+The sorter shall separate heavily soiled linen in a suitable manner.
+
+The sorter shall provide the capability to handle typical loads.
+
+The sorter shall reject a bag with a sharp object, so far as is reasonably practicable.
+
+The washer shall start the next cycle without delay if circumstances permit.
+
+## Washing
+
+The washer shall use water economically and maximise throughput.
+
+The washer shall normally dose detergent from the central tank.
+
+The washer shall support hot washes, thermal disinfection and the like.
+
+The dosing unit shall be capable of handling a number of detergents, including but not limited to enzyme blends.
+
+The washer shall record the peak temperature unless this is not practicable.
+
+The operator shall be warned of a dosing fault to the greatest extent practicable.
+
+The control panel shall respond promptly to a touch.
+
+The pumps shall be highly reliable and easy to maintain.
+
+## Precise
+
+The washer shall hold 71 degrees for at least three minutes.
+
+The dryer shall stop when the door opens.
+
+The press shall process 600 sheets per hour.
+
+The folder shall reject a sheet wider than 2.8 metres.
+
+The ledger shall list all linen sent to each ward on the previous day.
+
+A supervisor shall be able to cancel a cycle within the first minute.
+
+The system shall retain the last 500 cycle records.
+
+The system shall display the ward name, the bag weight and the arrival time.

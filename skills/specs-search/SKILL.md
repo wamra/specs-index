@@ -77,7 +77,7 @@ Links are read from field lines (`Parent: X`), link columns of tables, trace mat
 
 Flags are hints about how a requirement is written. They are never errors and never change coverage or exit codes. `search flag:vague` (or `-flag:vague`) filters on them, `show KEY` lists them in `quality_flags` with the reason and the source span in `quality_flag_details`, and `coverage` counts them in `quality_flags`.
 
-- `vague`: a word that cannot be verified (quickly, user-friendly, appropriate, ...). `escape_clause`: where possible, as appropriate, if necessary, ... Add your own words with `requirements.vague_terms` and `requirements.escape_clauses` in the config file.
+- `vague`: a word that cannot be verified (quickly, user-friendly, appropriate, several, some, suitable, minimise, and/or, `as ... as possible`, ...). `escape_clause`: where possible, as appropriate, if necessary, so far as is possible, if required, possibly, ... The built-in lists follow the INCOSE Guide to Writing Requirements (rules R7 to R9), appendix C of the NASA Systems Engineering Handbook, the QuARS indicator words and the requirement smells of Femmer et al.; words those lists share with ordinary precise requirements (any, about, close, clear, common, effective, safe, small, large, ...) are left out. Add your own words with `requirements.vague_terms` and `requirements.escape_clauses` in the config file.
 - `tbd`: TBD, TBC, "to be determined". `tbr`: TBR, "to be resolved".
 - `compound`: several obligations in one statement, or one part of a sentence that states several (the evidence is the whole sentence).
 - `missing_modal`: a requirement with an author ID and no shall, must, should, will or may, and no story or given/when/then form.

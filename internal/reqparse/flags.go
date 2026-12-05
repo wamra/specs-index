@@ -36,24 +36,88 @@ type Flag struct {
 
 // vagueTerms and escapeClauses are the built-in word lists; a project adds to
 // them in its settings. A term matches whole words, ignoring case.
-var vagueTerms = []string{
-	"quickly", "fast", "rapidly", "soon", "timely", "user-friendly", "user friendly", "easy", "easily",
-	"intuitive", "simple", "appropriate", "adequate", "sufficient", "reasonable", "robust", "flexible",
-	"efficient", "efficiently", "seamless", "seamlessly", "optimal", "approximately", "several", "various",
-	"etc", "and so on", "best effort", "good performance", "high performance", "state of the art",
+//
+// The lists come from published requirement-writing guidance, named beside each
+// group. Words those publications list and ordinary precise requirements use
+// are left out: "any", "about", "close", "close to", "near", "far", "in front",
+// "bad", "good", "clear", "strong", "slow", "recent" (QuARS, INCOSE R7);
+// "allowable", "effective", "common", "generic", "routine" (INCOSE R7);
+// "safe", "ad hoc", "accommodate", "portable", "small", "large" (NASA);
+// "eventually", "in case" (QuARS).
+var vagueTerms = joinTerms(
+	// this tool's list since flags were added
+	[]string{"quickly", "fast", "rapidly", "soon", "timely", "user-friendly", "user friendly", "easy", "easily",
+		"intuitive", "simple", "appropriate", "adequate", "sufficient", "reasonable", "robust", "flexible",
+		"efficient", "efficiently", "seamless", "seamlessly", "optimal", "approximately", "several", "various",
+		"etc", "and so on", "best effort", "good performance", "high performance", "state of the art"},
+	// INCOSE Guide to Writing Requirements (INCOSE-TP-2010-006, version 3.1,
+	// 2022), R7 "avoid vague terms": quantifiers, adjectives and adverbs
+	[]string{"some", "many", "a lot of", "a few", "almost always", "very nearly", "nearly", "almost", "approximate",
+		"ancillary", "relevant", "significant", "expandable", "typical", "proficient", "customary",
+		"usually", "sufficiently", "typically"},
+	// the same guide, R9 "avoid open-ended clauses"
+	[]string{"including but not limited to"},
+	// NASA Systems Engineering Handbook, appendix C "How to Write a Good
+	// Requirement": ambiguous and unverifiable terms
+	[]string{"and/or", "but not limited to", "usable", "light-weight", "lightweight", "maximize", "maximise",
+		"minimize", "minimise", "clearly"},
+	// S. Gnesi and G. Trentanni, "QuARS: A NLP Tool for Requirements
+	// Analysis" (CNR-ISTI, 2019): vagueness and subjectivity indicators
+	[]string{"suitable", "useful", "similar", "take into account", "taking into account", "having in mind"},
+	// H. Femmer et al., "Rapid quality assurance with Requirements Smells"
+	// (arXiv 1611.08847): subjective language and ambiguous adjectives
+	[]string{"easy to use", "cost effective", "cost-effective", "minimal"},
+)
+
+// asPossible is the subjectivity pattern "as [adjective] as possible" of QuARS;
+// the escape clauses of that form are found first.
+const asPossible = `\bas\s+[a-z]+\s+as\s+possible`
+
+var escapeClauses = joinTerms(
+	// this tool's list since flags were added
+	[]string{"where possible", "wherever possible", "if possible", "when possible", "where practicable", "if practicable",
+		"as soon as practicable", "as far as possible", "as far as practicable", "to the extent possible",
+		"to the extent practicable", "where feasible", "wherever feasible", "if feasible", "as appropriate",
+		"as applicable", "where applicable", "where appropriate", "if appropriate", "if necessary", "when necessary",
+		"where necessary", "as necessary", "as required", "as needed", "if needed", "at the discretion of"},
+	// INCOSE Guide to Writing Requirements 3.1, R8 "avoid escape clauses"
+	[]string{"so far as is possible", "as little as possible", "as much as possible", "if it should prove necessary",
+		"to the extent necessary", "to the extent practical"},
+	// NASA Systems Engineering Handbook, appendix C
+	[]string{"when required", "if required"},
+	// QuARS (Gnesi and Trentanni): optionality indicators
+	[]string{"possibly"},
+)
+
+func joinTerms(groups ...[]string) []string {
+	var out []string
+	for _, g := range groups {
+		out = append(out, g...)
+	}
+	return out
 }
 
-var escapeClauses = []string{
-	"where possible", "wherever possible", "if possible", "when possible", "where practicable", "if practicable",
-	"as soon as practicable", "as far as possible", "as far as practicable", "to the extent possible",
-	"to the extent practicable", "where feasible", "wherever feasible", "if feasible", "as appropriate",
-	"as applicable", "where applicable", "where appropriate", "if appropriate", "if necessary", "when necessary",
-	"where necessary", "as necessary", "as required", "as needed", "if needed", "at the discretion of",
+// preciseUse reports whether a vague word at text[from:to] is part of a
+// precise phrase: "how many", "as many as 5", "significant figures", or "as
+// soon as" before the event that triggers.
+var preciseBefore = regexp.MustCompile(`(?i)\b(?:how|as)\s+$`)
+var preciseAfter = regexp.MustCompile(`(?i)^\s+(?:figures?|digits?)\b`)
+
+func preciseUse(text string, from, to int) bool {
+	switch strings.ToLower(text[from:to]) {
+	case "many":
+		return preciseBefore.MatchString(text[:from])
+	case "soon":
+		return strings.HasSuffix(strings.ToLower(text[:from]), "as ") && strings.HasPrefix(strings.ToLower(text[to:]), " as ")
+	case "significant":
+		return preciseAfter.MatchString(text[to:])
+	}
+	return false
 }
 
 // wordList compiles terms into one pattern that matches whole words, longest
 // term first, with any white space between the words of a term.
-func wordList(builtin, extra []string) *regexp.Regexp {
+func wordList(builtin, extra []string, patterns ...string) *regexp.Regexp {
 	seen := map[string]bool{}
 	var all []string
 	for _, t := range append(append([]string{}, builtin...), extra...) {
@@ -71,7 +135,7 @@ func wordList(builtin, extra []string) *regexp.Regexp {
 		}
 		all[i] = strings.Join(words, `[\s\x{a0}]+`)
 	}
-	return regexp.MustCompile(`(?i)(?:` + strings.Join(all, "|") + `)`)
+	return regexp.MustCompile(`(?i)(?:` + strings.Join(append(patterns, all...), "|") + `)`)
 }
 
 var (
@@ -163,7 +227,7 @@ func hasLetteredLine(s string) bool {
 
 // flagReqs finds the document-only quality flags of every requirement.
 func (a *analyzer) flagReqs() {
-	vague := wordList(vagueTerms, a.o.VagueTerms)
+	vague := wordList(vagueTerms, a.o.VagueTerms, asPossible)
 	escape := wordList(escapeClauses, a.o.EscapeClauses)
 	for i := range a.res.Reqs {
 		r := &a.res.Reqs[i]
@@ -215,7 +279,7 @@ func (a *analyzer) flagReqs() {
 			}
 		}
 		for _, m := range vague.FindAllIndex(masked, -1) {
-			if wholeWord(stmt, m[0], m[1]) && !quoted(stmt, m[0]) {
+			if wholeWord(stmt, m[0], m[1]) && !quoted(stmt, m[0]) && !preciseUse(stmt, m[0], m[1]) {
 				add(FlagVague, a.span(r.Span.Start+m[0], r.Span.Start+m[1]), "")
 			}
 		}

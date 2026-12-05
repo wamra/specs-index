@@ -1,0 +1,57 @@
+# Rail Depot Inspection
+
+## Cameras
+
+The camera arch shall capture high-quality images of each bogie.
+
+The arch shall tolerate considerable vibration.
+
+The analyser shall detect relevant defects on the wheel tread.
+
+The analyser shall rank defects in a useful order.
+
+The viewer shall allow an inspector to zoom smoothly.
+
+The viewer shall load recent images almost instantly.
+
+The viewer shall support common image formats, among others.
+
+The arch shall clean its lenses periodically.
+
+The arch shall generally survive a winter without service.
+
+## Reports
+
+The report shall be as short as possible.
+
+The report layout shall be better than the paper form.
+
+The depot system shall attach a photograph to each finding where this can be done.
+
+The planner shall book a lathe slot, but not necessarily on the same day.
+
+The planner shall notify the driver manager in so far as the roster allows.
+
+The export shall include torque values if practical.
+
+The planner shall minimise the time a unit stands idle.
+
+The planner shall be sufficiently secure.
+
+## Precise
+
+The arch shall capture four images of each wheel at line speeds up to 15 km/h.
+
+The analyser shall report a flat longer than 40 mm.
+
+The viewer shall open the newest inspection within two seconds.
+
+The planner shall list the units due this week in order of mileage.
+
+The clear button shall empty the search field.
+
+The system shall use the Common Safety Method for each change.
+
+The system shall record the significant wear limit set for each wheel profile.
+
+The system shall keep at least one copy off site.

@@ -14630,6 +14630,758 @@
      "text": "The system shall tell the duty manager that a seat was sold twice."
     }
    ]
+  },
+  {
+   "name": "gen/g40_wording_hospital.txt",
+   "covers": [
+    "vague wording and escape clauses of many kinds, in a hospital laundry"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Intake"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 31,
+     "end_byte": 91,
+     "text": "The intake belt shall weigh a significant share of the bags."
+    },
+    {
+     "ref": "a2",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Intake"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 93,
+     "end_byte": 139,
+     "text": "The scanner shall read most tags without help."
+    },
+    {
+     "ref": "a3",
+     "kind": "nonfunctional",
+     "section": [
+      "Hospital Laundry",
+      "Intake"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 141,
+     "end_byte": 187,
+     "text": "The intake screen shall be clear to new staff."
+    },
+    {
+     "ref": "a4",
+     "kind": "nonfunctional",
+     "section": [
+      "Hospital Laundry",
+      "Intake"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 189,
+     "end_byte": 227,
+     "text": "The belt shall run with minimal noise."
+    },
+    {
+     "ref": "a5",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Intake"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 229,
+     "end_byte": 297,
+     "text": "The sorter shall separate heavily soiled linen in a suitable manner."
+    },
+    {
+     "ref": "a6",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Intake"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 299,
+     "end_byte": 363,
+     "text": "The sorter shall provide the capability to handle typical loads."
+    },
+    {
+     "ref": "a7",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Intake"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 365,
+     "end_byte": 452,
+     "text": "The sorter shall reject a bag with a sharp object, so far as is reasonably practicable."
+    },
+    {
+     "ref": "a8",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Intake"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 454,
+     "end_byte": 530,
+     "text": "The washer shall start the next cycle without delay if circumstances permit."
+    },
+    {
+     "ref": "b1",
+     "kind": "nonfunctional",
+     "section": [
+      "Hospital Laundry",
+      "Washing"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 544,
+     "end_byte": 608,
+     "text": "The washer shall use water economically and maximise throughput."
+    },
+    {
+     "ref": "b2",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Washing"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 610,
+     "end_byte": 673,
+     "text": "The washer shall normally dose detergent from the central tank."
+    },
+    {
+     "ref": "b3",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Washing"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 675,
+     "end_byte": 746,
+     "text": "The washer shall support hot washes, thermal disinfection and the like."
+    },
+    {
+     "ref": "b4",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Washing"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 29,
+     "end_line": 29,
+     "start_byte": 748,
+     "end_byte": 860,
+     "text": "The dosing unit shall be capable of handling a number of detergents, including but not limited to enzyme blends."
+    },
+    {
+     "ref": "b5",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Washing"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 862,
+     "end_byte": 938,
+     "text": "The washer shall record the peak temperature unless this is not practicable."
+    },
+    {
+     "ref": "b6",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Washing"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 33,
+     "end_line": 33,
+     "start_byte": 940,
+     "end_byte": 1022,
+     "text": "The operator shall be warned of a dosing fault to the greatest extent practicable."
+    },
+    {
+     "ref": "b7",
+     "kind": "nonfunctional",
+     "section": [
+      "Hospital Laundry",
+      "Washing"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 35,
+     "end_line": 35,
+     "start_byte": 1024,
+     "end_byte": 1076,
+     "text": "The control panel shall respond promptly to a touch."
+    },
+    {
+     "ref": "b8",
+     "kind": "nonfunctional",
+     "section": [
+      "Hospital Laundry",
+      "Washing"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 37,
+     "end_line": 37,
+     "start_byte": 1078,
+     "end_byte": 1134,
+     "text": "The pumps shall be highly reliable and easy to maintain."
+    },
+    {
+     "ref": "c1",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Precise"
+     ],
+     "start_line": 41,
+     "end_line": 41,
+     "start_byte": 1148,
+     "end_byte": 1208,
+     "text": "The washer shall hold 71 degrees for at least three minutes."
+    },
+    {
+     "ref": "c2",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Precise"
+     ],
+     "start_line": 43,
+     "end_line": 43,
+     "start_byte": 1210,
+     "end_byte": 1251,
+     "text": "The dryer shall stop when the door opens."
+    },
+    {
+     "ref": "c3",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Precise"
+     ],
+     "start_line": 45,
+     "end_line": 45,
+     "start_byte": 1253,
+     "end_byte": 1297,
+     "text": "The press shall process 600 sheets per hour."
+    },
+    {
+     "ref": "c4",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Precise"
+     ],
+     "start_line": 47,
+     "end_line": 47,
+     "start_byte": 1299,
+     "end_byte": 1353,
+     "text": "The folder shall reject a sheet wider than 2.8 metres."
+    },
+    {
+     "ref": "c5",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Precise"
+     ],
+     "start_line": 49,
+     "end_line": 49,
+     "start_byte": 1355,
+     "end_byte": 1425,
+     "text": "The ledger shall list all linen sent to each ward on the previous day."
+    },
+    {
+     "ref": "c6",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Precise"
+     ],
+     "start_line": 51,
+     "end_line": 51,
+     "start_byte": 1427,
+     "end_byte": 1496,
+     "text": "A supervisor shall be able to cancel a cycle within the first minute."
+    },
+    {
+     "ref": "c7",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Precise"
+     ],
+     "start_line": 53,
+     "end_line": 53,
+     "start_byte": 1498,
+     "end_byte": 1549,
+     "text": "The system shall retain the last 500 cycle records."
+    },
+    {
+     "ref": "c8",
+     "kind": "functional",
+     "section": [
+      "Hospital Laundry",
+      "Precise"
+     ],
+     "start_line": 55,
+     "end_line": 55,
+     "start_byte": 1551,
+     "end_byte": 1627,
+     "text": "The system shall display the ward name, the bag weight and the arrival time."
+    }
+   ]
+  },
+  {
+   "name": "gen/g41_wording_rail.txt",
+   "covers": [
+    "vague wording and escape clauses of many kinds, in a rail depot, with precise requirements beside them"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "nonfunctional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 37,
+     "end_byte": 101,
+     "text": "The camera arch shall capture high-quality images of each bogie."
+    },
+    {
+     "ref": "a2",
+     "kind": "nonfunctional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 103,
+     "end_byte": 150,
+     "text": "The arch shall tolerate considerable vibration."
+    },
+    {
+     "ref": "a3",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 152,
+     "end_byte": 214,
+     "text": "The analyser shall detect relevant defects on the wheel tread."
+    },
+    {
+     "ref": "a4",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 216,
+     "end_byte": 266,
+     "text": "The analyser shall rank defects in a useful order."
+    },
+    {
+     "ref": "a5",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 13,
+     "end_line": 13,
+     "start_byte": 268,
+     "end_byte": 321,
+     "text": "The viewer shall allow an inspector to zoom smoothly."
+    },
+    {
+     "ref": "a6",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 323,
+     "end_byte": 376,
+     "text": "The viewer shall load recent images almost instantly."
+    },
+    {
+     "ref": "a7",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 17,
+     "end_line": 17,
+     "start_byte": 378,
+     "end_byte": 438,
+     "text": "The viewer shall support common image formats, among others."
+    },
+    {
+     "ref": "a8",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 440,
+     "end_byte": 485,
+     "text": "The arch shall clean its lenses periodically."
+    },
+    {
+     "ref": "a9",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Cameras"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 21,
+     "end_line": 21,
+     "start_byte": 487,
+     "end_byte": 545,
+     "text": "The arch shall generally survive a winter without service."
+    },
+    {
+     "ref": "b1",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Reports"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 559,
+     "end_byte": 600,
+     "text": "The report shall be as short as possible."
+    },
+    {
+     "ref": "b2",
+     "kind": "nonfunctional",
+     "section": [
+      "Rail Depot Inspection",
+      "Reports"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 602,
+     "end_byte": 656,
+     "text": "The report layout shall be better than the paper form."
+    },
+    {
+     "ref": "b3",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Reports"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 29,
+     "end_line": 29,
+     "start_byte": 658,
+     "end_byte": 740,
+     "text": "The depot system shall attach a photograph to each finding where this can be done."
+    },
+    {
+     "ref": "b4",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Reports"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 742,
+     "end_byte": 815,
+     "text": "The planner shall book a lathe slot, but not necessarily on the same day."
+    },
+    {
+     "ref": "b5",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Reports"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 33,
+     "end_line": 33,
+     "start_byte": 817,
+     "end_byte": 892,
+     "text": "The planner shall notify the driver manager in so far as the roster allows."
+    },
+    {
+     "ref": "b6",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Reports"
+     ],
+     "flags": [
+      "escape_clause"
+     ],
+     "start_line": 35,
+     "end_line": 35,
+     "start_byte": 894,
+     "end_byte": 946,
+     "text": "The export shall include torque values if practical."
+    },
+    {
+     "ref": "b7",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Reports"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 37,
+     "end_line": 37,
+     "start_byte": 948,
+     "end_byte": 1003,
+     "text": "The planner shall minimise the time a unit stands idle."
+    },
+    {
+     "ref": "b8",
+     "kind": "nonfunctional",
+     "section": [
+      "Rail Depot Inspection",
+      "Reports"
+     ],
+     "flags": [
+      "vague"
+     ],
+     "start_line": 39,
+     "end_line": 39,
+     "start_byte": 1005,
+     "end_byte": 1046,
+     "text": "The planner shall be sufficiently secure."
+    },
+    {
+     "ref": "c1",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Precise"
+     ],
+     "start_line": 43,
+     "end_line": 43,
+     "start_byte": 1060,
+     "end_byte": 1138,
+     "text": "The arch shall capture four images of each wheel at line speeds up to 15 km/h."
+    },
+    {
+     "ref": "c2",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Precise"
+     ],
+     "start_line": 45,
+     "end_line": 45,
+     "start_byte": 1140,
+     "end_byte": 1191,
+     "text": "The analyser shall report a flat longer than 40 mm."
+    },
+    {
+     "ref": "c3",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Precise"
+     ],
+     "start_line": 47,
+     "end_line": 47,
+     "start_byte": 1193,
+     "end_byte": 1256,
+     "text": "The viewer shall open the newest inspection within two seconds."
+    },
+    {
+     "ref": "c4",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Precise"
+     ],
+     "start_line": 49,
+     "end_line": 49,
+     "start_byte": 1258,
+     "end_byte": 1325,
+     "text": "The planner shall list the units due this week in order of mileage."
+    },
+    {
+     "ref": "c5",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Precise"
+     ],
+     "start_line": 51,
+     "end_line": 51,
+     "start_byte": 1327,
+     "end_byte": 1373,
+     "text": "The clear button shall empty the search field."
+    },
+    {
+     "ref": "c6",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Precise"
+     ],
+     "start_line": 53,
+     "end_line": 53,
+     "start_byte": 1375,
+     "end_byte": 1437,
+     "text": "The system shall use the Common Safety Method for each change."
+    },
+    {
+     "ref": "c7",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Precise"
+     ],
+     "start_line": 55,
+     "end_line": 55,
+     "start_byte": 1439,
+     "end_byte": 1517,
+     "text": "The system shall record the significant wear limit set for each wheel profile."
+    },
+    {
+     "ref": "c8",
+     "kind": "functional",
+     "section": [
+      "Rail Depot Inspection",
+      "Precise"
+     ],
+     "start_line": 57,
+     "end_line": 57,
+     "start_byte": 1519,
+     "end_byte": 1568,
+     "text": "The system shall keep at least one copy off site."
+    }
+   ]
   }
  ]
 }
