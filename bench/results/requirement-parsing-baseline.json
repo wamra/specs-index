@@ -72,6 +72,28 @@
     "Rate": 0.2631578947368421
    }
   },
+  "StabilityLenient": {
+   "Num": 41,
+   "Den": 121,
+   "Rate": 0.33884297520661155
+  },
+  "StabilityLenientByKind": {
+   "insert": {
+    "Num": 16,
+    "Den": 45,
+    "Rate": 0.35555555555555557
+   },
+   "reorder": {
+    "Num": 12,
+    "Den": 38,
+    "Rate": 0.3157894736842105
+   },
+   "typo": {
+    "Num": 13,
+    "Den": 38,
+    "Rate": 0.34210526315789475
+   }
+  },
   "PerDoc": [
    {
     "Name": "baddocs/01_no_ids_prose.md",
@@ -88,7 +110,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -112,7 +134,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 1,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -136,7 +158,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 2,
      "FN": 0,
@@ -160,7 +182,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -184,7 +206,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 4,
      "FP": 0,
      "FN": 0,
@@ -208,7 +230,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -232,7 +254,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -256,7 +278,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -280,7 +302,7 @@
     },
     "FalseIDs": 3,
     "Decoys": 9,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 3,
      "FN": 0,
@@ -304,7 +326,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -328,7 +350,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -352,7 +374,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -376,7 +398,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 4,
      "FP": 0,
      "FN": 1,
@@ -400,7 +422,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 6,
      "FP": 0,
      "FN": 0,
@@ -424,7 +446,7 @@
     },
     "FalseIDs": 1,
     "Decoys": 1,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 0,
      "FP": 0,
      "FN": 0,
@@ -448,7 +470,7 @@
     },
     "FalseIDs": 0,
     "Decoys": 0,
-    "LinksLoos": {
+    "LinksLoose": {
      "TP": 3,
      "FP": 0,
      "FN": 0,

@@ -5,9 +5,12 @@
 // and whether the identity it gives a requirement survives a wording edit, a
 // re-order and an insertion.
 //
-// A detector is a function from a document's bytes to a DocResult. The scoring
-// never looks inside it, so a later parser plugs in by returning the same
-// structure. The corpus is synthetic.
+// A detector is a Session: a function from a document's bytes to a DocResult
+// that may remember what it saw before (a parser with an identity ledger sees
+// the earlier version of a document, then the edited one). Score asks a Factory
+// for a fresh Session per document and per edit scenario, so nothing leaks
+// from one to the next. A stateless detector is wrapped with Stateless. The
+// scoring never looks inside a session. The corpus is synthetic.
 package reqeval
 
 import (
@@ -56,8 +59,24 @@ type DocResult struct {
 	Links        []Link
 }
 
-// Detector reads one document. name is the corpus name, text the bytes.
+// Session reads documents in the order the scoring gives them: for an edit
+// scenario, the original document and then the edited one, under the same
+// name. name is the corpus name, text the bytes.
+type Session interface {
+	Detect(name string, text []byte) DocResult
+}
+
+// Factory starts a fresh Session.
+type Factory func() Session
+
+// Detector is a stateless Session: a plain function.
 type Detector func(name string, text []byte) DocResult
+
+// Detect calls the function.
+func (d Detector) Detect(name string, text []byte) DocResult { return d(name, text) }
+
+// Stateless returns a Factory whose sessions are all the function d.
+func Stateless(d Detector) Factory { return func() Session { return d } }
 
 // IoUThreshold is the span overlap two spans need to count as the same
 // requirement.
@@ -123,22 +142,29 @@ type Report struct {
 	LinksStrict PRF
 	LinksLoose  PRF
 	// Stability is the share of identity expectations met over all edit
-	// scenarios; ByKind splits it into typo, reorder and insert.
-	Stability       Ratio
-	StabilityByKind map[string]Ratio
-	PerDoc          []DocReport
+	// scenarios, matching detected to labelled requirements one to one at
+	// IoU >= 0.5; ByKind splits it into typo, reorder and insert.
+	// StabilityLenient also accepts a detected span that covers at least 80%
+	// of a labelled one and overlaps no other, so a detector that returns a
+	// whole section per requirement is judged on its identities, not on its
+	// span size.
+	Stability              Ratio
+	StabilityByKind        map[string]Ratio
+	StabilityLenient       Ratio
+	StabilityLenientByKind map[string]Ratio
+	PerDoc                 []DocReport
 }
 
 // DocReport is the detection score of one document.
 type DocReport struct {
-	Name      string
-	Truth     int
-	Detected  int
-	Matched   int
-	IDs       PRF
-	FalseIDs  int
-	Decoys    int
-	LinksLoos PRF
+	Name       string
+	Truth      int
+	Detected   int
+	Matched    int
+	IDs        PRF
+	FalseIDs   int
+	Decoys     int
+	LinksLoose PRF
 }
 
 func overlap(a, b Span) int {
@@ -284,16 +310,17 @@ func detLinks(dt corpus.DocTruth, res DocResult) map[linkKey]bool {
 	return out
 }
 
-// Score runs det over every document and edit scenario of the corpus.
-func Score(det Detector) Report {
-	rep := Report{StabilityByKind: map[string]Ratio{}}
+// Score runs the detector over every document and edit scenario of the corpus.
+func Score(f Factory) Report {
+	rep := Report{StabilityByKind: map[string]Ratio{}, StabilityLenientByKind: map[string]Ratio{}}
 	var det1, idTP, idFP, idFN, decoys, falseHits int
 	var lsTP, lsFP, lsFN, llTP, llFP, llFN int
 	var contained, truthTotal, plausible, detTotal int
 	byKindNum, byKindDen := map[string]int{}, map[string]int{}
+	lenNum, lenDen := map[string]int{}, map[string]int{}
 	for _, d := range corpus.BadDocs() {
 		rep.Documents++
-		res := det(d.Name, []byte(d.Text))
+		res := f().Detect(d.Name, []byte(d.Text))
 		ts, ds := truthSpans(d.Truth), detSpans(res)
 		m := matchSpans(ts, ds)
 		det1 += len(m)
@@ -390,13 +417,15 @@ func Score(det Detector) Report {
 			}
 		}
 		llTP, llFP, llFN = llTP+a, llFP+b, llFN+c
-		dr.LinksLoos = prf(a, b, c)
+		dr.LinksLoose = prf(a, b, c)
 		rep.PerDoc = append(rep.PerDoc, dr)
 
 		for _, e := range d.Truth.Edits {
-			ok, total := stability(det, d, e)
+			ok, lenOK, total := stability(f, d, e)
 			byKindNum[e.Kind] += ok
 			byKindDen[e.Kind] += total
+			lenNum[e.Kind] += lenOK
+			lenDen[e.Kind] += total
 		}
 	}
 	rep.Detection = prf(det1, detTotal-det1, truthTotal-det1)
@@ -413,13 +442,57 @@ func Score(det Detector) Report {
 		den += d
 	}
 	rep.Stability = ratio(num, den)
+	num, den = 0, 0
+	for k, d := range lenDen {
+		rep.StabilityLenientByKind[k] = ratio(lenNum[k], d)
+		num += lenNum[k]
+		den += d
+	}
+	rep.StabilityLenient = ratio(num, den)
 	return rep
 }
 
-// identities maps each labelled ref the detector found (one to one, by span
-// overlap) to the Key it gave, and returns every Key it gave.
-func identities(truth corpus.DocTruth, res DocResult) (map[string]string, map[string]bool) {
-	m := matchSpans(truthSpans(truth), detSpans(res))
+// matchIdentity pairs detected with labelled spans like matchSpans and, when
+// lenient, also pairs a still unmatched labelled span with a still unmatched
+// detected span that covers at least ContainThreshold of it and overlaps no
+// other labelled span.
+func matchIdentity(truth, det []Span, lenient bool) map[int]int {
+	m := matchSpans(truth, det)
+	if !lenient {
+		return m
+	}
+	used := map[int]bool{}
+	for _, di := range m {
+		used[di] = true
+	}
+	for ti, t := range truth {
+		if _, ok := m[ti]; ok {
+			continue
+		}
+		for di, d := range det {
+			if used[di] || float64(overlap(t, d)) < ContainThreshold*float64(t.End-t.Start) {
+				continue
+			}
+			others := 0
+			for tj, o := range truth {
+				if tj != ti && overlap(o, d) > 0 {
+					others++
+				}
+			}
+			if others == 0 {
+				m[ti] = di
+				used[di] = true
+				break
+			}
+		}
+	}
+	return m
+}
+
+// identities maps each labelled ref the detector found to the Key it gave, and
+// returns every Key it gave.
+func identities(truth corpus.DocTruth, res DocResult, lenient bool) (map[string]string, map[string]bool) {
+	m := matchIdentity(truthSpans(truth), detSpans(res), lenient)
 	keys := map[string]string{}
 	for ti, di := range m {
 		keys[truth.Requirements[ti].Ref] = res.Requirements[di].Key
@@ -433,24 +506,35 @@ func identities(truth corpus.DocTruth, res DocResult) (map[string]string, map[st
 	return keys, all
 }
 
-// stability checks one edit scenario: every kept ref must get the same
+// stability checks one edit scenario with one fresh session that reads the
+// original document and then the edited one: every kept ref must get the same
 // non-empty Key before and after; every added ref must get a Key that no
-// requirement of the earlier version had. It returns expectations met and
-// expectations in total.
-func stability(det Detector, d corpus.BadDoc, e corpus.EditScenario) (ok, total int) {
-	before, beforeAll := identities(d.Truth, det(d.Name, []byte(d.Text)))
-	after, _ := identities(e.After, det(d.Name, []byte(e.Text())))
-	for _, ref := range e.Kept {
-		total++
-		if b, a := before[ref], after[ref]; b != "" && b == a {
-			ok++
+// requirement of the earlier version had. It returns the expectations met with
+// the IoU match, those met with the lenient match, and the total.
+func stability(f Factory, d corpus.BadDoc, e corpus.EditScenario) (ok, lenientOK, total int) {
+	sess := f()
+	beforeRes := sess.Detect(d.Name, []byte(d.Text))
+	afterRes := sess.Detect(d.Name, []byte(e.Text()))
+	total = len(e.Kept) + len(e.Added)
+	for i, lenient := range []bool{false, true} {
+		before, beforeAll := identities(d.Truth, beforeRes, lenient)
+		after, _ := identities(e.After, afterRes, lenient)
+		met := 0
+		for _, ref := range e.Kept {
+			if b, a := before[ref], after[ref]; b != "" && b == a {
+				met++
+			}
+		}
+		for _, ref := range e.Added {
+			if a := after[ref]; a != "" && !beforeAll[a] {
+				met++
+			}
+		}
+		if i == 0 {
+			ok = met
+		} else {
+			lenientOK = met
 		}
 	}
-	for _, ref := range e.Added {
-		total++
-		if a := after[ref]; a != "" && !beforeAll[a] {
-			ok++
-		}
-	}
-	return ok, total
+	return ok, lenientOK, total
 }

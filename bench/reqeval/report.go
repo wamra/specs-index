@@ -24,15 +24,16 @@ func WriteTable(w io.Writer, name string, r Report) {
 	fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d decoy strings read as an ID\n", "false-ID rate on decoys", "", "", pct(r.FalseIDs.Rate), r.FalseIDs.Num, r.FalseIDs.Den)
 	row("links, strict (source, target, relation)", r.LinksStrict)
 	row("links, loose (unordered pair)", r.LinksLoose)
-	fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d identity expectations met\n", "identity stability, all edits", "", "", pct(r.Stability.Rate), r.Stability.Num, r.Stability.Den)
+	fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d identity expectations met\n", "identity stability, all edits (IoU match)", "", "", pct(r.Stability.Rate), r.Stability.Num, r.Stability.Den)
+	fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d (a span that covers a labelled one counts as found)\n", "identity stability, all edits (lenient)", "", "", pct(r.StabilityLenient.Rate), r.StabilityLenient.Num, r.StabilityLenient.Den)
 	kinds := make([]string, 0, len(r.StabilityByKind))
 	for k := range r.StabilityByKind {
 		kinds = append(kinds, k)
 	}
 	sort.Strings(kinds)
 	for _, k := range kinds {
-		s := r.StabilityByKind[k]
-		fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d\n", "  "+k, "", "", pct(s.Rate), s.Num, s.Den)
+		s, l := r.StabilityByKind[k], r.StabilityLenientByKind[k]
+		fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d   lenient %s (%d of %d)\n", "  "+k, "", "", pct(s.Rate), s.Num, s.Den, pct(l.Rate), l.Num, l.Den)
 	}
 	fmt.Fprintf(w, "\n%-42s %6s %8s %8s %6s %7s\n", "per document", "truth", "detected", "matched", "IDs fp", "decoys hit")
 	for _, d := range r.PerDoc {

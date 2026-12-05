@@ -5,7 +5,7 @@ import "github.com/wamra/specs-index/internal/corpus"
 // Oracle returns a detector that answers with the truth itself (it recognises
 // a document, or an edited document, by its exact text). It scores 100% on
 // every metric, which is how the scoring is checked.
-func Oracle() Detector {
+func Oracle() Factory {
 	byText := map[string]corpus.DocTruth{}
 	for _, d := range corpus.BadDocs() {
 		byText[d.Text] = d.Truth
@@ -13,7 +13,7 @@ func Oracle() Detector {
 			byText[e.Text()] = e.After
 		}
 	}
-	return func(name string, text []byte) DocResult {
+	return Stateless(func(name string, text []byte) DocResult {
 		dt, ok := byText[string(text)]
 		if !ok {
 			return DocResult{}
@@ -35,7 +35,7 @@ func Oracle() Detector {
 			res.Links = append(res.Links, Link{Src: endpointOf(dt, l.Src), Dst: dst, Rel: l.Rel})
 		}
 		return res
-	}
+	})
 }
 
 // endpointOf names a requirement by a byte offset inside it.

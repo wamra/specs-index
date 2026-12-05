@@ -18,10 +18,10 @@ func main() {
 	jsonOut := flag.String("json", "", "write the report as JSON to this file")
 	name := flag.String("detector", "baseline", "baseline (the v1.0.1 parser) or oracle (the truth itself)")
 	flag.Parse()
-	var det reqeval.Detector
+	var det reqeval.Factory
 	switch *name {
 	case "baseline":
-		det = reqeval.Baseline
+		det = reqeval.Stateless(reqeval.Baseline)
 	case "oracle":
 		det = reqeval.Oracle()
 	default:

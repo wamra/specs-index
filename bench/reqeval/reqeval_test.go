@@ -32,7 +32,7 @@ func TestOracleScoresPerfectly(t *testing.T) {
 }
 
 func TestEmptyDetectorScoresZero(t *testing.T) {
-	r := Score(func(string, []byte) DocResult { return DocResult{} })
+	r := Score(Stateless(func(string, []byte) DocResult { return DocResult{} }))
 	if r.Detection.Recall != 0 || r.IDs.Recall != 0 || r.LinksLoose.Recall != 0 || r.Stability.Rate != 0 || r.FalseIDs.Num != 0 {
 		t.Errorf("empty detector scored %+v", r)
 	}
@@ -43,7 +43,7 @@ func TestEmptyDetectorScoresZero(t *testing.T) {
 
 // A detector that reports SHA-256 as an ID is caught by the false-ID rate.
 func TestFalseIDRateCountsDecoys(t *testing.T) {
-	r := Score(func(name string, text []byte) DocResult {
+	r := Score(Stateless(func(name string, text []byte) DocResult {
 		var res DocResult
 		for _, d := range corpus.BadDocs() {
 			if d.Name == name {
@@ -53,7 +53,7 @@ func TestFalseIDRateCountsDecoys(t *testing.T) {
 			}
 		}
 		return res
-	})
+	}))
 	if r.FalseIDs.Num != r.FalseIDs.Den || r.FalseIDs.Den == 0 {
 		t.Errorf("false IDs = %+v; want every decoy hit", r.FalseIDs)
 	}
@@ -62,9 +62,9 @@ func TestFalseIDRateCountsDecoys(t *testing.T) {
 // Whole-document spans are not requirements at IoU 0.5 but are covered for
 // the containment recall.
 func TestGranularityShowsInContainmentOnly(t *testing.T) {
-	r := Score(func(name string, text []byte) DocResult {
+	r := Score(Stateless(func(name string, text []byte) DocResult {
 		return DocResult{Requirements: []Req{{Span: Span{0, len(text)}, Key: "all"}}}
-	})
+	}))
 	if r.ContainRecall.Rate < 0.99 {
 		t.Errorf("containment recall = %v; want ~1", r.ContainRecall.Rate)
 	}
@@ -75,7 +75,7 @@ func TestGranularityShowsInContainmentOnly(t *testing.T) {
 
 func TestIdentityStabilityRules(t *testing.T) {
 	// A detector whose key is the matched span's text hash changes identity on a typo.
-	oracle := Oracle()
+	oracle := Oracle()().Detect
 	renumber := func(name string, text []byte) DocResult {
 		res := oracle(name, text)
 		for i := range res.Requirements {
@@ -83,7 +83,7 @@ func TestIdentityStabilityRules(t *testing.T) {
 		}
 		return res
 	}
-	r := Score(renumber)
+	r := Score(Stateless(renumber))
 	if r.StabilityByKind["typo"].Rate != 1 {
 		t.Errorf("typo stability = %+v; want 1 (positions did not move)", r.StabilityByKind["typo"])
 	}
@@ -95,11 +95,60 @@ func TestIdentityStabilityRules(t *testing.T) {
 // The baseline runs in milliseconds, so it is part of go test; the numbers it
 // prints are the baseline table of the design (go test -v -run Baseline).
 func TestBaselineRuns(t *testing.T) {
-	r := Score(Baseline)
+	r := Score(Stateless(Baseline))
 	var buf bytes.Buffer
 	WriteTable(&buf, "baseline", r)
 	t.Log("\n" + buf.String())
 	if r.Documents < 12 || r.Detection.TP+r.Detection.FN == 0 {
 		t.Errorf("report looks empty: %+v", r)
+	}
+}
+
+// A session sees the original document and then the edited one, and each
+// scenario gets a fresh session.
+func TestSessionsAreFreshPerScenarioAndSeeBeforeThenAfter(t *testing.T) {
+	sessions, calls := 0, 0
+	f := func() Session {
+		sessions++
+		seen := 0
+		return sessionFunc(func(name string, text []byte) DocResult {
+			calls++
+			seen++
+			return DocResult{}
+		})
+	}
+	Score(f)
+	scenarios := 0
+	for _, d := range corpus.BadDocs() {
+		scenarios += len(d.Truth.Edits)
+	}
+	if want := len(corpus.BadDocs()) + scenarios; sessions != want {
+		t.Errorf("%d sessions; want one per document and one per scenario (%d)", sessions, want)
+	}
+	if want := len(corpus.BadDocs()) + 2*scenarios; calls != want {
+		t.Errorf("%d detections; want %d", calls, want)
+	}
+}
+
+type sessionFunc func(name string, text []byte) DocResult
+
+func (f sessionFunc) Detect(name string, text []byte) DocResult { return f(name, text) }
+
+// A detector that keeps a requirement's identity under a wrong-sized span is
+// scored by the lenient stability, not by the IoU one.
+func TestLenientStabilityJudgesIdentityNotSpanSize(t *testing.T) {
+	wide := func(name string, text []byte) DocResult {
+		res := Oracle()().Detect(name, text)
+		for i := range res.Requirements {
+			// pads the span by a byte on each side, like an entity that also holds its heading; the whole line range around the statement, like a heading-to-heading entity
+			r := &res.Requirements[i]
+			r.Start = max(0, r.Start-1)
+			r.End++
+		}
+		return res
+	}
+	r := Score(Stateless(wide))
+	if r.StabilityLenient.Rate != 1 {
+		t.Errorf("lenient stability = %+v; want 1 for a detector that only pads its spans", r.StabilityLenient)
 	}
 }
