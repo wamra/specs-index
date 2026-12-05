@@ -292,3 +292,33 @@ func TestSingleLineParagraphsAndTableEdges(t *testing.T) {
 		}
 	}
 }
+
+// Loosely leaded text (up to double spacing) keeps its wrapped paragraphs
+// whole, also where a continuation line starts with a number or an ID.
+func TestLooseLineSpacing(t *testing.T) {
+	for _, lead := range []float64{15, 20, 24} {
+		var page []doctest.Text
+		y := 780.0
+		para := func(ls ...string) {
+			for _, s := range ls {
+				page = append(page, doctest.Text{X: 72, Y: y, Size: 10, S: s})
+				y -= lead
+			}
+			y -= lead * 0.8
+		}
+		para("BRD-001 The system shall record every order that the venue sends to it within", "5 ms of receipt and the gateway shall acknowledge it to the sender at once.",
+			"It shall also keep a copy of the order for the whole of the trading day.")
+		para("BRD-002 The system shall reject a duplicate order and tell the sender about", "BRD-001 in the rejection message so that the sender can find the first one.")
+		para("BRD-003 The system shall keep logs.")
+		d, err := Extract("a.pdf", doctest.PDF([][]doctest.Text{page}, doctest.PDFOptions{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := string(d.Text)
+		for _, want := range []string{"within\n5 ms of receipt", "at once.\nIt shall also", "sender about\nBRD-001 in", "first one.\n\nBRD-003"} {
+			if !strings.Contains(text, want) {
+				t.Errorf("leading %v: %q is missing from:\n%s", lead, want, text)
+			}
+		}
+	}
+}

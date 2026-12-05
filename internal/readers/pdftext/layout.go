@@ -295,6 +295,9 @@ type layout struct {
 	body  float64 // the size most text is set in
 	right float64 // the right edge most full lines reach
 	pitch float64 // distance between the baselines of running text
+	// wraps: some full line goes on at that distance, so the pitch is the
+	// spacing inside paragraphs and not merely between them
+	wraps bool
 }
 
 func measure(pages []*pageLines) layout {
@@ -330,6 +333,15 @@ func measure(pages []*pageLines) layout {
 	lo.pitch = 1.2 * lo.body
 	if len(gaps) > 0 {
 		lo.pitch = closest(gaps)
+	}
+	for _, p := range pages {
+		for i := 1; i < len(p.lines); i++ {
+			a, b := p.lines[i-1], p.lines[i]
+			if d := a.y - b.y; a.size == lo.body && b.size == lo.body && len(a.segs) == 1 && len(b.segs) == 1 &&
+				d > 0 && d <= lo.pitch+0.5 && a.x1() >= lo.right-6*lo.body && !sentenceEnd.MatchString(a.text()) {
+				lo.wraps = true
+			}
+		}
 	}
 	return lo
 }
@@ -599,7 +611,7 @@ func assemble(pages []*pageLines) []elem {
 			case samePage:
 				// where every paragraph is one line there is no line spacing
 				// to compare with: a wide gap after a full stop separates
-				apart := gap > 1.75*l.size && (sentenceEnd.MatchString(prev) || numberStart.MatchString(t) || idStart.MatchString(t))
+				apart := !lo.wraps && gap > 1.75*l.size && (sentenceEnd.MatchString(prev) || numberStart.MatchString(t) || idStart.MatchString(t))
 				cont = gap > 0 && gap <= 1.3*math.Max(lo.pitch, l.size) && !short && !apart
 				if e.kind == elemItem {
 					cont = cont && l.x0() >= e.x-l.size
