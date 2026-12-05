@@ -12,7 +12,7 @@ Benchmark runner for specs-index. The measured results are the JSON files under 
 
   With `-detector rules` it also prints precision and recall per quality flag (and `-misses` lists the missed and spurious ones), measured on each document indexed alone as the product does it: `missing_modal` and `no_verification` are scored only on documents whose truth lists them in `flags_scored`, `dangling_ref` is labelled on a requirement or on one of its links, and `case` is a coverage tag, not a flag. A document indexed alone cannot resolve links into other documents, so those count as spurious `dangling_ref`.
 
- `-corpus DIR` scores a corpus kept outside the repository, laid out like this:
+  `-corpus DIR` scores a corpus kept outside the repository, laid out like this:
 
   ```
   DIR/truth.json                          same schema as testdata/baddocs/truth.json
