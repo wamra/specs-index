@@ -2675,7 +2675,7 @@
   {
    "name": "baddocs/08_setext_inconsistent_levels.md",
    "covers": [
-    "setext headings",
+    "setext headings, one of them numbered like a list item (a person reads a heading, CommonMark reads a list item and a rule)",
     "heading levels that skip and numbering that does not follow them",
     "section numbers used as IDs",
     "CRLF line breaks"
@@ -2688,18 +2688,18 @@
      "id_span": {
       "start_line": 9,
       "end_line": 9,
-      "start_byte": 151,
-      "end_byte": 154,
+      "start_byte": 135,
+      "end_byte": 138,
       "text": "2.1"
      },
      "section": [
       "Payments",
-      "Chapter 2 - Card payments"
+      "2. Card payments"
      ],
      "start_line": 9,
      "end_line": 9,
-     "start_byte": 155,
-     "end_byte": 207,
+     "start_byte": 139,
+     "end_byte": 191,
      "text": "The checkout shall accept Visa and Mastercard cards."
     },
     {
@@ -2709,18 +2709,18 @@
      "id_span": {
       "start_line": 11,
       "end_line": 11,
-      "start_byte": 211,
-      "end_byte": 214,
+      "start_byte": 195,
+      "end_byte": 198,
       "text": "2.3"
      },
      "section": [
       "Payments",
-      "Chapter 2 - Card payments"
+      "2. Card payments"
      ],
      "start_line": 11,
      "end_line": 11,
-     "start_byte": 215,
-     "end_byte": 265,
+     "start_byte": 199,
+     "end_byte": 249,
      "text": "The checkout shall reject a card that has expired."
     },
     {
@@ -2730,19 +2730,19 @@
      "id_span": {
       "start_line": 15,
       "end_line": 15,
-      "start_byte": 292,
-      "end_byte": 297,
+      "start_byte": 276,
+      "end_byte": 281,
       "text": "2.3.1"
      },
      "section": [
       "Payments",
-      "Chapter 2 - Card payments",
+      "2. Card payments",
       "2.3.1 Declines"
      ],
      "start_line": 15,
      "end_line": 15,
-     "start_byte": 298,
-     "end_byte": 362,
+     "start_byte": 282,
+     "end_byte": 346,
      "text": "The checkout shall show the decline reason returned by the bank."
     },
     {
@@ -2752,8 +2752,8 @@
      "id_span": {
       "start_line": 19,
       "end_line": 19,
-      "start_byte": 383,
-      "end_byte": 386,
+      "start_byte": 367,
+      "end_byte": 370,
       "text": "3.1"
      },
      "section": [
@@ -2762,8 +2762,8 @@
      ],
      "start_line": 19,
      "end_line": 19,
-     "start_byte": 387,
-     "end_byte": 443,
+     "start_byte": 371,
+     "end_byte": 427,
      "text": "The checkout should support one mobile wallet at launch."
     },
     {
@@ -2773,8 +2773,8 @@
      "id_span": {
       "start_line": 23,
       "end_line": 23,
-      "start_byte": 461,
-      "end_byte": 464,
+      "start_byte": 445,
+      "end_byte": 448,
       "text": "5.1"
      },
      "section": [
@@ -2783,8 +2783,8 @@
      ],
      "start_line": 23,
      "end_line": 23,
-     "start_byte": 465,
-     "end_byte": 507,
+     "start_byte": 449,
+     "end_byte": 491,
      "text": "The audit log shall be kept for ten years."
     }
    ]

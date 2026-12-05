@@ -337,3 +337,13 @@ func TestFailedStepRollsBackAndKeepsVersion(t *testing.T) {
 		t.Errorf("half_done exists after rollback: %d, %v", n, err)
 	}
 }
+
+// Step 1 is the schema of v1.0.1 and must never change: a change is a new step.
+func TestBaselineSchemaIsFrozen(t *testing.T) {
+	if schemaSQL != v1Schema {
+		t.Fatal("schema.sql no longer equals testdata/schema_v1.0.1.sql: add a migration step instead of editing the baseline")
+	}
+	if migrations[0].sql != v1Schema {
+		t.Fatal("migration 1 is not the frozen v1.0.1 schema")
+	}
+}

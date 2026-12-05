@@ -2,10 +2,13 @@ package gherkin
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/wamra/specs-index/internal/blocks"
+	"github.com/wamra/specs-index/internal/corpus"
 )
 
 func TestReadTreeFeature(t *testing.T) {
@@ -63,6 +66,53 @@ func TestReadTreeTotal(t *testing.T) {
 		for _, b := range tr.Blocks {
 			if b.Start < 0 || b.End > len(src) || b.Start > b.End {
 				t.Errorf("%q: bad span %+v", src, b)
+			}
+		}
+	}
+}
+
+// Every non-blank line of every corpus feature file lies in some block, and
+// every scenario the legacy parser finds starts at a heading block.
+func TestFeatureFilesAreFullyCovered(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join(corpus.Dir(), "features", "*.feature"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no feature files: %v", err)
+	}
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tr := ReadTree(f, b)
+		covered := map[int]bool{}
+		starts := map[int]bool{}
+		for _, bl := range tr.Blocks {
+			for n := bl.StartLine; n <= bl.EndLine; n++ {
+				covered[n] = true
+			}
+			if bl.Kind == blocks.Heading {
+				starts[bl.StartLine] = true
+			}
+		}
+		for _, l := range blocks.SplitLines(b) {
+			if strings.TrimSpace(l.Text) != "" && !covered[l.No] {
+				t.Errorf("%s: line %d %q is in no block", filepath.Base(f), l.No, l.Text)
+			}
+		}
+		doc, err := Parse(filepath.Base(f), b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range doc.Entities {
+			if e.Type != "scenario" {
+				continue
+			}
+			ok := false
+			for n := e.StartLine; n <= e.EndLine && !ok; n++ {
+				ok = starts[n]
+			}
+			if !ok {
+				t.Errorf("%s: scenario %q has no heading block within its lines", filepath.Base(f), e.Title)
 			}
 		}
 	}

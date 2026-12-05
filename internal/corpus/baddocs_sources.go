@@ -18,7 +18,7 @@ var badCovers = map[string][]string{
 	"baddocs/05_table_unusual_headers.md":      {"Req #, Identifier, Description, Rationale, Priority, Status, Owner, Verification and Traces To headers", "links in a Traces To column"},
 	"baddocs/06_duplicate_reused_ids.md":       {"the same ID on two requirements", "an ID withdrawn and used again"},
 	"baddocs/07_lists_numbered_bulleted.md":    {"IDs in numbered, bulleted and nested lists", "bulleted requirements without IDs", "a list that is not requirements", "CRLF line breaks and a byte order mark"},
-	"baddocs/08_setext_inconsistent_levels.md": {"setext headings", "heading levels that skip and numbering that does not follow them", "section numbers used as IDs", "CRLF line breaks"},
+	"baddocs/08_setext_inconsistent_levels.md": {"setext headings, one of them numbered like a list item (a person reads a heading, CommonMark reads a list item and a rule)", "heading levels that skip and numbering that does not follow them", "section numbers used as IDs", "CRLF line breaks"},
 	"baddocs/09_decoy_ids.md":                  {"SHA-256, UTF-8, ISO-8601, RFC-2119, COVID-19 and AES-128 that are not IDs", "decoys at the start of headings"},
 	"baddocs/10_user_stories.md":               {"As a / I want / so that stories", "Given / When / Then acceptance criteria in lists and in prose", "lower case story wording"},
 	"baddocs/11_ears_sentences.md":             {"EARS sentences: ubiquitous, While, When, Where, If-Then and combined", "a requirement wrapped over two lines in a list item", "prose that uses when, while and will without stating a requirement"},
@@ -214,8 +214,8 @@ Payments
 
 Introduction text for the payments chapter, with no requirements in it.
 
-Chapter 2 - Card payments
------------------------
+2. Card payments
+----------------
 
 {{i of=s1}}2.1{{/}} {{r ref=s1 kind=functional}}The checkout shall accept Visa and Mastercard cards.{{/}}
 
