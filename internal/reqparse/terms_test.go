@@ -34,6 +34,13 @@ func TestPublishedTerms(t *testing.T) {
 		"The loom shall enter safe mode when a guard opens.":           "",
 		"The loom shall report a broken thread as it happens.":         "",
 		"The loom shall flag a lonely bobbin.":                         "",
+		"The loom shall let the weaver minimize the fault window.":     "",
+		"The loom shall let the weaver maximise the pattern window.":   "",
+		"The loom shall send the most significant byte first.":         "",
+		"The loom shall mask the least-significant bit.":               "",
+		"The loom shall keep a many-to-many map of yarns and rolls.":   "",
+		"The loom shall keep a one-to-many link from beam to roll.":    "",
+		"The loom shall minimise yarn left on the window sill.":        "vague=minimise",
 	} {
 		got := flagsOf(t, "# Weaving\n\n"+sentence+"\n", Settings{})
 		var hit string

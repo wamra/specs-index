@@ -98,19 +98,27 @@ func joinTerms(groups ...[]string) []string {
 }
 
 // preciseUse reports whether a vague word at text[from:to] is part of a
-// precise phrase: "how many", "as many as 5", "significant figures", or "as
-// soon as" before the event that triggers.
-var preciseBefore = regexp.MustCompile(`(?i)\b(?:how|as)\s+$`)
-var preciseAfter = regexp.MustCompile(`(?i)^\s+(?:figures?|digits?)\b`)
+// precise phrase: "how many", "as many as 5", "one-to-many", "significant
+// figures", "the most significant byte", "maximize the window", or "as soon
+// as" before the event that triggers.
+var (
+	manyBefore        = regexp.MustCompile(`(?i)(?:\b(?:how|as)\s+|-to-)$`)
+	manyAfter         = regexp.MustCompile(`(?i)^-to-`)
+	significantBefore = regexp.MustCompile(`(?i)\b(?:most|least)[\s-]+$`)
+	significantAfter  = regexp.MustCompile(`(?i)^\s+(?:figures?|digits?)\b`)
+	windowAfter       = regexp.MustCompile(`(?i)^(?:\s*(?:/|or\b|and\b)\s*(?:max|min)imi[sz]e)?\s+(?:the|a|an|each|any|its)\s+(?:[a-z-]+\s+)?(?:window|pane|dialog)s?\b`)
+)
 
 func preciseUse(text string, from, to int) bool {
 	switch strings.ToLower(text[from:to]) {
 	case "many":
-		return preciseBefore.MatchString(text[:from])
+		return manyBefore.MatchString(text[:from]) || manyAfter.MatchString(text[to:])
 	case "soon":
 		return strings.HasSuffix(strings.ToLower(text[:from]), "as ") && strings.HasPrefix(strings.ToLower(text[to:]), " as ")
 	case "significant":
-		return preciseAfter.MatchString(text[to:])
+		return significantBefore.MatchString(text[:from]) || significantAfter.MatchString(text[to:])
+	case "minimize", "minimise", "maximize", "maximise":
+		return windowAfter.MatchString(text[to:])
 	}
 	return false
 }
