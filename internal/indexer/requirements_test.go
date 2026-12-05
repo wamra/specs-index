@@ -125,13 +125,13 @@ func TestClashingAuthorIDKeepsFirstAndMintsAKeyForTheRest(t *testing.T) {
 
 func TestChangedSettingsParseEveryDocumentAgain(t *testing.T) {
 	root := evalDir(t, t.TempDir())
-	write(t, filepath.Join(root, "a.md"), "## QQ-001 Only one\n\nSome background prose.\n")
+	write(t, filepath.Join(root, "a.md"), "## QQ_001 Only one\n\nSome background prose.\n")
 	st := openStore(t, root)
 	AddSource(st, root, ".")
 	s := reqparse.Settings{}
 	runSettings(t, st, root, s)
-	if n := count(t, st, `SELECT count(*) FROM entities WHERE author_id='QQ-001'`); n != 0 {
-		t.Fatalf("an unregistered singleton prefix was taken as an ID (%d)", n)
+	if n := count(t, st, `SELECT count(*) FROM entities WHERE author_id='QQ_001'`); n != 0 {
+		t.Fatalf("an unregistered singleton prefix without a hyphen was taken as an ID (%d)", n)
 	}
 	if rep := runSettings(t, st, root, s); rep.Parsed != 0 {
 		t.Errorf("same settings parsed %d", rep.Parsed)
@@ -140,13 +140,13 @@ func TestChangedSettingsParseEveryDocumentAgain(t *testing.T) {
 	if rep := runSettings(t, st, root, s2); rep.Parsed != 1 {
 		t.Errorf("registering a prefix parsed %d; want 1", rep.Parsed)
 	}
-	if n := count(t, st, `SELECT count(*) FROM entities WHERE key='QQ-001' AND author_id='QQ-001'`); n != 1 {
-		t.Errorf("QQ-001 not indexed once registered")
+	if n := count(t, st, `SELECT count(*) FROM entities WHERE key='QQ_001' AND author_id='QQ_001'`); n != 1 {
+		t.Errorf("QQ_001 not indexed once registered")
 	}
 	// back to the default: the entity goes again
 	runSettings(t, st, root, s)
-	if n := count(t, st, `SELECT count(*) FROM entities WHERE author_id='QQ-001'`); n != 0 {
-		t.Errorf("QQ-001 stayed after the registration was removed")
+	if n := count(t, st, `SELECT count(*) FROM entities WHERE author_id='QQ_001'`); n != 0 {
+		t.Errorf("QQ_001 stayed after the registration was removed")
 	}
 }
 

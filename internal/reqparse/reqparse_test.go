@@ -180,15 +180,48 @@ func TestSingletonHeadingIDWithAStatementBelowIsAnID(t *testing.T) {
 	if len(res.Schemes) != 1 || res.Schemes[0].Evidence != reqparse.EvHeadStmt {
 		t.Errorf("schemes = %+v", res.Schemes)
 	}
-	// without a statement below, or with only a weak modal, it stays a heading
+	// the deny list still wins over the classic heading shape
 	for _, doc := range []string{
-		"# Doc\n\n## REQ-001 Receipt\n\nBackground only.\n",
-		"# Doc\n\n## REQ-001 Receipt\n\nThe system should print a receipt.\n",
 		"# Doc\n\n## SHA-256 hashing\n\nThe system shall hash files.\n",
+		"# Doc\n\n## ISO-27001 controls\n",
+		"# Doc\n\n## ZZ_001 Receipt\n\nBackground only.\n",
 	} {
 		for _, id := range analyse("b.md", doc, reqparse.Options{}).IDs {
 			t.Errorf("%q: accepted %s", doc, id.Text)
 		}
+	}
+}
+
+// v1.0.1 read every ATX heading that starts with PREFIX-NUMBER as an entity, a
+// lone one included; only the built-in non-ID prefixes are left out unless the
+// project registers them.
+func TestClassicHeadingIDIsAnEntityWithoutEvidence(t *testing.T) {
+	for _, doc := range []string{
+		"# Doc\n\n## ZZ-001 Title\n",
+		"# Doc\n\n## ZZ-001 Title\n\nBackground only.\n",
+		"# Doc\n\n## REQ-001 Receipt\n\nThe system should print a receipt.\n",
+	} {
+		res := analyse("a.md", doc, reqparse.Options{})
+		if len(res.IDs) != 1 || len(res.Schemes) != 1 {
+			t.Fatalf("%q: IDs %+v schemes %+v", doc, res.IDs, res.Schemes)
+		}
+	}
+	res := analyse("a.md", "# Doc\n\n## ZZ-001 Title\n", reqparse.Options{})
+	if res.Schemes[0].Evidence != reqparse.EvHeadClassic {
+		t.Errorf("evidence = %s", res.Schemes[0].Evidence)
+	}
+	// the exception: a built-in non-ID prefix, unless the project registers it
+	deny := "# Doc\n\n## SHA-256 hashing\n\n## UTF-8 text\n"
+	if r := analyse("a.md", deny, reqparse.Options{}); len(r.IDs) != 0 {
+		t.Errorf("deny-listed headings taken as IDs: %+v", r.IDs)
+	}
+	reg := reqparse.Options{Settings: reqparse.Settings{Registry: map[string]reqparse.Prefix{"SHA": {Name: "SHA"}}}}
+	if r := analyse("a.md", deny, reg); len(r.IDs) != 1 || r.IDs[0].Text != "SHA-256" {
+		t.Errorf("registered SHA: IDs %+v", r.IDs)
+	}
+	// strict mode keeps its meaning: only registered prefixes
+	if r := analyse("a.md", "# Doc\n\n## ZZ-001 Title\n", reqparse.Options{Settings: reqparse.Settings{Strict: true}}); len(r.IDs) != 0 {
+		t.Errorf("strict accepted %+v", r.IDs)
 	}
 }
 

@@ -28,6 +28,8 @@ type Token struct {
 	Shape  string
 }
 
+var classicHeadingID = regexp.MustCompile(`^[A-Z][A-Z0-9]*-[0-9]+$`)
+
 var (
 	stdRe     = regexp.MustCompile(`^([A-Z]+(?:[A-Z0-9]*[A-Z])?)([-_.]?)([0-9]+)((?:\.[0-9]+)*)(-[a-z]|[a-z])?$`)
 	oftRe     = regexp.MustCompile(`^([a-z][a-z0-9_]*)~([A-Za-z0-9_.\-]+)[~#]([0-9]+)$`)
@@ -198,14 +200,15 @@ type Scheme struct {
 
 // Evidence names.
 const (
-	EvRegistry = "registry"
-	EvColumn   = "id-column"
-	EvRecurs   = "recurs"
-	EvLabelled = "labelled"
-	EvOFT      = "oft"
-	EvField    = "id-field"
-	EvFields   = "fields"
-	EvHeadStmt = "heading-statement"
+	EvRegistry    = "registry"
+	EvColumn      = "id-column"
+	EvRecurs      = "recurs"
+	EvLabelled    = "labelled"
+	EvOFT         = "oft"
+	EvField       = "id-field"
+	EvFields      = "fields"
+	EvHeadStmt    = "heading-statement"
+	EvHeadClassic = "classic-heading"
 )
 
 // candidate is an ID token found in a defining position.
@@ -268,6 +271,10 @@ func (s Settings) accept(cands []*candidate) []Scheme {
 			c.accepted, c.evidence = true, EvFields
 		case c.pos == PosHeading && c.statementBelow && (c.tok.Shape == ShapePrefix || c.tok.Shape == ShapeDotted):
 			c.accepted, c.evidence = true, EvHeadStmt
+		case c.pos == PosHeading && classicHeadingID.MatchString(c.tok.Text):
+			// v1.0.1 read every ATX heading that starts with PREFIX-NUMBER as an
+			// entity, even a lone one; the deny list above is the only exception.
+			c.accepted, c.evidence = true, EvHeadClassic
 		case c.tok.Shape == ShapeOFT:
 			c.accepted, c.evidence = true, EvOFT
 		case count[pre] >= 2:
