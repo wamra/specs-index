@@ -31,7 +31,7 @@ type Filter struct {
 }
 
 var (
-	idRe       = regexp.MustCompile(`^[A-Z][A-Z0-9]*-\d+$`)
+	idRe       = regexp.MustCompile(`^[A-Z][A-Z0-9]*-\d+(?:\.\d+)*[a-z]?$`)
 	plainWord  = regexp.MustCompile(`^[A-Za-z0-9_]+\*?$`)
 	filterKeys = map[string]bool{"type": true, "status": true, "priority": true, "tag": true, "path": true, "detected": true}
 	hasKeys    = map[string]bool{"scenario": true, "fds": true}
