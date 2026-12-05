@@ -418,3 +418,30 @@ func TestStepFourAddsIdentityColumnsAndAliasTable(t *testing.T) {
 		t.Fatalf("entities identity columns: %v", err)
 	}
 }
+
+func TestSchemaVersionThreeUpgradesToFour(t *testing.T) {
+	s, path := openTemp(t)
+	db := s.DB()
+	for _, q := range []string{
+		`DROP TABLE key_aliases`,
+		`ALTER TABLE entities DROP COLUMN first_seen`,
+		`ALTER TABLE entities DROP COLUMN last_changed`,
+		`UPDATE meta SET value = '3' WHERE key = 'schema_version'`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	s.Close()
+	s2, err := Open(path)
+	if err != nil {
+		t.Fatalf("upgrade from 3: %v", err)
+	}
+	defer s2.Close()
+	if v := metaOf(t, s2.DB(), "schema_version"); v != "4" {
+		t.Fatalf("schema_version = %q", v)
+	}
+	if _, err := s2.DB().Exec(`INSERT INTO key_aliases(alias, key) VALUES ('a', 'b')`); err != nil {
+		t.Fatal(err)
+	}
+}
