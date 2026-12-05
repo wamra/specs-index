@@ -1,6 +1,12 @@
 package config
 
-import "testing"
+import (
+	"slices"
+	"testing"
+
+	"github.com/wamra/specs-index/internal/model"
+	"github.com/wamra/specs-index/internal/reqparse"
+)
 
 func TestTypesAcceptStringOrObjectWithPattern(t *testing.T) {
 	home := isolate(t)
@@ -66,5 +72,41 @@ func TestRequirementsSectionFeedsSettings(t *testing.T) {
 	c, _ = Load()
 	if s := c.ReqSettings(); s.Strict || len(s.Columns) != 0 {
 		t.Errorf("default settings = %+v", s)
+	}
+}
+
+func TestLinkVocabularyIsValidatedAndFeedsSettings(t *testing.T) {
+	home := isolate(t)
+	writeConfig(t, home, `{"requirements":{"link_vocabulary":[{"phrase":"Allocated to","relation":"implements","direction":"reverse"},{"phrase":"supersedes","relation":"supersedes"}]}}`)
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := c.ReqSettings()
+	if len(s.Links) != 2 || s.Links[0].Direction != "reverse" || s.Links[1].Direction != "forward" {
+		t.Fatalf("links = %+v", s.Links)
+	}
+	for _, bad := range []string{
+		`{"requirements":{"link_vocabulary":[{"phrase":"","relation":"references"}]}}`,
+		`{"requirements":{"link_vocabulary":[{"phrase":"see","relation":"likes"}]}}`,
+		`{"requirements":{"link_vocabulary":[{"phrase":"see","relation":"references","direction":"sideways"}]}}`,
+	} {
+		writeConfig(t, home, bad)
+		if _, err := Load(); err == nil {
+			t.Errorf("%s: want an error", bad)
+		}
+	}
+	writeConfig(t, home, `{}`)
+	c, _ = Load()
+	if len(c.ReqSettings().Links) != 0 {
+		t.Error("default config has link words")
+	}
+}
+
+func TestEveryRelationOfTheVocabularyIsAnEdgeKind(t *testing.T) {
+	for _, r := range reqparse.RelKinds {
+		if !slices.Contains(model.EdgeKinds, r) {
+			t.Errorf("relation %s is not a model edge kind", r)
+		}
 	}
 }

@@ -57,7 +57,9 @@ type Scheme struct {
 }
 
 // EdgeKinds are the explicit link kinds, in the order they are documented.
-var EdgeKinds = []string{"parent_of", "implements", "verified_by", "depends_on", "conflicts_with", "references"}
+// traces_to and supersedes come from the link vocabulary; they are never
+// followed by trace or counted by coverage unless named.
+var EdgeKinds = []string{"parent_of", "implements", "verified_by", "depends_on", "conflicts_with", "references", "traces_to", "supersedes"}
 
 // IsEdgeKind reports whether k is one of EdgeKinds.
 func IsEdgeKind(k string) bool {

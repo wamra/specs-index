@@ -72,7 +72,7 @@ Requirements are read from IDs in any prefix the document uses at least twice (o
 specs-index trace KEY [--direction down|up|both] [--depth 5] [--kinds parent_of,implements,verified_by] [--include-inferred] [--json]
 ```
 
-Edge kinds: `parent_of`, `implements`, `verified_by`, `depends_on`, `conflicts_with`, `references`. The default follows `parent_of`, `implements` and `verified_by`. `references` (an ID merely mentioned in text) is followed only when listed in `--kinds`. Each line shows how it was reached and a `file:line`: for the starting entity its definition, for every other line where the link to it is written (in JSON, `path`/`line` is the definition and `link_path`/`link_line` the link).
+Edge kinds: `parent_of`, `implements`, `verified_by`, `depends_on`, `conflicts_with`, `references`, `traces_to` (a generic upward trace such as a Traces to field or a Design column) and `supersedes`. The default follows `parent_of`, `implements` and `verified_by`. The other kinds, including `references` (an ID merely mentioned in text), are followed only when listed in `--kinds`; `traces_to` and `supersedes` do not count toward coverage. The phrases that state a relation are configurable in `requirements.link_vocabulary` of the config file. Each line shows how it was reached and a `file:line`: for the starting entity its definition, for every other line where the link to it is written (in JSON, `path`/`line` is the definition and `link_path`/`link_line` the link).
 
 ## Coverage
 

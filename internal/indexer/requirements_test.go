@@ -171,3 +171,18 @@ func TestMentionsFollowTheProjectsSchemes(t *testing.T) {
 		t.Errorf("edge stayed after the scheme went (parsed %d)", rep.Parsed)
 	}
 }
+
+func TestLinkVocabularySurvivesTheStoredSettings(t *testing.T) {
+	s := settingsFromTypes(nil)
+	s.Links = []reqparse.LinkPhrase{{Phrase: "allocated to", Relation: "implements", Direction: "reverse"}}
+	got, err := decodeSettings(encodeSettings(s))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Links) != 1 || got.Links[0] != s.Links[0] {
+		t.Fatalf("links = %+v", got.Links)
+	}
+	if encodeSettings(s) == encodeSettings(settingsFromTypes(nil)) {
+		t.Error("a link phrase does not change the stored settings, so documents would not be parsed again")
+	}
+}

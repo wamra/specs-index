@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/wamra/specs-index/internal/markdown"
@@ -94,6 +95,14 @@ type Config struct {
 type Requirements struct {
 	StrictIDs bool                `json:"strict_ids,omitempty"`
 	Columns   map[string][]string `json:"columns,omitempty"`
+	// LinkVocabulary adds field keys, column headers and cross-reference
+	// phrases to the link vocabulary: each entry names a phrase, the relation
+	// it states (parent_of, implements, verified_by, depends_on, conflicts_with,
+	// references, traces_to, supersedes) and the direction ("forward": the
+	// requirement the phrase is written for relates to the target; "reverse":
+	// the target relates to it; forward when empty). An entry replaces the
+	// built-in entries of the same phrase.
+	LinkVocabulary []reqparse.LinkPhrase `json:"link_vocabulary,omitempty"`
 }
 
 // UnmarshalJSON reads the config file, accepting a string or an object as the
@@ -240,6 +249,17 @@ func (c Config) validateRequirements() error {
 			}
 		}
 	}
+	for i, e := range c.Requirements.LinkVocabulary {
+		if strings.TrimSpace(e.Phrase) == "" {
+			return fmt.Errorf("requirements.link_vocabulary[%d]: empty phrase", i)
+		}
+		if !slices.Contains(reqparse.RelKinds, e.Relation) {
+			return fmt.Errorf("requirements.link_vocabulary[%d] %q: unknown relation %q: want one of %s", i, e.Phrase, e.Relation, strings.Join(reqparse.RelKinds, ", "))
+		}
+		if e.Direction != "" && e.Direction != reqparse.DirForward && e.Direction != reqparse.DirReverse {
+			return fmt.Errorf("requirements.link_vocabulary[%d] %q: unknown direction %q: want %s or %s", i, e.Phrase, e.Direction, reqparse.DirForward, reqparse.DirReverse)
+		}
+	}
 	return nil
 }
 
@@ -262,6 +282,12 @@ func (c Config) ReqSettings() reqparse.Settings {
 		for r, n := range c.Requirements.Columns {
 			s.Columns[r] = append([]string(nil), n...)
 		}
+	}
+	for _, e := range c.Requirements.LinkVocabulary {
+		if e.Direction == "" {
+			e.Direction = reqparse.DirForward
+		}
+		s.Links = append(s.Links, e)
 	}
 	return s
 }
@@ -298,6 +324,9 @@ func merge(c *Config, o Config) {
 	}
 	if o.Requirements.Columns != nil {
 		c.Requirements.Columns = o.Requirements.Columns
+	}
+	if o.Requirements.LinkVocabulary != nil {
+		c.Requirements.LinkVocabulary = o.Requirements.LinkVocabulary
 	}
 	for k, v := range o.TypePatterns {
 		if c.TypePatterns == nil {

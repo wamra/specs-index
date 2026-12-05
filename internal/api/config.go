@@ -11,6 +11,7 @@ import (
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/markdown"
 	"github.com/wamra/specs-index/internal/provider"
+	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/workspace"
 )
 
@@ -46,6 +47,8 @@ type ConfigResult struct {
 type RequirementsInfo struct {
 	StrictIDs bool                `json:"strict_ids"`
 	Columns   map[string][]string `json:"columns"`
+	// LinkVocabulary lists the project's additions to the link vocabulary.
+	LinkVocabulary []reqparse.LinkPhrase `json:"link_vocabulary"`
 }
 
 // IndexInfo is the index section in effect for the project.
@@ -95,6 +98,7 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 	for k, v := range cfg.Requirements.Columns {
 		r.Requirements.Columns[k] = v
 	}
+	r.Requirements.LinkVocabulary = append([]reqparse.LinkPhrase{}, cfg.ReqSettings().Links...)
 	if cfg.APIKeyEnv != "" {
 		r.APIKeySet = os.Getenv(cfg.APIKeyEnv) != ""
 	}

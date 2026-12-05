@@ -23,6 +23,7 @@ type settingsDoc struct {
 	Registry map[string]settingsPrefix `json:"registry"`
 	Strict   bool                      `json:"strict,omitempty"`
 	Columns  map[string][]string       `json:"columns,omitempty"`
+	Links    []reqparse.LinkPhrase     `json:"links,omitempty"`
 }
 
 type settingsPrefix struct {
@@ -31,7 +32,7 @@ type settingsPrefix struct {
 }
 
 func encodeSettings(s reqparse.Settings) string {
-	d := settingsDoc{Registry: map[string]settingsPrefix{}, Strict: s.Strict, Columns: s.Columns}
+	d := settingsDoc{Registry: map[string]settingsPrefix{}, Strict: s.Strict, Columns: s.Columns, Links: s.Links}
 	for k, p := range s.Registry {
 		sp := settingsPrefix{Type: p.Type}
 		if p.Re != nil {
@@ -48,7 +49,7 @@ func decodeSettings(s string) (reqparse.Settings, error) {
 	if err := json.Unmarshal([]byte(s), &d); err != nil {
 		return reqparse.Settings{}, err
 	}
-	out := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: d.Strict, Columns: d.Columns}
+	out := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: d.Strict, Columns: d.Columns, Links: d.Links}
 	for k, sp := range d.Registry {
 		p := reqparse.Prefix{Name: k, Type: sp.Type}
 		if sp.Pattern != "" {
