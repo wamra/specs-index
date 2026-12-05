@@ -33,11 +33,17 @@ type line struct {
 }
 
 func (l *line) text() string {
-	t := make([]string, len(l.segs))
+	var b strings.Builder
 	for i, s := range l.segs {
-		t[i] = s.text
+		switch {
+		case i == 1 && labelCell.MatchString(l.segs[0].text):
+			b.WriteByte('\t') // a label set apart from its text, as a tab does
+		case i > 0:
+			b.WriteByte(' ')
+		}
+		b.WriteString(s.text)
 	}
-	return strings.Join(t, " ")
+	return b.String()
 }
 
 func (l *line) x0() float64 { return l.segs[0].x0 }
@@ -323,9 +329,22 @@ func measure(pages []*pageLines) layout {
 	sort.Float64s(gaps)
 	lo.pitch = 1.2 * lo.body
 	if len(gaps) > 0 {
-		lo.pitch = gaps[len(gaps)/4]
+		lo.pitch = closest(gaps)
 	}
 	return lo
+}
+
+// closest is the line spacing of the sorted gaps: the smallest one that recurs.
+// A document of mostly one-line paragraphs has few gaps that small, so their
+// share says nothing.
+func closest(gaps []float64) float64 {
+	need := max(2, len(gaps)/50)
+	for i := 0; i+need <= len(gaps); i++ {
+		if gaps[i+need-1]-gaps[i] <= 0.5 {
+			return gaps[i]
+		}
+	}
+	return gaps[len(gaps)/4]
 }
 
 var (
@@ -425,11 +444,13 @@ func (lo layout) table(lines []*line, i int) (elem, int) {
 		if !samePage && len(l.segs) < 2 {
 			break
 		}
-		if l.size > 1.12*lo.body || lo.heading(l) && len(l.segs) < 2 {
+		c, ok := place(l, anchors)
+		if !ok || l.size > 1.12*lo.body {
 			break
 		}
-		c, ok := place(l, anchors)
-		if !ok {
+		// a short bold line is a heading, unless it sits right under a cell
+		// of a later column: the second line of a wrapped heading cell
+		if len(l.segs) < 2 && lo.heading(l) && !(c[0] == "" && samePage && gap <= 1.35*l.size) {
 			break
 		}
 		// the text of a wrapped cell sits closer to the line above than a
@@ -447,7 +468,8 @@ func (lo layout) table(lines []*line, i int) (elem, int) {
 					rows[len(rows)-1][k] = joinWrapped(rows[len(rows)-1][k], c[k])
 				}
 			}
-		case len(l.segs) < 2:
+		// a row whose first cell is empty, between rows of the table
+		case len(l.segs) < 2 && !(c[0] == "" && samePage && pitch > 0 && gap <= 1.1*pitch && rowFollows(lines, j, anchors)):
 			goto done
 		default:
 			rows, pages = append(rows, c), append(pages, l.page)
@@ -480,6 +502,15 @@ done:
 	}
 	e.header = head
 	return e, n
+}
+
+// rowFollows reports that the line after lines[j] is a full row of the table.
+func rowFollows(lines []*line, j int, anchors []float64) bool {
+	if j+1 >= len(lines) || len(lines[j+1].segs) < 2 || lines[j+1].page != lines[j].page {
+		return false
+	}
+	_, ok := place(lines[j+1], anchors)
+	return ok
 }
 
 // joinWrapped joins a line to the text it continues, undoing hyphenation.
@@ -566,7 +597,10 @@ func assemble(pages []*pageLines) []elem {
 			short := lo.right > 0 && e.lastX1 < lo.right-6*l.size && sentenceEnd.MatchString(prev)
 			switch {
 			case samePage:
-				cont = gap > 0 && gap <= 1.3*math.Max(lo.pitch, l.size) && !short
+				// where every paragraph is one line there is no line spacing
+				// to compare with: a wide gap after a full stop separates
+				apart := gap > 1.75*l.size && (sentenceEnd.MatchString(prev) || numberStart.MatchString(t) || idStart.MatchString(t))
+				cont = gap > 0 && gap <= 1.3*math.Max(lo.pitch, l.size) && !short && !apart
 				if e.kind == elemItem {
 					cont = cont && l.x0() >= e.x-l.size
 				}

@@ -6,6 +6,7 @@
 //	go run ./bench/reqeval/cmd/reqeval -detector model -model NAME -set untidy
 //	                                                         # rules plus the model pass, asking a model installed in Ollama
 //	go run ./bench/reqeval/cmd/reqeval -json FILE            # also write the numbers
+//	go run ./bench/reqeval/cmd/reqeval -detector rules -format docx   # the corpus read as Word (or pdf)
 //	go run ./bench/reqeval/cmd/reqeval -corpus DIR           # a corpus laid out as bench/README.md describes
 package main
 
@@ -31,6 +32,7 @@ func main() {
 	modelName := flag.String("model", "", "with -detector model: a model installed in the local Ollama (never downloaded)")
 	dump := flag.String("dump", "", "with -detector model: write every question and answer to this file")
 	rerun := flag.Bool("rerun", false, "with -detector model: ask every question a second time and count differing verdicts")
+	format := flag.String("format", "md", "md, or docx or pdf: turn every document into that format with this repository's own writers, read it back and score the derived text")
 	flag.Parse()
 	sets := map[string]func() []corpus.BadDoc{"bad": corpus.BadDocs, "gen": corpus.GenDocs, "untidy": corpus.UntidyDevDocs, "untidyb": corpus.UntidyTestDocs}
 	mk, ok := sets[*set]
@@ -47,6 +49,19 @@ func main() {
 			os.Exit(1)
 		}
 		source = "external corpus " + *dir
+	}
+	if *format != "md" {
+		f, ok := map[string]reqeval.Format{"docx": reqeval.Word, "pdf": reqeval.PDF}[*format]
+		if !ok {
+			fmt.Fprintf(os.Stderr, "unknown format %q\n", *format)
+			os.Exit(2)
+		}
+		c := reqeval.Convert(f, docs)
+		docs, source = c.Docs, source+", read as "+f.Name
+		fmt.Printf("read as %s: %d documents, %d could not be read, %d labelled requirements not found as written\n", f.Name, len(c.Docs), len(c.Failed), len(c.Lost))
+		for _, x := range append(c.Failed, c.Lost...) {
+			fmt.Println("  " + x)
+		}
 	}
 	var det reqeval.Factory
 	var run *reqeval.ModelRun

@@ -500,3 +500,10 @@ func WriteBadDocs(dir string) error {
 	}
 	return nil
 }
+
+// WithText is the scenario with another edited document and its truth: the
+// same edit of a document in another format.
+func (e EditScenario) WithText(text string, after DocTruth) EditScenario {
+	e.text, e.After = text, after
+	return e
+}

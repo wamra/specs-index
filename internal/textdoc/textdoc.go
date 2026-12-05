@@ -342,13 +342,26 @@ func escape(l string) string {
 	return l
 }
 
+// tabbed is Line, but keeps a tab that sets a label with a number off from
+// its text ("CW-4<tab>Handover notes"): there it separates an ID from a title,
+// which one space does not.
+func tabbed(p string) string {
+	if head, tail, ok := strings.Cut(p, "\t"); ok {
+		h, t := Line(head), Line(tail)
+		if t != "" && len(h) <= 40 && !strings.Contains(h, " ") && strings.ContainsFunc(h, unicode.IsDigit) {
+			return h + "\t" + t
+		}
+	}
+	return Line(p)
+}
+
 // clean splits, normalises and escapes the lines of a block, dropping empty
 // ones.
 func clean(lines []string) []string {
 	var out []string
 	for _, l := range lines {
 		for _, p := range strings.Split(l, "\n") {
-			if p = Line(p); p != "" {
+			if p = tabbed(p); p != "" {
 				out = append(out, escape(p))
 			}
 		}

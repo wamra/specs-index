@@ -13,7 +13,7 @@ func sortStrings(s []string) { slices.Sort(s) }
 
 // Text is a piece of text on a page: X and Y are the start of its base line in
 // points from the lower left corner. The font is Courier, whose characters are
-// all 0.6 of the size wide; only printable ASCII is written.
+// all 0.6 of the size wide; only Latin-1 characters are written.
 type Text struct {
 	X, Y, Size float64
 	Bold       bool
@@ -52,10 +52,10 @@ func PDF(pages [][]Text, o PDFOptions) []byte {
 	}
 	catalog := add("")
 	tree := add("")
-	widths := strings.TrimSpace(strings.Repeat("600 ", 95))
+	widths := strings.TrimSpace(strings.Repeat("600 ", 224))
 	font := func(name string) int {
 		return add("<< /Type /Font /Subtype /Type1 /BaseFont /" + name +
-			" /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 126 /Widths [" + widths + "] >>")
+			" /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 255 /Widths [" + widths + "] >>")
 	}
 	regular, bold := font("Courier"), font("Courier-Bold")
 	image := stream("/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8", []byte{0x80})
@@ -70,7 +70,7 @@ func PDF(pages [][]Text, o PDFOptions) []byte {
 			if t.Bold {
 				f = "/F2"
 			}
-			s := strings.NewReplacer(`\`, `\\`, "(", `\(`, ")", `\)`).Replace(t.S)
+			s := strings.NewReplacer(`\`, `\\`, "(", `\(`, ")", `\)`).Replace(latin1(t.S))
 			fmt.Fprintf(&c, "BT %s %s Tf 1 0 0 1 %s %s Tm (%s) Tj ET\n", f, num(t.Size), num(t.X), num(t.Y), s)
 		}
 		content := stream("", c.Bytes())
@@ -101,6 +101,18 @@ func PDF(pages [][]Text, o PDFOptions) []byte {
 	}
 	fmt.Fprintf(&b, "trailer\n<< /Size %d %s >>\nstartxref\n%d\n%%%%EOF\n", len(objs)+1, trailer, xref)
 	return b.Bytes()
+}
+
+// latin1 is s as one byte per character, "?" for what does not fit.
+func latin1(s string) string {
+	b := make([]byte, 0, len(s))
+	for _, r := range s {
+		if r > 255 {
+			r = '?'
+		}
+		b = append(b, byte(r))
+	}
+	return string(b)
 }
 
 func num(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }

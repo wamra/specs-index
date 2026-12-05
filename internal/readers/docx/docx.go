@@ -381,7 +381,7 @@ func (r *reader) runContent(nodes []*node, p *para, hidden bool, look func(strin
 			}
 		case "tab", "ptab":
 			if visible {
-				r.add(p, " ")
+				r.add(p, "\t")
 			}
 		case "br":
 			if t, _ := c.get("type"); visible && t != "page" && t != "column" {
@@ -862,6 +862,15 @@ func (r *reader) guessHeadings(bs []block) []block {
 	return bs
 }
 
+// emphatic reports a short line set wholly in bold: authors head parts of a
+// document that way, and it is written as bold Markdown, which the detector
+// reads like one typed in a Markdown file.
+func emphatic(b block) bool {
+	t := strings.TrimSpace(b.text)
+	return b.kind == paraBlock && b.bold && t != "" && len(t) <= 120 && !strings.Contains(t, "\n") &&
+		!strings.HasSuffix(t, ".") && !strings.Contains(t, "**")
+}
+
 func render(name string, bs []block) (*textdoc.Document, error) {
 	var w textdoc.Builder
 	if t := title(name, bs); t != "" {
@@ -878,7 +887,11 @@ func render(name string, bs []block) (*textdoc.Document, error) {
 		case tableBlock:
 			w.Table(b.header, b.headerPlace, b.rows, b.places)
 		default:
-			w.Paragraph([]string{b.text}, b.place)
+			t := b.text
+			if emphatic(b) {
+				t = "**" + strings.TrimSpace(t) + "**"
+			}
+			w.Paragraph([]string{t}, b.place)
 		}
 	}
 	return w.Document()

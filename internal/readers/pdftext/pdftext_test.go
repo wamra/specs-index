@@ -255,3 +255,40 @@ func FuzzToUnicode(f *testing.F) {
 		}
 	})
 }
+
+// A document of one-line paragraphs keeps them apart, a label set apart from
+// its text keeps the gap as a tab, a wrapped heading cell stays in its table,
+// and so does a row whose first cell is empty.
+func TestSingleLineParagraphsAndTableEdges(t *testing.T) {
+	at := func(x, y float64, bold bool, s string) doctest.Text {
+		return doctest.Text{X: x, Y: y, Size: 10, Bold: bold, S: s}
+	}
+	page := []doctest.Text{
+		at(72, 780, false, "The gate shall open."),
+		at(72, 758, false, "The gate shall close."),
+		at(72, 736, false, "The gate shall stay shut."),
+		at(72, 700, false, "CW-4"), at(160, 700, false, "Handover notes"),
+		at(72, 660, true, "Ref"), at(150, 660, true, "Statement"), at(400, 660, true, "Traces"),
+		at(400, 648, true, "To"),
+		at(72, 630, false, "TK-1"), at(150, 630, false, "The scanner shall read."), at(400, 630, false, "BR-1"),
+		at(72, 612, false, "TK-2"), at(150, 612, false, "The scanner shall beep."), at(400, 612, false, "BR-2"),
+		at(150, 594, false, "The scanner shall blink."),
+		at(72, 576, false, "TK-3"), at(150, 576, false, "The scanner shall rest."), at(400, 576, false, "BR-3"),
+	}
+	d, err := Extract("a.pdf", doctest.PDF([][]doctest.Text{page}, doctest.PDFOptions{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(d.Text)
+	for _, want := range []string{
+		"The gate shall open.\n\nThe gate shall close.\n\nThe gate shall stay shut.\n",
+		"CW-4\tHandover notes",
+		"| Ref | Statement | Traces To |",
+		"|  | The scanner shall blink. |  |",
+		"| TK-3 | The scanner shall rest. | BR-3 |",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("%q is missing from:\n%s", want, text)
+		}
+	}
+}

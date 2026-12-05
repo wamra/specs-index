@@ -253,3 +253,16 @@ func FuzzPackage(f *testing.F) {
 	f.Add([]byte("PK\x03\x04"))
 	f.Fuzz(func(t *testing.T, data []byte) { _, _ = Read("f.docx", data) })
 }
+
+// A tab sets an ID off from a title, and a short line wholly in bold stays
+// bold, as both would be in a Markdown file.
+func TestTabAfterAnIDAndBoldLines(t *testing.T) {
+	text := read(t, doctest.Body(
+		doctest.Heading(1, "Watch"),
+		`<w:p><w:r><w:t>CW-4</w:t><w:tab/><w:t>Handover notes</w:t></w:r></w:p>`,
+		`<w:p><w:r><w:t>Ward</w:t><w:tab/><w:t>seven</w:t></w:r></w:p>`,
+		`<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>4.3 Door fault</w:t></w:r></w:p>`,
+		`<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>The door shall report a fault.</w:t></w:r></w:p>`,
+	))
+	lines(t, text, "CW-4\tHandover notes", "Ward seven", "**4.3 Door fault**", "The door shall report a fault.")
+}
