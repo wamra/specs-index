@@ -102,7 +102,7 @@ type Options struct {
 	// TypeOf returns the type of the requirement with an author ID (the
 	// indexer's entity type); some vocabulary entries depend on it. May be nil.
 	TypeOf func(authorID string) string
-	// Refine is the optional model pass; nil leaves the rules' reading. See
+	// Refine is the model pass; nil leaves the rules' reading. See
 	// refine.go.
 	Refine Refiner
 }

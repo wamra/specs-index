@@ -118,7 +118,7 @@ type Report struct {
 	// kept apart so they cannot flood the lists above.
 	DeclaredRequirements int
 	RuleDetected         RuleGroup
-	// ModelDetected reports what the optional model pass found and took away;
+	// ModelDetected reports what the model pass found and took away;
 	// nil when it did neither.
 	ModelDetected *ModelGroup
 	// QualityFlags counts, per quality flag, the entities that carry it. Flags

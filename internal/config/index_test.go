@@ -163,9 +163,11 @@ func TestModelPassIsOnByDefault(t *testing.T) {
 	}
 	for body, want := range map[string][]string{
 		// the step list `config init` of earlier releases wrote
-		`{"index":{"auto_steps":["embed"]}}`:                                      KnownSteps,
-		`{"refine":{},"index":{"auto_steps":["embed"]}}`:                          {StepEmbed},
-		`{"refine":{"provider":"off"},"index":{"auto_steps":["embed"]}}`:          {StepEmbed},
+		`{"index":{"auto_steps":["embed"]}}`:             KnownSteps,
+		`{"refine":{},"index":{"auto_steps":["embed"]}}`: {StepEmbed},
+		// a model named later in a starter file of an earlier release
+		`{"refine":{"provider":"ollama","model":"x"},"index":{"auto_steps":["embed"]},"_comment_index":"steps run after the text index is current (embed: embed)"}`: KnownSteps,
+		`{"refine":{"provider":"off"},"index":{"auto_steps":["embed"]}}`:                                                                                            {StepEmbed},
 		`{"refine":{"provider":"off"}}`:                                           {StepEmbed},
 		`{"index":{"auto_steps":[]}}`:                                             nil,
 		`{"index":{"auto_embed":false,"auto_steps":["embed"]}}`:                   {StepRefine},

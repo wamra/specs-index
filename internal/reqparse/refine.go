@@ -8,7 +8,7 @@ import (
 	"github.com/wamra/specs-index/internal/blocks"
 )
 
-// The optional model pass looks again at the blocks the rules cannot decide
+// The model pass looks again at the blocks the rules cannot decide
 // well: text and table rows that no declared requirement owns and that are not
 // made of strong rule matches only. This file chooses those blocks, cuts them
 // into numbered units and applies a refiner's answer. It calls no model: the

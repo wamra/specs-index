@@ -35,7 +35,7 @@ type ConfigResult struct {
 	Region     string            `json:"region"`
 	Profile    string            `json:"profile"`
 	Types      map[string]string `json:"types"`
-	// Refine is the refine section: the optional model pass.
+	// Refine is the refine section: the model pass.
 	Refine config.Refine `json:"refine"`
 	// TypePatterns holds the regular expression of the types entries that have
 	// one; Requirements the requirement-parsing settings in effect.

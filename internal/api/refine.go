@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 
 	"github.com/wamra/specs-index/internal/config"
@@ -59,11 +60,17 @@ func modelSummary(ctx context.Context, st *store.Store, cfg config.Config) (*Mod
 	if c.Identity == "" && c.Note == "" && cfg.Refine.Defaulted {
 		return nil, nil
 	}
+	// the steps do not depend on the project
+	unasked := !slices.Contains(cfg.IndexFor("").Steps, config.StepRefine)
+	const leftOut = "index.auto_steps leaves out refine, so no worker asks the model"
 	m := &ModelSummary{State: ModelCurrent, Model: c.Identity, Note: ""}
 	if c.Identity == "" {
 		m.State, m.Note = ModelSkipped, c.Note
 		if m.Note == "" {
 			m.Note = "no local model has been picked yet; the background worker looks for one"
+			if unasked {
+				m.Note = leftOut
+			}
 		}
 		return m, nil
 	}
@@ -72,7 +79,11 @@ func modelSummary(ctx context.Context, st *store.Store, cfg config.Config) (*Mod
 	}
 	if m.Waiting > 0 {
 		m.State = ModelWaiting
-		m.Note = fmt.Sprintf("%d block(s) read by the rules alone until the model has answered: run `specs-index work --status`", m.Waiting)
+		how := "run `specs-index work --status`"
+		if unasked {
+			how = leftOut
+		}
+		m.Note = fmt.Sprintf("%d block(s) read by the rules alone until the model has answered: %s", m.Waiting, how)
 	}
 	return m, nil
 }

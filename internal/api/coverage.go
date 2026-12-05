@@ -28,7 +28,7 @@ type RuleDetectedGroup struct {
 	WithoutDesign      []CoverageItem `json:"without_design"`
 }
 
-// ModelDetectedGroup is what the optional model pass did: the requirements it
+// ModelDetectedGroup is what the model pass did: the requirements it
 // found (detected_by model, never counted as declared) and the statements it
 // took away from the rules.
 type ModelDetectedGroup struct {

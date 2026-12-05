@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/store"
@@ -542,5 +543,34 @@ func TestConfigInitKeepsTheModelPassDefault(t *testing.T) {
 	cfg, err := config.Load()
 	if err != nil || cfg.Refine.Provider != config.RefineAuto || !cfg.Refine.Defaulted || !slices.Equal(cfg.IndexFor(root).Steps, config.KnownSteps) {
 		t.Errorf("%+v, %v, %v", cfg.Refine, cfg.IndexFor(root).Steps, err)
+	}
+}
+
+// Questions leave a quarter of a worker run to embedding, when there is any.
+func TestDrainLeavesTimeForEmbedding(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Hour)
+	defer cancel()
+	end, _ := ctx.Deadline()
+	for provider, shorter := range map[string]bool{config.Ollama: true, config.None: false, "": false} {
+		d, stop := drainContext(ctx, config.Config{Provider: config.Providers{Embed: provider}})
+		got, ok := d.Deadline()
+		stop()
+		if left := end.Sub(got); !ok || shorter != (left > 14*time.Minute && left < 16*time.Minute) || !shorter && left != 0 {
+			t.Errorf("%q: %v before the end of the run", provider, left)
+		}
+	}
+	d, stop := drainContext(context.Background(), config.Config{Provider: config.Providers{Embed: config.Ollama}})
+	defer stop()
+	if _, ok := d.Deadline(); ok {
+		t.Error("a run without a limit got one")
+	}
+}
+
+func TestModelSummarySaysWhenTheStepIsLeftOut(t *testing.T) {
+	p := newRefineProject(t)
+	cfg := autoConfig("http://127.0.0.1:1")
+	cfg.Index.AutoSteps = []string{config.StepEmbed}
+	if r := p.index(cfg); r.Model == nil || !strings.Contains(r.Model.Note, "leaves out refine") {
+		t.Errorf("model = %+v", r.Model)
 	}
 }

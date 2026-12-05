@@ -110,7 +110,7 @@ type Config struct {
 	Types map[string]string `json:"types,omitempty"`
 	// TypePatterns holds the "pattern" of the types entries that have one.
 	TypePatterns map[string]string `json:"-"`
-	// Refine steers the optional model pass; see Refine.
+	// Refine steers the model pass; see Refine.
 	Refine Refine `json:"refine"`
 	// Requirements steers requirement parsing; see Requirements.
 	Requirements Requirements `json:"requirements"`
@@ -214,6 +214,10 @@ func Path() (string, error) {
 	return filepath.Join(home, ".config", "specs-index", "config.json"), nil
 }
 
+// earlierStepsComment is part of the "_comment_index" that `config init` wrote
+// while "embed" was the only step.
+const earlierStepsComment = "after the text index is current (embed: "
+
 // Load reads the config file; a missing file means the defaults.
 func Load() (Config, error) {
 	c := Config{Provider: Providers{Embed: DefaultProvider}, Refine: Refine{Provider: DefaultRefine, Defaulted: true}}
@@ -234,13 +238,17 @@ func Load() (Config, error) {
 		merge(&c, f)
 		c.Refine.Defaulted = f.Refine.Provider == ""
 		// `config init` of earlier releases wrote the step list of its day,
-		// "embed" alone, into a file without a refine section. Such a list is
-		// no choice against a step that did not exist; refine.provider "off"
-		// is.
+		// "embed" alone. In a file without a refine section, or one that still
+		// holds the comment written beside that list, it is no choice against
+		// a step that did not exist; refine.provider "off" is.
 		var has struct {
-			Refine json.RawMessage `json:"refine"`
+			Refine  json.RawMessage `json:"refine"`
+			Comment any             `json:"_comment_index"`
 		}
-		c.stepsPredateRefine = json.Unmarshal(b, &has) == nil && has.Refine == nil && slices.Equal(f.Index.AutoSteps, []string{StepEmbed})
+		if json.Unmarshal(b, &has) == nil && slices.Equal(f.Index.AutoSteps, []string{StepEmbed}) {
+			comment, _ := has.Comment.(string)
+			c.stepsPredateRefine = has.Refine == nil || strings.Contains(comment, earlierStepsComment)
+		}
 	}
 	if c.Dims < 0 {
 		return c, fmt.Errorf("dims %d: want a positive integer", c.Dims)
