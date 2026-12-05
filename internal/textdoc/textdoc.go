@@ -16,10 +16,13 @@ package textdoc
 import (
 	"errors"
 	"fmt"
+	"path"
 	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/wamra/specs-index/internal/reqparse"
 )
 
 // The reasons a document cannot be read. Errors of the readers wrap one of
@@ -250,6 +253,19 @@ func (w *Builder) Document() (*Document, error) {
 		return nil, ErrNoText
 	}
 	return &Document{Text: []byte(w.b.String()), Locators: w.locs, Notes: w.notes}, nil
+}
+
+// FileTitle is the title a document takes from its file name when its content
+// gives none: the base name without the extension. A name that reads as a part
+// without requirements ("Glossary.docx") is not used as it is: a title is part
+// of every section's path, and would exclude the whole document.
+func FileTitle(name string) string {
+	base := path.Base(strings.ReplaceAll(name, `\`, "/"))
+	t := strings.TrimSuffix(base, path.Ext(base))
+	if reqparse.Excluded(t) {
+		t += " document"
+	}
+	return t
 }
 
 // IsBullet reports whether a list label is a bullet glyph and not a number.

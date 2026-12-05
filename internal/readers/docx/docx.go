@@ -909,6 +909,5 @@ func title(name string, bs []block) string {
 	if ones == 1 && first == 0 {
 		return ""
 	}
-	base := path.Base(strings.ReplaceAll(name, `\`, "/"))
-	return strings.TrimSuffix(base, path.Ext(base))
+	return textdoc.FileTitle(name)
 }

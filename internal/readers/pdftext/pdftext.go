@@ -31,11 +31,6 @@ const (
 
 func baseName(name string) string { return path.Base(strings.ReplaceAll(name, `\`, "/")) }
 
-func fileTitle(name string) string {
-	base := baseName(name)
-	return strings.TrimSuffix(base, path.Ext(base))
-}
-
 // Extract reads the PDF in data, in this process. A malformed file can make
 // the library loop or exhaust the stack, which no recover catches: Read runs
 // Extract in a process of its own where it can.

@@ -65,3 +65,11 @@ func FuzzBuilder(f *testing.F) {
 		check(t, s)
 	})
 }
+
+func TestFileTitleNeverExcludesTheDocument(t *testing.T) {
+	for in, want := range map[string]string{"a/Order BRD v1.2.pdf": "Order BRD v1.2", `a\Glossary.docx`: "Glossary document", "1. Introduction.pdf": "1. Introduction document"} {
+		if got := textdoc.FileTitle(in); got != want {
+			t.Errorf("FileTitle(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

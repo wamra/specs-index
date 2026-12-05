@@ -641,7 +641,7 @@ func write(w *textdoc.Builder, name string, es []elem) {
 		}
 	}
 	if ones > 1 || ones == 1 && first > 0 {
-		w.Title(fileTitle(name))
+		w.Title(textdoc.FileTitle(name))
 	}
 	for _, e := range es {
 		switch e.kind {

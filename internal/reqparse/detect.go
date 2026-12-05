@@ -125,6 +125,10 @@ func isNegHeading(h string) bool {
 	return negSection.MatchString(strings.TrimSpace(h))
 }
 
+// Excluded reports whether a heading names a part of a document that holds no
+// requirements: introduction, glossary, revision history and the like.
+func Excluded(heading string) bool { return isNegHeading(heading) }
+
 type analyzer struct {
 	t       *blocks.Tree
 	src     []byte
