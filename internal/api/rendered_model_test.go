@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/doctest"
 )
 
@@ -78,4 +79,32 @@ func TestModelPassOnWordAndPDF(t *testing.T) {
 		t.Fatal(err)
 	}
 	check()
+}
+
+// IDs that exist only in the numbering definitions are keys of the index, and
+// text deleted with tracked changes is nowhere in it.
+func TestNumberedIDsAndTrackedChangesEndToEnd(t *testing.T) {
+	p := newRefineProject(t)
+	abstract, num := doctest.List(1, doctest.Level(0, 1, "decimalZero", "SYS-0%1"))
+	body := doctest.Heading(1, "Requirements") +
+		doctest.Numbered("", 1, 0, "The pump shall stop on a leak.") +
+		`<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>` + doctest.Run("The pump shall log ") +
+		`<w:del w:id="1" w:author="x"><w:r><w:delText>WITHDRAWN</w:delText></w:r></w:del>` +
+		`<w:ins w:id="2" w:author="x">` + doctest.Run("every start.") + `</w:ins></w:p>`
+	write(t, p.root, "docs/Pump BRD.docx", doctest.Docx(doctest.Parts{Document: body, Styles: doctest.HeadingStyles(), Numbering: abstract + num}))
+	cfg := config.Config{Provider: config.Providers{Embed: config.None}}
+	cfg.Index.Include = []string{"**/*BRD*.docx"}
+	p.index(cfg)
+	s, err := Show(context.Background(), p.st, p.root, "SYS-002")
+	if err != nil {
+		t.Fatalf("%v\n%v", err, p.entities())
+	}
+	if !strings.Contains(s.Source, "The pump shall log every start.") {
+		t.Errorf("source: %q", s.Source)
+	}
+	for _, e := range p.entities() {
+		if strings.Contains(e, "WITHDRAWN") {
+			t.Errorf("deleted text is indexed: %q", e)
+		}
+	}
 }
