@@ -224,7 +224,8 @@ func (c Config) IndexFor(root string) IndexSettings {
 	}
 	// The steps run in the order of KnownSteps, whatever order the file lists.
 	for _, k := range KnownSteps {
-		if (x.AutoSteps == nil || slices.Contains(x.AutoSteps, k)) && (k != StepEmbed || s.Embed) && (k != StepRefine || c.RefineOn()) {
+		listed := x.AutoSteps == nil || slices.Contains(x.AutoSteps, k) || k == StepRefine && c.stepsPredateRefine
+		if listed && (k != StepEmbed || s.Embed) && (k != StepRefine || c.RefineOn()) {
 			s.Steps = append(s.Steps, k)
 		}
 	}

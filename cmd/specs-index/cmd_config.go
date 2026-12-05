@@ -3,10 +3,13 @@ package main
 import (
 	"fmt"
 	"io"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/wamra/specs-index/internal/api"
+	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/refine"
 )
 
 func cmdConfig(args []string, out, errw io.Writer) int {
@@ -105,14 +108,31 @@ func cmdConfig(args []string, out, errw io.Writer) int {
 	if len(r.Requirements.EscapeClauses) > 0 {
 		fmt.Fprintf(out, "escapes:     %s\n", strings.Join(r.Requirements.EscapeClauses, ", "))
 	}
-	if r.Refine.Provider != "off" {
-		fmt.Fprintf(out, "model pass:  %s %s\n", r.Refine.Provider, r.Refine.Model)
-	}
+	fmt.Fprintf(out, "model pass:  %s\n", modelPassLine(r))
 	fmt.Fprintf(out, "include:     %s\n", strings.Join(r.Index.Include, "  "))
 	fmt.Fprintf(out, "ignore:      %s\n", strings.Join(r.Index.Ignore, "  "))
 	fmt.Fprintf(out, "auto:        %s (debounce %d ms, deadline %d s, embed %t, create %t)\n", r.Index.Auto, r.Index.AutoDebounceMS, r.Index.AutoDeadlineS, r.Index.AutoEmbed, r.Index.AutoCreate)
 	fmt.Fprintf(out, "auto steps:  %s (worker limit %d s)\n", strings.Join(r.Index.AutoSteps, ", "), r.Index.AutoWorkS)
 	return 0
+}
+
+// modelPassLine says what the refine section is and how to switch the model
+// pass off.
+func modelPassLine(r api.ConfigResult) string {
+	if r.Refine.Provider == config.RefineOff {
+		return "off"
+	}
+	s := strings.TrimSpace(r.Refine.Provider + " " + r.Refine.Model)
+	if r.Refine.Defaulted {
+		s += " (default)"
+	}
+	if r.Refine.Provider == config.RefineAuto && r.Refine.Model == "" {
+		s += ": " + strings.Join(refine.Preferred, ", ") + " if installed in Ollama"
+	}
+	if !slices.Contains(r.Index.AutoSteps, config.StepRefine) {
+		s += "; not run automatically: index.auto_steps leaves out refine"
+	}
+	return s + `; off: "refine": {"provider": "off"}`
 }
 
 // typesLine renders the prefix mapping as "AC=acceptance, BRD=requirement".

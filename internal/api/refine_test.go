@@ -463,3 +463,84 @@ func TestModelPassNeverSendsToAHostedModelUnasked(t *testing.T) {
 		t.Errorf("allowed: %+v", s)
 	}
 }
+
+// loaded writes body as the config file of the test home and loads it.
+func loaded(t *testing.T, body string) config.Config {
+	t.Helper()
+	p, err := config.Path()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}
+
+// With no provider in the config file the pass is "auto" and says nothing
+// until it has found a model.
+func TestModelPassByDefaultIsSilentWithoutAModel(t *testing.T) {
+	f := &fakeOllama{installed: []string{"other:1b"}}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	p := newRefineProject(t)
+	cfg := loaded(t, `{"provider":{"embed":"none"},"refine":{"base_url":"`+srv.URL+`"}}`)
+	if cfg.Refine.Provider != config.RefineAuto || !slices.Contains(cfg.IndexFor(p.root).Steps, config.StepRefine) {
+		t.Fatalf("default: %+v", cfg.Refine)
+	}
+	status := func() *ModelSummary {
+		r, err := Status(context.Background(), p.st, p.root, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r.Model
+	}
+	if r := p.index(cfg); r.Model != nil || status() != nil {
+		t.Errorf("before any look: %+v, %+v", r.Model, status())
+	}
+	if s := p.refine(cfg); s.Outcome != StepSkipped || f.chats != 0 || status() != nil {
+		t.Errorf("not installed: %+v, %+v", s, status())
+	}
+	// whatever else answers there, or nothing at all: skipped, never an error
+	odd := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "<html>") }))
+	defer odd.Close()
+	for _, u := range []string{odd.URL, "http://127.0.0.1:1"} {
+		c := cfg
+		c.Refine.BaseURL = u
+		if s := p.refine(c); s.Outcome != StepSkipped {
+			t.Errorf("%s: %+v", u, s)
+		}
+	}
+	f.installed = append(f.installed, "gemma4:e4b")
+	if s := p.refine(cfg); s.Outcome != StepOK || f.chats == 0 {
+		t.Fatalf("installed: %+v", s)
+	}
+	if m := status(); m == nil || m.State != ModelCurrent {
+		t.Errorf("after: %+v", m)
+	}
+	asked := f.chats
+	off := loaded(t, `{"provider":{"embed":"none"},"refine":{"provider":"off","base_url":"`+srv.URL+`"}}`)
+	p.index(off)
+	if s := p.refine(off); s.Outcome != StepSkipped || f.chats != asked || len(provenance(p.entities(), "model")) != 0 {
+		t.Errorf("off: %+v, %q", s, p.entities())
+	}
+}
+
+// The file `config init` writes pins neither the pass off nor its step.
+func TestConfigInitKeepsTheModelPassDefault(t *testing.T) {
+	root := newRefineProject(t).root
+	if _, err := ConfigInit(); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load()
+	if err != nil || cfg.Refine.Provider != config.RefineAuto || !cfg.Refine.Defaulted || !slices.Equal(cfg.IndexFor(root).Steps, config.KnownSteps) {
+		t.Errorf("%+v, %v, %v", cfg.Refine, cfg.IndexFor(root).Steps, err)
+	}
+}

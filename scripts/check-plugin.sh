@@ -36,7 +36,7 @@ got="$("$OUT/bin/specs-index" version)" || fail "launcher could not run the bund
 proj="$(mktemp -d)"
 # Settings come from the config file only, so the check runs under its own home.
 mkdir -p "$proj/h/.config/specs-index"
-echo '{"provider":{"embed":"none"}}' > "$proj/h/.config/specs-index/config.json"
+echo '{"provider":{"embed":"none"},"refine":{"provider":"off"}}' > "$proj/h/.config/specs-index/config.json"
 HOME="$proj/h" USERPROFILE="$proj/h" CLAUDE_PROJECT_DIR="$proj" TAG="$TAG" node - "$OUT" <<'JS' || { rm -rf "$proj"; fail "manifest or tool-name check failed"; }
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process')
 const out = process.argv[2]

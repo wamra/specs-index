@@ -109,7 +109,7 @@ func TestEditRepoIncludeKeepsTheRestOfTheFile(t *testing.T) {
 
 func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
 	home := isolate(t)
-	writeConfig(t, home, `{"index":{"include":["re:(?i)brd.*\\.md$"],"ignore":["re:^drafts/"],"auto_steps":["embed"],"auto_work_s":30}}`)
+	writeConfig(t, home, `{"refine":{},"index":{"include":["re:(?i)brd.*\\.md$"],"ignore":["re:^drafts/"],"auto_steps":["embed"],"auto_work_s":30}}`)
 	c, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -124,14 +124,15 @@ func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
 			t.Errorf("%s accepted", bad)
 		}
 	}
-	// no steps, and auto_embed false, both leave the worker nothing to do
-	for _, off := range []string{`{"index":{"auto_steps":[]}}`, `{"index":{"auto_embed":false}}`} {
+	// no steps, and auto_embed false without a model pass, both leave the
+	// worker nothing to do
+	for _, off := range []string{`{"index":{"auto_steps":[]}}`, `{"refine":{"provider":"off"},"index":{"auto_embed":false}}`} {
 		writeConfig(t, home, off)
 		if c, err = Load(); err != nil || len(c.IndexFor(home).Steps) != 0 {
 			t.Errorf("%s: steps = %v, %v", off, c.IndexFor(home).Steps, err)
 		}
 	}
-	// the refine step runs only when the model pass is asked for, first
+	// the refine step runs unless the model pass is off, first
 	writeConfig(t, home, `{"refine":{"provider":"off"}}`)
 	if c, _ = Load(); !slices.Equal(c.IndexFor(home).Steps, []string{StepEmbed}) || c.IndexFor(home).Work != DefaultAutoWorkS {
 		t.Errorf("off: %+v", c.IndexFor(home))
@@ -149,5 +150,38 @@ func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
 		if _, err := Load(); err == nil {
 			t.Errorf("%s accepted", bad)
 		}
+	}
+}
+
+func TestModelPassIsOnByDefault(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	c, err := Load() // no file
+	if err != nil || c.Refine.Provider != RefineAuto || !c.Refine.Defaulted || !slices.Equal(c.IndexFor(home).Steps, KnownSteps) {
+		t.Fatalf("no file: %+v, %v, %v", c.Refine, c.IndexFor(home).Steps, err)
+	}
+	for body, want := range map[string][]string{
+		// the step list `config init` of earlier releases wrote
+		`{"index":{"auto_steps":["embed"]}}`:                                      KnownSteps,
+		`{"refine":{},"index":{"auto_steps":["embed"]}}`:                          {StepEmbed},
+		`{"refine":{"provider":"off"},"index":{"auto_steps":["embed"]}}`:          {StepEmbed},
+		`{"refine":{"provider":"off"}}`:                                           {StepEmbed},
+		`{"index":{"auto_steps":[]}}`:                                             nil,
+		`{"index":{"auto_embed":false,"auto_steps":["embed"]}}`:                   {StepRefine},
+		`{"refine":{"model":"x"}}`:                                                KnownSteps,
+		`{"provider":{"embed":"ollama"},"index":{"auto_steps":null},"refine":{}}`: KnownSteps,
+	} {
+		writeConfig(t, home, body)
+		if c, err = Load(); err != nil || !slices.Equal(c.IndexFor(home).Steps, want) {
+			t.Errorf("%s: steps = %v, want %v, %v", body, c.IndexFor(home).Steps, want, err)
+		}
+	}
+	writeConfig(t, home, `{"refine":{"provider":"auto"}}`)
+	if c, _ = Load(); c.Refine.Defaulted {
+		t.Error("asked for, yet defaulted")
+	}
+	if (Config{}).RefineOn() {
+		t.Error("the zero config asks a model")
 	}
 }

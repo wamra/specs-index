@@ -33,13 +33,16 @@ const (
 	RefineAuto = "auto" // a preferred local model, if one is installed in Ollama
 )
 
-// DefaultRefine is refine.provider when the config file sets none.
-const DefaultRefine = RefineOff
+// DefaultRefine is refine.provider when the config file sets none: the model
+// pass runs when a preferred model is already installed on this machine, and
+// is not there otherwise. "off" switches it off.
+const DefaultRefine = RefineAuto
 
-// Refine is the "refine" section: the optional model pass over the blocks the
+// Refine is the "refine" section: the model pass over the blocks the
 // requirement rules cannot decide well. Provider is off, auto, ollama, openai
 // or bedrock. A model that is not on this machine needs the top-level
-// allow_cloud as well.
+// allow_cloud as well, and "auto" never takes one. The zero value is off;
+// Load fills in DefaultRefine.
 type Refine struct {
 	Provider  string `json:"provider,omitempty"`
 	Model     string `json:"model,omitempty"`
@@ -48,6 +51,9 @@ type Refine struct {
 	Region    string `json:"region,omitempty"`
 	Profile   string `json:"profile,omitempty"`
 	TimeoutS  int    `json:"timeout_s,omitempty"` // seconds one question may take
+	// Defaulted says the config file names no provider, so nobody asked for
+	// the pass: it says nothing until it has found a model.
+	Defaulted bool `json:"-"`
 }
 
 // RefineOn reports whether the config file asks for the model pass.
@@ -115,6 +121,8 @@ type Config struct {
 	// Index chooses the files indexed by pattern and steers the automatic
 	// runs; see Index.
 	Index Index `json:"index"`
+	// stepsPredateRefine: see Load.
+	stepsPredateRefine bool
 }
 
 // Requirements is the "requirements" section: StrictIDs limits IDs and
@@ -208,7 +216,7 @@ func Path() (string, error) {
 
 // Load reads the config file; a missing file means the defaults.
 func Load() (Config, error) {
-	c := Config{Provider: Providers{Embed: DefaultProvider}, Refine: Refine{Provider: DefaultRefine}}
+	c := Config{Provider: Providers{Embed: DefaultProvider}, Refine: Refine{Provider: DefaultRefine, Defaulted: true}}
 	p, err := Path()
 	if err != nil {
 		return c, err
@@ -224,6 +232,15 @@ func Load() (Config, error) {
 			return c, fmt.Errorf("parse %s: %w", p, err)
 		}
 		merge(&c, f)
+		c.Refine.Defaulted = f.Refine.Provider == ""
+		// `config init` of earlier releases wrote the step list of its day,
+		// "embed" alone, into a file without a refine section. Such a list is
+		// no choice against a step that did not exist; refine.provider "off"
+		// is.
+		var has struct {
+			Refine json.RawMessage `json:"refine"`
+		}
+		c.stepsPredateRefine = json.Unmarshal(b, &has) == nil && has.Refine == nil && slices.Equal(f.Index.AutoSteps, []string{StepEmbed})
 	}
 	if c.Dims < 0 {
 		return c, fmt.Errorf("dims %d: want a positive integer", c.Dims)

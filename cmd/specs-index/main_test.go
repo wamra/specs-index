@@ -24,7 +24,8 @@ import (
 var update = flag.Bool("update", false, "rewrite the golden files")
 
 // setHome points HOME and USERPROFILE at a fresh temp dir and writes a config
-// that turns embeddings off, so no test reaches a network or the real home.
+// that turns embeddings and the model pass off, so no test reaches a network,
+// an Ollama or the real home.
 func setHome(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
@@ -52,6 +53,9 @@ func writeConfig(t *testing.T, home, body string) {
 	}
 	if _, has := m["paths"]; !has && db != "" {
 		configtest.Set(t, "paths.db", db)
+	}
+	if _, has := m["refine"]; !has {
+		configtest.Set(t, "refine.provider", "off")
 	}
 	// Tests name their sources; the pattern tests set index.include themselves.
 	if _, has := m["index"]; !has {

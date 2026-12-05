@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"time"
 
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/provider"
@@ -39,7 +40,7 @@ const (
 )
 
 // ModelSummary says where the model pass of a project stands. It is absent
-// when the pass is off.
+// when the pass is off, and when it is on by default and has found no model.
 type ModelSummary struct {
 	State   string `json:"state"`
 	Model   string `json:"model"` // provider|model|prompt version, "" when none is in effect
@@ -54,6 +55,9 @@ func modelSummary(ctx context.Context, st *store.Store, cfg config.Config) (*Mod
 	_, c, err := reqSettings(st, cfg)
 	if err != nil {
 		return nil, err
+	}
+	if c.Identity == "" && c.Note == "" && cfg.Refine.Defaulted {
+		return nil, nil
 	}
 	m := &ModelSummary{State: ModelCurrent, Model: c.Identity, Note: ""}
 	if c.Identity == "" {
@@ -71,6 +75,17 @@ func modelSummary(ctx context.Context, st *store.Store, cfg config.Config) (*Mod
 		m.Note = fmt.Sprintf("%d block(s) read by the rules alone until the model has answered: run `specs-index work --status`", m.Waiting)
 	}
 	return m, nil
+}
+
+// drainContext bounds the questions of one worker run to three quarters of the
+// time it has left when embedding follows, so a long queue, now that the pass
+// is on by default, does not keep the vectors waiting run after run.
+func drainContext(ctx context.Context, cfg config.Config) (context.Context, context.CancelFunc) {
+	end, ok := ctx.Deadline()
+	if !ok || cfg.Provider.Embed == "" || cfg.Provider.Embed == config.None {
+		return context.WithCancel(ctx)
+	}
+	return context.WithDeadline(ctx, time.Now().Add(time.Until(end)*3/4))
 }
 
 // stepRefine asks the model about the blocks that wait for it and reads their
@@ -122,7 +137,9 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 	} else if err != nil {
 		return StepPending, "the index could not be read again: " + err.Error()
 	}
-	d, derr := refine.Drain(ctx, st.DB(), m)
+	dctx, cancel := drainContext(ctx, cfg)
+	d, derr := refine.Drain(dctx, st.DB(), m)
+	cancel()
 	if d.Answered+d.Failed > 0 {
 		// apply what was answered, also after the time limit
 		bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), IndexLockWait)

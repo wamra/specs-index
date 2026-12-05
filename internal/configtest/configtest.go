@@ -10,12 +10,15 @@ import (
 	"testing"
 )
 
-// Home points HOME and USERPROFILE at a fresh temporary directory and returns it.
+// Home points HOME and USERPROFILE at a fresh temporary directory and returns
+// it. Its config file switches the model pass off, which is on by default and
+// would ask the Ollama of the machine the tests run on.
 func Home(t testing.TB) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
+	Set(t, "refine.provider", "off")
 	return home
 }
 
