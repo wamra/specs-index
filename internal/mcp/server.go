@@ -65,10 +65,11 @@ const (
 
 const metaVersionKey = "io.modelcontextprotocol/protocolVersion"
 
-const serverInstructions = "specs-index searches, traces and checks coverage over the project's Markdown requirement and design documents and Gherkin .feature files. " +
-	"Files matching the patterns of the user's config file (by default Markdown and .feature files) are indexed automatically when a session starts and after edits; add_source registers further files or directories, or saves another pattern. " +
+const serverInstructions = "specs-index searches, traces and checks coverage over the project's requirement and design documents (Markdown, Word, PDF) and Gherkin .feature files. " +
+	"Files matching the patterns of the user's config file (by default Markdown and .feature files, and .docx or .pdf files named BRD or FDS) are indexed automatically when a session starts and after edits; add_source registers further files or directories, or saves another pattern. " +
 	"Run index after sources or files change, or when results are marked stale. " +
 	"Use search to find an entity, show to read one with its edges, trace to follow links between requirements, designs and scenarios, coverage to list gaps. " +
+	"For a Word or PDF file, line numbers refer to the derived text named in text_file; read that file, and cite the page or paragraph given in location. " +
 	"Source files are never modified; the index lives under .index/ unless the user configured another place."
 
 type request struct {

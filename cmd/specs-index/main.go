@@ -1,5 +1,6 @@
-// Command specs-index indexes Markdown requirement and design documents and
-// Gherkin .feature files, then searches, traces and checks coverage over them.
+// Command specs-index indexes requirement and design documents (Markdown,
+// Word, PDF) and Gherkin .feature files, then searches, traces and checks
+// coverage over them.
 package main
 
 import (

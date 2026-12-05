@@ -61,7 +61,7 @@ func str(desc string) map[string]any { return map[string]any{"type": "string", "
 var tools = []tool{
 	{
 		name: "add_source",
-		description: "Register a file or directory of Markdown requirement/design documents or Gherkin .feature files as a source of the index, " +
+		description: "Register a file or directory of requirement/design documents (Markdown, .docx, .pdf) or Gherkin .feature files as a source of the index, " +
 			"or save a file-name pattern such as \"**/*BRD*.md\" for this project in the user's config file. " +
 			"A path must be inside the project root. Run index afterwards; sources are only read, never modified.",
 		writes:   true,

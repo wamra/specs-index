@@ -1,6 +1,6 @@
 # specs-index
 
-A Claude Code plugin that indexes a project's Markdown requirement and design documents and Gherkin `.feature` files, keeps that index current as you edit, and lets Claude search them, trace a requirement to its designs and scenarios, and list coverage gaps.
+A Claude Code plugin that indexes a project's requirement and design documents (Markdown, Word, PDF) and Gherkin `.feature` files, keeps that index current as you edit, and lets Claude search them, trace a requirement to its designs and scenarios, and list coverage gaps.
 
 - **No model needed.** Exact IDs, full-text search, filters, trace and coverage work offline. Embeddings for meaning search are optional, and a local model that reads the unclear passages again is used only if one is already installed.
 - **Finds requirements with or without IDs.** Any ID prefix a document uses consistently counts (`REQ-001`, `SRS-4.2.1`, `req~login~3`); statements with `shall`, `must` or `should`, EARS, user stories and table rows count too, and each hit says how it was recognised and where its statement is. Requirements written on adjacent lines without blank lines are told apart when each line starts with an ID or states an obligation of its own; hard-wrapped sentences stay whole. Register prefixes and column names under `types` and `requirements` in the config file. Writing hints (vague wording, escape clauses, TBD, compound statements, duplicate or reused IDs, dangling references, missing verification) show up in `show`, `search flag:NAME` and `coverage`; they are never errors. A dangling reference is one that looks as if it should resolve and does not (an undefined ID of a scheme the project uses, a missing section in a document with numbered sections, or a missing `section N` named as such); references to schemes nothing defines and URLs are listed as unresolved links without the flag.
@@ -9,7 +9,7 @@ A Claude Code plugin that indexes a project's Markdown requirement and design do
 - **Every answer cites its source:** file and line numbers for each hit.
 - **Read-only on your documents.** The only writes are `<project>/.index/`, one `.index/` line in `.git/info/exclude`, and the config file when you add a pattern.
 - **One SQLite file per project,** with the binaries for macOS, Linux and Windows (amd64 and arm64) bundled in the plugin. Nothing to put on `PATH`.
-- **Indexes by itself.** Hooks index a git repository when a session starts and after each edit; only changed files are parsed. Embedding and later steps run in a detached worker afterwards and pick up where they stopped. Files are chosen by wildcard or regular-expression pattern (`**/*.md`, `**/*.feature` by default); add your own with `/specs-index:add '**/*SRS*.md'` or `'re:(?i)srs.*\.md$'`. Word and PDF files named `*BRD*` or `*FDS*` are matched and counted, but not read yet.
+- **Indexes by itself.** Hooks index a git repository when a session starts and after each edit; only changed files are parsed. Embedding and later steps run in a detached worker afterwards and pick up where they stopped. Files are chosen by wildcard or regular-expression pattern (`**/*.md`, `**/*.feature` by default); add your own with `/specs-index:add '**/*SRS*.md'` or `'re:(?i)srs.*\.md$'`. Word (`.docx`) and PDF files are matched by default when their name holds `BRD` or `FDS` in capitals.
 - **Eight MCP tools and seven skills:** `/specs-index:add`, `index`, `search`, `trace`, `coverage`, `status` and the `specs-search` skill.
 
 ## Install
@@ -32,6 +32,26 @@ The plugin declares no options, so `claude plugin configure specs-index` has not
 ## What stays on this machine
 
 Document text and search queries leave the machine only when `allow_cloud` is true in the config file (or `--allow-cloud` is given to `index` or `doctor`, for embedding). That covers Bedrock, any base URL that is not a loopback address, and the models a local Ollama only forwards: names tagged `cloud` or ending `-cloud` (also through its OpenAI-compatible endpoint), and models it lists as remote under any name, which are looked up before the first text is sent. No default or automatic choice of a model ever takes a hosted one, whatever is allowed.
+
+## Word, PDF and scans
+
+`.docx` and `.pdf` files are read by built-in readers, offline. Each is turned into a derived text (Markdown), and every line number, span and stale check of a hit refers to that text: `search`, `show` and `trace` give the place in the original (page, paragraph, table row) and the text file under `.index/` that the line numbers are of. A file that stops being readable (corrupt, password-protected, now a scan) is reported as failed, keeps the last version that could be read and never loses its requirement keys; removing the file retires them.
+
+**Word** reads reliably: headings from styles and outline levels, list and heading numbering as Word shows it (including numbers that exist only in the numbering definitions), tables with merged cells and header rows, footnotes and endnotes, content controls and text boxes. Tracked changes are read as accepted, so deleted text is never indexed; comments, headers, footers and the table of contents are left out. Where authors format by hand there is less to go on: headings are guessed (bold and larger) only in a document that uses no heading style, and a file written without tables (macOS `textutil` writes each cell as a paragraph) has none. `.doc` is not read.
+
+**PDF is a reconstruction.** A PDF holds positioned characters, not structure. Plain single-column text, headings set larger or bold, lists, ruled or well-aligned tables, running headers and footers and words hyphenated at a line end usually come out right. Expect mistakes with: tables whose cells wrap or merge (rows may split or run together), tables without clear columns, layouts with side bars or more than two columns, a short bold line (read as a heading), a reference split over a line break ("see" / "section 3.2" is not linked), a real hyphenated word broken at a line end (joined), headers or footers on a one-page file (kept), and text in pictures (not read). A PDF that needs a password, or whose fonts do not say which characters they hold, is reported as unreadable. Check important findings against the page given.
+
+**Scans and complex layouts** need a converter, a program on your machine that writes Markdown. specs-index installs nothing, downloads nothing and calls no hosted service. By default (`provider: auto`) it uses [Docling](https://github.com/docling-project/docling) if `docling` is on `PATH`, for PDFs the built-in reader cannot read or mostly cannot (more than half the pages are pictures). In the config file:
+
+```json
+{"convert": {"provider": "docling", "artifacts_path": "~/.cache/docling/models", "when": "needed", "timeout_s": 300}}
+{"convert": {"provider": "command", "command": ["my-converter", "{input}", "{output}"]}}
+{"convert": {"provider": "off"}}
+```
+
+(three alternatives; use one). The command is run without a shell on a temporary copy of the file, with a time limit and output limits, and its output is treated as untrusted text. It is set only in your own config file, never by a repository. Docling is run with remote services and external plugins off and, unless `allow_model_downloads` is true, with `HF_HUB_OFFLINE=1`; fetch its models first (`docling-tools models download`). That variable covers Hugging Face only: check what your OCR engine downloads. Automatic runs leave files that need the converter to the background worker (`convert` step); `specs-index index` converts them at once and tries failed ones again. Results are cached per file content and converter settings. The Docling integration follows its documented command line and has been tested against a stand-in program, not against Docling itself.
+
+Licences to check before installing a converter: Docling's code is MIT and its models have their own (the layout model `docling-layout-heron` is Apache-2.0, `docling-models` CDLA-Permissive-2.0 and Apache-2.0), as do the OCR engines it can use. Other converters differ; some restrict commercial use of their model weights.
 
 ## Model pass
 

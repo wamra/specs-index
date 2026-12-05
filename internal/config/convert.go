@@ -93,6 +93,7 @@ func (c *Config) validateConvert() error {
 			return fmt.Errorf("convert.command %q: want a program name looked up on PATH or an absolute path", v.Command[0])
 		}
 	}
+	v.ArtifactsPath = expandHome(v.ArtifactsPath)
 	switch v.When {
 	case "", WhenNeeded, WhenAlways:
 	default:
