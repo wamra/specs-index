@@ -560,7 +560,11 @@ func (a *analyzer) declareHeading(c *candidate) {
 	raw, base := a.raw(hb)
 	raw = strings.TrimLeft(raw, " \t")
 	base = hb.End - len(raw)
-	title := strings.TrimSpace(strings.TrimRight(a.text(c.end, hb.End), " \t#"))
+	titleText := a.text(c.end, hb.End)
+	if i := strings.IndexAny(titleText, "\r\n"); i >= 0 {
+		titleText = titleText[:i] // a setext heading's block ends with its underline
+	}
+	title := strings.TrimSpace(strings.TrimRight(titleText, " \t#"))
 	title = strings.TrimSpace(strings.TrimLeft(title, "]:-–— \t"))
 	r.Title = title
 	_ = base

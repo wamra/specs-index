@@ -28,6 +28,21 @@ type Token struct {
 	Shape  string
 }
 
+// digitPrefixRe is the classic v1.0.1 shape with a digit at the end of the
+// prefix (S3-12, H2-10, P2-7), which stdRe leaves out.
+var digitPrefixRe = regexp.MustCompile(`^([A-Z][A-Z0-9]*[0-9])-([0-9]+)$`)
+
+var periodPrefix = regexp.MustCompile(`^(?:Q[1-4]|H[12]|FY[0-9]{2})$`)
+
+// notAnID filters the digit-prefix tokens that are quarters, half years, fiscal
+// years or a deny-listed name with a version digit (SHA3-256, MD5-1).
+func notAnID(prefix, num string) bool {
+	if periodPrefix.MatchString(prefix) {
+		return true
+	}
+	return denyPrefixes[strings.TrimRight(prefix, "0123456789")]
+}
+
 var classicHeadingID = regexp.MustCompile(`^[A-Z][A-Z0-9]*-[0-9]+$`)
 
 var (
@@ -47,6 +62,9 @@ func ParseToken(s string) (Token, bool) {
 			shape = ShapeDotted
 		}
 		return Token{Text: s, Prefix: m[1], Shape: shape}, true
+	}
+	if m := digitPrefixRe.FindStringSubmatch(s); m != nil && !notAnID(m[1], m[2]) {
+		return Token{Text: s, Prefix: m[1], Shape: ShapePrefix}, true
 	}
 	if sectionRe.MatchString(s) {
 		return Token{Text: s, Shape: ShapeSection}, true

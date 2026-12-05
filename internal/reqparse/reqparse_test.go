@@ -284,3 +284,30 @@ func FuzzAnalyse(f *testing.F) {
 		}
 	})
 }
+
+// v1.0.1 took S3-12 or H2-10 (a digit at the end of the prefix) as IDs; quarter
+// and version-like names stay out.
+func TestDigitEndingPrefixesAreIDsButQuartersAreNot(t *testing.T) {
+	for _, id := range []string{"S3-12", "H3-10", "P2-7", "R1B2-4"} {
+		if tok, ok := reqparse.ParseToken(id); !ok || tok.Prefix == "" || tok.Text != id {
+			t.Errorf("ParseToken(%q) = %+v %v", id, tok, ok)
+		}
+	}
+	for _, s := range []string{"Q3-2025", "Q1-25", "H1-2024", "FY25-3", "SHA3-256", "MD5-1", "B2B"} {
+		if tok, ok := reqparse.ParseToken(s); ok && tok.Shape != reqparse.ShapeSection {
+			t.Errorf("ParseToken(%q) = %+v; want no ID", s, tok)
+		}
+	}
+	res := analyse("a.md", "# Doc\n\n## S3-12 Title\n\n## Q3-2025 Quarter plan\n", reqparse.Options{})
+	if len(res.IDs) != 1 || res.IDs[0].Text != "S3-12" {
+		t.Errorf("IDs = %+v", res.IDs)
+	}
+}
+
+// The title of a setext heading with an ID stops at the end of its line.
+func TestSetextHeadingIDTitleHasNoUnderline(t *testing.T) {
+	res := analyse("a.md", "# Doc\n\nBRD-030 Setext ID\n-----------------\n\nThe system shall do it.\n", reqparse.Options{})
+	if len(res.Reqs) != 1 || res.Reqs[0].Title != "Setext ID" {
+		t.Fatalf("reqs = %+v", res.Reqs)
+	}
+}
