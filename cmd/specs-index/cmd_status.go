@@ -52,6 +52,7 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 	fmt.Fprintf(out, "entities:   %d  %s\n", r.Entities, byType(r.EntitiesByType))
 	fmt.Fprintf(out, "edges:      %d explicit, %d inferred\n", r.EdgesExplicit, r.EdgesInferred)
 	fmt.Fprintf(out, "chunks:     %d (%d embedded)\n", r.Chunks, r.EmbeddedChunks)
+	fmt.Fprintf(out, "ledger:     %d active identities, %d retired  (%s)\n", r.Ledger.Active, r.Ledger.Retired, r.Ledger.Path)
 	if r.IndexedAt != "" {
 		fmt.Fprintf(out, "indexed at: %s\n", r.IndexedAt)
 	}

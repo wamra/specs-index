@@ -54,6 +54,9 @@ type StatusResult struct {
 	Patterns []string `json:"patterns"`
 	NoReader int      `json:"no_reader"`
 	Auto     AutoInfo `json:"auto"`
+	// Ledger is the identity ledger: how many requirement identities are
+	// active and how many retired (their documents vanished or failed).
+	Ledger LedgerInfo `json:"ledger"`
 }
 
 // AutoInfo describes the automatic runs: Mode is index.auto (off, session or
@@ -153,6 +156,9 @@ func Status(ctx context.Context, st *store.Store, root string, cfg config.Config
 		if a.FinishedMS > 0 {
 			r.Auto.LastFinished = time.UnixMilli(a.FinishedMS).UTC().Format(time.RFC3339)
 		}
+	}
+	if r.Ledger, err = LedgerStatus(root); err != nil {
+		r.Ledger.Reason = err.Error()
 	}
 	r.Embedder = embedderInfo(cfg, false)
 	if r.Embedder.Fingerprint, r.Embedder.Dims, err = embed.Stored(ctx, st); err != nil {
@@ -265,6 +271,19 @@ func doctorIndex(ctx context.Context, root string, cfg config.Config, allowCloud
 		} else {
 			add("chunk_vec", CheckOK, "%d embedded chunks, %d vector rows", embedded, vecRows)
 		}
+	}
+
+	switch li, lerr := LedgerStatus(root); {
+	case lerr != nil:
+		add("ledger", CheckFail, "%v", lerr)
+	case li.Lost:
+		add("ledger", CheckWarn, "%s and its backup are both unreadable (%s); identities restart from the documents", li.Path, li.Reason)
+	case li.FromBackup:
+		add("ledger", CheckWarn, "%s was unreadable (%s); the backup copy is in use and the next index run rewrites it", li.Path, li.Reason)
+	case !li.Present:
+		add("ledger", CheckOK, "no ledger yet: the next index run creates %s", li.Path)
+	default:
+		add("ledger", CheckOK, "%s parses: %d active, %d retired identities", li.Path, li.Active, li.Retired)
 	}
 
 	emb, state, note, err := SetupEmbedder(cfg, allowCloud)
