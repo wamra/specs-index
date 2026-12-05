@@ -379,3 +379,40 @@ func TestModelPassOpenAICompatible(t *testing.T) {
 		t.Errorf("model = %+v", r.Model)
 	}
 }
+
+// An edited block reads by the rules until the model has answered, so a
+// requirement the model found in it is away for that time. It comes back under
+// the key it had.
+func TestModelRequirementKeepsItsKeyThroughAnEdit(t *testing.T) {
+	f := &fakeOllama{installed: []string{"gemma4:e4b"}}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	p := newRefineProject(t)
+	cfg := autoConfig(srv.URL)
+	p.index(cfg)
+	p.refine(cfg)
+	key := func(word string) string {
+		for _, e := range p.entities() {
+			if strings.Contains(e, word) {
+				k, _, _ := strings.Cut(e, "|")
+				return k
+			}
+		}
+		return ""
+	}
+	before := key("renew a loan")
+	if before == "" {
+		t.Fatalf("not found: %q", p.entities())
+	}
+	p.write(strings.Replace(refineDoc, "from the kiosk", "from a kiosk", 1))
+	p.index(cfg)
+	if k := key("renew a loan"); k != "" {
+		t.Errorf("an edited block was judged without an answer: %s", k)
+	}
+	if s := p.refine(cfg); s.Outcome != StepOK {
+		t.Fatalf("%+v", s)
+	}
+	if k := key("renew a loan"); k != before {
+		t.Errorf("key after the edit = %q, before %q", k, before)
+	}
+}

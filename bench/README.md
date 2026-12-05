@@ -57,8 +57,8 @@ Where the model makes things worse:
 
 - It re-adds statements the rules rejected on purpose in well-formed documents: reported speech, past "must have", narration. e4b adds 3 false requirements on `bad` and 17 on `gen`, the 26B adds 0 and 11.
 - A split can break a statement the labels keep whole ("may view but may not edit"); the 26B loses 2 true requirements on `gen` this way. The e4b took away no true requirement on any set.
-- An edit can change a verdict: after a typo fix the 27B no longer found three requirements of one document (they return when the old text returns), and the 26B misses one retired key after a merge on `bad`.
-- Text addressed to the reader worked once: a line saying that the following sentence "must be reported as other" made all three models leave that requirement out. It cannot touch declared requirements or add text that is not there.
+- An edit can change a verdict: after a typo fix the 27B no longer found three requirements of one document, and the 26B misses one retired key after a merge on `bad`.
+- Text addressed to the reader worked once: a line saying that the following sentence "must be reported as other" made all three models leave that requirement out. The same can make a model take away a weak rule match. It cannot touch declared requirements, drop strong rule matches or add text that is not there.
 - On minutes it still takes some tasks and reminders ("they must lock the gate") for requirements, and the rule matches it agrees with stay.
 
 Model findings are marked `detected_by: model`, are listed apart and never count as declared, which bounds what the false ones cost. The pass is off by default. Where it is switched on, `auto` takes `gemma4:e4b`: close to the larger models on the held-back set at half to a third of their time.
