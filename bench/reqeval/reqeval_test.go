@@ -181,3 +181,38 @@ func TestScoreDocsOnALoadedCorpusDir(t *testing.T) {
 		t.Errorf("oracle on the fixture: %+v", r)
 	}
 }
+
+// The oracle has no misses; an empty detector misses every labelled
+// requirement and ID; a detector that reads decoys as IDs is listed.
+func TestMissesListsDisagreements(t *testing.T) {
+	docs := corpus.BadDocs()
+	if ms := FindMisses(OracleFor(docs), nil, docs); len(ms) != 0 {
+		t.Errorf("oracle has %d misses, first %+v", len(ms), ms[0])
+	}
+	empty := Stateless(func(string, []byte) DocResult { return DocResult{} })
+	fn, idfn := 0, 0
+	for _, m := range FindMisses(empty, nil, docs) {
+		switch m.Kind {
+		case MissDetectFN:
+			fn++
+			if m.StartLine < 1 || m.Text == "" {
+				t.Errorf("miss without a place or text: %+v", m)
+			}
+		case MissIDFN:
+			idfn++
+		default:
+			if m.Kind != MissLinkFN {
+				t.Errorf("empty detector produced %s", m.Kind)
+			}
+		}
+	}
+	r := Score(empty)
+	if fn != r.Detection.FN || idfn != r.IDs.FN {
+		t.Errorf("misses fn %d idfn %d; score says %d and %d", fn, idfn, r.Detection.FN, r.IDs.FN)
+	}
+	var buf bytes.Buffer
+	WriteMisses(&buf, FindMisses(Stateless(Rules), RulesDetailed, docs))
+	if !bytes.Contains(buf.Bytes(), []byte("misses (")) {
+		t.Errorf("no header in %q", buf.String())
+	}
+}

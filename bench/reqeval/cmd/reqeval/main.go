@@ -21,6 +21,7 @@ func main() {
 	jsonOut := flag.String("json", "", "write the report as JSON to this file")
 	name := flag.String("detector", "baseline", "baseline (the v1.0.1 parser), rules (the rule-based detector) or oracle (the truth itself)")
 	dir := flag.String("corpus", "", "score the corpus in this directory (truth.json, documents, edits/<edit name>/...) instead of the in-repo one")
+	misses := flag.Bool("misses", false, "also list the false negatives and false positives (document, lines, rule, text) of detection, IDs, decoys and links")
 	flag.Parse()
 	docs := corpus.BadDocs()
 	source := "synthetic corpus; see internal/corpus/baddocs_sources.go"
@@ -50,6 +51,13 @@ func main() {
 	if *name == "rules" {
 		rules = reqeval.RulePrecision(docs)
 		reqeval.WriteRuleTable(os.Stdout, rules)
+	}
+	if *misses {
+		var tr reqeval.Traced
+		if *name == "rules" {
+			tr = reqeval.RulesDetailed
+		}
+		reqeval.WriteMisses(os.Stdout, reqeval.FindMisses(det, tr, docs))
 	}
 	if *jsonOut != "" {
 		b, err := json.MarshalIndent(struct {
