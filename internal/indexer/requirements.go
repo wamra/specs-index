@@ -354,15 +354,23 @@ func (r *runner) fill(e *model.Entity, tree *blocks.Tree, src []byte, q reqparse
 	}
 }
 
+// dedupeEdges keeps one edge per source, target and kind, in the place of the
+// first. When the first was only read from a sentence and a later one is
+// declared (a field, a column, a matrix), the declared one is kept, so saying
+// a link in prose as well never stops it counting for coverage.
 func dedupeEdges(in []model.Edge) []model.Edge {
 	type k struct{ s, d, kind string }
-	seen := map[k]bool{}
+	seen := map[k]int{}
 	var out []model.Edge
 	for _, e := range in {
 		key := k{e.Src, e.Dst, e.Kind}
-		if !seen[key] {
-			seen[key] = true
+		i, dup := seen[key]
+		switch {
+		case !dup:
+			seen[key] = len(out)
 			out = append(out, e)
+		case !model.Counts(out[i].Origin) && model.Counts(e.Origin):
+			out[i] = e
 		}
 	}
 	return out

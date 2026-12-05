@@ -2,6 +2,11 @@
 // query layer.
 package model
 
+import (
+	"slices"
+	"strings"
+)
+
 // Step is one Gherkin step of a scenario.
 type Step struct {
 	Seq     int
@@ -80,7 +85,7 @@ func IsEdgeKind(k string) bool {
 }
 
 // Edge is a directed link between two entity keys.
-// Origin is one of: field, table, tag, mention, inferred.
+// Origin is one of: field, table, matrix, tag, prose, mention, inferred.
 type Edge struct {
 	Src, Dst, Kind string
 	Line           int
@@ -98,6 +103,21 @@ type Edge struct {
 	HasEvidence  bool
 	Evidence     Span
 	EvidenceText string
+}
+
+// CountingOrigins are the origins of the links that can mark a requirement
+// implemented or a design verified: what the author declared in a field, a
+// table column, a trace matrix or a Gherkin tag. A link read from a sentence
+// (prose, mention) is reported with its evidence and never counts.
+var CountingOrigins = []string{"field", "table", "matrix", "tag"}
+
+// Counts reports whether an explicit edge of this origin counts for coverage.
+func Counts(origin string) bool { return slices.Contains(CountingOrigins, origin) }
+
+// CountingSQL is the condition, over the edges table aliased a, of a link that
+// counts for coverage.
+func CountingSQL(a string) string {
+	return a + ".explicit = 1 AND " + a + ".origin IN ('" + strings.Join(CountingOrigins, "', '") + "')"
 }
 
 // Unresolved is a link whose target the index cannot point at. Reason is

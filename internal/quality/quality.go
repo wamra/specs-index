@@ -7,7 +7,7 @@
 // always current: duplicate_id (two definitions of one author ID),
 // dangling_ref (a reference written in the requirement that looks as if it
 // should resolve and does not) and no_verification (a requirement with an author ID that states no
-// verification method and has no verified_by link, its own or through a design
+// verification method and has no declared verified_by link, its own or through a design
 // that implements it).
 package quality
 
@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/reqparse"
 )
 
@@ -78,11 +79,11 @@ var danglingLink = `((u.reason = 'undefined_id' AND ` + schemeSQL("u.target_text
 
 var danglingCond = `EXISTS (SELECT 1 FROM unresolved_links u WHERE u.src_key = e.key AND ` + danglingLink + `)`
 
-const unverifiedCond = `(e.type = 'requirement' AND e.detected_by = 'declared'
+var unverifiedCond = `(e.type = 'requirement' AND e.detected_by = 'declared'
 	AND NOT EXISTS (SELECT 1 FROM entity_attrs qa WHERE qa.entity_id = e.id AND qa.name = '` + reqparse.AttrVerification + `' AND qa.raw <> '')
-	AND NOT EXISTS (SELECT 1 FROM edges qv WHERE qv.src_key = e.key AND qv.kind = 'verified_by' AND qv.explicit = 1)
-	AND NOT EXISTS (SELECT 1 FROM edges qi JOIN edges qw ON qw.src_key = qi.src_key AND qw.kind = 'verified_by' AND qw.explicit = 1
-		WHERE qi.dst_key = e.key AND qi.kind = 'implements' AND qi.explicit = 1))`
+	AND NOT EXISTS (SELECT 1 FROM edges qv WHERE qv.src_key = e.key AND qv.kind = 'verified_by' AND ` + model.CountingSQL("qv") + `)
+	AND NOT EXISTS (SELECT 1 FROM edges qi JOIN edges qw ON qw.src_key = qi.src_key AND qw.kind = 'verified_by' AND ` + model.CountingSQL("qw") + `
+		WHERE qi.dst_key = e.key AND qi.kind = 'implements' AND ` + model.CountingSQL("qi") + `))`
 
 // Condition returns the SQL condition, over the entities table aliased e, that
 // holds for an entity carrying flag name, and its arguments. An unknown name

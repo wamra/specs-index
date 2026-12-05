@@ -1,7 +1,9 @@
 // Package coverage reports gaps in the indexed requirement/design/scenario
 // graph: uncovered requirements and designs, unlinked scenarios, dangling and
-// duplicate IDs, and conflicts. Only explicit edges (explicit=1) count;
-// inferred suggestions never satisfy coverage.
+// duplicate IDs, and conflicts. Only links the author declared (fields, table
+// columns, trace matrices, Gherkin tags; model.CountingOrigins) mark a
+// requirement implemented or a design or scenario verifying; links read from
+// sentences are reported and inferred suggestions never count.
 package coverage
 
 import (
@@ -91,12 +93,12 @@ type Pair struct {
 
 // Report is the coverage result. All lists are sorted and non-nil.
 //
-// RequirementsWithoutDesign: requirements that are the target of no explicit
+// RequirementsWithoutDesign: requirements that are the target of no declared
 // implements edge. DesignsWithoutVerification: designs that are the source of
-// no explicit verified_by edge (to a scenario or an acceptance criterion; the
+// no declared verified_by edge (to a scenario or an acceptance criterion; the
 // corpus has no design verified only by an AC, so this matches the truth's
 // designs_without_scenario). UnlinkedScenarios: scenarios with no explicit
-// incoming verified_by edge. Candidates: pairs of same-type entities whose
+// incoming verified_by edge (declared, as above). Candidates: pairs of same-type entities whose
 // embeddings are closer than CandidateMaxDistance (cosine) but whose statuses
 // differ; they are suggestions to look at, never conflicts. It is empty when
 // the index has no vectors, and also when the scan was skipped (on request or
@@ -181,16 +183,17 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 	if r.QualityFlags, err = quality.Counts(ctx, db); err != nil {
 		return r, err
 	}
+	counts := model.CountingSQL("x")
 	declaredOnly := ` AND e.detected_by = 'declared'`
 	if o.IncludeDetected {
 		declaredOnly = ""
 	}
 	if r.RequirementsWithoutDesign, err = items(ctx, db, itemSelect+`WHERE e.type = 'requirement'`+declaredOnly+` AND NOT EXISTS
-		(SELECT 1 FROM edges x WHERE x.kind = 'implements' AND x.explicit = 1 AND x.dst_key = e.key) ORDER BY e.key`); err != nil {
+		(SELECT 1 FROM edges x WHERE x.kind = 'implements' AND `+counts+` AND x.dst_key = e.key) ORDER BY e.key`); err != nil {
 		return r, err
 	}
 	if r.RuleDetected.WithoutDesign, err = items(ctx, db, itemSelect+`WHERE e.type = 'requirement' AND e.detected_by = 'rule' AND NOT EXISTS
-		(SELECT 1 FROM edges x WHERE x.kind = 'implements' AND x.explicit = 1 AND x.dst_key = e.key) ORDER BY d.path, e.start_line, e.key`); err != nil {
+		(SELECT 1 FROM edges x WHERE x.kind = 'implements' AND `+counts+` AND x.dst_key = e.key) ORDER BY d.path, e.start_line, e.key`); err != nil {
 		return r, err
 	}
 	if err = db.QueryRowContext(ctx, `SELECT count(*) FROM entities WHERE type = 'requirement' AND detected_by = 'rule'`).Scan(&r.RuleDetected.Requirements); err != nil {
@@ -200,11 +203,11 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 		return r, err
 	}
 	if r.DesignsWithoutVerification, err = items(ctx, db, itemSelect+`WHERE e.type = 'design' AND NOT EXISTS
-		(SELECT 1 FROM edges x WHERE x.kind = 'verified_by' AND x.explicit = 1 AND x.src_key = e.key) ORDER BY e.key`); err != nil {
+		(SELECT 1 FROM edges x WHERE x.kind = 'verified_by' AND `+counts+` AND x.src_key = e.key) ORDER BY e.key`); err != nil {
 		return r, err
 	}
 	if r.UnlinkedScenarios, err = items(ctx, db, itemSelect+`WHERE e.type = 'scenario' AND NOT EXISTS
-		(SELECT 1 FROM edges x WHERE x.kind = 'verified_by' AND x.explicit = 1 AND x.dst_key = e.key) ORDER BY e.key`); err != nil {
+		(SELECT 1 FROM edges x WHERE x.kind = 'verified_by' AND `+counts+` AND x.dst_key = e.key) ORDER BY e.key`); err != nil {
 		return r, err
 	}
 

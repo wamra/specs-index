@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/wamra/specs-index/internal/embed"
+	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/provider"
 	"github.com/wamra/specs-index/internal/quality"
 	"github.com/wamra/specs-index/internal/store"
@@ -184,8 +185,8 @@ func likeEscape(s string) string {
 }
 
 // filterSQL turns filters and has: predicates into AND-ed conditions. Only
-// explicit edges count for has:fds (incoming implements) and has:scenario
-// (verified_by to a scenario).
+// declared links count for has:fds (incoming implements) and has:scenario
+// (verified_by to a scenario), as in coverage.
 func (s *searcher) filterSQL() (string, []any) {
 	var sb strings.Builder
 	var args []any
@@ -217,8 +218,8 @@ func (s *searcher) filterSQL() (string, []any) {
 		sb.WriteString(" AND " + cond)
 	}
 	has := map[string]string{
-		"fds":      `EXISTS (SELECT 1 FROM edges x WHERE x.dst_key = e.key AND x.kind = 'implements' AND x.explicit = 1)`,
-		"scenario": `EXISTS (SELECT 1 FROM edges x JOIN entities t ON t.key = x.dst_key WHERE x.src_key = e.key AND x.kind = 'verified_by' AND x.explicit = 1 AND t.type = 'scenario')`,
+		"fds":      `EXISTS (SELECT 1 FROM edges x WHERE x.dst_key = e.key AND x.kind = 'implements' AND ` + model.CountingSQL("x") + `)`,
+		"scenario": `EXISTS (SELECT 1 FROM edges x JOIN entities t ON t.key = x.dst_key WHERE x.src_key = e.key AND x.kind = 'verified_by' AND ` + model.CountingSQL("x") + ` AND t.type = 'scenario')`,
 	}
 	for _, h := range s.q.Has {
 		sb.WriteString(" AND " + has[h])

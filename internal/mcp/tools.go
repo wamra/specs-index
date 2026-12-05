@@ -133,7 +133,7 @@ var tools = []tool{
 	{
 		name: "coverage",
 		description: "List the gaps in the indexed graph: requirements with no design, designs with no verifying scenario, scenarios linked to nothing, dangling or duplicate IDs, and conflicts. " +
-			"Only explicit links count; run index first so the result reflects the current files. " +
+			"Only links the author declared count (field lines, table columns, trace matrices, Gherkin tags): a link read from a sentence, a phrase or a mention is reported by show, trace and search with its evidence but marks nothing implemented or verified. Run index first so the result reflects the current files. " +
 			"dangling lists IDs referenced but never defined and unresolved lists links to a section or URL that cannot be resolved, each with its evidence. quality_flags counts the entities carrying each quality hint (find them with the search filter flag:NAME). requirements_without_design covers the requirements that carry an author ID (declared); requirements found only by a keyword or pattern are counted and listed apart in rule_detected, and join the main list only with include_detected.",
 		readOnly: true,
 		props: map[string]any{
