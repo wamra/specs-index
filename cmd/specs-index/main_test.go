@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -199,10 +200,14 @@ func TestIndexExcludesStateDirInGitRepo(t *testing.T) {
 	}
 }
 
+// identityTimes matches the clock-dependent identity fields, which the golden files hold as <time>.
+var identityTimes = regexp.MustCompile(`"(first_seen|last_changed)": "[^"]+"`)
+
 // assertJSON checks that out is valid JSON with no null and no absolute path
 // of the temp workspace, then compares it with the golden file.
 func assertJSON(t *testing.T, root, name, out string) {
 	t.Helper()
+	out = identityTimes.ReplaceAllString(out, `"$1": "<time>"`)
 	var v any
 	if err := json.Unmarshal([]byte(out), &v); err != nil {
 		t.Fatalf("%s: invalid JSON: %v\n%s", name, err, out)

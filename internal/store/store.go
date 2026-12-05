@@ -25,7 +25,8 @@ var schemaSQL string
 
 // Store wraps the index database handle.
 type Store struct {
-	db *sql.DB
+	db   *sql.DB
+	path string
 
 	closeOnce sync.Once
 	closeErr  error
@@ -100,8 +101,11 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
-	return &Store{db: db}, nil
+	return &Store{db: db, path: path}, nil
 }
+
+// Path is the path the index database was opened at.
+func (s *Store) Path() string { return s.path }
 
 // DB returns the underlying database handle.
 func (s *Store) DB() *sql.DB { return s.db }

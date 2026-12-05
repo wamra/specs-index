@@ -119,6 +119,16 @@ func Trace(ctx context.Context, st *store.Store, key string, o TraceOpts) (*Node
 		return nil, err
 	}
 	if root == nil {
+		// a former key or author ID of a requirement resolves to its current key
+		var cur string
+		if err := w.db.QueryRowContext(ctx, `SELECT a.key FROM key_aliases a JOIN entities e ON e.key = a.key WHERE a.alias = ?`, key).Scan(&cur); err == nil {
+			key = cur
+			if root, err = w.entity(ctx, key); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if root == nil {
 		near, err := w.near(ctx, key)
 		if err != nil {
 			return nil, err

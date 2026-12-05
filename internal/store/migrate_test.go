@@ -104,8 +104,8 @@ func TestV1DatabaseOpensWithDataIntact(t *testing.T) {
 	}
 	defer s.Close()
 	db := s.DB()
-	if v := metaOf(t, db, "schema_version"); v != "3" {
-		t.Errorf("schema_version = %q; want 3", v)
+	if v := metaOf(t, db, "schema_version"); v != "4" {
+		t.Errorf("schema_version = %q; want 4", v)
 	}
 	if v := metaOf(t, db, "contract_version"); v != "1" {
 		t.Errorf("contract_version = %q; want 1 (unchanged)", v)
@@ -155,7 +155,7 @@ func TestMigrationIsIdempotentAndKeepsNewRows(t *testing.T) {
 		if n := tableCount(t, s.DB(), "sections"); n != 1 {
 			t.Errorf("sections rows after reopen = %d; want 1", n)
 		}
-		if v := metaOf(t, s.DB(), "schema_version"); v != "3" {
+		if v := metaOf(t, s.DB(), "schema_version"); v != "4" {
 			t.Errorf("schema_version = %q", v)
 		}
 		s.Close()
@@ -164,8 +164,8 @@ func TestMigrationIsIdempotentAndKeepsNewRows(t *testing.T) {
 
 func TestFreshDatabaseReachesCurrentVersion(t *testing.T) {
 	s, _ := openTemp(t)
-	if v := metaOf(t, s.DB(), "schema_version"); v != "3" {
-		t.Errorf("schema_version = %q; want 3", v)
+	if v := metaOf(t, s.DB(), "schema_version"); v != "4" {
+		t.Errorf("schema_version = %q; want 4", v)
 	}
 	if SchemaVersion != migrations[len(migrations)-1].version {
 		t.Errorf("SchemaVersion %d is not the last migration %d", SchemaVersion, migrations[len(migrations)-1].version)
@@ -276,7 +276,7 @@ func TestConcurrentOpenMigratesOnce(t *testing.T) {
 		t.Errorf("concurrent Open: %v", err)
 	}
 	for s := range stores {
-		if v := metaOf(t, s.DB(), "schema_version"); v != "3" {
+		if v := metaOf(t, s.DB(), "schema_version"); v != "4" {
 			t.Errorf("schema_version = %q", v)
 		}
 		if got := tableCount(t, s.DB(), "chunks"); got != 1 {
@@ -397,7 +397,7 @@ func TestPhaseOneDatabaseUpgrades(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := metaOf(t, s.DB(), "schema_version"); v != "3" {
+	if v := metaOf(t, s.DB(), "schema_version"); v != "4" {
 		t.Errorf("schema_version = %q", v)
 	}
 	if n := tableCount(t, s.DB(), "sections"); n != 1 {
@@ -406,5 +406,15 @@ func TestPhaseOneDatabaseUpgrades(t *testing.T) {
 	var a string
 	if err := s.DB().QueryRow(`SELECT author_id FROM entities`).Scan(&a); err != nil || a != "BRD-001" {
 		t.Errorf("author_id = %q, %v", a, err)
+	}
+}
+
+func TestStepFourAddsIdentityColumnsAndAliasTable(t *testing.T) {
+	s, _ := openTemp(t)
+	if _, err := s.DB().Exec(`INSERT INTO key_aliases(alias, key) VALUES ('GEN-OLD', 'FR-1')`); err != nil {
+		t.Fatalf("key_aliases: %v", err)
+	}
+	if _, err := s.DB().Exec(`SELECT first_seen, last_changed FROM entities`); err != nil {
+		t.Fatalf("entities identity columns: %v", err)
 	}
 }

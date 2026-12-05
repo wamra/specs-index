@@ -17,6 +17,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/wamra/specs-index/internal/ledger"
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/readers"
 	"github.com/wamra/specs-index/internal/reqparse"
@@ -94,9 +95,29 @@ type runner struct {
 	pruneOnly bool
 	types     map[string]string // merged prefix -> type mapping for markdown.Parse
 	settings  reqparse.Settings
+	led       *ledger.Ledger // the identity ledger, loaded for the run and saved at its end
 }
 
-func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns) (Report, error) {
+func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns) (rep Report, rerr error) {
+	ls := ledger.Open(filepath.Dir(st.Path()), nil)
+	led, _, err := ls.Load()
+	if err != nil {
+		return Report{}, fmt.Errorf("identity ledger: %w", err)
+	}
+	before, _ := led.Marshal()
+	defer func() {
+		after, err := led.Marshal()
+		if err != nil || string(after) == string(before) {
+			return
+		}
+		if _, err := ls.Update(func(l *ledger.Ledger) error { l.Entries = led.Entries; return nil }); err != nil && rerr == nil {
+			rerr = fmt.Errorf("identity ledger: %w", err)
+		}
+	}()
+	return runWith(ctx, st, root, pruneOnly, settings, pats, led)
+}
+
+func runWith(ctx context.Context, st *store.Store, root string, pruneOnly bool, settings reqparse.Settings, pats Patterns, led *ledger.Ledger) (Report, error) {
 	files, discFails, noReader, err := discover(ctx, st, root, pats)
 	if err != nil {
 		return Report{}, err
@@ -105,7 +126,7 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, sett
 		ctx: ctx, db: st.DB(), root: root, pruneOnly: pruneOnly,
 		cands: map[string]bool{}, pending: map[string]bool{},
 		parsed: map[string]bool{}, failed: map[string]bool{}, removed: map[string]bool{},
-		failures: discFails,
+		failures: discFails, led: led,
 	}
 	stored, err := st.Meta(metaParseSettings)
 	if err != nil {
@@ -188,6 +209,16 @@ func run(ctx context.Context, st *store.Store, root string, pruneOnly bool, sett
 	}
 	for _, k := range known {
 		all[k] = true
+		if !r.cands[k] {
+			// retire before anything is parsed, so a renamed file's new path
+			// can take the identities by hash whatever the processing order
+			r.retireDoc(k, "removed")
+		}
+	}
+	if !pruneOnly {
+		if err := r.queueUnknown(); err != nil {
+			return Report{}, err
+		}
 	}
 	order := make([]string, 0, len(all))
 	for p := range all {
@@ -454,6 +485,7 @@ func (r *runner) fail(rel string, exists bool, row docRow, fi os.FileInfo, reaso
 	if err != nil {
 		return fmt.Errorf("record failure %s: %w", rel, err)
 	}
+	r.retireDoc(rel, "failed to parse: "+reason)
 	r.failed[rel] = true
 	r.failures = append(r.failures, Failure{Path: rel, Reason: reason})
 	return nil
@@ -473,6 +505,7 @@ func (r *runner) remove(rel string, row docRow) error {
 	if err != nil {
 		return fmt.Errorf("remove %s: %w", rel, err)
 	}
+	r.retireDoc(rel, "removed")
 	r.removed[rel] = true
 	return nil
 }
@@ -499,6 +532,11 @@ func (r *runner) clearDoc(tx *sql.Tx, docID int64) ([]string, error) {
 	rows.Close()
 	for _, id := range ids {
 		if err := deleteEntity(tx, id); err != nil {
+			return nil, err
+		}
+	}
+	for _, k := range keys {
+		if _, err := tx.Exec(`DELETE FROM key_aliases WHERE key = ?`, k); err != nil {
 			return nil, err
 		}
 	}
@@ -631,51 +669,67 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) er
 		return err
 	}
 
+	plans, cands, err := r.planKeys(tx, docID, rel, doc)
+	if err != nil {
+		return err
+	}
+	entries := r.applyLedger(rel, &doc, plans, cands)
 	owned := map[string]bool{}
-	firstLine := map[string]int{}
-	for _, e := range doc.Entities {
-		if owned[e.Key] {
-			// the same ID again in this file: a requirement of its own under a
-			// minted key, with a finding
-			if err := insertRepeat(tx, docID, model.Repeat{Key: e.Key, Line: e.StartLine, FirstLine: firstLine[e.Key]}); err != nil {
+	for i, e := range doc.Entities {
+		p := plans[i]
+		switch p.kind {
+		case dupRepeat:
+			// the same ID again in this file: a requirement of its own under
+			// another key, with a finding
+			if err := insertRepeat(tx, docID, model.Repeat{Key: p.author, Line: e.StartLine, FirstLine: p.first}); err != nil {
 				return err
 			}
+		case dupClash:
+			if _, err := tx.Exec(`INSERT INTO findings(kind, key, doc_id, line, detail) VALUES ('duplicate', ?, ?, ?, ?)`,
+				p.author, docID, e.StartLine, "duplicate of "+p.author+" defined in "+p.ownerPath); err != nil {
+				return err
+			}
+		case dupTakeover: // this document sorts first and takes the key over
+			if err := deleteEntity(tx, p.ownerID); err != nil {
+				return err
+			}
+			if err := r.queue(tx, p.ownerPath); err != nil {
+				return err
+			}
+		}
+		if !p.tracked && (p.kind == dupRepeat || p.kind == dupClash) {
 			if err := mintKey(tx, docID, rel, &e, owned); err != nil {
 				return err
 			}
-		} else {
-			var ownerID, ownerDoc int64
-			var ownerPath string
-			err := tx.QueryRow(`SELECT e.id, e.doc_id, d.path FROM entities e JOIN documents d ON d.id = e.doc_id
-				WHERE e.key = ?`, e.Key).Scan(&ownerID, &ownerDoc, &ownerPath)
-			switch {
+		}
+		if p.tracked {
+			// the ledger may hand this key over from a document that vanished
+			// or failed in this run (a renamed file) whose rows are still here
+			var oid, odoc int64
+			var opath string
+			switch err := tx.QueryRow(`SELECT e.id, e.doc_id, d.path FROM entities e JOIN documents d ON d.id = e.doc_id WHERE e.key = ?`, e.Key).
+				Scan(&oid, &odoc, &opath); {
 			case errors.Is(err, sql.ErrNoRows):
 			case err != nil:
 				return err
-			case ownerDoc == docID:
-			case ownerPath < rel:
-				if _, err := tx.Exec(`INSERT INTO findings(kind, key, doc_id, line, detail) VALUES ('duplicate', ?, ?, ?, ?)`,
-					e.Key, docID, e.StartLine, "duplicate of "+e.Key+" defined in "+ownerPath); err != nil {
+			case odoc != docID:
+				if err := deleteEntity(tx, oid); err != nil {
 					return err
 				}
-				if err := mintKey(tx, docID, rel, &e, owned); err != nil {
-					return err
-				}
-			default: // this document sorts first and takes the key over
-				if err := deleteEntity(tx, ownerID); err != nil {
-					return err
-				}
-				if err := r.queue(tx, ownerPath); err != nil {
+				if err := r.queue(tx, opath); err != nil {
 					return err
 				}
 			}
 		}
 		owned[e.Key] = true
-		if _, seen := firstLine[e.Key]; !seen {
-			firstLine[e.Key] = e.StartLine
-		}
-		if err := storeEntity(tx, docID, rel, e, old); err != nil {
+		id, err := storeEntity(tx, docID, rel, e, old)
+		if err != nil {
 			return err
+		}
+		if en, ok := entries[i]; ok {
+			if err := storeIdentity(tx, id, e.Key, en); err != nil {
+				return err
+			}
 		}
 	}
 	var gone []string
@@ -684,6 +738,9 @@ func (r *runner) storeDoc(tx *sql.Tx, docID int64, rel string, doc model.Doc) er
 			continue
 		}
 		if err := deleteEntity(tx, o.id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`DELETE FROM key_aliases WHERE key = ?`, k); err != nil {
 			return err
 		}
 		gone = append(gone, k)
@@ -750,7 +807,7 @@ func insertRepeat(tx *sql.Tx, docID int64, rp model.Repeat) error {
 	return err
 }
 
-func storeEntity(tx *sql.Tx, docID int64, rel string, e model.Entity, old map[string]oldEntity) error {
+func storeEntity(tx *sql.Tx, docID int64, rel string, e model.Entity, old map[string]oldEntity) (int64, error) {
 	tags := strings.Join(e.Tags, ",")
 	o, had := old[e.Key]
 	var id int64
@@ -759,36 +816,36 @@ func storeEntity(tx *sql.Tx, docID int64, rel string, e model.Entity, old map[st
 		if _, err := tx.Exec(`UPDATE entities SET type=?, title=?, body=?, status=?, priority=?, tags=?,
 			start_line=?, end_line=?, body_sha256=? WHERE id=?`,
 			e.Type, e.Title, e.Body, e.Status, e.Priority, tags, e.StartLine, e.EndLine, sha256Hex(e.Body), id); err != nil {
-			return err
+			return 0, err
 		}
 		if _, err := tx.Exec(`DELETE FROM steps WHERE entity_id = ?`, id); err != nil {
-			return err
+			return 0, err
 		}
 		if _, err := tx.Exec(`DELETE FROM chunk_fts WHERE rowid = ?`, id); err != nil {
-			return err
+			return 0, err
 		}
 		if _, err := tx.Exec(`DELETE FROM id_fts WHERE rowid = ?`, id); err != nil {
-			return err
+			return 0, err
 		}
 	} else {
 		res, err := tx.Exec(`INSERT INTO entities(doc_id, key, type, title, body, status, priority, tags,
 			start_line, end_line, body_sha256) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			docID, e.Key, e.Type, e.Title, e.Body, e.Status, e.Priority, tags, e.StartLine, e.EndLine, sha256Hex(e.Body))
 		if err != nil {
-			return err
+			return 0, err
 		}
 		if id, err = res.LastInsertId(); err != nil {
-			return err
+			return 0, err
 		}
 	}
 	if err := storeRequirementFields(tx, id, e); err != nil {
-		return err
+		return 0, err
 	}
 	var stepText []string
 	for _, s := range e.Steps {
 		if _, err := tx.Exec(`INSERT INTO steps(entity_id, seq, keyword, text, line) VALUES (?, ?, ?, ?, ?)`,
 			id, s.Seq, s.Keyword, s.Text, s.Line); err != nil {
-			return err
+			return 0, err
 		}
 		stepText = append(stepText, s.Keyword+" "+s.Text)
 	}
@@ -799,20 +856,20 @@ func storeEntity(tx *sql.Tx, docID int64, rel string, e model.Entity, old map[st
 		// chunk unchanged: keep its id and embedding state
 	case had && o.chunkID.Valid:
 		if _, err := tx.Exec(`DELETE FROM chunk_vec WHERE rowid = ?`, o.chunkID.Int64); err != nil {
-			return err
+			return 0, err
 		}
 		if _, err := tx.Exec(`UPDATE chunks SET text=?, text_sha256=?, embed_fingerprint='' WHERE id=?`, text, sum, o.chunkID.Int64); err != nil {
-			return err
+			return 0, err
 		}
 	default:
 		if _, err := tx.Exec(`INSERT INTO chunks(entity_id, text, text_sha256, embed_fingerprint) VALUES (?, ?, ?, '')`, id, text, sum); err != nil {
-			return err
+			return 0, err
 		}
 	}
 	if _, err := tx.Exec(`INSERT INTO chunk_fts(rowid, title, body, steps, tags) VALUES (?, ?, ?, ?, ?)`,
 		id, e.Title, e.Body, strings.Join(stepText, "\n"), strings.Join(e.Tags, " ")); err != nil {
-		return err
+		return 0, err
 	}
 	_, err := tx.Exec(`INSERT INTO id_fts(rowid, key, path) VALUES (?, ?, ?)`, id, e.Key, rel)
-	return err
+	return id, err
 }

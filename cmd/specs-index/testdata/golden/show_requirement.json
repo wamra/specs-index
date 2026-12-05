@@ -86,5 +86,9 @@
       "end_byte": 576
     }
   ],
-  "quality_flags": []
+  "quality_flags": [],
+  "aliases": [],
+  "first_seen": "<time>",
+  "last_changed": "<time>",
+  "identity_status": "active"
 }

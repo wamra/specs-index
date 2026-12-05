@@ -248,13 +248,22 @@ type ShowResult struct {
 	ModalCaps    bool       `json:"modal_caps"`
 	LinkCells    []LinkCell `json:"link_cells"`
 	QualityFlags []string   `json:"quality_flags"`
+	// Identity, from the ledger: former keys and author IDs that still
+	// resolve to this entity, and when the requirement was first seen and last
+	// changed (RFC 3339, "" for an entity not yet re-read since the ledger
+	// began). IdentityStatus is always "active": a retired identity has no
+	// entity.
+	Aliases        []string `json:"aliases"`
+	FirstSeen      string   `json:"first_seen"`
+	LastChanged    string   `json:"last_changed"`
+	IdentityStatus string   `json:"identity_status"`
 }
 
 // Show returns the entity key with its source lines and direct edges. An
 // unknown key returns *graph.UnknownKeyError.
 func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, error) {
 	db := st.DB()
-	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}, LinkCells: []LinkCell{}, QualityFlags: []string{}}
+	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}, LinkCells: []LinkCell{}, QualityFlags: []string{}, Aliases: []string{}, IdentityStatus: "active"}
 	var id int64
 	var title, status, priority, tags sql.NullString
 	var start, end sql.NullInt64
@@ -262,6 +271,10 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 		FROM entities e JOIN documents d ON d.id = e.doc_id WHERE e.key = ?`, key).
 		Scan(&id, &r.Key, &r.Type, &title, &status, &priority, &tags, &start, &end, &r.Path)
 	if err == sql.ErrNoRows {
+		var cur string
+		if db.QueryRowContext(ctx, `SELECT a.key FROM key_aliases a JOIN entities e ON e.key = a.key WHERE a.alias = ?`, key).Scan(&cur) == nil {
+			return Show(ctx, st, root, cur)
+		}
 		_, terr := graph.Trace(ctx, st, key, graph.TraceOpts{Depth: 1})
 		if terr == nil {
 			terr = &graph.UnknownKeyError{Key: key}
@@ -302,6 +315,22 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 			r.Tags = append(r.Tags, t)
 		}
 	}
+	if err := db.QueryRowContext(ctx, `SELECT first_seen, last_changed FROM entities WHERE id = ?`, id).Scan(&r.FirstSeen, &r.LastChanged); err != nil {
+		return r, err
+	}
+	arows, err := db.QueryContext(ctx, `SELECT alias FROM key_aliases WHERE key = ? ORDER BY alias`, r.Key)
+	if err != nil {
+		return r, err
+	}
+	for arows.Next() {
+		var a string
+		if err := arows.Scan(&a); err != nil {
+			arows.Close()
+			return r, err
+		}
+		r.Aliases = append(r.Aliases, a)
+	}
+	arows.Close()
 	hits, err := search.Search(ctx, st, search.Query{IDs: []string{key}}, search.Options{Mode: "exact", K: 1, Root: root})
 	if err != nil {
 		return r, err
