@@ -413,6 +413,14 @@ func (a *analyzer) collect() {
 			if b.Seq+1 < len(a.t.Blocks) {
 				nb := &a.t.Blocks[b.Seq+1]
 				c.fieldsBelow = a.isTextBlock(nb) && a.fields[nb.Seq] && nb.StartLine == b.EndLine+1
+				if a.isTextBlock(nb) && !a.fields[nb.Seq] && nb.Section == b.Section {
+					for _, m := range validModals(nb.Text) {
+						if m.strong {
+							c.statementBelow = true
+							break
+						}
+					}
+				}
 			}
 			a.add(&c)
 		case blocks.Paragraph, blocks.ListItem:

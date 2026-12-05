@@ -30,12 +30,12 @@
      "kind": "functional",
      "section": [
       "Café Orders",
-      "REQ-001 Receipt"
+      "Notes"
      ],
-     "start_line": 7,
-     "end_line": 7,
-     "start_byte": 96,
-     "end_byte": 130,
+     "start_line": 9,
+     "end_line": 9,
+     "start_byte": 108,
+     "end_byte": 142,
      "text": "The kiosk must accept 5 € coins."
     }
    ],
@@ -76,12 +76,12 @@
         "kind": "functional",
         "section": [
          "Café Orders",
-         "REQ-001 Receipt"
+         "Notes"
         ],
-        "start_line": 7,
-        "end_line": 7,
-        "start_byte": 95,
-        "end_byte": 129,
+        "start_line": 9,
+        "end_line": 9,
+        "start_byte": 107,
+        "end_byte": 141,
         "text": "The kiosk must accept 5 € coins."
        }
       ]

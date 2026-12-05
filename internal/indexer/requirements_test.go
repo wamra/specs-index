@@ -109,6 +109,9 @@ func TestClashingAuthorIDKeepsFirstAndMintsAKeyForTheRest(t *testing.T) {
 	if !reqparse.IsGeneratedKey(key) {
 		t.Errorf("second definition key = %s", key)
 	}
+	if src := str(t, st, `SELECT id_source FROM entities WHERE key = ?`, key); src != "declared" {
+		t.Errorf("id_source of the minted duplicate = %s; the document wrote the ID, want declared", src)
+	}
 	if n := count(t, st, `SELECT count(*) FROM findings WHERE kind='duplicate'`); n != 1 {
 		t.Errorf("duplicate findings = %d", n)
 	}
@@ -122,7 +125,7 @@ func TestClashingAuthorIDKeepsFirstAndMintsAKeyForTheRest(t *testing.T) {
 
 func TestChangedSettingsParseEveryDocumentAgain(t *testing.T) {
 	root := evalDir(t, t.TempDir())
-	write(t, filepath.Join(root, "a.md"), "## QQ-001 Only one\n\nThe system shall do a.\n")
+	write(t, filepath.Join(root, "a.md"), "## QQ-001 Only one\n\nSome background prose.\n")
 	st := openStore(t, root)
 	AddSource(st, root, ".")
 	s := reqparse.Settings{}

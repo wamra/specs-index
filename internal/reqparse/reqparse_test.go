@@ -172,6 +172,26 @@ func TestRecurringPrefixIsAnIDAndSingletonProseIsNot(t *testing.T) {
 	}
 }
 
+func TestSingletonHeadingIDWithAStatementBelowIsAnID(t *testing.T) {
+	res := analyse("a.md", "# Doc\n\n## REQ-001 Receipt\n\nThe system shall print a receipt.\n", reqparse.Options{})
+	if len(res.IDs) != 1 || res.IDs[0].Text != "REQ-001" {
+		t.Fatalf("IDs = %+v", res.IDs)
+	}
+	if len(res.Schemes) != 1 || res.Schemes[0].Evidence != reqparse.EvHeadStmt {
+		t.Errorf("schemes = %+v", res.Schemes)
+	}
+	// without a statement below, or with only a weak modal, it stays a heading
+	for _, doc := range []string{
+		"# Doc\n\n## REQ-001 Receipt\n\nBackground only.\n",
+		"# Doc\n\n## REQ-001 Receipt\n\nThe system should print a receipt.\n",
+		"# Doc\n\n## SHA-256 hashing\n\nThe system shall hash files.\n",
+	} {
+		for _, id := range analyse("b.md", doc, reqparse.Options{}).IDs {
+			t.Errorf("%q: accepted %s", doc, id.Text)
+		}
+	}
+}
+
 func TestRegistryAcceptsASingletonAndStrictRefusesOthers(t *testing.T) {
 	text := "# Doc\n\n## QQ-001 Only one\n\nThe system shall do a.\n\n## ZZ-001 Other\n\nThe system shall do b.\n"
 	res := analyse("a.md", text, reqparse.Options{Settings: reqparse.Settings{Registry: map[string]reqparse.Prefix{"QQ": {}}, Strict: true}})

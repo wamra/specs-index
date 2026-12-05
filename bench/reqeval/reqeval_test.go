@@ -153,6 +153,22 @@ func TestLenientStabilityJudgesIdentityNotSpanSize(t *testing.T) {
 	}
 }
 
+// The rule-based detector reads the raw bytes of the loader fixture (BOM, CRLF,
+// non-ASCII) and finds both statements, the ID and keeps the identities.
+func TestRulesOnALoadedCorpusDir(t *testing.T) {
+	docs, err := corpus.LoadBadDir("../../internal/corpus/testdata/baddir")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := ScoreDocs(Stateless(Rules), docs)
+	if r.Detection.TP != 2 || r.Detection.FP != 0 || r.Detection.FN != 0 || r.IDs.TP != 1 || r.IDs.FP != 0 || r.IDs.FN != 0 {
+		t.Errorf("detection %+v ids %+v", r.Detection, r.IDs)
+	}
+	if r.Stability.Den == 0 || r.Stability.Num != r.Stability.Den {
+		t.Errorf("stability %+v", r.Stability)
+	}
+}
+
 // An external corpus directory scores like any other: the oracle is perfect on
 // the loader fixture, and a detector that reads the edited bytes keeps them.
 func TestScoreDocsOnALoadedCorpusDir(t *testing.T) {

@@ -4,4 +4,6 @@
 
 The system shall print a receipt for each order.
 
+## Notes
+
 The kiosk must accept 5 € coins.

@@ -192,7 +192,7 @@ func boundaryAt(s string, end int) bool {
 type Scheme struct {
 	Prefix   string
 	Shape    string
-	Evidence string // registry, id-column, recurs, labelled, oft, id-field
+	Evidence string // registry, id-column, recurs, labelled, oft, id-field, fields, heading-statement
 	Count    int    // defining occurrences in the document
 }
 
@@ -205,24 +205,26 @@ const (
 	EvOFT      = "oft"
 	EvField    = "id-field"
 	EvFields   = "fields"
+	EvHeadStmt = "heading-statement"
 )
 
 // candidate is an ID token found in a defining position.
 type candidate struct {
-	tok         Token
-	start, end  int // byte span of the token
-	pos         string
-	block       int
-	line        int
-	column      bool // the token sits in a column named like an identifier
-	field       bool // the token sits in an ID field line
-	statement   bool // the text after the token is a requirement statement
-	owns        bool // nothing follows the token: it labels the next block
-	sep         bool // a separator (colon, dash, bracket) follows the token
-	bracketed   bool
-	fieldsBelow bool // a heading with field lines (Status:, Priority:) directly under it
-	accepted    bool
-	evidence    string
+	tok            Token
+	start, end     int // byte span of the token
+	pos            string
+	block          int
+	line           int
+	column         bool // the token sits in a column named like an identifier
+	field          bool // the token sits in an ID field line
+	statement      bool // the text after the token is a requirement statement
+	owns           bool // nothing follows the token: it labels the next block
+	sep            bool // a separator (colon, dash, bracket) follows the token
+	bracketed      bool
+	fieldsBelow    bool // a heading with field lines (Status:, Priority:) directly under it
+	statementBelow bool // a heading whose first text block holds a shall or must
+	accepted       bool
+	evidence       string
 }
 
 // Positions of a defining ID.
@@ -264,6 +266,8 @@ func (s Settings) accept(cands []*candidate) []Scheme {
 		case denyPrefixes[pre]:
 		case c.pos == PosHeading && c.fieldsBelow && (c.tok.Shape == ShapePrefix || c.tok.Shape == ShapeDotted):
 			c.accepted, c.evidence = true, EvFields
+		case c.pos == PosHeading && c.statementBelow && (c.tok.Shape == ShapePrefix || c.tok.Shape == ShapeDotted):
+			c.accepted, c.evidence = true, EvHeadStmt
 		case c.tok.Shape == ShapeOFT:
 			c.accepted, c.evidence = true, EvOFT
 		case count[pre] >= 2:
