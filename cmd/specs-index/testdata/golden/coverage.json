@@ -105,5 +105,17 @@
     "requirements": 0,
     "without_design_count": 0,
     "without_design": []
+  },
+  "quality_flags": {
+    "compound": 0,
+    "dangling_ref": 1,
+    "duplicate_id": 2,
+    "escape_clause": 0,
+    "missing_modal": 25,
+    "no_verification": 5,
+    "reused_id": 0,
+    "tbd": 0,
+    "tbr": 0,
+    "vague": 0
   }
 }

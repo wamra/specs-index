@@ -583,6 +583,7 @@ func deleteEntity(tx *sql.Tx, id int64) error {
 		`DELETE FROM chunks WHERE entity_id = ?1`,
 		`DELETE FROM steps WHERE entity_id = ?1`,
 		`DELETE FROM entity_attrs WHERE entity_id = ?1`,
+		`DELETE FROM entity_flags WHERE entity_id = ?1`,
 		`DELETE FROM chunk_fts WHERE rowid = ?1`,
 		`DELETE FROM id_fts WHERE rowid = ?1`,
 		`DELETE FROM entities WHERE id = ?1`,

@@ -104,7 +104,7 @@ func TestV1DatabaseOpensWithDataIntact(t *testing.T) {
 	}
 	defer s.Close()
 	db := s.DB()
-	if v := metaOf(t, db, "schema_version"); v != "5" {
+	if v := metaOf(t, db, "schema_version"); v != "6" {
 		t.Errorf("schema_version = %q; want 5", v)
 	}
 	if v := metaOf(t, db, "contract_version"); v != "1" {
@@ -155,7 +155,7 @@ func TestMigrationIsIdempotentAndKeepsNewRows(t *testing.T) {
 		if n := tableCount(t, s.DB(), "sections"); n != 1 {
 			t.Errorf("sections rows after reopen = %d; want 1", n)
 		}
-		if v := metaOf(t, s.DB(), "schema_version"); v != "5" {
+		if v := metaOf(t, s.DB(), "schema_version"); v != "6" {
 			t.Errorf("schema_version = %q", v)
 		}
 		s.Close()
@@ -164,7 +164,7 @@ func TestMigrationIsIdempotentAndKeepsNewRows(t *testing.T) {
 
 func TestFreshDatabaseReachesCurrentVersion(t *testing.T) {
 	s, _ := openTemp(t)
-	if v := metaOf(t, s.DB(), "schema_version"); v != "5" {
+	if v := metaOf(t, s.DB(), "schema_version"); v != "6" {
 		t.Errorf("schema_version = %q; want 5", v)
 	}
 	if SchemaVersion != migrations[len(migrations)-1].version {
@@ -276,7 +276,7 @@ func TestConcurrentOpenMigratesOnce(t *testing.T) {
 		t.Errorf("concurrent Open: %v", err)
 	}
 	for s := range stores {
-		if v := metaOf(t, s.DB(), "schema_version"); v != "5" {
+		if v := metaOf(t, s.DB(), "schema_version"); v != "6" {
 			t.Errorf("schema_version = %q", v)
 		}
 		if got := tableCount(t, s.DB(), "chunks"); got != 1 {
@@ -397,7 +397,7 @@ func TestPhaseOneDatabaseUpgrades(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := metaOf(t, s.DB(), "schema_version"); v != "5" {
+	if v := metaOf(t, s.DB(), "schema_version"); v != "6" {
 		t.Errorf("schema_version = %q", v)
 	}
 	if n := tableCount(t, s.DB(), "sections"); n != 1 {
@@ -423,6 +423,7 @@ func TestSchemaVersionThreeUpgradesToFour(t *testing.T) {
 	s, path := openTemp(t)
 	db := s.DB()
 	for _, q := range []string{
+		`DROP TABLE entity_flags`,
 		`DROP TABLE unresolved_links`,
 		`ALTER TABLE edges DROP COLUMN evidence_start_line`,
 		`ALTER TABLE edges DROP COLUMN evidence_end_line`,
@@ -446,7 +447,7 @@ func TestSchemaVersionThreeUpgradesToFour(t *testing.T) {
 		t.Fatalf("upgrade from 3: %v", err)
 	}
 	defer s2.Close()
-	if v := metaOf(t, s2.DB(), "schema_version"); v != "5" {
+	if v := metaOf(t, s2.DB(), "schema_version"); v != "6" {
 		t.Fatalf("schema_version = %q", v)
 	}
 	if _, err := s2.DB().Exec(`INSERT INTO key_aliases(alias, key) VALUES ('a', 'b')`); err != nil {
@@ -458,6 +459,7 @@ func TestSchemaVersionFourUpgradesToFive(t *testing.T) {
 	s, path := openTemp(t)
 	db := s.DB()
 	for _, q := range []string{
+		`DROP TABLE entity_flags`,
 		`DROP TABLE unresolved_links`,
 		`ALTER TABLE edges DROP COLUMN evidence_start_line`,
 		`ALTER TABLE edges DROP COLUMN evidence_end_line`,
@@ -480,7 +482,7 @@ func TestSchemaVersionFourUpgradesToFive(t *testing.T) {
 		t.Fatalf("upgrade from 4: %v", err)
 	}
 	defer s2.Close()
-	if v := metaOf(t, s2.DB(), "schema_version"); v != "5" {
+	if v := metaOf(t, s2.DB(), "schema_version"); v != "6" {
 		t.Fatalf("schema_version = %q", v)
 	}
 	var n int
@@ -490,5 +492,34 @@ func TestSchemaVersionFourUpgradesToFive(t *testing.T) {
 	}
 	if _, err := s2.DB().Exec(`INSERT INTO unresolved_links(doc_id, src_key, target_text, rel, origin, reason) VALUES (1, 'A-1', 'B-9', 'references', 'prose', 'undefined_id')`); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestSchemaVersionFiveUpgradesToSix(t *testing.T) {
+	s, path := openTemp(t)
+	for _, q := range []string{
+		`DROP TABLE entity_flags`,
+		`UPDATE meta SET value = '5' WHERE key = 'schema_version'`,
+		`INSERT INTO documents(id, path, type) VALUES (1, 'a.md', 'brd')`,
+		`INSERT INTO entities(id, doc_id, key, type) VALUES (1, 1, 'A-1', 'requirement')`,
+	} {
+		if _, err := s.DB().Exec(q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	s.Close()
+	s2, err := Open(path)
+	if err != nil {
+		t.Fatalf("upgrade from 5: %v", err)
+	}
+	defer s2.Close()
+	if v := metaOf(t, s2.DB(), "schema_version"); v != "6" {
+		t.Fatalf("schema_version = %q", v)
+	}
+	if n := tableCount(t, s2.DB(), "entity_flags"); n != 0 {
+		t.Errorf("entity_flags rows = %d", n)
+	}
+	if n := tableCount(t, s2.DB(), "entities"); n != 1 {
+		t.Errorf("entities rows = %d; want 1 (kept)", n)
 	}
 }

@@ -110,3 +110,22 @@ func TestEveryRelationOfTheVocabularyIsAnEdgeKind(t *testing.T) {
 		}
 	}
 }
+
+func TestFlagWordListsAreValidatedAndFeedSettings(t *testing.T) {
+	home := isolate(t)
+	writeConfig(t, home, `{"requirements":{"vague_terms":["snappy"],"escape_clauses":["subject to mood"]}}`)
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := c.ReqSettings()
+	if len(s.VagueTerms) != 1 || s.VagueTerms[0] != "snappy" || len(s.EscapeClauses) != 1 || s.EscapeClauses[0] != "subject to mood" {
+		t.Errorf("settings = %v %v", s.VagueTerms, s.EscapeClauses)
+	}
+	for _, bad := range []string{`{"requirements":{"vague_terms":[" "]}}`, `{"requirements":{"escape_clauses":[""]}}`} {
+		writeConfig(t, home, bad)
+		if _, err := Load(); err == nil {
+			t.Errorf("%s: no error", bad)
+		}
+	}
+}

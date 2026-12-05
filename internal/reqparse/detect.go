@@ -50,8 +50,13 @@ type Req struct {
 	Title      string
 	Body       string // the text under an ID heading, for an entity body; "" otherwise
 	Attrs      []Attr
-	Heading    int // for an ID heading, the heading block's seq; -1 otherwise
-	Table      int // seq of the table block for a row; -1 otherwise
+	// Split is the whole sentence when the requirement is one obligation of a
+	// sentence that states several; zero otherwise.
+	Split Span
+	// Flags are the quality hints the document alone supports; see flags.go.
+	Flags   []Flag
+	Heading int // for an ID heading, the heading block's seq; -1 otherwise
+	Table   int // seq of the table block for a row; -1 otherwise
 }
 
 // IDRef is an ID token the document defines.
@@ -189,6 +194,7 @@ func Analyze(t *blocks.Tree, src []byte, o Options) Result {
 		return x.Span.End < y.Span.End
 	})
 	a.findMentions()
+	a.flagReqs()
 	a.buildLinks()
 	return a.res
 }
@@ -882,10 +888,11 @@ func (a *analyzer) buildRules() {
 		end, _ := a.trailingFields(raw)
 		for _, sa := range a.sentencesOf(base, base+end) {
 			m, ok := classify(sa.text)
-			if !ok {
+			if !ok || retiredNotice.MatchString(sa.text) {
 				continue
 			}
-			for k, cl := range clauses(sa.text, m) {
+			cls := clauses(sa.text, m)
+			for k, cl := range cls {
 				cm := m
 				if k > 0 {
 					c2, ok := classify(sa.text[cl.Start:cl.End])
@@ -898,6 +905,9 @@ func (a *analyzer) buildRules() {
 					continue
 				}
 				a.addRule(sa.start+cl.Start, sa.start+cl.End, b.Seq, cm)
+				if len(cls) > 1 {
+					a.res.Reqs[len(a.res.Reqs)-1].Split = a.span(sa.start, sa.end)
+				}
 			}
 		}
 	}

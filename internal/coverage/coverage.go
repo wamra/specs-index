@@ -13,6 +13,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/markdown"
 	"github.com/wamra/specs-index/internal/model"
+	"github.com/wamra/specs-index/internal/quality"
 	"github.com/wamra/specs-index/internal/reqparse"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/vector"
@@ -115,6 +116,9 @@ type Report struct {
 	// kept apart so they cannot flood the lists above.
 	DeclaredRequirements int
 	RuleDetected         RuleGroup
+	// QualityFlags counts, per quality flag, the entities that carry it. Flags
+	// are hints and change nothing in the lists above.
+	QualityFlags map[string]int
 }
 
 // RuleGroup is the group of requirements detected by rule, with no author ID.
@@ -174,6 +178,9 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 	db := st.DB()
 	r := Report{Unresolved: []Unresolved{}, Dangling: []Dangling{}, Duplicates: []Duplicate{}, Conflicts: []Pair{}, Candidates: []Pair{}}
 	var err error
+	if r.QualityFlags, err = quality.Counts(ctx, db); err != nil {
+		return r, err
+	}
 	declaredOnly := ` AND e.detected_by = 'declared'`
 	if o.IncludeDetected {
 		declaredOnly = ""

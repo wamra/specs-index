@@ -103,6 +103,10 @@ type Requirements struct {
 	// the target relates to it; forward when empty). An entry replaces the
 	// built-in entries of the same phrase.
 	LinkVocabulary []reqparse.LinkPhrase `json:"link_vocabulary,omitempty"`
+	// VagueTerms and EscapeClauses add words and phrases to the built-in
+	// lists behind the vague and escape_clause quality flags.
+	VagueTerms    []string `json:"vague_terms,omitempty"`
+	EscapeClauses []string `json:"escape_clauses,omitempty"`
 }
 
 // UnmarshalJSON reads the config file, accepting a string or an object as the
@@ -249,6 +253,16 @@ func (c Config) validateRequirements() error {
 			}
 		}
 	}
+	for _, l := range []struct {
+		key   string
+		terms []string
+	}{{"vague_terms", c.Requirements.VagueTerms}, {"escape_clauses", c.Requirements.EscapeClauses}} {
+		for i, t := range l.terms {
+			if strings.TrimSpace(t) == "" {
+				return fmt.Errorf("requirements.%s[%d]: empty term", l.key, i)
+			}
+		}
+	}
 	for i, e := range c.Requirements.LinkVocabulary {
 		if strings.TrimSpace(e.Phrase) == "" {
 			return fmt.Errorf("requirements.link_vocabulary[%d]: empty phrase", i)
@@ -289,6 +303,8 @@ func (c Config) ReqSettings() reqparse.Settings {
 		}
 		s.Links = append(s.Links, e)
 	}
+	s.VagueTerms = append([]string(nil), c.Requirements.VagueTerms...)
+	s.EscapeClauses = append([]string(nil), c.Requirements.EscapeClauses...)
 	return s
 }
 
@@ -327,6 +343,12 @@ func merge(c *Config, o Config) {
 	}
 	if o.Requirements.LinkVocabulary != nil {
 		c.Requirements.LinkVocabulary = o.Requirements.LinkVocabulary
+	}
+	if o.Requirements.VagueTerms != nil {
+		c.Requirements.VagueTerms = o.Requirements.VagueTerms
+	}
+	if o.Requirements.EscapeClauses != nil {
+		c.Requirements.EscapeClauses = o.Requirements.EscapeClauses
 	}
 	for k, v := range o.TypePatterns {
 		if c.TypePatterns == nil {

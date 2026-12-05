@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -24,6 +25,8 @@ type settingsDoc struct {
 	Strict   bool                      `json:"strict,omitempty"`
 	Columns  map[string][]string       `json:"columns,omitempty"`
 	Links    []reqparse.LinkPhrase     `json:"links,omitempty"`
+	Vague    []string                  `json:"vague_terms,omitempty"`
+	Escape   []string                  `json:"escape_clauses,omitempty"`
 }
 
 type settingsPrefix struct {
@@ -32,7 +35,7 @@ type settingsPrefix struct {
 }
 
 func encodeSettings(s reqparse.Settings) string {
-	d := settingsDoc{Registry: map[string]settingsPrefix{}, Strict: s.Strict, Columns: s.Columns, Links: s.Links}
+	d := settingsDoc{Registry: map[string]settingsPrefix{}, Strict: s.Strict, Columns: s.Columns, Links: s.Links, Vague: s.VagueTerms, Escape: s.EscapeClauses}
 	for k, p := range s.Registry {
 		sp := settingsPrefix{Type: p.Type}
 		if p.Re != nil {
@@ -49,7 +52,7 @@ func decodeSettings(s string) (reqparse.Settings, error) {
 	if err := json.Unmarshal([]byte(s), &d); err != nil {
 		return reqparse.Settings{}, err
 	}
-	out := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: d.Strict, Columns: d.Columns, Links: d.Links}
+	out := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: d.Strict, Columns: d.Columns, Links: d.Links, VagueTerms: d.Vague, EscapeClauses: d.Escape}
 	for k, sp := range d.Registry {
 		p := reqparse.Prefix{Name: k, Type: sp.Type}
 		if sp.Pattern != "" {
@@ -147,7 +150,7 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 			used[i] = true
 			q := res.Reqs[i]
 			merged[e.Key] = q.IDPos
-			r.fill(&e, tree, q)
+			r.fill(&e, tree, src, q)
 		}
 		ents = append(ents, e)
 	}
@@ -198,7 +201,7 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 			e.Key = reqparse.GeneratedKey(rel, k, text, gen[ident])
 			gen[ident]++
 		}
-		r.fill(&e, tree, q)
+		r.fill(&e, tree, src, q)
 		e.Title = q.Title
 		e.Body = string(src[q.Span.Start:q.Span.End])
 		if q.Body != "" {
@@ -320,7 +323,20 @@ func (r *runner) typeOf(authorID string) string {
 }
 
 // fill copies the parser's findings for one requirement into an entity.
-func (r *runner) fill(e *model.Entity, tree *blocks.Tree, q reqparse.Req) {
+func (r *runner) fill(e *model.Entity, tree *blocks.Tree, src []byte, q reqparse.Req) {
+	e.Flags = e.Flags[:0]
+	for _, f := range q.Flags {
+		// only a requirement is expected to state an obligation
+		if f.Name == reqparse.FlagMissingModal && e.Type != "requirement" {
+			continue
+		}
+		sp := f.Span
+		if sp.Start < 0 || sp.End > len(src) || sp.Start >= sp.End {
+			continue
+		}
+		e.Flags = append(e.Flags, model.Flag{Name: f.Name, Detail: f.Detail, Text: string(src[sp.Start:sp.End]),
+			Span: model.Span{StartLine: sp.StartLine, EndLine: sp.EndLine, Start: sp.Start, End: sp.End}})
+	}
 	e.Rule, e.Modal, e.ModalCaps = q.Rule, q.Modal, q.ModalCaps
 	e.DetectedBy = q.DetectedBy
 	e.BlockSeq, e.SectionSeq = q.Block, q.Section
@@ -500,7 +516,31 @@ func storeRequirementFields(tx *sql.Tx, id int64, e model.Entity) error {
 		WHERE id=?`, author, source, by, e.Rule, e.Modal, caps, block, section, string(path), sl, el, sb, eb, id); err != nil {
 		return err
 	}
+	if err := storeFlags(tx, id, e.Flags); err != nil {
+		return err
+	}
 	return storeAttrs(tx, id, e.Attrs)
+}
+
+// storeFlags replaces an entity's stored quality flags and the list of their
+// names on the entity row.
+func storeFlags(tx *sql.Tx, id int64, flags []model.Flag) error {
+	if _, err := tx.Exec(`DELETE FROM entity_flags WHERE entity_id = ?`, id); err != nil {
+		return err
+	}
+	var names []string
+	for _, f := range flags {
+		if !slices.Contains(names, f.Name) {
+			names = append(names, f.Name)
+		}
+		if _, err := tx.Exec(`INSERT INTO entity_flags(entity_id, flag, detail, start_line, end_line, start_byte, end_byte, text)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, id, f.Name, f.Detail, f.Span.StartLine, f.Span.EndLine, f.Span.Start, f.Span.End, f.Text); err != nil {
+			return err
+		}
+	}
+	slices.Sort(names)
+	_, err := tx.Exec(`UPDATE entities SET quality_flags = ? WHERE id = ?`, strings.Join(names, ","), id)
+	return err
 }
 
 func nullIfNeg(n int) any {

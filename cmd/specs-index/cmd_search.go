@@ -128,5 +128,18 @@ func cmdShow(args []string, out, errw io.Writer) int {
 	}
 	printEdges("->", r.Outgoing)
 	printEdges("<-", r.Incoming)
+	for _, f := range r.FlagDetails {
+		fmt.Fprintf(out, "flag %s", f.Flag)
+		if f.Evidence != nil {
+			fmt.Fprintf(out, "  %s:%d", f.Path, f.Evidence.StartLine)
+			if f.Evidence.Text != "" && (f.Flag != "compound") {
+				fmt.Fprintf(out, "  %q", f.Evidence.Text)
+			}
+		}
+		if f.Detail != "" {
+			fmt.Fprintf(out, "  (%s)", f.Detail)
+		}
+		fmt.Fprintln(out)
+	}
 	return 0
 }

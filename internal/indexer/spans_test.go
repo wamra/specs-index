@@ -87,6 +87,20 @@ func checkSpans(t *testing.T, root string, db *sql.DB) (checked int) {
 		}
 		rows.Close()
 	}
+	rows, err = db.Query(`SELECT d.path, f.flag, f.text, f.start_line, f.end_line, f.start_byte, f.end_byte FROM entity_flags f
+		JOIN entities e ON e.id = f.entity_id JOIN documents d ON d.id = e.doc_id`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var p, flag, text string
+		var sl, el, sb, eb int
+		if err := rows.Scan(&p, &flag, &text, &sl, &el, &sb, &eb); err != nil {
+			t.Fatal(err)
+		}
+		slice("flag "+flag, p, sb, eb, sl, el, &text)
+	}
+	rows.Close()
 	return checked
 }
 

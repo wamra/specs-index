@@ -109,7 +109,23 @@
       "end_byte": 576
     }
   ],
-  "quality_flags": [],
+  "quality_flags": [
+    "missing_modal"
+  ],
+  "quality_flag_details": [
+    {
+      "flag": "missing_modal",
+      "detail": "no shall, must, should, will or may, and no story or given/when/then form",
+      "path": "docs/brd.md",
+      "evidence": {
+        "start_line": 29,
+        "end_line": 29,
+        "start_byte": 578,
+        "end_byte": 657,
+        "text": "An interrupted bulk upload can be resumed without sending finished files again."
+      }
+    }
+  ],
   "aliases": [],
   "unresolved_links": [],
   "first_seen": "<time>",

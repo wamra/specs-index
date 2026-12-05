@@ -3,7 +3,7 @@
 A Claude Code plugin that indexes a project's Markdown requirement and design documents and Gherkin `.feature` files, keeps that index current as you edit, and lets Claude search them, trace a requirement to its designs and scenarios, and list coverage gaps.
 
 - **No model needed.** Exact IDs, full-text search, filters, trace and coverage work offline. Embeddings for meaning search are optional.
-- **Finds requirements with or without IDs.** Any ID prefix a document uses consistently counts (`REQ-001`, `SRS-4.2.1`, `req~login~3`); statements with `shall`, `must` or `should`, EARS, user stories and table rows count too, and each hit says how it was recognised and where its statement is. Register prefixes and column names under `types` and `requirements` in the config file.
+- **Finds requirements with or without IDs.** Any ID prefix a document uses consistently counts (`REQ-001`, `SRS-4.2.1`, `req~login~3`); statements with `shall`, `must` or `should`, EARS, user stories and table rows count too, and each hit says how it was recognised and where its statement is. Register prefixes and column names under `types` and `requirements` in the config file. Writing hints (vague wording, escape clauses, TBD, compound statements, duplicate or reused IDs, dangling references, missing verification) show up in `show`, `search flag:NAME` and `coverage`; they are never errors.
 - **Every answer cites its source:** file and line numbers for each hit.
 - **Read-only on your documents.** The only writes are `<project>/.index/`, one `.index/` line in `.git/info/exclude`, and the config file when you add a pattern.
 - **One SQLite file per project,** with the binaries for macOS, Linux and Windows (amd64 and arm64) bundled in the plugin. Nothing to put on `PATH`.

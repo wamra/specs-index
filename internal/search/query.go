@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"strings"
 	"unicode"
+
+	"github.com/wamra/specs-index/internal/quality"
 )
 
 // Query is a parsed search query.
@@ -34,7 +36,7 @@ var (
 	idRe       = regexp.MustCompile(`^[A-Z][A-Z0-9]*-\d+(?:\.\d+)*[a-z]?$`)
 	bareIDRe   = regexp.MustCompile(`^[A-Za-z]{1,10}_?[0-9]+[A-Za-z]?$`)
 	plainWord  = regexp.MustCompile(`^[A-Za-z0-9_]+\*?$`)
-	filterKeys = map[string]bool{"type": true, "status": true, "priority": true, "tag": true, "path": true, "detected": true}
+	filterKeys = map[string]bool{"type": true, "status": true, "priority": true, "tag": true, "path": true, "detected": true, "flag": true}
 	hasKeys    = map[string]bool{"scenario": true, "fds": true}
 )
 
@@ -108,7 +110,7 @@ func indexRune(rs []rune, from int, r rune) int {
 func quote(s string) string { return `"` + strings.ReplaceAll(s, `"`, `""`) + `"` }
 
 // ParseQuery parses the search grammar: free text, "phrases", AND/OR/NOT,
-// -"phrase" exclusions, type:/status:/priority:/tag:/path:/detected: filters (each
+// -"phrase" exclusions, type:/status:/priority:/tag:/path:/detected:/flag: filters (each
 // negated with a leading minus), has:scenario / has:fds (and -has:...), and
 // bare IDs such as BRD-004. A word that is an ID in another letter case
 // (brd-004) is looked up upper-cased and also kept as full text.
@@ -139,6 +141,8 @@ func ParseQuery(s string) (Query, error) {
 			} else {
 				q.Has = append(q.Has, v)
 			}
+		case isField && lower == "flag" && !quality.Known(strings.ToLower(value)):
+			return q, badQuery(s, fmt.Sprintf("unknown flag: value %q (use %s)", value, strings.Join(quality.Names, ", ")))
 		case isField && filterKeys[lower]:
 			q.Filters = append(q.Filters, Filter{Field: lower, Value: value, Negate: t.neg})
 		case t.neg:

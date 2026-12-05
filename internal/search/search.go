@@ -15,6 +15,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/embed"
 	"github.com/wamra/specs-index/internal/provider"
+	"github.com/wamra/specs-index/internal/quality"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/vector"
 	"github.com/wamra/specs-index/internal/workspace"
@@ -194,6 +195,10 @@ func (s *searcher) filterSQL() (string, []any) {
 		case "detected":
 			cond = "e.detected_by = lower(?)"
 			args = append(args, f.Value)
+		case "flag":
+			c, a := quality.Condition(strings.ToLower(f.Value))
+			cond = c
+			args = append(args, a...)
 		case "tag":
 			cond = `(',' || lower(COALESCE(e.tags,'')) || ',') LIKE ? ESCAPE '\'`
 			args = append(args, "%,"+likeEscape(f.Value)+",%")

@@ -151,6 +151,10 @@ type Settings struct {
 	// as a field key, column header or cross-reference phrase. An entry
 	// replaces the built-in entries of the same phrase.
 	Links []LinkPhrase
+	// VagueTerms and EscapeClauses add words and phrases to the built-in lists
+	// of the vague and escape_clause quality flags.
+	VagueTerms    []string
+	EscapeClauses []string
 }
 
 // Validate checks the settings and returns a clear error for the first

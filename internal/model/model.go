@@ -32,6 +32,14 @@ type Entity struct {
 	SectionPath             []string
 	Span                    Span
 	Attrs                   []Attr
+	Flags                   []Flag
+}
+
+// Flag is a quality hint the document alone supports, with the verbatim
+// stretch of source that raised it.
+type Flag struct {
+	Name, Detail, Text string
+	Span               Span
 }
 
 // Span is a verbatim stretch of a file: 1-based lines, 0-based byte offsets,

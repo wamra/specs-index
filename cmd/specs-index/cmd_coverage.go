@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/wamra/specs-index/internal/api"
+	"github.com/wamra/specs-index/internal/quality"
 )
 
 func cmdCoverage(args []string, out, errw io.Writer) int {
@@ -68,6 +70,15 @@ func cmdCoverage(args []string, out, errw io.Writer) int {
 	fmt.Fprintf(out, "Conflicts (%d)\n", len(r.Conflicts))
 	for _, p := range r.Conflicts {
 		fmt.Fprintf(out, "  %s <-> %s  %s:%d\n", p.A, p.B, p.Path, p.Line)
+	}
+	var flags []string
+	for _, n := range quality.Names {
+		if r.QualityFlags[n] > 0 {
+			flags = append(flags, fmt.Sprintf("%s=%d", n, r.QualityFlags[n]))
+		}
+	}
+	if len(flags) > 0 {
+		fmt.Fprintf(out, "Quality flags, hints only (search flag:NAME): %s\n", strings.Join(flags, "  "))
 	}
 	fmt.Fprintf(out, "Candidate conflicts, from vector similarity (%d)\n", len(r.Candidates))
 	if r.CandidatesNote != "" {

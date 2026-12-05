@@ -95,6 +95,9 @@ type CoverageResult struct {
 	// include_detected was asked for.
 	DeclaredRequirements int               `json:"declared_requirements"`
 	RuleDetected         RuleDetectedGroup `json:"rule_detected"`
+	// QualityFlags counts the entities carrying each quality flag (hints, see
+	// search flag:NAME and show).
+	QualityFlags map[string]int `json:"quality_flags"`
 }
 
 // CoverageOptions are the flags of coverage. Types is the configured prefix
@@ -138,6 +141,7 @@ func Coverage(ctx context.Context, st *store.Store, o CoverageOptions) (Coverage
 		Candidates:                 pairs(rep.Candidates),
 		CandidatesNote:             rep.CandidatesNote,
 		DeclaredRequirements:       rep.DeclaredRequirements,
+		QualityFlags:               rep.QualityFlags,
 		RuleDetected: RuleDetectedGroup{Requirements: rep.RuleDetected.Requirements,
 			WithoutDesignCount: len(rep.RuleDetected.WithoutDesign), WithoutDesign: items(rep.RuleDetected.WithoutDesign)},
 	}

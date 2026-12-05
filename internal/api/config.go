@@ -49,6 +49,10 @@ type RequirementsInfo struct {
 	Columns   map[string][]string `json:"columns"`
 	// LinkVocabulary lists the project's additions to the link vocabulary.
 	LinkVocabulary []reqparse.LinkPhrase `json:"link_vocabulary"`
+	// VagueTerms and EscapeClauses list the project's additions to the
+	// quality-flag word lists.
+	VagueTerms    []string `json:"vague_terms"`
+	EscapeClauses []string `json:"escape_clauses"`
 }
 
 // IndexInfo is the index section in effect for the project.
@@ -99,6 +103,8 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 		r.Requirements.Columns[k] = v
 	}
 	r.Requirements.LinkVocabulary = append([]reqparse.LinkPhrase{}, cfg.ReqSettings().Links...)
+	r.Requirements.VagueTerms = append([]string{}, cfg.Requirements.VagueTerms...)
+	r.Requirements.EscapeClauses = append([]string{}, cfg.Requirements.EscapeClauses...)
 	if cfg.APIKeyEnv != "" {
 		r.APIKeySet = os.Getenv(cfg.APIKeyEnv) != ""
 	}

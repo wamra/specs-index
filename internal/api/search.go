@@ -16,6 +16,7 @@ import (
 	"github.com/wamra/specs-index/internal/graph"
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/provider"
+	"github.com/wamra/specs-index/internal/quality"
 	"github.com/wamra/specs-index/internal/search"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/workspace"
@@ -271,6 +272,9 @@ type ShowResult struct {
 	ModalCaps    bool       `json:"modal_caps"`
 	LinkCells    []LinkCell `json:"link_cells"`
 	QualityFlags []string   `json:"quality_flags"`
+	// FlagDetails says for each quality flag why and where: the stretch of
+	// source that raised it. Flags are hints, never errors.
+	FlagDetails []quality.Flag `json:"quality_flag_details"`
 	// Identity, from the ledger: former keys and author IDs that still
 	// resolve to this entity, and when the requirement was first seen and last
 	// changed (RFC 3339, "" for an entity not yet re-read since the ledger
@@ -290,7 +294,7 @@ type ShowResult struct {
 // unknown key returns *graph.UnknownKeyError.
 func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, error) {
 	db := st.DB()
-	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}, LinkCells: []LinkCell{}, QualityFlags: []string{}, Aliases: []string{}, IdentityStatus: "active", UnresolvedLinks: []UnresolvedInfo{}}
+	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}, LinkCells: []LinkCell{}, QualityFlags: []string{}, FlagDetails: []quality.Flag{}, Aliases: []string{}, IdentityStatus: "active", UnresolvedLinks: []UnresolvedInfo{}}
 	var id int64
 	var title, status, priority, tags sql.NullString
 	var start, end sql.NullInt64
@@ -314,21 +318,21 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 	r.Title, r.Status, r.Priority = title.String, status.String, priority.String
 	r.StartLine, r.EndLine = int(start.Int64), int(end.Int64)
 	{
-		var source, by, rule, path, flags string
+		var source, by, rule, path string
 		var author sql.NullString
 		var sl, el, sb, eb sql.NullInt64
 		var caps int
-		if err := db.QueryRowContext(ctx, `SELECT `+provenanceCols+`, e.modal, e.modal_caps, e.quality_flags FROM entities e WHERE e.id = ?`, id).
-			Scan(&author, &source, &by, &rule, &path, &sl, &el, &sb, &eb, &r.Modal, &caps, &flags); err != nil {
+		if err := db.QueryRowContext(ctx, `SELECT `+provenanceCols+`, e.modal, e.modal_caps FROM entities e WHERE e.id = ?`, id).
+			Scan(&author, &source, &by, &rule, &path, &sl, &el, &sb, &eb, &r.Modal, &caps); err != nil {
 			return r, err
 		}
 		r.Provenance.fill(author, source, by, rule, path, sl, el, sb, eb)
 		r.ModalCaps = caps == 1
-		for _, f := range strings.Split(flags, ",") {
-			if f = strings.TrimSpace(f); f != "" {
-				r.QualityFlags = append(r.QualityFlags, f)
-			}
+		details, err := quality.ForEntity(ctx, db, id)
+		if err != nil {
+			return r, err
 		}
+		r.FlagDetails, r.QualityFlags = details, quality.FlagNames(details)
 		links, err := loadAttrs(ctx, db, id, &r.Provenance)
 		if err != nil {
 			return r, err
