@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS model_queue (
   doc_id INTEGER NOT NULL,
   key TEXT NOT NULL,
   request TEXT NOT NULL,
+  tries INTEGER NOT NULL DEFAULT 0, -- times the question ran out of time
   PRIMARY KEY (doc_id, key)
 );
 CREATE INDEX IF NOT EXISTS model_queue_key ON model_queue(key);

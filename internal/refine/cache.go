@@ -42,12 +42,13 @@ type Drained struct {
 // nothing. A question the server rejects is cached as empty, so it is not
 // asked again; one that runs out of time stays queued, and after maxTimeouts
 // of those in a row, or when the server is gone, the drain stops with the
-// error.
+// error. A question that ran out of time before is asked after the others, so
+// it cannot keep them waiting.
 func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	var d Drained
 	type job struct{ key, request string }
 	rows, err := db.QueryContext(ctx, `SELECT key, request FROM model_queue WHERE key NOT IN (SELECT key FROM model_cache)
-		GROUP BY key ORDER BY min(rowid)`)
+		GROUP BY key ORDER BY max(tries), min(rowid)`)
 	if err != nil {
 		return d, err
 	}
@@ -84,6 +85,9 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 		case errors.As(err, &item) && item.Reason == "timeout":
 			timeouts++
 			d.Left++
+			if _, err := db.ExecContext(ctx, `UPDATE model_queue SET tries = tries + 1 WHERE key = ?`, j.key); err != nil {
+				return d, err
+			}
 			if timeouts >= maxTimeouts {
 				d.Left += len(jobs) - i - 1
 				return d, err

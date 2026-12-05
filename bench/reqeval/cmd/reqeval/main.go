@@ -62,6 +62,11 @@ func main() {
 			fmt.Fprintln(os.Stderr, "no model: -model NAME of an installed model is needed;", note, err)
 			os.Exit(2)
 		}
+		// load the model before anything is timed
+		if _, err := m.Ask(context.Background(), `{"units":[{"n":1,"text":"The system shall start."}]}`); err != nil {
+			fmt.Fprintln(os.Stderr, "no model:", err)
+			os.Exit(2)
+		}
 		run = reqeval.NewModelRun(m)
 		if *dump != "" {
 			f, err := os.Create(*dump)

@@ -391,8 +391,8 @@ func (a *analyzer) apply(b *blocks.Block, u RefineUnit, v Verdict, drop map[int]
 		}
 		return
 	}
-	if !v.Requirement {
-		return
+	if !v.Requirement || strings.HasSuffix(strings.TrimRight(u.Text, `"')*_ `), "?") {
+		return // a question asks for nothing yet, whatever the refiner says
 	}
 	switch {
 	case len(parts) == 0 || len(parts) == 1 && 5*(parts[0][1]-parts[0][0]) >= 4*(u.end-u.start):

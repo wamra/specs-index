@@ -2,6 +2,7 @@ package refine
 
 import (
 	"context"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/provider"
 	"github.com/wamra/specs-index/internal/reqparse"
+	"github.com/wamra/specs-index/internal/store"
 )
 
 func block(texts ...string) reqparse.RefineBlock {
@@ -84,5 +86,43 @@ func TestAskThroughBedrock(t *testing.T) {
 	}
 	if *f.got.ModelId != "some.model" || *f.got.InferenceConfig.MaxTokens <= 0 || len(f.got.System) != 1 {
 		t.Errorf("request = %+v", f.got)
+	}
+}
+
+// slowModel runs out of time on questions that mention "slow".
+type slowModel struct{ asked []string }
+
+func (s *slowModel) Generate(_ context.Context, q provider.GenRequest) (provider.GenResult, error) {
+	s.asked = append(s.asked, q.User)
+	if strings.Contains(q.User, "slow") {
+		return provider.GenResult{}, &provider.ItemError{Reason: "timeout"}
+	}
+	return provider.GenResult{Text: `{"units":[]}`}, nil
+}
+
+func TestDrainDoesNotLetSlowQuestionsStarveTheRest(t *testing.T) {
+	st, err := store.Open(filepath.Join(t.TempDir(), "x.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	gen := &slowModel{}
+	m := NewModel(provider.Ollama, "m", gen)
+	for i, text := range []string{"slow one.", "slow two.", "slow three.", "quick one."} {
+		q := Question(block(text))
+		if _, err := st.DB().Exec(`INSERT INTO model_queue(doc_id, key, request) VALUES (?, ?, ?)`, i, Key(m.Identity, q), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	d, err := Drain(context.Background(), st.DB(), m)
+	if err == nil || d.Answered != 0 || d.Left != 4 {
+		t.Fatalf("first drain: %+v, %v", d, err)
+	}
+	d, err = Drain(context.Background(), st.DB(), m)
+	if d.Answered != 1 || d.Left != 3 || err == nil {
+		t.Errorf("second drain: %+v, %v", d, err)
+	}
+	if n, err := Waiting(context.Background(), st.DB()); err != nil || n != 3 {
+		t.Errorf("waiting = %d, %v", n, err)
 	}
 }

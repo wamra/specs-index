@@ -50,11 +50,15 @@ func (r *runner) refiner() reqparse.Refiner {
 // storeModelWork replaces the queued questions and the rejections of a
 // document.
 func (r *runner) storeModelWork(tx *sql.Tx, docID int64) error {
+	tries, err := queuedTries(tx, docID)
+	if err != nil {
+		return err
+	}
 	if _, err := tx.Exec(`DELETE FROM model_queue WHERE doc_id = ?`, docID); err != nil {
 		return err
 	}
 	for _, q := range r.asks {
-		if _, err := tx.Exec(`INSERT OR IGNORE INTO model_queue(doc_id, key, request) VALUES (?, ?, ?)`, docID, q.key, q.request); err != nil {
+		if _, err := tx.Exec(`INSERT OR IGNORE INTO model_queue(doc_id, key, request, tries) VALUES (?, ?, ?, ?)`, docID, q.key, q.request, tries[q.key]); err != nil {
 			return err
 		}
 	}
@@ -72,4 +76,23 @@ func (r *runner) storeModelWork(tx *sql.Tx, docID int64) error {
 		}
 	}
 	return nil
+}
+
+// queuedTries is how often each queued question of a document ran out of time.
+func queuedTries(tx *sql.Tx, docID int64) (map[string]int, error) {
+	rows, err := tx.Query(`SELECT key, tries FROM model_queue WHERE doc_id = ? AND tries > 0`, docID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int{}
+	for rows.Next() {
+		var k string
+		var n int
+		if err := rows.Scan(&k, &n); err != nil {
+			return nil, err
+		}
+		out[k] = n
+	}
+	return out, rows.Err()
 }

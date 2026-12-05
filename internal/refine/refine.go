@@ -78,9 +78,9 @@ Label each unit:
 - "requirement": the statement asks for a behaviour, capability, quality or constraint that the product, system or service being specified has to have. It may be formal (shall, must), a user story, a wish or need of a user ("I want", "we need", "it would be good if it could"), a rule the product has to obey, a row of a table of features or needs, or a short list item under a heading or lead that lists what is wanted.
 - "other": anything else, such as background, a description of how things are today, an account of what happened or was said, a decision about the project or the team, a task someone will do, a question, an opinion, an example, a definition, a heading, a name, a date or a number.
 
-A statement about the work (who will do what, meetings, schedules, budgets) is "other" even when it says should or must. In notes or minutes, a statement is a "requirement" only when it itself says what the product has to do.
+A statement about the work (who will do what, orders to place, meetings, schedules, budgets) is "other" even when it says should or must. So is a question, and a hope about how people will feel. In notes or minutes, a statement is a "requirement" only when it itself says what the product has to do.
 
-"parts": usually []. Fill it only when the unit holds more than one separate requirement, or when only a stretch of the unit is the requirement and the rest is talk around it. Then give each requirement as one part, copied exactly, character for character, from the unit's text, in the order they appear, without overlap. Never rewrite, shorten with "..." or add words.
+"parts": usually []. Fill it only when the unit holds more than one separate requirement, or when only a stretch of the unit is the requirement and the rest is talk around it. Then give each requirement as one part, copied exactly, character for character, from the unit's text, in the order they appear, without overlap. Never rewrite, shorten with "..." or add words. For example, the unit "Clerks enter each order and print a receipt; a manager signs it off." holds three requirements, so its parts are ["Clerks enter each order","print a receipt","a manager signs it off"].
 
 Answer with JSON only: {"units":[{"n":1,"label":"requirement","parts":[]}]} with one entry for every unit.`
 
