@@ -26,6 +26,7 @@ func WriteTable(w io.Writer, name string, r Report) {
 	row("links, loose (unordered pair)", r.LinksLoose)
 	fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d identity expectations met\n", "identity stability, all edits (IoU match)", "", "", pct(r.Stability.Rate), r.Stability.Num, r.Stability.Den)
 	fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d (a span that covers a labelled one counts as found)\n", "identity stability, all edits (lenient)", "", "", pct(r.StabilityLenient.Rate), r.StabilityLenient.Num, r.StabilityLenient.Den)
+	fmt.Fprintf(w, "%-44s %8s %8s %8s   %d of %d expectations whose requirement was detected wherever they read it\n", "identity stability among detected", "", "", pct(r.StabilityFound.Rate), r.StabilityFound.Num, r.StabilityFound.Den)
 	kinds := make([]string, 0, len(r.StabilityByKind))
 	for k := range r.StabilityByKind {
 		kinds = append(kinds, k)

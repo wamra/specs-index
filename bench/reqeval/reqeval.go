@@ -152,7 +152,13 @@ type Report struct {
 	StabilityByKind        map[string]Ratio
 	StabilityLenient       Ratio
 	StabilityLenientByKind map[string]Ratio
-	PerDoc                 []DocReport
+	// StabilityFound is Stability over the expectations whose requirement was
+	// detected in every version the expectation reads: what the identity layer
+	// itself gets right. Stability minus it is lost to detection.
+	// StabilityMisses lists every unmet expectation with its cause.
+	StabilityFound  Ratio
+	StabilityMisses []StabilityMiss `json:",omitempty"`
+	PerDoc          []DocReport
 }
 
 // DocReport is the detection score of one document.
@@ -322,6 +328,7 @@ func ScoreDocs(f Factory, docs []corpus.BadDoc) Report {
 	var lsTP, lsFP, lsFN, llTP, llFP, llFN int
 	var contained, truthTotal, plausible, detTotal int
 	byKindNum, byKindDen := map[string]int{}, map[string]int{}
+	var undetected, foundMissed int
 	lenNum, lenDen := map[string]int{}, map[string]int{}
 	for _, d := range docs {
 		rep.Documents++
@@ -426,7 +433,15 @@ func ScoreDocs(f Factory, docs []corpus.BadDoc) Report {
 		rep.PerDoc = append(rep.PerDoc, dr)
 
 		for _, e := range d.Truth.Edits {
-			ok, lenOK, total := stability(f, d, e)
+			ok, lenOK, total, unmet := stability(f, d, e)
+			rep.StabilityMisses = append(rep.StabilityMisses, unmet...)
+			for _, u := range unmet {
+				if u.Detected() {
+					foundMissed++
+				} else {
+					undetected++
+				}
+			}
 			byKindNum[e.Kind] += ok
 			byKindDen[e.Kind] += total
 			lenNum[e.Kind] += lenOK
@@ -447,6 +462,7 @@ func ScoreDocs(f Factory, docs []corpus.BadDoc) Report {
 		den += d
 	}
 	rep.Stability = ratio(num, den)
+	rep.StabilityFound = ratio(den-undetected-foundMissed, den-undetected)
 	num, den = 0, 0
 	for k, d := range lenDen {
 		rep.StabilityLenientByKind[k] = ratio(lenNum[k], d)
@@ -527,7 +543,7 @@ type Aliaser interface {
 // kind the session then reads the original again: the removed requirements
 // must get their first Key back. It returns the expectations met with the IoU
 // match, those met with the lenient match, and the total.
-func stability(f Factory, d corpus.BadDoc, e corpus.EditScenario) (ok, lenientOK, total int) {
+func stability(f Factory, d corpus.BadDoc, e corpus.EditScenario) (ok, lenientOK, total int, unmet []StabilityMiss) {
 	sess := f()
 	beforeRes := sess.Detect(d.Name, []byte(d.Text))
 	name := d.Name
@@ -559,28 +575,60 @@ func stability(f Factory, d corpus.BadDoc, e corpus.EditScenario) (ok, lenientOK
 	for i, lenient := range []bool{false, true} {
 		before, beforeAll := identities(d.Truth, beforeRes, lenient)
 		after, afterAll := identities(e.After, afterRes, lenient)
+		var again map[string]string
+		if e.Kind == "restore" {
+			again, _ = identities(d.Truth, againRes, lenient)
+		}
 		met := 0
-		for _, ref := range e.Kept {
-			if same(before[ref], after[ref]) {
+		// check counts one expectation; found says whether the requirement was
+		// detected wherever the expectation reads it
+		check := func(good bool, expect, ref, cause string, b, a string) {
+			if good {
 				met++
+				return
 			}
+			if !lenient {
+				unmet = append(unmet, StabilityMiss{Doc: d.Name, Edit: e.Name, Kind: e.Kind, Expect: expect, Ref: ref, Cause: cause, Before: b, After: a})
+			}
+		}
+		for _, ref := range e.Kept {
+			b, a := before[ref], after[ref]
+			cause := CauseKey
+			switch {
+			case b == "":
+				cause = CauseNotDetectedBefore
+			case a == "":
+				cause = CauseNotDetectedAfter
+			}
+			check(same(b, a), "kept", ref, cause, b, a)
 		}
 		for _, ref := range e.Added {
-			if a := after[ref]; a != "" && !beforeAll[a] {
-				met++
+			a := after[ref]
+			cause := CauseKey
+			if a == "" {
+				cause = CauseNotDetectedAfter
 			}
+			check(a != "" && !beforeAll[a], "added", ref, cause, "", a)
 		}
 		for _, ref := range e.Retired {
-			if b := before[ref]; b != "" && !afterAll[b] {
-				met++
+			b := before[ref]
+			cause := CauseKey
+			if b == "" {
+				cause = CauseNotDetectedBefore
 			}
+			check(b != "" && !afterAll[b], "retired", ref, cause, b, "")
 		}
 		if e.Kind == "restore" {
-			again, _ := identities(d.Truth, againRes, lenient)
 			for _, ref := range e.Retired {
-				if same(before[ref], again[ref]) {
-					met++
+				b, a := before[ref], again[ref]
+				cause := CauseKey
+				switch {
+				case b == "":
+					cause = CauseNotDetectedBefore
+				case a == "":
+					cause = CauseNotDetectedAfter
 				}
+				check(same(b, a), "restored", ref, cause, b, a)
 			}
 		}
 		if i == 0 {
@@ -589,5 +637,26 @@ func stability(f Factory, d corpus.BadDoc, e corpus.EditScenario) (ok, lenientOK
 			lenientOK = met
 		}
 	}
-	return ok, lenientOK, total
+	return ok, lenientOK, total, unmet
 }
+
+// Causes of an unmet identity expectation.
+const (
+	CauseNotDetectedBefore = "not detected before the edit"
+	CauseNotDetectedAfter  = "not detected after the edit"
+	CauseKey               = "detected, wrong key"
+)
+
+// StabilityMiss is one identity expectation that was not met (at the IoU
+// match).
+type StabilityMiss struct {
+	Doc, Edit, Kind string
+	Expect          string // kept, added, retired or restored
+	Ref             string
+	Cause           string
+	Before, After   string // the keys, "" when the requirement was not found
+}
+
+// Detected reports whether the requirement was found wherever the expectation
+// reads it, so the miss is the identity layer's own.
+func (m StabilityMiss) Detected() bool { return m.Cause == CauseKey }

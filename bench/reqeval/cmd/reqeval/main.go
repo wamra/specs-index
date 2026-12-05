@@ -68,6 +68,7 @@ func main() {
 			tr = reqeval.RulesDetailed
 		}
 		reqeval.WriteMisses(os.Stdout, reqeval.FindMisses(det, tr, docs))
+		reqeval.WriteStabilityMisses(os.Stdout, rep)
 		if *name == "rules" {
 			reqeval.WriteFlagMisses(os.Stdout, flagMisses)
 		}

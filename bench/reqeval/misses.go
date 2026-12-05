@@ -220,3 +220,16 @@ func WriteMisses(w io.Writer, ms []Miss) {
 		}
 	}
 }
+
+// WriteStabilityMisses lists the unmet identity expectations of a report.
+func WriteStabilityMisses(w io.Writer, rep Report) {
+	by := map[string]int{}
+	for _, m := range rep.StabilityMisses {
+		by[m.Cause]++
+	}
+	fmt.Fprintf(w, "\nidentity misses (%d): %d %s, %d %s, %d %s\n", len(rep.StabilityMisses),
+		by[CauseNotDetectedBefore], CauseNotDetectedBefore, by[CauseNotDetectedAfter], CauseNotDetectedAfter, by[CauseKey], CauseKey)
+	for _, m := range rep.StabilityMisses {
+		fmt.Fprintf(w, "  %s %s %s %s: %s (%s -> %s)\n", m.Doc, m.Edit, m.Expect, m.Ref, m.Cause, m.Before, m.After)
+	}
+}
