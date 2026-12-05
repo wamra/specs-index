@@ -92,11 +92,11 @@ var tools = []tool{
 		name: "search",
 		description: "Find requirements, designs and scenarios by text, meaning, entity key or filters. Use this first to locate an entity (for example \"login lockout\", \"BRD-001\", or \"type:requirement status:draft -has:scenario\"); " +
 			"use show to read a hit and trace to follow its links. Hits marked stale were indexed before their file changed: run index. " +
-			"A key that was renamed (an alias kept by the identity ledger) still hits its entity. Each hit says how it was found: author_id (the ID the document wrote; empty for a requirement found only by a keyword such as shall or must), detected_by (declared or rule), rule, section_path and the span of the statement in the file.",
+			"A key that was renamed (an alias kept by the identity ledger) still hits its entity. Prose outside every entity is returned as hits of type section (key section:<path>:<line>; not an entity, so show and trace do not take it: read the file at start_line to end_line); filter them with type:section or -type:section. Each entity hit says how it was found: author_id (the ID the document wrote; empty for a requirement found only by a keyword such as shall or must), detected_by (declared or rule), rule, section_path and the span of the statement in the file.",
 		readOnly:  true,
 		openWorld: true, // the query text goes to the configured embedder
 		props: map[string]any{
-			"query": str("Search text, an entity key such as BRD-001, or text with filters type:, status:, priority:, tag:, path:, detected:declared|rule, flag: (a quality hint: compound, dangling_ref, duplicate_id, escape_clause, missing_modal, no_verification, reused_id, tbd, tbr, vague), has:scenario, has:fds (each can be negated with a leading minus). Required."),
+			"query": str("Search text, an entity key such as BRD-001, or text with filters type: (requirement, design, acceptance, feature, scenario, section), status:, priority:, tag:, path:, detected:declared|rule, flag: (a quality hint: compound, dangling_ref, duplicate_id, escape_clause, missing_modal, no_verification, reused_id, tbd, tbr, vague), has:scenario, has:fds (each can be negated with a leading minus). Required."),
 			"mode": map[string]any{"type": "string", "enum": []string{"auto", "exact", "fts", "vector", "hybrid"},
 				"description": "auto (default) uses meaning plus keywords when an embedder is configured and keywords alone otherwise; exact matches keys; fts is keyword search; vector and hybrid need an embedder."},
 			"k": map[string]any{"type": "integer", "minimum": 1, "maximum": maxK, "description": fmt.Sprintf("Maximum number of hits (default %d, at most %d).", defaultK, maxK)},

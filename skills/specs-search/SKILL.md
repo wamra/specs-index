@@ -46,11 +46,11 @@ specs-index search "<query>" [--mode auto|exact|fts|vector|hybrid] [--k 10] [--j
 
 - Free text: words, `"quoted phrases"`, `AND` / `OR` / `NOT`, and `prefix*`.
 - A bare ID such as `BRD-004` is an exact lookup by key or author ID; exact hits come first.
-- Filters, combined with AND, matched case-insensitively: `type:` (`requirement`, `design`, `acceptance`, `feature`, `scenario`), `status:`, `priority:`, `tag:` (a Gherkin tag without the `@`, for example `tag:smoke`), `path:` (a substring of the file path). A leading `-` negates a filter: `-status:draft`.
+- Filters, combined with AND, matched case-insensitively: `type:` (`requirement`, `design`, `acceptance`, `feature`, `scenario`, `section`), `status:`, `priority:`, `tag:` (a Gherkin tag without the `@`, for example `tag:smoke`), `path:` (a substring of the file path). A leading `-` negates a filter: `-status:draft`.
 - `detected:declared` keeps requirements that carry an author ID, `detected:rule` those found only by a keyword or pattern (they have no author ID and a minted key `GEN-...`).
 - `flag:NAME` keeps the entities carrying a quality hint, for example `flag:tbd` or `-flag:vague` (see Quality flags).
 - Relationship filters: `has:scenario` (a `verified_by` link to a scenario), `has:fds` (an `implements` link from a design), and their negations `-has:scenario`, `-has:fds`.
-- Exclusion: `-word` and `-"phrase"` drop hits containing it.
+- Exclusion: `-word` and `-"phrase"` drop hits whose own text contains it (a requirement's ID, title, statement, steps and tags, not the document title or headings above it).
 - A query made only of filters lists the matching entities. A query starting with `-` needs `--` before it: `specs-index search --root . -- '-tag:smoke type:scenario'`.
 - Modes: `auto` (default) is exact IDs plus full text, plus meaning (vector) search when an embedder is configured and has embedded the index; `exact` matches IDs only; `fts` is full text only; `vector` and `hybrid` need an embedder and fail with an error without one.
 
@@ -62,6 +62,10 @@ specs-index search "upload resume"
 specs-index search "path:features tag:wip"
 specs-index search BRD-004
 ```
+
+## Section hits
+
+Prose that belongs to no requirement or other entity (an introduction, a note, a table of terms) is searchable as a hit of type `section`: key `section:<path>:<line of its heading>`, title the heading path joined with ` > `, `start_line` / `end_line` the matching prose, `section_path` filled, `status`, `author_id`, `id_source`, `detected_by` and `rule` empty and `span` null. It is not an entity: `show` and `trace` do not take its key (read the file at the lines given), and it is not counted by `coverage`, `trace` or the entity counts of `status` (which reports `section_chunks` apart). Word and meaning searches return section hits beside entities; `type:section` returns only sections (alone it lists them), `-type:section` leaves them out, and any other `type:`, `status:`, `priority:`, `tag:`, `detected:`, `flag:` or `has:` filter leaves them out too. Only `path:` applies to both. Every entity still appears once, with the snippet of its best matching piece of text.
 
 ## How a requirement was found
 
