@@ -16,7 +16,7 @@ import (
 // Version identifies the block-tree contract. The indexer stores it in the
 // index and parses every document again when it changes, so a reader that
 // gains blocks or fixes a span only needs to bump it.
-const Version = 1
+const Version = 2
 
 // Kind is the type of a block.
 type Kind string

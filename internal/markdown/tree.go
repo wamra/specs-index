@@ -184,6 +184,16 @@ func (r *treeReader) run(start int) {
 		isFence := fenceM != nil && !(fenceM[1][0] == '`' && strings.Contains(fenceM[2], "`"))
 		plainPara := r.open != nil && !r.open.item && !prevBlnk && len(r.stack) == 0
 		isSetext := plainPara && setextRe.MatchString(ln.Text)
+		// Deviation from CommonMark: "2. Card payments" directly underlined
+		// with === or --- is a heading (what the author meant), not a list
+		// item followed by a rule. Only a top-level ordered item of one line
+		// directly followed by the underline counts.
+		isNumSetext := !isSetext && r.open != nil && r.open.item && len(r.stack) == 1 && !prevBlnk &&
+			len(r.open.lines) == 1 && r.out[r.open.seq].Attr == "ordered" && r.out[r.open.seq].EndLine == ln.No-1 &&
+			setextRe.MatchString(ln.Text)
+		if isNumSetext {
+			isSetext = true
+		}
 		isHr := !isSetext && thematicRe.MatchString(inner)
 		isATX := !isFence && !isHr && rem == 0 && headingRe.MatchString(ln.Text)
 		isTable := !isFence && !isHr && !isATX && rem == 0 && r.tableAt(i) > 0
@@ -208,6 +218,12 @@ func (r *treeReader) run(start int) {
 				b.Level = 2
 			}
 			b.Text = strings.Join(r.open.lines, " ")
+			if isNumSetext {
+				// the number belongs to the heading text; the item is gone
+				b.Text = strings.TrimSpace(r.lines[b.StartLine-1].Text)
+				b.Marker, b.Parent, b.TextStart = "", -1, b.Start
+				r.stack = r.stack[:0]
+			}
 			b.EndLine, b.End = ln.No, ln.End
 			r.open = nil
 			continue
