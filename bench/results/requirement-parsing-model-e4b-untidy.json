@@ -332,15 +332,15 @@
    }
   ]
  },
- "Model": "ollama|gemma4:e4b|p1",
+ "Model": "ollama|gemma4:e4b|p2",
  "Effect": {
   "Documents": 7,
   "Blocks": 42,
   "Units": 63,
   "InputTokens": 23404,
   "OutputTokens": 1238,
-  "Seconds": 26.839675626000002,
-  "MaxSeconds": 5.086472417,
+  "Seconds": 26.580577710000004,
+  "MaxSeconds": 4.830079001,
   "Invalid": 0,
   "AddedRight": 16,
   "AddedWrong": 0,

@@ -5,11 +5,11 @@
   "Documents": 43,
   "Detection": {
    "TP": 321,
-   "FP": 17,
+   "FP": 4,
    "FN": 0,
-   "Precision": 0.9497041420118343,
+   "Precision": 0.9876923076923076,
    "Recall": 1,
-   "F1": 0.9742033383915022
+   "F1": 0.9938080495356036
   },
   "ContainRecall": {
    "Num": 319,
@@ -18,8 +18,8 @@
   },
   "LenientPrecision": {
    "Num": 323,
-   "Den": 338,
-   "Rate": 0.9556213017751479
+   "Den": 325,
+   "Rate": 0.9938461538461538
   },
   "IDs": {
    "TP": 163,
@@ -197,7 +197,7 @@
    {
     "Name": "gen/g02_meeting_notes.txt",
     "Truth": 2,
-    "Detected": 5,
+    "Detected": 2,
     "Matched": 2,
     "IDs": {
      "TP": 2,
@@ -245,7 +245,7 @@
    {
     "Name": "gen/g04_game_narrative.txt",
     "Truth": 3,
-    "Detected": 5,
+    "Detected": 3,
     "Matched": 3,
     "IDs": {
      "TP": 0,
@@ -749,7 +749,7 @@
    {
     "Name": "gen/g25_actors_and_plans.txt",
     "Truth": 4,
-    "Detected": 5,
+    "Detected": 4,
     "Matched": 4,
     "IDs": {
      "TP": 0,
@@ -1085,7 +1085,7 @@
    {
     "Name": "gen/g39_lookalikes.txt",
     "Truth": 11,
-    "Detected": 18,
+    "Detected": 11,
     "Matched": 11,
     "IDs": {
      "TP": 0,
@@ -1204,30 +1204,26 @@
    }
   ]
  },
- "Model": "ollama|gemma4:e4b|p1",
+ "Model": "ollama|gemma4:e4b|p2",
  "Effect": {
   "Documents": 43,
   "Blocks": 66,
   "Units": 134,
   "InputTokens": 37111,
   "OutputTokens": 2677,
-  "Seconds": 97.73427766799999,
-  "MaxSeconds": 40.320377208,
+  "Seconds": 55.116201126,
+  "MaxSeconds": 10.325269958,
   "Invalid": 0,
   "AddedRight": 2,
-  "AddedWrong": 17,
+  "AddedWrong": 4,
   "LostRight": 0,
   "DroppedWrong": 0,
   "NoReqDocs": 0,
   "RulesFalseThere": 0,
   "ModelFalseThere": 0,
   "WorseDocs": [
-   "gen/g02_meeting_notes.txt: rules 2 right 0 false, model 2 right 3 false (of 2)",
-   "gen/g04_game_narrative.txt: rules 3 right 0 false, model 3 right 2 false (of 3)",
-   "gen/g25_actors_and_plans.txt: rules 4 right 0 false, model 4 right 1 false (of 4)",
    "gen/g37_obligation_forms.txt: rules 18 right 0 false, model 18 right 3 false (of 18)",
-   "gen/g38_buried_in_prose.txt: rules 9 right 0 false, model 9 right 1 false (of 9)",
-   "gen/g39_lookalikes.txt: rules 11 right 0 false, model 11 right 7 false (of 11)"
+   "gen/g38_buried_in_prose.txt: rules 9 right 0 false, model 9 right 1 false (of 9)"
   ],
   "RuleDetection": {
    "TP": 321,
@@ -1239,11 +1235,12 @@
   },
   "Detection": {
    "TP": 321,
-   "FP": 17,
+   "FP": 4,
    "FN": 0,
-   "Precision": 0.9497041420118343,
+   "Precision": 0.9876923076923076,
    "Recall": 1,
-   "F1": 0.9742033383915022
+   "F1": 0.9938080495356036
   }
- }
+ },
+ "Asked": 66
 }
