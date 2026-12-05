@@ -10,7 +10,27 @@ import (
 	"github.com/wamra/specs-index/internal/reqparse"
 )
 
-var headingNum = regexp.MustCompile(`^\s*([0-9]+(?:\.[0-9]+)*)\.?\s+(.*)$`)
+// headingNum reads a numbered heading: "3 Fares", "2.1) Ramps", "2.2: Holds",
+// "Section 4 - Returns".
+var headingNum = regexp.MustCompile(`^\s*(?i:section\s+)?([0-9]+(?:\.[0-9]+)*)(?:[.):]?\s+(?:[-–—:]\s+)?|[.):]?\s*$)(.*)$`)
+
+// headingTitles are the titles a heading answers to: as written, without a
+// closing colon and without a leading ID ("FT-90 Night mode").
+func headingTitles(h string) []string {
+	out := []string{h}
+	if t := strings.TrimSpace(strings.TrimRight(h, ": ")); t != h {
+		out = append(out, t)
+		h = t
+	}
+	if id, rest, ok := strings.Cut(h, " "); ok {
+		if tok, ok := reqparse.ParseToken(strings.TrimRight(id, ":.")); ok && tok.Shape != reqparse.ShapeSection {
+			if rest = strings.TrimSpace(strings.TrimLeft(rest, " -–—:|")); rest != "" {
+				out = append(out, rest)
+			}
+		}
+	}
+	return out
+}
 
 // sectionIndex finds the sections of one document by their number
 // ("3.2", from a numbered heading) or by their title.
@@ -26,15 +46,18 @@ func newSectionIndex(t *blocks.Tree) sectionIndex {
 			continue
 		}
 		h := strings.TrimSpace(s.Heading)
-		title := h
+		title, number := h, ""
 		if m := headingNum.FindStringSubmatch(h); m != nil {
-			if _, ok := ix.byNumber[m[1]]; !ok {
-				ix.byNumber[m[1]] = i
-			}
-			title = strings.TrimSpace(m[2])
+			number, title = m[1], strings.TrimSpace(m[2])
 		}
-		for _, k := range []string{strings.ToLower(h), strings.ToLower(title)} {
-			if _, ok := ix.byTitle[k]; !ok {
+		if number != "" {
+			if _, ok := ix.byNumber[number]; !ok {
+				ix.byNumber[number] = i
+			}
+		}
+		for _, k := range append(headingTitles(title), h) {
+			k = strings.ToLower(k)
+			if _, ok := ix.byTitle[k]; !ok && k != "" {
 				ix.byTitle[k] = i
 			}
 		}

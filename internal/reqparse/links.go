@@ -338,7 +338,11 @@ func (a *analyzer) proseTargets(text string, i int, bareNumber bool) ([]target, 
 			t = target{u, TargetExternal, j, j + len(u)}
 		case quotedTitle.MatchString(rest):
 			m := quotedTitle.FindStringSubmatchIndex(rest)
-			t = target{rest[m[2]:m[3]], TargetSection, j + m[2], j + m[3]}
+			title := rest[m[2]:m[3]]
+			if s := strings.TrimRight(title, " ,;."); s != "" { // punctuation set inside the quotes
+				title = s
+			}
+			t = target{title, TargetSection, j + m[2], j + m[2] + len(title)}
 			after = j + m[1]
 		default:
 			if tok, n, ok := a.o.Settings.scanToken(rest); ok && tok.Shape != ShapeSection && tok.Prefix != "" &&

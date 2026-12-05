@@ -1,0 +1,35 @@
+# Orchard Cold Chain
+
+## 1. Scope of loads
+
+OC-1: The logger shall tag each bin with its block, see section 2.1.
+
+## 2. Cooling
+
+### 2.1) Pre-cooling
+
+OC-2: The cooler shall start within an hour of picking, see section 3.
+
+### 2.2: Holding
+
+OC-3: The cooler shall hold fruit at one degree, see section 2.2.
+
+## Section 3: Dispatch checks
+
+OC-4: The dispatcher shall check the core temperature as described in "Dispatch checks", see "Dispatch checks," before loading.
+
+## 4. Returns
+
+OC-5: The dispatcher shall hold a returned bin, see "Returns".
+
+OC-6: The dispatcher shall print a label, see section 7.4.
+
+OC-7: The dispatcher shall quarantine a warm bin, see "Quarantine bay".
+
+OC-8: The dispatcher shall reuse the picking date, as per OC-40.
+
+OC-9: The logger shall keep the audit trail that satisfies GRW-7.
+
+OC-10: The logger shall follow the packing code, see https://example.org/packing.
+
+OC-11: The logger shall export a season, as per OC-2.

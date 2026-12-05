@@ -5,8 +5,8 @@
 // Most flags depend on one document and are stored with it (internal/reqparse).
 // Three depend on the whole project and are worked out when read, so they are
 // always current: duplicate_id (two definitions of one author ID),
-// dangling_ref (a link written in the requirement that the index cannot point
-// at) and no_verification (a requirement with an author ID that states no
+// dangling_ref (a reference written in the requirement that looks as if it
+// should resolve and does not) and no_verification (a requirement with an author ID that states no
 // verification method and has no verified_by link, its own or through a design
 // that implements it).
 package quality
@@ -37,7 +37,37 @@ func Known(name string) bool { return slices.Contains(Names, name) }
 const duplicateCond = `((COALESCE(e.author_id, '') <> '' AND EXISTS (SELECT 1 FROM entities qo WHERE qo.author_id = e.author_id AND qo.id <> e.id))
 	OR EXISTS (SELECT 1 FROM findings qf WHERE qf.kind = 'duplicate' AND qf.key = e.key))`
 
-const danglingCond = `EXISTS (SELECT 1 FROM unresolved_links qu WHERE qu.src_key = e.key)`
+// dangling_ref is narrower than the unresolved links that show and coverage
+// report. A reference looks as if it should resolve when it is
+//
+//   - an ID that nothing defines, of a scheme some entity of the project
+//     uses as an author ID (FT-44 where FT-1 is defined), or
+//   - a section number or title that the document it is written in lacks,
+//     when that document has numbered section headings.
+//
+// A scheme nothing defines (an upstream or test artefact kept elsewhere), a
+// URL and a section of a document without numbered sections are not flagged.
+
+// schemeSQL is the SQL expression for the scheme of the ID in col: "FT" for
+// FT-12, FT_12 and FT-3.2-a, "req" for req~login~2; lower case.
+func schemeSQL(col string) string {
+	return `lower(CASE WHEN instr(` + col + `, '~') > 0 THEN substr(` + col + `, 1, instr(` + col + `, '~') - 1)
+		ELSE rtrim(CASE WHEN ` + col + ` GLOB '*[0-9][a-z]' OR ` + col + ` GLOB '*[0-9]-[a-z]' THEN substr(` + col + `, 1, length(` + col + `) - 1) ELSE ` + col + ` END,
+			'0123456789.-_ ') END)`
+}
+
+// numberedHeadingSQL holds for a heading that starts with a section number of
+// at most three digits ("3 Fares", "2.1) Ramps", "Section 4"), not a year.
+const numberedHeadingSQL = `(ltrim(qh.heading) GLOB '[0-9][ .):]*' OR ltrim(qh.heading) GLOB '[0-9][0-9][ .):]*'
+	OR ltrim(qh.heading) GLOB '[0-9][0-9][0-9][ .):]*' OR lower(ltrim(qh.heading)) GLOB 'section [0-9]*')`
+
+// danglingLink holds for a row of unresolved_links, aliased u, that raises
+// dangling_ref.
+var danglingLink = `((u.reason = 'undefined_id' AND ` + schemeSQL("u.target_text") + ` IN
+		(SELECT ` + schemeSQL("qn.author_id") + ` FROM entities qn WHERE COALESCE(qn.author_id, '') <> ''))
+	OR (u.reason = 'unknown_section' AND EXISTS (SELECT 1 FROM sections qh WHERE qh.doc_id = u.doc_id AND qh.level > 0 AND ` + numberedHeadingSQL + `)))`
+
+var danglingCond = `EXISTS (SELECT 1 FROM unresolved_links u WHERE u.src_key = e.key AND ` + danglingLink + `)`
 
 const unverifiedCond = `(e.type = 'requirement' AND e.detected_by = 'declared'
 	AND NOT EXISTS (SELECT 1 FROM entity_attrs qa WHERE qa.entity_id = e.id AND qa.name = '` + reqparse.AttrVerification + `' AND qa.raw <> '')
@@ -149,7 +179,8 @@ func ForEntity(ctx context.Context, db *sql.DB, id int64) ([]Flag, error) {
 	}
 
 	r3, err := db.QueryContext(ctx, `SELECT d.path, u.target_text, u.reason, u.evidence_start_line, u.evidence_end_line, u.evidence_start_byte, u.evidence_end_byte, COALESCE(u.evidence_text, '')
-		FROM unresolved_links u JOIN documents d ON d.id = u.doc_id WHERE u.src_key = ? ORDER BY d.path, u.evidence_start_byte, u.target_text`, key)
+		FROM unresolved_links u JOIN documents d ON d.id = u.doc_id WHERE u.src_key = ? AND `+danglingLink+`
+		ORDER BY d.path, u.evidence_start_byte, u.target_text`, key)
 	if err != nil {
 		return nil, err
 	}

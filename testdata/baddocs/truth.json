@@ -4187,9 +4187,6 @@
      "src": "o3",
      "dst": "?section-3.2",
      "rel": "references",
-     "flags": [
-      "dangling_ref"
-     ],
      "start_line": 15,
      "end_line": 15,
      "start_byte": 325,
@@ -4200,9 +4197,6 @@
      "src": "o4",
      "dst": "?FR-99",
      "rel": "references",
-     "flags": [
-      "dangling_ref"
-     ],
      "start_line": 19,
      "end_line": 19,
      "start_byte": 423,
@@ -4397,9 +4391,6 @@
         "src": "o3",
         "dst": "?section-3.2",
         "rel": "references",
-        "flags": [
-         "dangling_ref"
-        ],
         "start_line": 15,
         "end_line": 15,
         "start_byte": 333,
@@ -4410,9 +4401,6 @@
         "src": "o4",
         "dst": "?FR-99",
         "rel": "references",
-        "flags": [
-         "dangling_ref"
-        ],
         "start_line": 19,
         "end_line": 19,
         "start_byte": 431,
@@ -4598,9 +4586,6 @@
         "src": "o4",
         "dst": "?FR-99",
         "rel": "references",
-        "flags": [
-         "dangling_ref"
-        ],
         "start_line": 11,
         "end_line": 11,
         "start_byte": 210,
@@ -4611,9 +4596,6 @@
         "src": "o3",
         "dst": "?section-3.2",
         "rel": "references",
-        "flags": [
-         "dangling_ref"
-        ],
         "start_line": 15,
         "end_line": 15,
         "start_byte": 313,
@@ -4844,9 +4826,6 @@
         "src": "o3",
         "dst": "?section-3.2",
         "rel": "references",
-        "flags": [
-         "dangling_ref"
-        ],
         "start_line": 19,
         "end_line": 19,
         "start_byte": 398,
@@ -4857,9 +4836,6 @@
         "src": "o4",
         "dst": "?FR-99",
         "rel": "references",
-        "flags": [
-         "dangling_ref"
-        ],
         "start_line": 23,
         "end_line": 23,
         "start_byte": 496,

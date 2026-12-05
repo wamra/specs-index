@@ -15382,6 +15382,589 @@
      "text": "The system shall keep at least one copy off site."
     }
    ]
+  },
+  {
+   "name": "gen/g42_refs_numbered.txt",
+   "covers": [
+    "section numbers and quoted titles that exist in several heading styles, ones that do not, undefined IDs of a defined and of an undefined scheme, a URL"
+   ],
+   "requirements": [
+    {
+     "ref": "a1",
+     "kind": "functional",
+     "author_id": "OC-1",
+     "id_span": {
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 44,
+      "end_byte": 48,
+      "text": "OC-1"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "1. Scope of loads"
+     ],
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 50,
+     "end_byte": 112,
+     "text": "The logger shall tag each bin with its block, see section 2.1."
+    },
+    {
+     "ref": "a2",
+     "kind": "functional",
+     "author_id": "OC-2",
+     "id_span": {
+      "start_line": 11,
+      "end_line": 11,
+      "start_byte": 151,
+      "end_byte": 155,
+      "text": "OC-2"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "2. Cooling",
+      "2.1) Pre-cooling"
+     ],
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 157,
+     "end_byte": 221,
+     "text": "The cooler shall start within an hour of picking, see section 3."
+    },
+    {
+     "ref": "a3",
+     "kind": "functional",
+     "author_id": "OC-3",
+     "id_span": {
+      "start_line": 15,
+      "end_line": 15,
+      "start_byte": 241,
+      "end_byte": 245,
+      "text": "OC-3"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "2. Cooling",
+      "2.2: Holding"
+     ],
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 247,
+     "end_byte": 306,
+     "text": "The cooler shall hold fruit at one degree, see section 2.2."
+    },
+    {
+     "ref": "a4",
+     "kind": "functional",
+     "author_id": "OC-4",
+     "id_span": {
+      "start_line": 19,
+      "end_line": 19,
+      "start_byte": 339,
+      "end_byte": 343,
+      "text": "OC-4"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "Section 3: Dispatch checks"
+     ],
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 345,
+     "end_byte": 466,
+     "text": "The dispatcher shall check the core temperature as described in \"Dispatch checks\", see \"Dispatch checks,\" before loading."
+    },
+    {
+     "ref": "a5",
+     "kind": "functional",
+     "author_id": "OC-5",
+     "id_span": {
+      "start_line": 23,
+      "end_line": 23,
+      "start_byte": 483,
+      "end_byte": 487,
+      "text": "OC-5"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "4. Returns"
+     ],
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 489,
+     "end_byte": 545,
+     "text": "The dispatcher shall hold a returned bin, see \"Returns\"."
+    },
+    {
+     "ref": "a6",
+     "kind": "functional",
+     "author_id": "OC-6",
+     "id_span": {
+      "start_line": 25,
+      "end_line": 25,
+      "start_byte": 547,
+      "end_byte": 551,
+      "text": "OC-6"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "4. Returns"
+     ],
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 553,
+     "end_byte": 605,
+     "text": "The dispatcher shall print a label, see section 7.4."
+    },
+    {
+     "ref": "a7",
+     "kind": "functional",
+     "author_id": "OC-7",
+     "id_span": {
+      "start_line": 27,
+      "end_line": 27,
+      "start_byte": 607,
+      "end_byte": 611,
+      "text": "OC-7"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "4. Returns"
+     ],
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 613,
+     "end_byte": 678,
+     "text": "The dispatcher shall quarantine a warm bin, see \"Quarantine bay\"."
+    },
+    {
+     "ref": "a8",
+     "kind": "functional",
+     "author_id": "OC-8",
+     "id_span": {
+      "start_line": 29,
+      "end_line": 29,
+      "start_byte": 680,
+      "end_byte": 684,
+      "text": "OC-8"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "4. Returns"
+     ],
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 29,
+     "end_line": 29,
+     "start_byte": 686,
+     "end_byte": 744,
+     "text": "The dispatcher shall reuse the picking date, as per OC-40."
+    },
+    {
+     "ref": "a9",
+     "kind": "functional",
+     "author_id": "OC-9",
+     "id_span": {
+      "start_line": 31,
+      "end_line": 31,
+      "start_byte": 746,
+      "end_byte": 750,
+      "text": "OC-9"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "4. Returns"
+     ],
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 752,
+     "end_byte": 811,
+     "text": "The logger shall keep the audit trail that satisfies GRW-7."
+    },
+    {
+     "ref": "a10",
+     "kind": "functional",
+     "author_id": "OC-10",
+     "id_span": {
+      "start_line": 33,
+      "end_line": 33,
+      "start_byte": 813,
+      "end_byte": 818,
+      "text": "OC-10"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "4. Returns"
+     ],
+     "start_line": 33,
+     "end_line": 33,
+     "start_byte": 820,
+     "end_byte": 894,
+     "text": "The logger shall follow the packing code, see https://example.org/packing."
+    },
+    {
+     "ref": "a11",
+     "kind": "functional",
+     "author_id": "OC-11",
+     "id_span": {
+      "start_line": 35,
+      "end_line": 35,
+      "start_byte": 896,
+      "end_byte": 901,
+      "text": "OC-11"
+     },
+     "section": [
+      "Orchard Cold Chain",
+      "4. Returns"
+     ],
+     "start_line": 35,
+     "end_line": 35,
+     "start_byte": 903,
+     "end_byte": 949,
+     "text": "The logger shall export a season, as per OC-2."
+    }
+   ],
+   "links": [
+    {
+     "src": "a1",
+     "dst": "?section-2.1",
+     "rel": "references",
+     "start_line": 5,
+     "end_line": 5,
+     "start_byte": 100,
+     "end_byte": 111,
+     "text": "section 2.1"
+    },
+    {
+     "src": "a2",
+     "dst": "?section-3",
+     "rel": "references",
+     "start_line": 11,
+     "end_line": 11,
+     "start_byte": 211,
+     "end_byte": 220,
+     "text": "section 3"
+    },
+    {
+     "src": "a3",
+     "dst": "?section-2.2",
+     "rel": "references",
+     "start_line": 15,
+     "end_line": 15,
+     "start_byte": 294,
+     "end_byte": 305,
+     "text": "section 2.2"
+    },
+    {
+     "src": "a4",
+     "dst": "?section-Dispatch-checks",
+     "rel": "references",
+     "start_line": 19,
+     "end_line": 19,
+     "start_byte": 432,
+     "end_byte": 450,
+     "text": "\"Dispatch checks,\""
+    },
+    {
+     "src": "a5",
+     "dst": "?section-Returns",
+     "rel": "references",
+     "start_line": 23,
+     "end_line": 23,
+     "start_byte": 535,
+     "end_byte": 544,
+     "text": "\"Returns\""
+    },
+    {
+     "src": "a6",
+     "dst": "?section-7.4",
+     "rel": "references",
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 25,
+     "end_line": 25,
+     "start_byte": 593,
+     "end_byte": 604,
+     "text": "section 7.4"
+    },
+    {
+     "src": "a7",
+     "dst": "?section-Quarantine-bay",
+     "rel": "references",
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 27,
+     "end_line": 27,
+     "start_byte": 661,
+     "end_byte": 677,
+     "text": "\"Quarantine bay\""
+    },
+    {
+     "src": "a8",
+     "dst": "?OC-40",
+     "rel": "references",
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 29,
+     "end_line": 29,
+     "start_byte": 738,
+     "end_byte": 743,
+     "text": "OC-40"
+    },
+    {
+     "src": "a9",
+     "dst": "?GRW-7",
+     "rel": "implements",
+     "start_line": 31,
+     "end_line": 31,
+     "start_byte": 805,
+     "end_byte": 810,
+     "text": "GRW-7"
+    },
+    {
+     "src": "a10",
+     "dst": "?https://example.org/packing",
+     "rel": "references",
+     "start_line": 33,
+     "end_line": 33,
+     "start_byte": 866,
+     "end_byte": 893,
+     "text": "https://example.org/packing"
+    },
+    {
+     "src": "a11",
+     "dst": "a2",
+     "rel": "references",
+     "start_line": 35,
+     "end_line": 35,
+     "start_byte": 944,
+     "end_byte": 948,
+     "text": "OC-2"
+    }
+   ]
+  },
+  {
+   "name": "gen/g43_refs_unnumbered.txt",
+   "covers": [
+    "section references in a document without numbered sections, undefined IDs of a defined and of an undefined scheme"
+   ],
+   "requirements": [
+    {
+     "ref": "m1",
+     "kind": "functional",
+     "author_id": "CL-1",
+     "id_span": {
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 99,
+      "end_byte": 103,
+      "text": "CL-1"
+     },
+     "section": [
+      "Choir Library",
+      "Lending"
+     ],
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 106,
+     "end_byte": 158,
+     "text": "The librarian screen shall list every score on loan."
+    },
+    {
+     "ref": "m2",
+     "kind": "functional",
+     "author_id": "CL-2",
+     "id_span": {
+      "start_line": 8,
+      "end_line": 8,
+      "start_byte": 172,
+      "end_byte": 176,
+      "text": "CL-2"
+     },
+     "section": [
+      "Choir Library",
+      "Lending"
+     ],
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 179,
+     "end_byte": 240,
+     "text": "The librarian screen shall flag a score that is a month late."
+    },
+    {
+     "ref": "n1",
+     "kind": "functional",
+     "author_id": "CL-3",
+     "id_span": {
+      "start_line": 12,
+      "end_line": 12,
+      "start_byte": 266,
+      "end_byte": 270,
+      "text": "CL-3"
+     },
+     "section": [
+      "Choir Library",
+      "Catalogue"
+     ],
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 272,
+     "end_byte": 324,
+     "text": "The catalogue shall sort by composer, see \"Lending\"."
+    },
+    {
+     "ref": "n2",
+     "kind": "functional",
+     "author_id": "CL-4",
+     "id_span": {
+      "start_line": 14,
+      "end_line": 14,
+      "start_byte": 326,
+      "end_byte": 330,
+      "text": "CL-4"
+     },
+     "section": [
+      "Choir Library",
+      "Catalogue"
+     ],
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 332,
+     "end_byte": 395,
+     "text": "The catalogue shall follow the shelving rules, see section 5.1."
+    },
+    {
+     "ref": "n3",
+     "kind": "functional",
+     "author_id": "CL-5",
+     "id_span": {
+      "start_line": 16,
+      "end_line": 16,
+      "start_byte": 397,
+      "end_byte": 401,
+      "text": "CL-5"
+     },
+     "section": [
+      "Choir Library",
+      "Catalogue"
+     ],
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 403,
+     "end_byte": 461,
+     "text": "The catalogue shall print spine labels, see \"Label stock\"."
+    },
+    {
+     "ref": "n4",
+     "kind": "functional",
+     "author_id": "CL-6",
+     "id_span": {
+      "start_line": 18,
+      "end_line": 18,
+      "start_byte": 463,
+      "end_byte": 467,
+      "text": "CL-6"
+     },
+     "section": [
+      "Choir Library",
+      "Catalogue"
+     ],
+     "start_line": 18,
+     "end_line": 18,
+     "start_byte": 469,
+     "end_byte": 536,
+     "text": "The catalogue shall satisfy the retention rule and traces to POL-3."
+    }
+   ],
+   "links": [
+    {
+     "src": "m1",
+     "dst": "?NEED-2",
+     "rel": "references",
+     "start_line": 7,
+     "end_line": 7,
+     "start_byte": 161,
+     "end_byte": 167,
+     "text": "NEED-2"
+    },
+    {
+     "src": "m2",
+     "dst": "?CL-77",
+     "rel": "references",
+     "flags": [
+      "dangling_ref"
+     ],
+     "start_line": 8,
+     "end_line": 8,
+     "start_byte": 243,
+     "end_byte": 248,
+     "text": "CL-77"
+    },
+    {
+     "src": "n1",
+     "dst": "?section-Lending",
+     "rel": "references",
+     "start_line": 12,
+     "end_line": 12,
+     "start_byte": 314,
+     "end_byte": 323,
+     "text": "\"Lending\""
+    },
+    {
+     "src": "n2",
+     "dst": "?section-5.1",
+     "rel": "references",
+     "start_line": 14,
+     "end_line": 14,
+     "start_byte": 383,
+     "end_byte": 394,
+     "text": "section 5.1"
+    },
+    {
+     "src": "n3",
+     "dst": "?section-Label-stock",
+     "rel": "references",
+     "start_line": 16,
+     "end_line": 16,
+     "start_byte": 447,
+     "end_byte": 460,
+     "text": "\"Label stock\""
+    },
+    {
+     "src": "n4",
+     "dst": "?POL-3",
+     "rel": "traces_to",
+     "start_line": 18,
+     "end_line": 18,
+     "start_byte": 530,
+     "end_byte": 535,
+     "text": "POL-3"
+    },
+    {
+     "src": "m1",
+     "dst": "?CHK-1",
+     "rel": "verified_by",
+     "start_line": 24,
+     "end_line": 24,
+     "start_byte": 617,
+     "end_byte": 621,
+     "text": "CL-1"
+    }
+   ]
   }
  ]
 }

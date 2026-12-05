@@ -1,0 +1,24 @@
+# Choir Library
+
+## Lending
+
+| ID | Requirement | Related to |
+|----|-------------|------------|
+| CL-1 | The librarian screen shall list every score on loan. | NEED-2 |
+| CL-2 | The librarian screen shall flag a score that is a month late. | CL-77 |
+
+## Catalogue
+
+CL-3: The catalogue shall sort by composer, see "Lending".
+
+CL-4: The catalogue shall follow the shelving rules, see section 5.1.
+
+CL-5: The catalogue shall print spine labels, see "Label stock".
+
+CL-6: The catalogue shall satisfy the retention rule and traces to POL-3.
+
+## Coverage
+
+| Test case | Requirement |
+|-----------|-------------|
+| CHK-1 | CL-1 |
