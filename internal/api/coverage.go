@@ -28,6 +28,24 @@ type RuleDetectedGroup struct {
 	WithoutDesign      []CoverageItem `json:"without_design"`
 }
 
+// ModelDetectedGroup is what the optional model pass did: the requirements it
+// found (detected_by model, never counted as declared) and the statements it
+// took away from the rules.
+type ModelDetectedGroup struct {
+	Requirements       int              `json:"requirements"`
+	WithoutDesignCount int              `json:"without_design_count"`
+	WithoutDesign      []CoverageItem   `json:"without_design"`
+	Rejected           []ModelRejection `json:"rejected"`
+}
+
+// ModelRejection is a statement the rules read as a requirement and the model
+// did not.
+type ModelRejection struct {
+	Path string `json:"path"`
+	Line int    `json:"line"`
+	Text string `json:"text"`
+}
+
 // DanglingRef is an explicit edge end that no entity defines.
 type DanglingRef struct {
 	ID       string `json:"id"`
@@ -95,6 +113,9 @@ type CoverageResult struct {
 	// include_detected was asked for.
 	DeclaredRequirements int               `json:"declared_requirements"`
 	RuleDetected         RuleDetectedGroup `json:"rule_detected"`
+	// ModelDetected is absent unless the model pass found or took away
+	// something.
+	ModelDetected *ModelDetectedGroup `json:"model_detected,omitempty"`
 	// QualityFlags counts the entities carrying each quality flag (hints, see
 	// search flag:NAME and show).
 	QualityFlags map[string]int `json:"quality_flags"`
@@ -144,6 +165,13 @@ func Coverage(ctx context.Context, st *store.Store, o CoverageOptions) (Coverage
 		QualityFlags:               rep.QualityFlags,
 		RuleDetected: RuleDetectedGroup{Requirements: rep.RuleDetected.Requirements,
 			WithoutDesignCount: len(rep.RuleDetected.WithoutDesign), WithoutDesign: items(rep.RuleDetected.WithoutDesign)},
+	}
+	if g := rep.ModelDetected; g != nil {
+		m := &ModelDetectedGroup{Requirements: g.Requirements, WithoutDesignCount: len(g.WithoutDesign), WithoutDesign: items(g.WithoutDesign), Rejected: []ModelRejection{}}
+		for _, x := range g.Rejected {
+			m.Rejected = append(m.Rejected, ModelRejection{Path: x.Path, Line: x.Line, Text: x.Text})
+		}
+		r.ModelDetected = m
 	}
 	for _, d := range rep.Dangling {
 		r.Dangling = append(r.Dangling, DanglingRef{ID: d.ID, Kind: d.Kind, Referrer: d.Referrer, Side: d.Side, Path: d.Path, Line: d.Line, Mention: d.Mention,

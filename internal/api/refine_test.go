@@ -1,0 +1,381 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/store"
+)
+
+// fakeOllama answers /api/tags and /api/chat. A unit is a requirement when it
+// says "need" or "shall"; one that holds " and also " has two parts.
+type fakeOllama struct {
+	mu        sync.Mutex
+	installed []string
+	chats     int
+	paths     []string
+	answer    func(units []string) string // overrides the rule above
+}
+
+func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.paths = append(f.paths, r.URL.Path)
+	switch r.URL.Path {
+	case "/api/tags":
+		var ms []map[string]string
+		for _, n := range f.installed {
+			ms = append(ms, map[string]string{"name": n})
+		}
+		json.NewEncoder(w).Encode(map[string]any{"models": ms})
+	case "/api/chat":
+		f.chats++
+		var q struct {
+			Messages []struct {
+				Role    string `json:"role"`
+				Content string `json:"content"`
+			} `json:"messages"`
+		}
+		b, _ := io.ReadAll(r.Body)
+		json.Unmarshal(b, &q)
+		var u struct {
+			Units []struct {
+				N    int    `json:"n"`
+				Text string `json:"text"`
+			} `json:"units"`
+		}
+		json.Unmarshal([]byte(q.Messages[1].Content), &u)
+		var texts []string
+		for _, x := range u.Units {
+			texts = append(texts, x.Text)
+		}
+		out := ""
+		if f.answer != nil {
+			out = f.answer(texts)
+		} else {
+			var us []map[string]any
+			for i, t := range texts {
+				label, parts := "other", []string{}
+				if strings.Contains(t, "need") || strings.Contains(t, "shall") {
+					label = "requirement"
+				}
+				if a, b, two := strings.Cut(t, " and also "); two {
+					parts = []string{a, strings.TrimSuffix(b, ".")}
+				}
+				us = append(us, map[string]any{"n": i + 1, "label": label, "parts": parts})
+			}
+			j, _ := json.Marshal(map[string]any{"units": us})
+			out = string(j)
+		}
+		json.NewEncoder(w).Encode(map[string]any{"message": map[string]string{"content": out}, "done_reason": "stop", "prompt_eval_count": 100, "eval_count": 20})
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+const refineDoc = `# Library kiosk
+
+## Wishes
+
+- Borrowers need a way to renew a loan from the kiosk
+- The weather was poor on the day of the visit
+- Staff need a daily list of overdue items and also need a count of lost cards
+
+## Visit
+
+The system should be considered slow by most visitors.
+
+## Loans
+
+- BRD-001: The system shall record every loan.
+`
+
+type refineProject struct {
+	t    *testing.T
+	root string
+	st   *store.Store
+}
+
+func newRefineProject(t *testing.T) *refineProject {
+	t.Helper()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := &refineProject{t: t, root: root}
+	p.write(refineDoc)
+	st, err := OpenForWrite(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { st.Close() })
+	p.st = st
+	if _, err := Add(st, root, root, []string{"kiosk.md"}); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func (p *refineProject) write(s string) {
+	p.t.Helper()
+	if err := os.WriteFile(filepath.Join(p.root, "kiosk.md"), []byte(s), 0o644); err != nil {
+		p.t.Fatal(err)
+	}
+}
+
+func (p *refineProject) index(cfg config.Config) IndexResult {
+	p.t.Helper()
+	r, err := Index(context.Background(), p.st, p.root, cfg, IndexOptions{NoEmbed: true})
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	return r
+}
+
+func (p *refineProject) refine(cfg config.Config) StepResult {
+	p.t.Helper()
+	return RunSteps(context.Background(), p.st, p.root, cfg, []string{config.StepRefine})[0]
+}
+
+// entities lists "key|provenance|body" of every requirement.
+func (p *refineProject) entities() []string {
+	p.t.Helper()
+	rows, err := p.st.DB().Query(`SELECT key, detected_by, body FROM entities ORDER BY start_line, key`)
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var k, d, b string
+		if err := rows.Scan(&k, &d, &b); err != nil {
+			p.t.Fatal(err)
+		}
+		out = append(out, k+"|"+d+"|"+strings.TrimSpace(b))
+	}
+	if err := rows.Err(); err != nil {
+		p.t.Fatal(err)
+	}
+	return out
+}
+
+func provenance(es []string, d string) (bodies []string) {
+	for _, e := range es {
+		if f := strings.SplitN(e, "|", 3); f[1] == d {
+			bodies = append(bodies, f[2])
+		}
+	}
+	return bodies
+}
+
+func autoConfig(url string) config.Config {
+	return config.Config{Provider: config.Providers{Embed: config.None}, Refine: config.Refine{Provider: config.RefineAuto, BaseURL: url}}
+}
+
+func TestModelPassIsCachedAndStable(t *testing.T) {
+	f := &fakeOllama{installed: []string{"other:1b", "gemma4:e4b"}}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	p := newRefineProject(t)
+	off := config.Config{Provider: config.Providers{Embed: config.None}}
+	if r := p.index(off); r.Model != nil {
+		t.Errorf("off: model = %+v", r.Model)
+	}
+	rules := p.entities()
+
+	cfg := autoConfig(srv.URL)
+	if r := p.index(cfg); r.Model == nil || r.Model.State != ModelSkipped {
+		t.Errorf("before a model is picked: %+v", r.Model)
+	}
+	if got := p.entities(); !slices.Equal(got, rules) || f.chats != 0 || len(f.paths) != 0 {
+		t.Fatalf("indexing asked the server (%v) or changed the reading: %v", f.paths, got)
+	}
+
+	if s := p.refine(cfg); s.Outcome != StepOK {
+		t.Fatalf("refine: %+v", s)
+	}
+	refined := p.entities()
+	model := provenance(refined, "model")
+	if len(model) != 3 {
+		t.Fatalf("model requirements = %q\nall: %q", model, refined)
+	}
+	for _, b := range model {
+		if !strings.Contains(refineDoc, b) {
+			t.Errorf("%q is not in the source", b)
+		}
+	}
+	if !slices.Contains(provenance(refined, "declared"), provenance(rules, "declared")[0]) {
+		t.Errorf("the declared requirement changed: %q", refined)
+	}
+	if len(provenance(rules, "rule")) == 0 || len(provenance(refined, "rule")) != 0 {
+		t.Errorf("the opinion should be taken away: rules %q, refined %q", rules, refined)
+	}
+	cov, err := Coverage(context.Background(), p.st, CoverageOptions{NoCandidates: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cov.RequirementsWithoutDesign) != 1 || cov.DeclaredRequirements != 1 {
+		t.Errorf("model findings count as declared: %+v", cov.RequirementsWithoutDesign)
+	}
+	if cov.ModelDetected == nil || cov.ModelDetected.Requirements != 3 || len(cov.ModelDetected.Rejected) != 1 || cov.ModelDetected.Rejected[0].Line == 0 {
+		t.Errorf("model group = %+v", cov.ModelDetected)
+	}
+	if r := p.index(cfg); r.Model == nil || r.Model.State != ModelCurrent {
+		t.Errorf("after the answers: %+v", r.Model)
+	}
+
+	// the same documents again: nothing is asked, nothing moves
+	asked := f.chats
+	if s := p.refine(cfg); s.Outcome != StepOK || f.chats != asked || !slices.Equal(p.entities(), refined) {
+		t.Errorf("second run: %+v, %d more questions, %q", s, f.chats-asked, p.entities())
+	}
+
+	// the server goes away: cached answers keep applying, also to a re-read
+	srv.Close()
+	p.write(refineDoc + "\n## Later\n\nNothing more.\n")
+	p.index(cfg)
+	if got := p.entities(); !slices.Equal(got, refined) {
+		t.Errorf("model down: keys moved\n%q\n%q", refined, got)
+	}
+	if s := p.refine(cfg); s.Outcome != StepPending {
+		t.Errorf("model down: %+v", s)
+	}
+	// a new block waits, read by the rules, and the others keep their reading
+	p.write(refineDoc + "\n## More wishes\n\n- Readers need large print labels\n")
+	if r := p.index(cfg); r.Model == nil || r.Model.State != ModelWaiting || r.Model.Waiting != 1 {
+		t.Errorf("model down, new block: %+v", r.Model)
+	}
+	if got := p.entities(); !slices.Equal(got, refined) {
+		t.Errorf("model down, new block: %q", got)
+	}
+
+	// back: the block is answered
+	srv2 := httptest.NewServer(f)
+	defer srv2.Close()
+	cfg2 := autoConfig(srv2.URL)
+	if s := p.refine(cfg2); s.Outcome != StepOK {
+		t.Fatalf("back: %+v", s)
+	}
+	more := p.entities()
+	if len(provenance(more, "model")) != 4 || !slices.Equal(more[:len(refined)], refined) {
+		t.Errorf("back: %q", more)
+	}
+
+	// off restores what the rules alone read, and on again the same keys
+	p.write(refineDoc)
+	p.index(off)
+	if got := p.entities(); !slices.Equal(got, rules) {
+		t.Errorf("off:\n%q\n%q", rules, got)
+	}
+	asked = f.chats
+	p.index(cfg2)
+	if got := p.entities(); !slices.Equal(got, refined) || f.chats != asked {
+		t.Errorf("on again:\n%q\n%q", refined, got)
+	}
+	for _, path := range f.paths {
+		if path != "/api/tags" && path != "/api/chat" {
+			t.Errorf("unexpected request %s", path)
+		}
+	}
+}
+
+func TestModelPassIsQuietWithoutALocalModel(t *testing.T) {
+	f := &fakeOllama{installed: []string{"other:1b", "gemma4:cloud"}}
+	srv := httptest.NewServer(f)
+	p := newRefineProject(t)
+	cfg := autoConfig(srv.URL)
+	p.index(cfg)
+	rules := p.entities()
+	if s := p.refine(cfg); s.Outcome != StepSkipped || f.chats != 0 {
+		t.Errorf("nothing preferred installed: %+v", s)
+	}
+	named := cfg
+	named.Refine = config.Refine{Provider: config.Ollama, Model: "absent:7b", BaseURL: srv.URL}
+	p.index(named)
+	if s := p.refine(named); s.Outcome != StepSkipped || f.chats != 0 || !strings.Contains(s.Summary, "not installed") {
+		t.Errorf("named model absent: %+v", s)
+	}
+	if !slices.Equal(p.entities(), rules) {
+		t.Errorf("an absent model changed the reading: %q", p.entities())
+	}
+	srv.Close()
+	if s := p.refine(cfg); s.Outcome != StepSkipped {
+		t.Errorf("no server: %+v", s)
+	}
+}
+
+func TestModelPassCloudGate(t *testing.T) {
+	sent := 0
+	local := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { sent++ }))
+	defer local.Close()
+	p := newRefineProject(t)
+	for name, r := range map[string]config.Refine{
+		"openai elsewhere":   {Provider: config.OpenAI, Model: "m", BaseURL: "https://models.example.com"},
+		"bedrock":            {Provider: config.Bedrock, Model: "m"},
+		"ollama elsewhere":   {Provider: config.RefineAuto, BaseURL: "http://ollama.example.com:11434"},
+		"ollama cloud model": {Provider: config.Ollama, Model: "big:cloud", BaseURL: local.URL},
+	} {
+		cfg := config.Config{Provider: config.Providers{Embed: config.None}, Refine: r}
+		res := p.index(cfg)
+		if s := p.refine(cfg); s.Outcome != StepSkipped || !strings.Contains(s.Summary, "allow_cloud") {
+			t.Errorf("%s: %+v", name, s)
+		}
+		if res.Model == nil || res.Model.State != ModelSkipped || sent != 0 {
+			t.Errorf("%s: model = %+v, %d requests", name, res.Model, sent)
+		}
+	}
+	// a local endpoint may not bounce the text elsewhere
+	bounce := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "http://models.example.com/v1/chat/completions", http.StatusTemporaryRedirect)
+	}))
+	defer bounce.Close()
+	cfg := config.Config{Provider: config.Providers{Embed: config.None}, Refine: config.Refine{Provider: config.OpenAI, Model: "m", BaseURL: bounce.URL}}
+	p.index(cfg)
+	if s := p.refine(cfg); s.Outcome == StepOK || !strings.Contains(s.Summary, "waiting") {
+		t.Errorf("redirect: %+v", s)
+	}
+}
+
+func TestModelPassOpenAICompatible(t *testing.T) {
+	var body map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/chat/completions" {
+			http.NotFound(w, r)
+			return
+		}
+		json.NewDecoder(r.Body).Decode(&body)
+		// nonsense that is not the asked format: the rules stand, and the
+		// question is not asked again
+		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]string{"content": "Sure! Here you go."}, "finish_reason": "stop"}}})
+	}))
+	defer srv.Close()
+	p := newRefineProject(t)
+	cfg := config.Config{Provider: config.Providers{Embed: config.None}, Refine: config.Refine{Provider: config.OpenAI, Model: "local-model", BaseURL: srv.URL + "/v1"}}
+	p.index(cfg)
+	rules := p.entities()
+	if s := p.refine(cfg); s.Outcome != StepOK {
+		t.Fatalf("%+v", s)
+	}
+	if !slices.Equal(p.entities(), rules) {
+		t.Errorf("a malformed answer changed the reading: %q", p.entities())
+	}
+	if body["model"] != "local-model" || body["response_format"] == nil || body["max_tokens"] == nil {
+		t.Errorf("request = %v", body)
+	}
+	if r := p.index(cfg); r.Model.State != ModelCurrent {
+		t.Errorf("model = %+v", r.Model)
+	}
+}

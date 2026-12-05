@@ -118,6 +118,9 @@ type Report struct {
 	// kept apart so they cannot flood the lists above.
 	DeclaredRequirements int
 	RuleDetected         RuleGroup
+	// ModelDetected reports what the optional model pass found and took away;
+	// nil when it did neither.
+	ModelDetected *ModelGroup
 	// QualityFlags counts, per quality flag, the entities that carry it. Flags
 	// are hints and change nothing in the lists above.
 	QualityFlags map[string]int
@@ -129,6 +132,56 @@ type Report struct {
 type RuleGroup struct {
 	Requirements  int
 	WithoutDesign []Item
+}
+
+// ModelGroup is what the model pass did: the requirements it found (never
+// counted as declared), those of them without an implementing design, and the
+// statements it took away from the rules.
+type ModelGroup struct {
+	Requirements  int
+	WithoutDesign []Item
+	Rejected      []Rejection
+}
+
+// Rejection is a statement the rules read as a requirement and the model did
+// not.
+type Rejection struct {
+	Path string
+	Line int
+	Text string
+}
+
+// modelGroup reads the group, nil when it is empty.
+func modelGroup(ctx context.Context, db *sql.DB, counts string) (*ModelGroup, error) {
+	g := &ModelGroup{Rejected: []Rejection{}}
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM entities WHERE type = 'requirement' AND detected_by = 'model'`).Scan(&g.Requirements); err != nil {
+		return nil, err
+	}
+	var err error
+	if g.WithoutDesign, err = items(ctx, db, itemSelect+`WHERE e.type = 'requirement' AND e.detected_by = 'model' AND NOT EXISTS
+		(SELECT 1 FROM edges x WHERE x.kind = 'implements' AND `+counts+` AND x.dst_key = e.key) ORDER BY d.path, e.start_line, e.key`); err != nil {
+		return nil, err
+	}
+	rows, err := db.QueryContext(ctx, `SELECT COALESCE(d.path, ''), COALESCE(f.line, 0), COALESCE(f.detail, '')
+		FROM findings f LEFT JOIN documents d ON d.id = f.doc_id WHERE f.kind = 'model_rejected' ORDER BY d.path, f.line, f.rowid`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var x Rejection
+		if err := rows.Scan(&x.Path, &x.Line, &x.Text); err != nil {
+			return nil, err
+		}
+		g.Rejected = append(g.Rejected, x)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if g.Requirements == 0 && len(g.Rejected) == 0 {
+		return nil, nil
+	}
+	return g, nil
 }
 
 // CandidateMaxDistance is the cosine distance below which two same-type
@@ -197,6 +250,9 @@ func Run(ctx context.Context, st *store.Store, o Options) (Report, error) {
 		return r, err
 	}
 	if err = db.QueryRowContext(ctx, `SELECT count(*) FROM entities WHERE type = 'requirement' AND detected_by = 'rule'`).Scan(&r.RuleDetected.Requirements); err != nil {
+		return r, err
+	}
+	if r.ModelDetected, err = modelGroup(ctx, db, counts); err != nil {
 		return r, err
 	}
 	if err = db.QueryRowContext(ctx, `SELECT count(*) FROM entities WHERE type = 'requirement' AND detected_by = 'declared'`).Scan(&r.DeclaredRequirements); err != nil {

@@ -49,6 +49,13 @@ func cmdCoverage(args []string, out, errw io.Writer) int {
 	items("Requirements without an implementing design", r.RequirementsWithoutDesign)
 	fmt.Fprintf(out, "Requirements found by rule, no author ID (%d, %d without an implementing design; of %d with an author ID)\n",
 		r.RuleDetected.Requirements, r.RuleDetected.WithoutDesignCount, r.DeclaredRequirements)
+	if m := r.ModelDetected; m != nil {
+		fmt.Fprintf(out, "Requirements found by the model, not counted as declared (%d, %d without an implementing design)\n", m.Requirements, m.WithoutDesignCount)
+		fmt.Fprintf(out, "Statements the model took away from the rules (%d)\n", len(m.Rejected))
+		for _, x := range m.Rejected {
+			fmt.Fprintf(out, "  %s:%d  %s\n", x.Path, x.Line, x.Text)
+		}
+	}
 	items("Designs without a verifying scenario or criterion", r.DesignsWithoutVerification)
 	items("Scenarios verifying nothing", r.UnlinkedScenarios)
 	fmt.Fprintf(out, "Dangling IDs (%d)\n", len(r.Dangling))
