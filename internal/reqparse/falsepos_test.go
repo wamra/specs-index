@@ -128,3 +128,48 @@ func TestRequirementTablesWithResultLikeColumnsStillDefine(t *testing.T) {
 		t.Errorf("want 2 requirements, got %v", authorIDs(r))
 	}
 }
+
+func TestTraceBulletShapes(t *testing.T) {
+	list := "- BRD-001: README.md \"What you get\" (language servers, own extractors, PowerShell); extractors/README.md section 1; internal/extract/factory.go:13-22; internal/config/config.go:54 (Language), :616 (InitComment).\n" +
+		"- BRD-002: hooks/register.ts:349-431; skills/*/SKILL.md; agents/session-searcher.md.\n" +
+		"- BRD-003: README.md:51-56; .claude-plugin/plugin.json:1-10; marketplace.json plugin entry for the tool (name, version, source, category, tags), repository README.md:24\n" +
+		"- BRD-004: README.md \"Why\" (works with no model; Ollama or another embedder); internal/provider/config.go:13-18, internal/provider/bedrock.go:278; ...\n"
+	r := analyse("a.md", tableThenTraceList(list+"- BRD-005: Index the symbols of every repository 5 as built.\n"), reqparse.Options{})
+	for _, id := range []string{"BRD-001", "BRD-002", "BRD-003", "BRD-004"} {
+		if n := countID(r, id); n != 1 {
+			t.Errorf("%s declared %d times, want 1", id, n)
+		}
+	}
+	if n := countID(r, "BRD-005"); n != 1 {
+		t.Errorf("sibling BRD-005 without a statement declared %d times, want 1 (a reference)", n)
+	}
+}
+
+func TestSiblingOfReferencesIsAReference(t *testing.T) {
+	list := "- BRD-001: README.md section 2.\n- BRD-002: internal/a/b.go:4.\n- BRD-003: see the design notes.\n"
+	r := analyse("a.md", tableThenTraceList(list), reqparse.Options{})
+	if n := countID(r, "BRD-003"); n != 1 {
+		t.Errorf("BRD-003 declared %d times, want 1", n)
+	}
+}
+
+func TestMilestoneAndDecisionTables(t *testing.T) {
+	text := "# Delivery\n\n## Milestones\n\n| M | Content | Exit |\n|---|---|---|\n" +
+		"| M0 | Corpus and harness; run the tools; decision gate. | gate passed |\n" +
+		"| M1 | Parser and CLI serve | demo |\n| M2 | Store and queries | benchmark |\n"
+	if r := analyse("a.md", text, reqparse.Options{}); len(r.Reqs) != 0 {
+		t.Errorf("milestone table produced requirements: %v", authorIDs(r))
+	}
+	text2 := "# Decisions\n\n| ID | Decision | Agent's recommendation |\n|---|---|---|\n" +
+		"| D-1 | Approach B (own server) versus D (adopt tool) | B. The first benchmark pass supports it. |\n" +
+		"| D-2 | Storage engine | SQLite. It is already a dependency. |\n| D-3 | Embedder | Local only. |\n"
+	if r := analyse("b.md", text2, reqparse.Options{}); len(r.Reqs) != 0 {
+		t.Errorf("decision log produced requirements: %v", authorIDs(r))
+	}
+	text3 := "# Rules\n\n| ID | Rule |\n|---|---|\n" +
+		"| S1 | A variable declared inside a subshell is local to it |\n" +
+		"| S2 | An exported variable is visible to child processes |\n"
+	if r := analyse("c.md", text3, reqparse.Options{}); len(r.Reqs) != 2 {
+		t.Errorf("numbered rules: want 2, got %v", authorIDs(r))
+	}
+}
