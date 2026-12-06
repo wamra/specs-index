@@ -167,7 +167,7 @@ func parseFlags(args []string, errw io.Writer) (options, error) {
 	fs.StringVar(&o.out, "out", "", "results file to write (required)")
 	fs.IntVar(&o.repeats, "repeats", 20, "timed passes over all queries (config A defaults to 1: each query pass is a paid call per query)")
 	fs.IntVar(&o.warmup, "warmup", 1, "untimed passes over all queries before timing")
-	fs.BoolVar(&o.allowCloud, "allow-cloud", false, "permit config A to call Bedrock (costs money)")
+	fs.BoolVar(&o.allowCloud, "allow-cloud", false, "permit cloud calls: config A (Bedrock, costs money) or a hosted --model")
 	fs.StringVar(&o.price, "price-per-1k-tokens", "", "USD per 1000 tokens for config A; no default")
 	fs.StringVar(&o.machine, "machine", "", "generic machine description for the results file")
 	fs.StringVar(&o.mode, "mode", "", "search mode (default: hybrid for A/B, fts for baseline)")

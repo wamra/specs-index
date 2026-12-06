@@ -43,11 +43,13 @@ type OllamaEmbedder struct {
 	docPrefix      string
 	queryPrefix    string
 	dims           dimTracker
+	guard          remoteGuard
 }
 
 func newOllamaEmbedder(c EmbedConfig) *OllamaEmbedder {
 	e := &OllamaEmbedder{BaseURL: c.BaseURL, Model: c.Model, HTTP: newHTTP(), docPrefix: *c.DocPrefix, queryPrefix: *c.QueryPrefix}
 	e.dims.n.Store(int64(c.Dims))
+	e.guard.off = c.AllowRemote
 	return e
 }
 
@@ -65,6 +67,9 @@ func (e *OllamaEmbedder) Query(ctx context.Context, q string) ([]float32, error)
 
 // Embed embeds texts, each capped to 2000 runes before prefix is prepended.
 func (e *OllamaEmbedder) Embed(ctx context.Context, texts []string, prefix string) ([][]float32, error) {
+	if err := e.guard.check(ctx, e.HTTP, Ollama, e.BaseURL, "", e.Model); err != nil {
+		return nil, err
+	}
 	body, _ := json.Marshal(map[string]any{"model": e.Model, "input": capAll(texts, prefix), "truncate": true, "keep_alive": "15m"})
 	resp, err := request(ctx, e.HTTP, http.MethodPost, e.BaseURL+"/api/embed", "", body)
 	if err != nil {

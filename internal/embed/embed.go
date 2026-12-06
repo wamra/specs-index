@@ -21,9 +21,10 @@ import (
 
 // Errors callers match with errors.Is.
 var (
-	// ErrCloudNotAllowed: the provider is not local and cloud use was not
-	// allowed (allow_cloud in the config, or --allow-cloud). It is returned
-	// before any network I/O.
+	// ErrCloudNotAllowed: the provider or the model is not local and cloud use
+	// was not allowed (allow_cloud in the config, or --allow-cloud). New returns
+	// it before any network I/O; for a model only the server's model list shows
+	// to be hosted, the first call that would send text returns it.
 	ErrCloudNotAllowed = errors.New("cloud embedding provider not allowed")
 	// ErrFingerprintMismatch: the configured embedder differs from the one the
 	// index was embedded with; vectors from two models are never mixed.
@@ -70,7 +71,7 @@ type embedder struct {
 func (e *embedder) Embed(ctx context.Context, texts []string) ([][]float32, error) {
 	vs, err := e.p.Embed(ctx, texts, provider.DocPrefixOf(e.p))
 	if err != nil {
-		return nil, err
+		return nil, gated(err)
 	}
 	if len(vs) != len(texts) {
 		return nil, fmt.Errorf("%w: got %d embeddings for %d inputs", provider.ErrMalformed, len(vs), len(texts))
@@ -79,7 +80,8 @@ func (e *embedder) Embed(ctx context.Context, texts []string) ([][]float32, erro
 }
 
 func (e *embedder) EmbedQuery(ctx context.Context, q string) ([]float32, error) {
-	return provider.Query(ctx, e.p, q)
+	v, err := provider.Query(ctx, e.p, q)
+	return v, gated(err)
 }
 
 func (e *embedder) Fingerprint() string { return e.p.Fingerprint() }
@@ -92,6 +94,18 @@ func (e *embedder) Detect(ctx context.Context) error {
 		return nil
 	}
 	_, err := e.p.Embed(ctx, []string{"dimension probe"}, "")
+	return gated(err)
+}
+
+// optIn says how to allow text to leave this machine.
+const optIn = `set "allow_cloud": true in the config file, or pass --allow-cloud to index or doctor`
+
+// gated adds ErrCloudNotAllowed and the opt-in to a driver's refusal of a
+// hosted model.
+func gated(err error) error {
+	if errors.Is(err, provider.ErrRemoteModel) {
+		return fmt.Errorf("%w: %w; %s", ErrCloudNotAllowed, err, optIn)
+	}
 	return err
 }
 
@@ -108,9 +122,12 @@ func fingerprintOf(ctx context.Context, e Embedder) (string, error) {
 
 // New builds the embedder for cfg. Provider "none" (or empty) returns a nil
 // Embedder and a nil error. The cloud decision is made from the configuration
-// alone, before any network I/O: Bedrock, Anthropic and any provider whose
-// base URL is not on a loopback host (localhost, 127.0.0.0/8, ::1) is cloud,
-// and returns ErrCloudNotAllowed unless allowCloud or cfg.AllowCloud is set.
+// alone, before any network I/O: Bedrock, Anthropic, any provider whose base
+// URL is not on a loopback host (localhost, 127.0.0.0/8, ::1) and any model
+// whose name selects an Ollama cloud model is cloud, and returns
+// ErrCloudNotAllowed unless allowCloud or cfg.AllowCloud is set. Without that
+// opt-in the embedder also reads the local server's model list before it first
+// sends text, and refuses a model the list reports as remote.
 func New(cfg config.Config, allowCloud bool) (Embedder, error) {
 	name := strings.ToLower(strings.TrimSpace(cfg.Provider.Embed))
 	if name == "" || name == config.None {
@@ -121,14 +138,24 @@ func New(cfg config.Config, allowCloud bool) (Embedder, error) {
 		APIKeyEnv: cfg.APIKeyEnv, Region: cfg.Region, Profile: cfg.Profile,
 	}
 	res := ec.Resolved()
+	allowed := allowCloud || cfg.AllowCloud
+	ec.AllowRemote = allowed
 	cloud := isCloud(res)
-	if cloud && !allowCloud && !cfg.AllowCloud {
+	if !cloud {
+		if err := provider.CheckModelName(res.Model); err != nil {
+			if !allowed {
+				return nil, gated(err)
+			}
+			cloud = true
+		}
+	}
+	if cloud && !allowed {
 		where := "AWS"
 		if res.BaseURL != "" {
 			where = provider.RedactURL(res.BaseURL) // never echo credentials embedded in the URL
 		}
-		return nil, fmt.Errorf("%w: provider %q at %s would send document text off this machine; set \"allow_cloud\": true in the config file, or pass --allow-cloud to index or doctor",
-			ErrCloudNotAllowed, res.Provider, where)
+		return nil, fmt.Errorf("%w: provider %q at %s would send document text off this machine; %s",
+			ErrCloudNotAllowed, res.Provider, where, optIn)
 	}
 	pe, err := provider.NewEmbedder(ec)
 	if err != nil {
@@ -142,7 +169,7 @@ func New(cfg config.Config, allowCloud bool) (Embedder, error) {
 		hc = p.HTTP
 	}
 	if hc != nil {
-		if !allowCloud && !cfg.AllowCloud {
+		if !allowed {
 			// The gate also covers redirects: a local endpoint must not be able
 			// to bounce the document text to another host.
 			hc.CheckRedirect = func(req *http.Request, via []*http.Request) error {

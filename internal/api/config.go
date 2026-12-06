@@ -139,7 +139,7 @@ func exampleConfig() string {
 		{"base_url", ""},
 		{"_comment_base_url", "Endpoint override. A host other than this machine counts as cloud."},
 		{"allow_cloud", false},
-		{"_comment_allow_cloud", "Must be true (or pass --allow-cloud) before document text is sent to a cloud provider."},
+		{"_comment_allow_cloud", "Must be true (or pass --allow-cloud) before document text is sent to a cloud provider or to an Ollama cloud or remote model."},
 		{"paths", map[string]string{"db": ""}},
 		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.db. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. An existing index at the default location is moved to the new one."},
 		{"index", map[string]any{"include": config.DefaultInclude, "ignore": config.DefaultIgnore, "auto": config.DefaultAuto,

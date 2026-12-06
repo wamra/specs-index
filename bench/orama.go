@@ -4,13 +4,16 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/wamra/specs-index/internal/api"
+	"github.com/wamra/specs-index/internal/provider"
 )
 
 // runOrama runs config C: Orama through bench/orama/run.mjs. It checks Node,
@@ -18,6 +21,21 @@ import (
 // a "not run" result with what was observed. Nothing is installed or pulled.
 func runOrama(o options) (Result, error) {
 	model := orDefault(o.model, qwenModel)
+	// Node sends the corpus to Ollama itself, past the gate of embed.New.
+	if !o.allowCloud {
+		if err := provider.CheckModelName(model); err != nil {
+			return notRun(o, fmt.Sprintf("not run: %v; needs --allow-cloud", err)), nil
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		err := provider.CheckLocalModel(ctx, nil, provider.Ollama, o.ollama, "", model)
+		cancel()
+		if errors.Is(err, provider.ErrRemoteModel) {
+			return notRun(o, fmt.Sprintf("not run: %v; needs --allow-cloud", err)), nil
+		}
+		if err != nil {
+			return notRun(o, fmt.Sprintf("not run: cannot check that the model is local: %v", err)), nil
+		}
+	}
 	node, err := exec.LookPath("node")
 	if err != nil {
 		return notRun(o, "not run: node is not on PATH"), nil

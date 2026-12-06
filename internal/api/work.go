@@ -79,6 +79,8 @@ func stepEmbed(ctx context.Context, st *store.Store, root string, cfg config.Con
 	}
 	n, err := embed.Pending(ctx, st, emb, vector.NewVec1(st.DB()))
 	switch {
+	case errors.Is(err, embed.ErrCloudNotAllowed):
+		return StepSkipped, err.Error()
 	case errors.Is(err, provider.ErrDown):
 		return StepPending, fmt.Sprintf("%d chunk(s) embedded; the embedder is unreachable, the rest waits for the next run", n)
 	case errors.Is(err, embed.ErrFingerprintMismatch):

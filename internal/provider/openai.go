@@ -38,11 +38,13 @@ type OpenAIEmbedder struct {
 	HTTP                      *http.Client
 	docPrefix, queryPrefix    string
 	dims                      dimTracker
+	guard                     remoteGuard
 }
 
 func newOpenAIEmbedder(c EmbedConfig) *OpenAIEmbedder {
 	e := &OpenAIEmbedder{BaseURL: openAIBase(c.BaseURL), Model: c.Model, APIKeyEnv: c.APIKeyEnv, HTTP: newHTTP(), docPrefix: *c.DocPrefix, queryPrefix: *c.QueryPrefix}
 	e.dims.n.Store(int64(c.Dims))
+	e.guard.off = c.AllowRemote
 	return e
 }
 
@@ -60,6 +62,9 @@ func (e *OpenAIEmbedder) Query(ctx context.Context, q string) ([]float32, error)
 
 // Embed embeds texts (capped to 2000 runes before the prefix is prepended).
 func (e *OpenAIEmbedder) Embed(ctx context.Context, texts []string, prefix string) ([][]float32, error) {
+	if err := e.guard.check(ctx, e.HTTP, OpenAI, e.BaseURL, apiKey(e.APIKeyEnv), e.Model); err != nil {
+		return nil, err
+	}
 	body, _ := json.Marshal(map[string]any{"model": e.Model, "input": capAll(texts, prefix)})
 	resp, err := requestRetry(ctx, e.HTTP, http.MethodPost, e.BaseURL+"/v1/embeddings", bearer(apiKey(e.APIKeyEnv)), body)
 	if err != nil {

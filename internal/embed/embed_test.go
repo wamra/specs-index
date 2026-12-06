@@ -413,6 +413,7 @@ func TestRedirectCannotLeaveLoopback(t *testing.T) {
 	remote := embedtest.New(768, "embeddinggemma")
 	defer remote.Close()
 	local := http.NewServeMux()
+	local.Handle("/api/tags", http.NotFoundHandler()) // so the redirected request is the one with the text
 	local.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "http://remote.example.test"+r.URL.Path, http.StatusTemporaryRedirect)
 	})
