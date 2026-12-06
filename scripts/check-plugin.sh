@@ -10,10 +10,11 @@ for t in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64 windows-amd64.exe win
 done
 [ -f "$OUT/bin/specs-index" ] || fail "missing the launcher"
 [ -z "$(find "$OUT/bin" -type f ! -perm -u+x)" ] || fail "a file in bin/ is not executable"
+[ -s "$OUT/agents/link-auditor.md" ] || fail "missing agents/link-auditor.md"
 [ ! -e "$OUT/plugins" ] || fail "nested plugins/ must not be shipped"
 [ -z "$(find "$OUT" -name plugin.json -not -path "$OUT/.claude-plugin/plugin.json")" ] || fail "more than one plugin.json: the tree must hold one plugin"
 [ ! -e "$OUT/.claude-plugin/marketplace.json" ] || fail "the plugin tree must not hold marketplace.json"
-for c in add index search trace coverage status specs-search; do
+for c in add index search trace coverage status specs-search linking-code-to-requirements; do
   [ -s "$OUT/skills/$c/SKILL.md" ] || fail "missing skills/$c/SKILL.md"
 done
 for f in LICENSE README.md THIRD_PARTY_LICENSES.txt; do
