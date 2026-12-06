@@ -22,6 +22,7 @@ type batchGen struct {
 
 func (g *batchGen) Generate(_ context.Context, q provider.GenRequest) (provider.GenResult, error) {
 	var items map[string]struct {
+		Echo  string            `json:"echo"`
 		Units []json.RawMessage `json:"units"`
 	}
 	json.Unmarshal([]byte(q.User), &items) // a single question has no such shape: items stays empty
@@ -41,7 +42,8 @@ func (g *batchGen) Generate(_ context.Context, q provider.GenRequest) (provider.
 	if _, batch := items["1"]; batch {
 		var parts []string
 		for k, v := range items {
-			parts = append(parts, fmt.Sprintf("%q:%s", k, answer(len(v.Units))))
+			a := answer(len(v.Units))
+			parts = append(parts, fmt.Sprintf("%q:{\"echo\":%q,%s", k, v.Echo, a[1:]))
 		}
 		return provider.GenResult{Text: "{" + strings.Join(parts, ",") + "}", InputTokens: 10, OutputTokens: 5}, nil
 	}

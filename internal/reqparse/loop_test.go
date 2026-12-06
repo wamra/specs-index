@@ -26,7 +26,7 @@ type loopScript struct {
 	verify func(candidate string) bool
 	// noVerdict, when set, makes verify give no usable answer for a candidate.
 	noVerdict func(candidate string) bool
-	gap    func(open string) bool
+	gap       func(open string) bool
 
 	labelQ  []string
 	verifyQ [][]string // per question, the candidates

@@ -147,7 +147,13 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			json.Unmarshal([]byte(q.Messages[1].Content), &items)
 			res := map[string]json.RawMessage{}
 			for k, v := range items {
-				res[k] = json.RawMessage(answer(string(v)))
+				// the echo code of the item goes back in front of its answer
+				var e struct {
+					Echo string `json:"echo"`
+				}
+				json.Unmarshal(v, &e)
+				a := answer(string(v))
+				res[k] = json.RawMessage(`{"echo":"` + e.Echo + `",` + a[1:])
 			}
 			j, _ := json.Marshal(res)
 			out = string(j)
