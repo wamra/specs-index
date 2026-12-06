@@ -77,12 +77,18 @@ type ledgerSession struct {
 	last string
 	// options of the parser; the zero value is the rules alone
 	options reqparse.Options
+	// prefetch, when set, runs before a document is read (the model pass asks
+	// its questions there)
+	prefetch func(name string, text []byte)
 }
 
 // Resolve maps a former key to the current one (the session is an Aliaser).
 func (s *ledgerSession) Resolve(key string) (string, bool) { return s.led.Resolve(key) }
 
 func (s *ledgerSession) Detect(name string, text []byte) DocResult {
+	if s.prefetch != nil {
+		s.prefetch(name, text)
+	}
 	res, _ := detailed(name, text, s.options)
 	tree := markdown.ReadTree(name, text)
 	r := reqparse.Analyze(tree, text, s.options)

@@ -83,6 +83,7 @@ func main() {
 			os.Exit(2)
 		}
 		run = reqeval.NewModelRun(m)
+		defer run.Close()
 		if *dump != "" {
 			f, err := os.Create(*dump)
 			if err != nil {
@@ -112,7 +113,7 @@ func main() {
 	var asked, differ int
 	if run != nil {
 		reqeval.WriteEffect(os.Stdout, *effect)
-		fmt.Printf("questions in all, edit scenarios included: %d, %.0f s\n", run.Calls, run.Took.Seconds())
+		fmt.Printf("questions in all, edit scenarios included: %d in %d requests, %.0f s\n", run.Calls, run.Requests, run.Took.Seconds())
 		if *rerun {
 			asked, differ = run.Rerun(docs)
 			fmt.Printf("asked again: %d of %d blocks read differently\n", differ, asked)

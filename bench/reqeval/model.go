@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"reflect"
 	"time"
 
@@ -11,13 +13,16 @@ import (
 	"github.com/wamra/specs-index/internal/markdown"
 	"github.com/wamra/specs-index/internal/refine"
 	"github.com/wamra/specs-index/internal/reqparse"
+	"github.com/wamra/specs-index/internal/store"
 )
 
 // The detector "rules plus model": the rule parser with the model pass of
-// internal/refine, asking as it reads (the product asks in the background
-// worker; the answers and the cache keys are the same). Every question is
-// asked once; the cache is shared by all sessions of a run, as an index keeps
-// it over edits.
+// internal/refine. A document is read twice, as the product does: a first read
+// queues the questions the cache cannot answer, refine.Drain asks them in
+// batches with the consumers it scales (the same code as the background
+// worker, on a scratch database), and a second read applies the answers. Every
+// question is asked once; the cache is shared by all sessions of a run, as an
+// index keeps it over edits.
 
 // ModelRun holds the cache and the costs of one evaluation.
 type ModelRun struct {
@@ -26,10 +31,29 @@ type ModelRun struct {
 	// Dump, when set, receives every question and answer as asked.
 	Dump io.Writer
 
-	Calls, Invalid, Failed    int
+	Calls, Invalid, Failed    int // questions answered, answers that judged too few units, questions that failed
+	Requests                  int // requests sent to the model, re-asks included
 	InputTokens, OutputTokens int
 	Took                      time.Duration
 	Err                       error // the first transport error: the numbers are then void
+
+	st   *store.Store
+	dir  string
+	docs int64
+}
+
+// Close removes the scratch database.
+func (m *ModelRun) Close() error {
+	var err error
+	if m.st != nil {
+		err = m.st.Close()
+		m.st = nil
+	}
+	if m.dir != "" {
+		os.RemoveAll(m.dir)
+		m.dir = ""
+	}
+	return err
 }
 
 // NewModelRun starts a run with an empty cache.
@@ -37,30 +61,86 @@ func NewModelRun(m *refine.Model) *ModelRun {
 	return &ModelRun{M: m, Cache: map[string]string{}}
 }
 
-func (m *ModelRun) refiner(b reqparse.RefineBlock) ([]reqparse.Verdict, bool) {
-	q := refine.Question(b)
-	answer, ok := m.Cache[q]
-	if !ok {
-		a, err := m.M.Ask(context.Background(), q)
-		m.Calls++
-		m.InputTokens += a.InputTokens
-		m.OutputTokens += a.OutputTokens
-		m.Took += a.Took
-		if err != nil {
-			m.Failed++
-			if m.Err == nil {
-				m.Err = err
-			}
-			return nil, false
+// prefetch asks the model every question of the document that the cache does
+// not hold, through refine.Drain as the worker does.
+func (m *ModelRun) prefetch(name string, text []byte) {
+	if m.Err != nil {
+		return
+	}
+	type ask struct {
+		q string
+		b reqparse.RefineBlock
+	}
+	var asks []ask
+	seen := map[string]bool{}
+	reqparse.Analyze(markdown.ReadTree(name, text), text, reqparse.Options{Refine: func(b reqparse.RefineBlock) ([]reqparse.Verdict, bool) {
+		q := refine.Question(b)
+		if _, ok := m.Cache[q]; ok {
+			return refine.Parse(b, m.Cache[q]), true
 		}
-		answer = a.Text
-		m.Cache[q] = answer
-		if len(refine.Parse(b, answer)) < len(b.Units) {
+		if !seen[q] {
+			seen[q] = true
+			asks = append(asks, ask{q, b})
+		}
+		return nil, false
+	}})
+	if len(asks) == 0 {
+		return
+	}
+	ctx := context.Background()
+	if m.st == nil {
+		dir, err := os.MkdirTemp("", "reqeval-")
+		if err == nil {
+			m.dir = dir
+			m.st, err = store.Open(filepath.Join(dir, "model.db"))
+		}
+		if err != nil {
+			m.Err = err
+			return
+		}
+	}
+	db := m.st.DB()
+	m.docs++
+	for _, x := range asks {
+		if _, err := db.ExecContext(ctx, `INSERT OR IGNORE INTO model_queue(doc_id, key, request) VALUES (?, ?, ?)`, m.docs, refine.Key(m.M.Identity, x.q), x.q); err != nil {
+			m.Err = err
+			return
+		}
+	}
+	start := time.Now()
+	d, err := refine.Drain(ctx, db, m.M)
+	m.Took += time.Since(start)
+	m.Requests += d.Requests
+	m.InputTokens += d.InputTokens
+	m.OutputTokens += d.OutputTokens
+	m.Failed += d.Failed + d.Left
+	if err != nil && m.Err == nil {
+		m.Err = err
+	}
+	for _, x := range asks {
+		answer, ok, err := refine.Lookup(ctx, db, refine.Key(m.M.Identity, x.q))
+		if err != nil && m.Err == nil {
+			m.Err = err
+		}
+		if !ok {
+			continue
+		}
+		m.Calls++
+		m.Cache[x.q] = answer
+		if len(refine.Parse(x.b, answer)) < len(x.b.Units) {
 			m.Invalid++
 		}
 		if m.Dump != nil {
-			fmt.Fprintf(m.Dump, "Q %s\nA %s\n\n", q, answer)
+			fmt.Fprintf(m.Dump, "Q %s\nA %s\n\n", x.q, answer)
 		}
+	}
+}
+
+// refiner answers from the cache that prefetch filled.
+func (m *ModelRun) refiner(b reqparse.RefineBlock) ([]reqparse.Verdict, bool) {
+	answer, ok := m.Cache[refine.Question(b)]
+	if !ok {
+		return nil, false
 	}
 	return refine.Parse(b, answer), true
 }
@@ -71,12 +151,14 @@ func (m *ModelRun) Factory() Factory {
 	return func() Session {
 		s := f().(*ledgerSession)
 		s.options = reqparse.Options{Refine: m.refiner}
+		s.prefetch = m.prefetch
 		return s
 	}
 }
 
 // Detailed reads one document with rules plus model.
 func (m *ModelRun) Detailed(name string, text []byte) (DocResult, RuleTrace) {
+	m.prefetch(name, text)
 	return detailed(name, text, reqparse.Options{Refine: m.refiner})
 }
 
@@ -114,6 +196,7 @@ func (m *ModelRun) Effect(docs []corpus.BadDoc) ModelEffect {
 		src := []byte(d.Text)
 		rules, _ := RulesDetailed(d.Name, src)
 		calls, in, out, took := m.Calls, m.InputTokens, m.OutputTokens, m.Took
+		m.prefetch(d.Name, src)
 		res, tr := detailed(d.Name, src, reqparse.Options{Refine: count})
 		e.Documents++
 		e.Blocks += m.Calls - calls
@@ -170,8 +253,11 @@ func (m *ModelRun) Effect(docs []corpus.BadDoc) ModelEffect {
 // differ: what a cache lost or another machine would read differently.
 func (m *ModelRun) Rerun(docs []corpus.BadDoc) (asked, differ int) {
 	again := NewModelRun(m.M)
+	defer again.Close()
 	for _, d := range docs {
 		src := []byte(d.Text)
+		m.prefetch(d.Name, src)
+		again.prefetch(d.Name, src)
 		reqparse.Analyze(markdown.ReadTree(d.Name, src), src, reqparse.Options{Refine: func(b reqparse.RefineBlock) ([]reqparse.Verdict, bool) {
 			first, had := m.refiner(b)
 			second, ok := again.refiner(b)
