@@ -61,6 +61,9 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 	fmt.Fprintf(out, "ledger:     %d active identities, %d retired  (%s)\n", r.Ledger.Active, r.Ledger.Retired, r.Ledger.Path)
 	if m := r.Model; m != nil {
 		fmt.Fprintf(out, "model pass: %s %s\n", m.State, strings.TrimSpace(m.Model+"  "+m.Note))
+		if m.Loops != "" {
+			fmt.Fprintf(out, "  loops:    %s\n", m.Loops)
+		}
 	}
 	if r.IndexedAt != "" {
 		fmt.Fprintf(out, "indexed at: %s\n", r.IndexedAt)

@@ -129,6 +129,11 @@ func modelPassLine(r api.ConfigResult) string {
 	if r.Refine.Provider == config.RefineAuto && r.Refine.Model == "" {
 		s += ": " + strings.Join(refine.Preferred, ", ") + " if installed in Ollama"
 	}
+	loops := r.Refine.MaxLoops
+	if loops == 0 {
+		loops = config.DefaultMaxLoops
+	}
+	s += fmt.Sprintf(", up to %d loop(s) per document", loops)
 	if !slices.Contains(r.Index.AutoSteps, config.StepRefine) {
 		s += "; not run automatically: index.auto_steps leaves out refine"
 	}

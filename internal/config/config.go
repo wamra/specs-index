@@ -63,6 +63,12 @@ type Refine struct {
 	// BatchItems is the most questions put to the model in one request: 0 is
 	// automatic, from the context window of the model.
 	BatchItems int `json:"batch_items,omitempty"`
+	// MaxLoops is the most loops the model pass makes over a document: the
+	// first labels the blocks, each later one reviews what the model found
+	// and looks for what it missed, and the passes stop sooner when a loop
+	// changes nothing. 0 is DefaultMaxLoops; 1 is a single pass; the most is
+	// MaxRefineLoops.
+	MaxLoops int `json:"max_loops,omitempty"`
 	// Defaulted says the config file names no provider, so nobody asked for
 	// the pass: it says nothing until it has found a model.
 	Defaulted bool `json:"-"`
@@ -76,6 +82,8 @@ const (
 	MinRefineContext      = 1024
 	MaxRefineContext      = 1 << 20
 	MaxRefineBatchItems   = 64
+	DefaultMaxLoops       = reqparse.DefaultLoops
+	MaxRefineLoops        = reqparse.MaxLoopsLimit
 )
 
 // RefineWorkers is the most requests to have open at once for a
@@ -313,6 +321,9 @@ func Load() (Config, error) {
 	if n := c.Refine.BatchItems; n < 0 || n > MaxRefineBatchItems {
 		return c, fmt.Errorf("refine.batch_items %d: want 0 (automatic) to %d", n, MaxRefineBatchItems)
 	}
+	if c.Refine.MaxLoops < 0 || c.Refine.MaxLoops > MaxRefineLoops {
+		return c, fmt.Errorf("refine.max_loops %d: want 1 to %d (0 is the default, %d)", c.Refine.MaxLoops, MaxRefineLoops, DefaultMaxLoops)
+	}
 	if c.Refine.Concurrency < 0 || c.Refine.Concurrency > MaxRefineConcurrency {
 		return c, fmt.Errorf("refine.concurrency %d: want 0 (automatic, up to %d) to %d", c.Refine.Concurrency, AutoRefineConcurrency, MaxRefineConcurrency)
 	}
@@ -417,6 +428,10 @@ func (c Config) ReqSettings() reqparse.Settings {
 	}
 	s.VagueTerms = append([]string(nil), c.Requirements.VagueTerms...)
 	s.EscapeClauses = append([]string(nil), c.Requirements.EscapeClauses...)
+	s.RefineLoops = c.Refine.MaxLoops
+	if s.RefineLoops == 0 {
+		s.RefineLoops = DefaultMaxLoops
+	}
 	return s
 }
 
@@ -465,6 +480,9 @@ func merge(c *Config, o Config) {
 	}
 	if o.Refine.ContextTokens != 0 {
 		c.Refine.ContextTokens = o.Refine.ContextTokens
+	}
+	if o.Refine.MaxLoops != 0 {
+		c.Refine.MaxLoops = o.Refine.MaxLoops
 	}
 	if o.Refine.BatchItems != 0 {
 		c.Refine.BatchItems = o.Refine.BatchItems

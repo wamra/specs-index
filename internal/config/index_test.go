@@ -2,6 +2,7 @@ package config
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -221,6 +222,27 @@ func TestRefineBatchSettings(t *testing.T) {
 	}
 	for _, bad := range []string{`{"refine":{"context_tokens":-1}}`, `{"refine":{"context_tokens":512}}`, `{"refine":{"context_tokens":2000000}}`,
 		`{"refine":{"batch_items":-1}}`, `{"refine":{"batch_items":65}}`} {
+		writeConfig(t, home, bad)
+		if _, err := Load(); err == nil {
+			t.Errorf("%s accepted", bad)
+		}
+	}
+}
+
+func TestRefineMaxLoops(t *testing.T) {
+	home := isolate(t)
+	writeConfig(t, home, `{"refine":{}}`)
+	c, err := Load()
+	if err != nil || c.ReqSettings().RefineLoops != 5 {
+		t.Fatalf("default: %d, %v", c.ReqSettings().RefineLoops, err)
+	}
+	for _, n := range []int{1, 2, 10} {
+		writeConfig(t, home, fmt.Sprintf(`{"refine":{"max_loops":%d}}`, n))
+		if c, err = Load(); err != nil || c.ReqSettings().RefineLoops != n {
+			t.Errorf("max_loops %d: %d, %v", n, c.ReqSettings().RefineLoops, err)
+		}
+	}
+	for _, bad := range []string{`{"refine":{"max_loops":-1}}`, `{"refine":{"max_loops":11}}`} {
 		writeConfig(t, home, bad)
 		if _, err := Load(); err == nil {
 			t.Errorf("%s accepted", bad)

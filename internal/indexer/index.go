@@ -114,6 +114,7 @@ type runner struct {
 	asks     []question
 	rejected []rejection
 	askErr   error
+	loops    reqparse.LoopReport // how the loops of the model pass went for it
 	// for the documents that are not text
 	opt      Options
 	waiting  map[string]bool
@@ -485,7 +486,7 @@ func (r *runner) process(rel string, force bool) error {
 		}
 		text, src = &x, x.doc.Text
 	}
-	r.asks, r.rejected, r.askErr = nil, nil, nil
+	r.asks, r.rejected, r.askErr, r.loops = nil, nil, nil, reqparse.LoopReport{}
 	doc, err := rd.Entities(rel, src, r.types)
 	if err != nil {
 		if isRendered {
