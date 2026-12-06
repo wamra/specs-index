@@ -21,6 +21,7 @@ import (
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/corpus"
 	"github.com/wamra/specs-index/internal/refine"
+	"github.com/wamra/specs-index/internal/reqparse"
 )
 
 func main() {
@@ -31,6 +32,7 @@ func main() {
 	set := flag.String("set", "bad", "in-repo corpus: bad, gen, untidy (the model prompt was worked out on it) or untidyb (scored only afterwards)")
 	modelName := flag.String("model", "", "with -detector model: a model installed in the local Ollama (never downloaded)")
 	dump := flag.String("dump", "", "with -detector model: write every question and answer to this file")
+	loops := flag.Int("loops", reqparse.DefaultLoops, "with -detector model: the most loops of the model pass (refine.max_loops): 1 is a single pass, the later loops verify what the model found and look for what it missed")
 	rerun := flag.Bool("rerun", false, "with -detector model: ask every question a second time and count differing verdicts")
 	format := flag.String("format", "md", "md, or docx or pdf: turn every document into that format with this repository's own writers, read it back and score the derived text")
 	flag.Parse()
@@ -82,7 +84,12 @@ func main() {
 			fmt.Fprintln(os.Stderr, "no model:", err)
 			os.Exit(2)
 		}
+		if *loops < 1 || *loops > reqparse.MaxLoopsLimit {
+			fmt.Fprintf(os.Stderr, "-loops %d: want 1 to %d\n", *loops, reqparse.MaxLoopsLimit)
+			os.Exit(2)
+		}
 		run = reqeval.NewModelRun(m)
+		run.Loops = *loops
 		defer run.Close()
 		if *dump != "" {
 			f, err := os.Create(*dump)
