@@ -493,7 +493,7 @@ func (a *analyzer) labelAt(raw string) (c candidate, after int, ok bool) {
 			}
 		}
 	}
-	c.evidenceOnly = !c.owns && !c.statement && isEvidenceText(rest)
+	c.evidenceOnly = !c.owns && !c.statement && hasPathToken(rest)
 	r0, _ := utf8.DecodeRuneInString(rest)
 	sentenceStart := rest != "" && (unicode.IsUpper(r0) || unicode.IsDigit(r0) || strings.ContainsRune("\"'`*_(\u201c\u2018\u00bf\u00a1", r0))
 	switch {
@@ -523,8 +523,14 @@ func boldTitle(rest string) bool {
 
 // collect finds the ID candidates of every block in a defining position.
 func (a *analyzer) collect() {
+	run := 0
 	for i := range a.t.Blocks {
 		b := &a.t.Blocks[i]
+		if b.Kind != blocks.ListItem {
+			run = 0
+		} else if run == 0 {
+			run = b.Seq + 1
+		}
 		switch b.Kind {
 		case blocks.Heading:
 			raw, base := a.raw(b)
@@ -577,6 +583,9 @@ func (a *analyzer) collect() {
 			c.start += base
 			c.end += base
 			c.pos, c.block, c.line = PosParagraph, b.Seq, b.StartLine
+			if b.Kind == blocks.ListItem {
+				c.run = run
+			}
 			if c.bracketed {
 				c.pos = PosBracket
 			} else if b.Kind == blocks.ListItem {

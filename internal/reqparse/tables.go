@@ -389,8 +389,19 @@ func (a *analyzer) notRequirementTable(ti *tableInfo) bool {
 			sched++
 		}
 	}
-	if sched >= 2 {
+	if sched >= 2 || sched == 1 && a.idHeaderIsPrefix(ti) {
 		return true
+	}
+	// decision log: a decision, option, recommendation or question column
+	for c, h := range ti.header.Cells {
+		if c == ti.idCol {
+			continue
+		}
+		for _, w := range strings.Fields(normHeader(h.Text)) {
+			if decisionWords[w] {
+				return true
+			}
+		}
 	}
 	// results: two or more columns whose filled cells are almost all verdicts or numbers
 	resultCols, verdicts := 0, 0
@@ -434,3 +445,32 @@ func (a *analyzer) notRequirementTable(ti *tableInfo) bool {
 var verdictCell = regexp.MustCompile(`(?i)\b(?:pass(?:ed)?|fail(?:ed|s)?|timeout|error|skip(?:ped)?)\b`)
 
 var resultHeaders = map[string]bool{"result": true, "results": true, "outcome": true, "verdict": true, "score": true}
+
+// decisionWords are header words of decision, option and open-question logs.
+var decisionWords = map[string]bool{
+	"decision": true, "decisions": true, "recommendation": true, "recommendations": true,
+	"option": true, "options": true, "alternative": true, "alternatives": true,
+	"question": true, "questions": true, "resolution": true,
+}
+
+// idHeaderIsPrefix reports whether the ID column is headed by the prefix of its
+// own IDs ("M" over M0, M1, ...): a row label, not an "ID" column.
+func (a *analyzer) idHeaderIsPrefix(ti *tableInfo) bool {
+	if ti.idCol < 0 || ti.idCol >= len(ti.header.Cells) {
+		return false
+	}
+	h := stripMarks(ti.header.Cells[ti.idCol].Text)
+	if h == "" {
+		return false
+	}
+	for _, r := range ti.rows {
+		cell, ok := cellText(r, ti.idCol)
+		if !ok {
+			continue
+		}
+		if tok, good := a.o.Settings.cellToken(cell.Text, false); good && strings.EqualFold(tok.Prefix, h) {
+			return true
+		}
+	}
+	return false
+}
