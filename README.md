@@ -10,7 +10,7 @@ A Claude Code plugin that indexes a project's requirement and design documents (
 - **Read-only on your documents.** The only writes are `<project>/.index/`, one `.index/` line in `.git/info/exclude`, and the config file when you add a pattern.
 - **One SQLite file per project,** with the binaries for macOS, Linux and Windows (amd64 and arm64) bundled in the plugin. Nothing to put on `PATH`.
 - **Indexes by itself.** Hooks index a git repository when a session starts and after each edit; only changed files are parsed. Embedding and later steps run in a detached worker afterwards and pick up where they stopped. Files are chosen by wildcard or regular-expression pattern (`**/*.md`, `**/*.feature` by default); add your own with `/specs-index:add '**/*SRS*.md'` or `'re:(?i)srs.*\.md$'`. Word (`.docx`) and PDF files are matched by default when their name holds `BRD` or `FDS` in capitals.
-- **Eight MCP tools and seven skills:** `/specs-index:add`, `index`, `search`, `trace`, `coverage`, `status` and the `specs-search` skill.
+- **Eight MCP tools, eight skills and one agent:** `/specs-index:add`, `index`, `search`, `trace`, `coverage`, `status`, the `specs-search` skill, the `linking-code-to-requirements` skill and the `link-auditor` agent (see below).
 
 ## Install
 
@@ -32,6 +32,13 @@ The plugin declares no options, so `claude plugin configure specs-index` has not
 ## What stays on this machine
 
 Document text and search queries leave the machine only when `allow_cloud` is true in the config file (or `--allow-cloud` is given to `index` or `doctor`, for embedding). That covers Bedrock, any base URL that is not a loopback address, and the models a local Ollama only forwards: names tagged `cloud` or ending `-cloud` (also through its OpenAI-compatible endpoint), and models it lists as remote under any name, which are looked up before the first text is sent. No default or automatic choice of a model ever takes a hosted one, whatever is allowed.
+
+## Linking code to requirements
+
+The plugin also ships a skill and an agent that tie code to the requirements you index. specs-index itself never reads your code; the coding session does the linking.
+
+- **Skill `linking-code-to-requirements`:** when Claude writes or changes code in a project with requirement IDs, it adds one line to the comment of each changed symbol: `Implements: BRD-002, FDS-002` for code, `Verifies: AC-007` for tests, or `Implements: none (<reason>)` for code no requirement covers. If the code does something no requirement says, it adds the requirement to your document first and then tags the code. Its last message lists each changed symbol with its tag.
+- **Agent `link-auditor`:** read-only. It reads requirement IDs (from specs-index when present, otherwise from the documents) and the tag lines in the code, and reports requirements with no code, code with no verifying test, tags naming an unknown ID and changed symbols with no tag. It uses the code-index tools when installed and falls back to `git` and `grep`.
 
 ## Word, PDF and scans
 
