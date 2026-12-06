@@ -1,0 +1,37 @@
+Water Meter Reading Service
+===========================
+
+This chapter says what the reading service does. The introduction itself has no requirements.
+
+Remote reading
+--------------
+
+1.1 Each meter shall report a reading at least once a day.
+1.2 A meter that misses two reports in a row shall be marked as silent.
+
+##### Tamper alarms
+
+1.2.1 The meter shall raise a tamper alarm when its case is opened.
+
+1.2.2 A tamper alarm must not be cleared by the field technician without a reason code.
+
+**Billing interface**
+
+2.1 The reading service shall pass each accepted reading to billing within one hour.
+
+2.2 Readings flagged as estimated shall be marked as such on the bill.
+
+3 Data retention
+
+3.1 Readings shall be kept for 5 years.
+
+3.2 Tamper alarms shall be kept for 10 years.
+
+Notes
+-----
+
+The retention periods come from the regulator and may change. Nobody on the team has seen the new rules yet.
+
+# Appendix A
+
+A.1 The service shall be able to read 2 million meters in one night.

@@ -1,0 +1,20 @@
+# Saleroom bidding platform - functional list
+Draft for the March sale. Everything below came out of two calls.
+## Registration
+BID01 Bidders must verify a payment card before their first bid.
+BID02 The saleroom shall be able to cap any bidder’s total exposure for a sale.
+BID03 A bidder under sanction screening hold shall not be able to bid.
+## Live sale
+BID04 Online bids shall reach the rostrum screen within 300 ms of beign placed.
+BID05 When two bids of equal value arrive, the earlier server receipt time wins.
+BID06 The auctioneer shall be able to refuse a bid with one key.
+BID07 Refused bids are shown to the bidder with the word “declined” and no reason.
+cf. BID06
+BID08 Absentee bids shall be executed by the platform in increments from the house table.
+BID09 The increment table shall not be editable once the sale has opened.
+depends on BID08
+## After the hammer
+BID10 An invoice including buyer’s premium and VAT shall be issued within one hour of the sale closing.
+BID11 Export licence lots must not be released until the licence number is recorded.
+BID12 Where practicable, unpaid lots should be flagged to the consignor after seven days.
+Lot numbering this season starts at L4001; the stream uses H.264 over TLS 1.3.

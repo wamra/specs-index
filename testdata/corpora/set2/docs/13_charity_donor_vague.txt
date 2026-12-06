@@ -1,0 +1,31 @@
+# Supporter database – requirements (very draft)
+
+## Records
+
+SD-REQ-001 The database should be user friendly.
+
+SD-REQ-002 Duplicate supporters shall be merged where possible.
+
+SD-REQ-003 The system shall keep consent history for TBD years.
+
+SD-REQ-004 Reports must be flexible enough to answer whatever the trustees ask.
+
+SD-REQ-005 Imports of large files should complete reasonably fast [TBR: what is large?].
+
+## Appeals
+
+SD-REQ-010 An appeal mailing shall exclude anyone who has opted out of post.
+
+SD-REQ-011 If appropriate, lapsed donors may be contacted again after a suitable interval.
+
+SD-REQ-012 Thank-you letters shall be generated for gifts over £TBC.
+Depends on SD-REQ-010 for the opt-out check.
+
+- support legacy pledges etc.
+- MUST NOT store bank details in free-text notes
+
+## Open points
+
+- Who owns data quality? TBD.
+- Hosting: TBD, maybe after the 2027-28 budget.
+- Charity number SC041122 to go on letters (check with Moira).

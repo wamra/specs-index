@@ -1,0 +1,33 @@
+# Leisure Centre Booking — Requirements (working copy)
+
+## Pool
+
+| No | Requirement |
+|----|-------------|
+| ⟦I h1¦LC-1⟧ | ⟦R h1 functional duplicate_id¦Lane swimmers shall be able to book a 45-minute session up to seven days ahead.⟧ |
+| ⟦I h2¦LC-2⟧ | ⟦R h2 constraint¦The system shall not accept more bookings per session than the lifeguard ratio allows.⟧ |
+| ⟦I h3¦LC-3⟧ | ⟦R h3 functional¦Parents booking a child’s lesson shall record any medical note the teacher needs.⟧ |
+
+## Courts
+
+| No | Requirement |
+|----|-------------|
+| ⟦I h4¦LC-1⟧ | ⟦R h4 functional duplicate_id¦A badminton court shall be bookable by the hour by members and non-members.⟧ |
+| ⟦I h5¦LC-4⟧ | ⟦R h5 functional¦Floodlights on the outdoor courts shall switch on only for booked hours.⟧ |
+
+## Payments
+
+⟦I h6¦LC-5⟧ ⟦R h6 functional duplicate_id¦The centre shall refund a cancelled booking in full when notice is at least 24 hours.⟧
+
+⟦I h7¦LC-6⟧ ⟦R h7 functional¦A family account shall share one credit balance.⟧
+
+⟦I h8¦LC-5⟧ ⟦R h8 functional duplicate_id¦The centre shall refund a cancelled booking in full when notice is at least 24 hours.⟧
+
+## Changes agreed in October
+
+LC-7 (locker hire) was dropped on ⟦N¦14/10/2026⟧. The number was then handed out again by mistake.
+
+⟦I h9¦LC-7⟧ ⟦R h9 functional reused_id¦Staff shall be able to block a whole hall for a gala with one action.⟧
+
+⟦I h10¦LC-8⟧ ⟦R h10 functional¦A blocked hall shall trigger the notification described in ⟦L h10 references ?LC-12 dangling_ref¦LC-12⟧ to everyone already booked.⟧
+Depends on: ⟦L h10 depends_on h9¦LC-7⟧

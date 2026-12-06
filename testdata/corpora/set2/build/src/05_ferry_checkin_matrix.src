@@ -1,0 +1,36 @@
+# Ferry vehicle check-in: requirements and traceability
+
+## Requirements
+
+| Req ID | Statement | Type |
+|--------|-----------|------|
+| ⟦I e1¦VCI_001⟧ | ⟦R e1 functional¦The lane terminal shall identify a booked vehicle from its registration or booking barcode.⟧ | F |
+| ⟦I e2¦VCI_002⟧ | ⟦R e2 functional¦The lane terminal shall print a hanger tag showing the loading lane.⟧ | F |
+| ⟦I e3¦VCI_003⟧ | ⟦R e3 functional¦Vehicles over the declared height shall be referred to the marshal.⟧ | F |
+| ⟦I e4¦VCI_004⟧ | ⟦R e4 nonfunctional¦Check-in of a booked car shall take no longer than 45 seconds at the 90th percentile.⟧ | NF |
+| ⟦I e5¦VCI_005⟧ | ⟦R e5 constraint¦Dangerous goods declarations must follow the IMDG Code.⟧ | C |
+| ⟦I e6¦VCI_006⟧ | ⟦R e6 functional¦The manifest shall be closed ten minutes before sailing.⟧ | F |
+
+## Derived requirements
+
+⟦I e7¦VCI_007⟧ ⟦R e7 functional¦After the manifest closes, late arrivals shall be offered the next sailing at no charge.⟧
+
+⟦I e8¦VCI_008⟧ ⟦R e8 functional¦The marshal’s handheld shall show every referred vehicle with the reason for referral.⟧
+
+⟦I e9¦VCI_009⟧ ⟦R e9 nonfunctional¦Lane terminals shall operate between −10 °C and 45 °C in salt spray (enclosure ⟦N¦IP66⟧).⟧
+
+## Forward trace
+
+| Requirement | Design element | Test case | Last run |
+|---|---|---|---|
+| VCI_001 | ⟦L e1 traces_to ?HLD-2.1¦HLD-2.1⟧ | ⟦L e1 verified_by ?AT-F-11¦AT-F-11⟧ | ⟦N¦2026-11-03⟧ |
+| VCI_002 | ⟦L e2 traces_to ?HLD-2.4¦HLD-2.4⟧ | ⟦L e2 verified_by ?AT-F-12¦AT-F-12⟧ | ⟦N¦2026-11-03⟧ |
+| VCI_003 | ⟦L e3 traces_to ?HLD-3.0¦HLD-3.0⟧ |  | not run |
+| VCI_006 |  | ⟦L e6 verified_by ?AT-F-19¦AT-F-19⟧ | build ⟦N¦2026.11.3⟧ |
+
+## Reverse trace
+
+| Test | Covers | Notes |
+|---|---|---|
+| AT-F-21 | ⟦L e7 verified_by ?AT-F-21¦VCI_007⟧ | needs a closed manifest |
+| AT-F-22 | ⟦L e8 verified_by ?AT-F-22¦VCI_008⟧ | handheld on firmware ⟦N¦R12.4⟧ |

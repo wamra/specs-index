@@ -1,0 +1,24 @@
+﻿# Bibliothèque Municipale – Lending Desk
+
+## Loans
+
+1. LD-1 The desk system shall let staff lend an item to a member in under 20 seconds.  
+2. LD-2 The system shall refuse a loan when the member has more than three items “overdue”.
+	- LD-2.1 The refusal message shall name the overdue items.
+	- LD-2.2 Staff with the supervisor role may override a refusal; the override shall be logged.
+3. LD-3 The loan period shall be 21 days, or 7 days for items in the “new arrivals” rack.  
+	(a) Members with a premium card shall get 28 days.
+	(b) Children’s cards shall always get 14 days.
+4. LD-4 The system shall let a member reserve an item that is out on loan,
+   and tell the member within 2 days when it is back.
+
+## Returns
+
+- The book drop shall scan the item and show a green or red light.
+- Items returned with a damage note must go to the repair shelf.  
+- The system should email the member a receipt if there is an address on file.
+
+## Opening hours
+
+- Monday to Friday 09:00–18:00
+- Saturday 10:00–14:00 (café open until 13:00)

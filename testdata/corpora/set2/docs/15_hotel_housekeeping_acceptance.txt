@@ -1,0 +1,40 @@
+# Housekeeping board — acceptance criteria
+
+## Room status v2
+
+HK-AC-1
+Given a guest has checked out
+When the front desk posts the departure
+Then the room shows as “to clean” on the board within 30 seconds
+
+HK-AC-2
+Given a room marked “to clean”
+When an attendant marks it finished
+Then it shows as “awaiting inspection”
+
+HK-AC-3
+Given a room awaiting inspection
+When the supervisor rejects it
+Then the same attendant is asked to return, with the supervisor’s comment
+Follows on from HK-AC-2.
+
+## Lost property
+
+- HK-AC-4: An item logged as found carries room number, date, finder and a photo.
+- HK-AC-5: Unclaimed items are listed for disposal after 90 days, except passports, which go to the duty manager the same day.
+
+## Linen
+
+Scenario: short delivery
+If the counted linen is more than 5 % below the delivery note, the board raises a dispute task.
+
+Scenario: stained returns
+Each rejected sheet is scanned and appears on the laundry’s credit list.
+
+## Not covered
+
+Minibar restocking has its own sheet (form F-22b). The property system is on release 11.2 SP3 and the radio handsets use DECT. Test data lives in ticket OPS-5531.
+
+## Traceability
+
+- The board shall keep a day’s history so that a manager can replay who changed each room. Checked by HKT-9.

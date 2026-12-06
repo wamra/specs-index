@@ -1,0 +1,67 @@
+GENERAL: section paths follow the in-repo minimal heading scanner (ATX and setext headings only); bold lines and numbered lines without # are not headings, so they never appear in a section path.
+GENERAL: a requirement span runs from the first word of the statement to its last word; the closing full stop is inside the span for single sentences and for a last clause and outside it where I closed the span before the stop (02 p3, 03 and others); at IoU 0.5 this does not matter.
+GENERAL: will, may, should, has to and will need to count as requirement wording only when they state what the system, product or a named role must or may do; will/may about project plans, meetings and people (finance review, sponsor may stop, team will circulate) are not requirements.
+GENERAL: link evidence span is the target mention only (ID or "section 3.2"); the link src is always a requirement ref; dangling_ref is set on a link to a target of the document's own scheme or to a section that does not exist, not on links to other artifacts (BR-, URS-, TC-, DS-, external clauses), as in the in-repo set.
+GENERAL: relation mapping where no exact relation exists: refines -> parent_of (src = refined requirement, dst = the refining one, like a Parent field); derived from -> traces_to; satisfies -> implements (src = this requirement, dst = the satisfied target); verifies in a test line or Verifies column -> verified_by (src = requirement, dst = ?test); Design column -> traces_to; supersedes -> references (no relation exists).
+GENERAL: edited documents are stored as edits/<scenario name>/<document name>; the truth format only holds the after-truth, so the edited bytes had to go in separate files.
+01 h1: wrapped over two lines, span includes the newline.
+01 h4, h5: clauses that sit inside one long semicolon-joined paragraph; spans start at "isolation beds" and "the board has to"; a reasonable labeller might start at the sentence start instead.
+01 h5: "has to keep working" counted as requirement wording.
+01 h6: "will need to mark" counted as requirement wording (a role need stated for the system); disputable.
+01 (no ref): "the charge nurse will override the mark by phone" describes staff practice, not labelled.
+01 (no ref): "The legacy bed board must have been installed in 2009" is background, not labelled.
+01 (no ref): "The finance team will review ... ward managers may attend" is project organisation, not labelled.
+02 p1-p3: three-clause compound, "and" outside every span, flags compound.
+02 p4, p5: comma-joined compound, second clause has "must never".
+02 p6, p7: "and" inside a noun phrase, not compound, one requirement each.
+02 p9, p10: compound joined by "but"; both clauses constraint.
+02 p13: one modal with three actions in a list ("download, change, report") is one requirement; disputable, could be three.
+02 p14: lower-case start with SHOULD upper-case, flagged case.
+02 (no ref): "the office must have finished the table update by the end of June" is a plan, not labelled.
+03 r7: "F-7 Export the inspection history ..." has no modal verb; labelled functional because it is an item of a feature list.
+03 r10: ID scheme ZK- occurs once; labelled as author_id ZK-1 because it sits in the ID position of the statement; disputable.
+03 r3, r4: the en dash after the ID is not part of the ID span.
+03 (no ref): "must have been retired in 2019" and "will not be migrated again" are background, not labelled.
+04 t8, t9: section numbers 4.1.2 and 4.1.3 are author IDs; the heading "4.1 Rate limits" has no requirement and no ID.
+04 t2: ID is FR-21; bold markers and the colon are outside the ID span. t1 ID is BR-9 without brackets. t6 ID is req~audit-log~1 without backticks.
+04 decoys: v2.1.0, Q3-2025, MQTT-5 and the date 2025-02-11 are labelled decoys; dates and versions are decoys only because they have an ID-like shape.
+05 a6: row with an empty Ref cell has no author_id (it does not inherit V-2); its empty MoSCoW cell means "same as above" and is not recorded in the truth.
+05 Table 1: the No. column (1, 2, 3) holds row numbers, not IDs; the ID is in the Ref column.
+05 (no ref): the contact table has the word "shall" in a Role cell; not a requirement.
+05 a11: UTF-16 in the Notes cell is a decoy outside the requirement.
+06 l2-l4: Parent column gives parent_of with src = the parent row, dst = this row; "–" gives no link.
+06 Satisfies column: implements to ?URS-4 and ?URS-9, no dangling flag (other artifact).
+06 l6, l7: empty Responsible cell and ditto marks carry no label.
+06 (no ref): glossary line "A gap in it must be explained" is a definition, not labelled.
+07 g2, g3: same ID PG-02 on two requirements, both flagged duplicate_id.
+07 g4: PG-03 reused after the change note says it was withdrawn; flagged reused_id; the change note itself is not labelled.
+07 g6: PG-05 with items (a), (b), (c) is one requirement whose span covers the three lines.
+07 g7, g8: lettered items under the unnumbered line "Rules for the terminal screen:" are two requirements; "(a)" and "(b)" are not author IDs.
+07 g9: depends on PG-11, never defined, depends_on to ?PG-11 flagged dangling_ref; "and it depends on" is not a second requirement.
+07 g5: "as per PG-01" is references to g1.
+08 b4, b5: semicolon-joined compound, "may" clause and "shall" clause.
+08 b7, b8: lettered sub-items, no author_id; the "(a)" marker is not an ID.
+08 b9: "reserve ... and tell the member" has one modal, labelled one requirement; disputable.
+08 b10-b12: dash bullets without IDs; the "Opening hours" list is not requirements.
+09 w1-w9: section numbers used as IDs; the line "3 Data retention" is a heading to a reader but has no # and is not an ID.
+09 w5-w8: sit under the heading "Tamper alarms" in the section path because bold and numbered lines are not headings for the scanner; a human would say Billing interface and Data retention.
+10 decoys: dates, version strings and part numbers are labelled decoys; PN-4471-C inside k8 is labelled a decoy even though it names a real part; the table rows repeat decoys.
+11 v4: "Story 7" is labelled as the author ID; disputable.
+11 v8: "In order to avoid double bookings, the receptionist needs to see ..." labelled story though it has no As a / I want.
+11 v5, v6: Given/When/Then sentence and If/then sentence are two acceptance items; v9: the three-line Given/When/Then is one acceptance item.
+11 (no ref): Dr Okafor's wish and "the practice manager will decide" are not labelled.
+12 e1-e8: numbers in the list are not IDs; e7 and e9 start in lower case, e8 uses upper-case IF/THEN/SHALL, all flagged case.
+12 e5: wrapped over two lines in a list item.
+12 (no ref): Notes paragraph (when, while, where, if, will) states plans, not labelled.
+13 x5: "Filer data is to be protected" is passive with no actor; labelled nonfunctional with flag vague because no passive flag exists.
+13 x7: "Returns will be validated" labelled functional (passive, no actor, no flag).
+13 x10, x11: compound; TBD flag only on the first clause.
+13 (no ref): "TBD: retention period ..." is a placeholder, not a requirement.
+14 c1-c10: ID appears in the heading and in the body; id_span points at the body occurrence.
+14 c2 refines c1: parent_of src c1 dst c2. c3 derived from union agreement clause 4.2: traces_to ?clause-4.2. c4 satisfies BR-12: implements ?BR-12. c7 supersedes CR-2: references c2 (no relation exists).
+14 c10: "Depends on: CR-9" field line sits above the ID line but belongs to the CR-10 heading; link src c10.
+14 c1 verified_by ?TC-31: evidence TC-31 is outside the requirement span; "see the intro page" is not labelled (no target).
+15 forward matrix: Design column -> traces_to to ?DS-n (a link source cannot be a non-requirement); empty cells give no link.
+15 reverse matrix: first column is the test; links are verified_by with src = requirement and dst = ?test, evidence is the requirement ID in the Verifies column.
+16: no requirements by design; "must be signed", "may decide to stop", "will circulate", "may join" and the word shall are not requirement wording.
+17: control document; same layout as the in-repo control but different prefix and domain.

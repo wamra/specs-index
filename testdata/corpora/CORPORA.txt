@@ -1,0 +1,34 @@
+Regression corpora for the requirement parser
+=============================================
+
+set1/ and set2/ are hand-written synthetic requirement documents with
+hand-labelled truth: requirements, author IDs, decoy strings, links, quality
+flags and three edit scenarios per document (typo, reorder, insert). None comes
+from a real project. They are used for regression scoring of the detectors.
+
+Layout of each set:
+  truth.json                 the labels, in the format corpus.LoadBadDir reads
+  NOTES.txt                  labelling decisions, one line per disputable case
+  docs/<doc>.txt             the documents, exact bytes (some use CRLF)
+  edits/<scenario>/docs/     the edited document of each scenario
+  check_truth.py             standalone consistency check of truth against bytes
+  build/ (set2 only)         annotated sources (*.src) and the script that
+                             regenerates docs/, edits/ and truth.json
+
+The documents are Markdown in content but carry the .txt extension, like the
+other corpus documents in this repository. The scorer passes the name to the
+parser, but nothing in the rules detector depends on the extension.
+
+Never edit a document by hand: the byte offsets in truth.json would stop
+matching. For set2 change build/src/*.src and rerun the builder; for set1 edit
+the document and the truth together.
+
+Commands (run from the repository root):
+  uv run --no-project testdata/corpora/set1/check_truth.py
+  uv run --no-project testdata/corpora/set2/build/build.py
+  uv run --no-project testdata/corpora/set2/check_truth.py
+  go run ./bench/reqeval/cmd/reqeval -detector rules -corpus testdata/corpora/set1
+  go run ./bench/reqeval/cmd/reqeval -detector rules -corpus testdata/corpora/set2
+  go test ./bench/reqeval -run TestRegressionCorporaScore -v
+
+Python needs only the standard library and runs with uv; no package is installed.

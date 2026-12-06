@@ -1,0 +1,38 @@
+# Telemetry Ingestion Gateway
+
+Release v2.1.0 shipped in the third quarter, and the roadmap below is for Q3-2025.
+
+## 1. Business needs
+
+[BR-9] Every device reading shall be kept for at least thirteen months.
+
+## 2. Functional
+
+**FR-21:** The gateway shall accept readings over MQTT-5 and over HTTPS.
+
+**FR-22** The gateway shall tag each reading with the time it was received.
+
+fr-3 the gateway shall drop a reading whose timestamp is more than 24 hours in the future.
+
+REQ-2024-015  The gateway shall acknowledge a batch only after it has been written to the queue.
+
+### Audit log
+
+`req~audit-log~1`
+Every rejected reading shall be written to the audit log together with the reason it was rejected.
+
+## 3. Throughput
+
+- T12: The gateway shall be able to handle 50 000 readings per second on one node.
+
+## 4. Limits
+
+### 4.1 Rate limits
+
+4.1.2 The gateway shall answer with status 429 when a client exceeds its rate limit.
+
+4.1.3 A client must not be able to raise its own limit.
+
+### 4.2 Notes
+
+The limits were agreed in a call on 2025-02-11 and are not final.

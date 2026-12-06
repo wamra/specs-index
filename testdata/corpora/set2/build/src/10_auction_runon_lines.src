@@ -1,0 +1,20 @@
+# Saleroom bidding platform - functional list
+Draft for the March sale. Everything below came out of two calls.
+## Registration
+⟦I j1¦BID01⟧ ⟦R j1 functional¦Bidders must verify a payment card before their first bid.⟧
+⟦I j2¦BID02⟧ ⟦R j2 functional¦The saleroom shall be able to cap any bidder’s total exposure for a sale.⟧
+⟦I j3¦BID03⟧ ⟦R j3 functional¦A bidder under sanction screening hold shall not be able to bid.⟧
+## Live sale
+⟦I j4¦BID04⟧ ⟦R j4 nonfunctional¦Online bids shall reach the rostrum screen within 300 ms of being placed.⟧
+⟦I j5¦BID05⟧ ⟦R j5 functional¦When two bids of equal value arrive, the earlier server receipt time wins.⟧
+⟦I j6¦BID06⟧ ⟦R j6 functional¦The auctioneer shall be able to refuse a bid with one key.⟧
+⟦I j7¦BID07⟧ ⟦R j7 functional¦Refused bids are shown to the bidder with the word “declined” and no reason.⟧
+cf. ⟦L j7 references j6¦BID06⟧
+⟦I j8¦BID08⟧ ⟦R j8 functional¦Absentee bids shall be executed by the platform in increments from the house table.⟧
+⟦I j9¦BID09⟧ ⟦R j9 constraint¦The increment table shall not be editable once the sale has opened.⟧
+depends on ⟦L j9 depends_on j8¦BID08⟧
+## After the hammer
+⟦I j10¦BID10⟧ ⟦R j10 functional¦An invoice including buyer’s premium and VAT shall be issued within one hour of the sale closing.⟧
+⟦I j11¦BID11⟧ ⟦R j11 constraint¦Export licence lots must not be released until the licence number is recorded.⟧
+⟦I j12¦BID12⟧ ⟦R j12 functional escape_clause¦Where practicable, unpaid lots should be flagged to the consignor after seven days.⟧
+Lot numbering this season starts at ⟦N¦L4001⟧; the stream uses ⟦N¦H.264⟧ over ⟦N¦TLS 1.3⟧.

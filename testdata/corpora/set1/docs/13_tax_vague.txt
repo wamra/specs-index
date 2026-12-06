@@ -1,0 +1,33 @@
+﻿# Tax Filing Portal – Draft Requirements
+
+## Filing
+
+TFP-FR-001 The portal shall accept a return with up to [TBD] attachments.
+
+TFP-FR-002 Submission shall be fast enough for peak days.
+
+TFP-FR-003 The confirmation page shall be displayed within 3 seconds (TBR).
+
+Error messages should be helpful and, where appropriate, in plain language.
+
+Filer data is to be protected.
+
+## Availability
+
+TFP-NF-010 The portal shall be available at all times, except when that is not practical.
+
+TFP-NF-011 Returns will be validated before they are accepted.
+
+The portal shall support as many concurrent filers as reasonably possible, number TBD by the architect.
+
+Accessibility shall be adequate.
+
+The portal shall store drafts for TBD days and shall delete them afterwards.
+
+If feasible, the portal should offer a dark mode.
+
+The portal must be easy to use, if time allows.
+
+## Open points
+
+TBD: retention period for the filer's uploaded documents. To be decided with legal.

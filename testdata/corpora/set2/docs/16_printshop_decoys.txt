@@ -1,0 +1,27 @@
+# Print shop preflight service
+
+Stack notes: runs Ubuntu 24.04 LTS, current tag v5.12.0-beta.1, last good commit e41b7a9c, image digest sha256:7d1f0a.
+
+## Checks
+
+The service shall be called by the web shop after every upload.
+
+PF-100 Uploads shall be validated against PDF/X-4 and rejected with a readable list of failures.
+
+PF-101 Images below 250 dpi at final size shall be flagged.
+
+PF-102 Colour conversion must use the FOGRA39 profile unless the job ticket names ISO 12647-2 conditions.
+
+PF-103 A 200-page A4 file shall be checked in less than 90 seconds on one x86-64 core.
+
+PF-104 Callbacks to the shop shall be signed with HMAC-SHA1 until the shop supports newer schemes.
+
+PF-105 Customer files must be purged 30 days after dispatch. Satisfies POL-DP-4.
+
+## Known issues
+
+Error E-1017 appears when fonts are CID-0 keyed; see vendor bulletin KB-220914. The press itself is a SM-74 and takes SRA3 stock. Replacement is pencilled in for FY2028. We moved off HTTP/1.1 in Sprint 31.
+
+## Fonts
+
+PF-110 Missing fonts shall never be substituted silently.

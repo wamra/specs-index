@@ -1,0 +1,44 @@
+Collections Loan Register
+=========================
+
+Software requirements specification, issue C. Written against the sector standard ⟦N¦SPECTRUM 5.1⟧ and ⟦N¦ISO 21127⟧.
+
+Definitions
+-----------
+
+A loan is “open” until the object has been returned and its condition report countersigned. The registrar is the only person who can close one.
+
+Functional requirements
+-----------------------
+
+### Loan intake
+
+**⟦I b1¦LNS-F-010⟧** ⟦R b1 functional¦The register shall create a loan record from a signed loan agreement, capturing lender, object list, insurance value and due date.⟧
+
+**⟦I b2¦LNS-F-020⟧** ⟦R b2 functional¦The register shall refuse to open a loan that has no insurance value.⟧
+
+**⟦I b3¦LNS-F-030⟧** ⟦R b3 functional¦Each object on a loan shall carry its own condition report with at least one photograph.⟧ (see ⟦L b3 references b1¦LNS-F-010⟧)
+
+### Reminders and returns
+
+**⟦I b4¦LNS-F-040⟧** ⟦R b4 functional¦The register shall remind the registrar 60, 30 and 7 days before a loan falls due.⟧
+
+**⟦I b5¦LNS-F-050⟧** ⟦R b5 functional¦When a loan is overdue, the register shall flag every object on it in the gallery location list.⟧ Depends on ⟦L b5 depends_on b4¦LNS-F-040⟧.
+
+**⟦I b6¦LNS-F-060⟧** ⟦R b6 functional¦A loan shall not be closed while any condition report is missing a countersignature.⟧ Verified by ⟦L b6 verified_by ?LNS-T-14¦LNS-T-14⟧.
+
+Quality attributes
+------------------
+
+**⟦I b7¦LNS-Q-010⟧** ⟦R b7 nonfunctional¦A search by accession number shall return in under two seconds with 250 000 records loaded.⟧
+
+**⟦I b8¦LNS-Q-020⟧** ⟦R b8 nonfunctional¦Insurance values shall be visible only to the registrar and the director.⟧
+
+**⟦I b9¦LNS-Q-030⟧** ⟦R b9 nonfunctional¦Photographs shall be stored with a ⟦N¦SHA-256⟧ checksum that is re-verified every quarter.⟧
+
+Constraints
+-----------
+
+**⟦I b10¦LNS-C-010⟧** ⟦R b10 constraint¦The register must run on the museum’s existing ⟦N¦Windows Server 2022⟧ host.⟧
+
+**⟦I b11¦LNS-C-020⟧** ⟦R b11 constraint¦Loan records must be retained for 25 years after closure, in line with ⟦L b11 traces_to ?clause-7.3¦clause 7.3⟧ of the trust deed.⟧

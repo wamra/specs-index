@@ -1,0 +1,26 @@
+# Wind Farm Telemetry: Traceability
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| WT-01 | The controller shall send the rotor speed of every turbine each second. |
+| WT-02 | The controller shall flag a turbine whose rotor speed exceeds its limit. |
+| WT-03 | The controller shall continue to buffer readings for 72 hours without a link. |
+| WT-04 | The controller shall not send commands to a turbine in maintenance mode. |
+| WT-05 | The controller shall time-stamp every reading with the site clock. |
+
+## Forward matrix
+
+| Requirement | Verified by | Satisfied by (design) | Derived from |
+|-------------|-------------|-----------------------|--------------|
+| WT-01 | TC-201 | DS-11 | BR-2 |
+| WT-02 | TC-202, TC-203 | DS-11 | |
+| WT-03 | | DS-14 | BR-4 |
+
+## Reverse matrix
+
+| Test case | Verifies |
+|-----------|----------|
+| TC-204 | WT-04 |
+| TC-205 | WT-05, WT-01 |

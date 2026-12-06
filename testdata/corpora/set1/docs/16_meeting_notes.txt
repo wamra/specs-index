@@ -1,0 +1,47 @@
+Steering Meeting Notes
+======================
+
+## Introduction
+
+These are the notes of the fortnightly steering meeting for the depot project. They record what was said. They are not a specification and the requirements live in other documents.
+
+## Attendees
+
+| Name | Role | Phone |
+|------|------|-------|
+| P. Ostrowski | Chair | 555-0140 |
+| L. Berg | Vendor lead | 555-0141 |
+| T. Idowu | Depot manager | 555-0142 |
+
+## Discussion
+
+The vendor said the system must have been tested under ISO-9001 rules before the contract was signed, and the depot manager said this will be checked. Nobody could find the certificate.
+
+The chair reminded everyone that the contract must be signed before the vendor starts work, and that the sponsor may decide to stop the project at the next gate. The team will circulate the plan by Friday. L. Berg may join the next meeting by video.
+
+We looked at RFC-2119 wording and agreed to use it only in the specification, not in these notes. The word shall therefore does not mean anything in this document.
+
+## Actions
+
+| No. | Action | Owner | Due |
+|-----|--------|-------|-----|
+| 1 | Send the minutes | P. Ostrowski | 2026-01-12 |
+| 2 | Find the certificate | T. Idowu | 2026-01-19 |
+
+## Glossary
+
+Gate: a decision point where the sponsor may stop the project.
+Depot: the site where vehicles are stored overnight.
+
+## References
+
+- Contract, version 3
+- ISO-9001 certificate (missing)
+- Plan, draft 2
+
+## Revision history
+
+| Version | Date | Change |
+|---------|------|--------|
+| 0.1 | 2026-01-05 | First draft |
+| 0.2 | 2026-01-06 | Added actions |

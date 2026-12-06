@@ -1,0 +1,23 @@
+# Wholesale ordering – what we need from the new setup
+
+Written after Saturday’s mess. No numbering yet, Ines will tidy it.
+
+## How orders come in
+
+Cafés ring, text, email and sometimes just shout across the yard. The new ordering page has to let a café place or change tomorrow’s order up to 8 pm, and after that it should say plainly that the dough is already mixed. We have been doing this since 1998 and the paper book must have survived three floods.
+
+## The bake sheet
+
+At 8:15 pm the system needs to produce a single bake sheet that totals every product across all cafés. Rafa likes it grouped by oven. It also needs to show allergen changes since the previous day in a box at the top because that is how the sesame thing happened. Rafa will probably complain about the font.
+
+## Money
+
+Invoices go out weekly, on Monday, one per café, and they must show the delivery note numbers they cover. Credit notes are rarer. If a driver marks a tray as returned, nobody should have to retype it for the credit note to appear. Our accountant, who may retire in H1-2027, wants the export in the same columns as now.
+
+## Things we can’t change
+
+Whatever we buy has to work on the cracked tablet by the loading door, which cannot be upgraded past Android 9. Customer data stays in the EU – Ines promised that in writing to the two hotel accounts.
+
+## Who does what next
+
+Ines will ring two suppliers. Rafa should get some sleep. We meet again after the Christmas rush, and someone must bring pastries.

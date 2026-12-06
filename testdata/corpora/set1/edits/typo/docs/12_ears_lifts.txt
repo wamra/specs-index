@@ -1,0 +1,25 @@
+# Lift Maintenance Unit: Behaviour Rules
+
+## Rules from the design workshop
+
+1. The maintenance unit shall log every door cycle.
+2. While a technician has the unit in inspection mode, the unit shall ignore hall calls.
+3. When the car stops between floors for more than 20 seconds, the unit shall send a fault report to the control room.
+4. Where the lift has a machine room, the unit shall read the motor temperature every minute.
+5. If the brake wear sensor reports more than 80 percent wear, then the unit shall block the next service release
+   until a technician has confirmed the brake pads.
+6. While the lift is in fire service, when a door obstruction is detected, the unit shall hold the door open.
+7. when the unit is powered on, it shall run a self-test.
+8. IF the self-test fails THEN the unit SHALL stay out of service.
+
+## Rules from the 2019 review
+
+EL-21 while the car is moving, the unit shall not accept a door-open command from the service panel.
+
+EL-22 Where a remote link is installed, the unit shall upload its log every night.
+
+EL-23 If the unit loses power, it shall write its last state to flash memory within 50 ms.
+
+## Notes
+
+We checked when the standard was published, and while we were there we looked at where the older units are installed. If the owner agrees, we will upgrade the oldest lifts in the spring, and the unit will then report its firmware version.

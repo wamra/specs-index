@@ -1,0 +1,29 @@
+# Payroll Run: Rules as Written Down by the Pay Office
+
+## Gross to net
+
+The payroll run shall calculate gross pay for every active employee and shall apply the tax code held on the employee record and shall write one payslip per employee for each period.
+
+The run must reject an input file that has no header row, and must never overwrite a payslip that has already been released.
+
+Overtime hours and bonus amounts shall be entered by the line manager.
+
+The system shall store the name and address of each employee.
+
+## Release
+
+The pay office shall not release the bank file until two approvers have signed it off.
+
+Managers may view the cost of their team but may not view the pay of an individual.
+
+The bank file shall be encoded as UTF-16 little endian.
+
+Payslips shall be printed on A4 paper when a paper copy is requested.
+
+## Employee portal
+
+The portal shall let an employee download a payslip, change a bank account, and report a missing payment.
+
+the run SHOULD log the number of employees skipped, and why.
+
+Pay office staff keep a spreadsheet of skipped employees and they check it by hand and email the line manager. The new tax tables apply from Q3-2025, so the office must have finished the table update by the end of June.

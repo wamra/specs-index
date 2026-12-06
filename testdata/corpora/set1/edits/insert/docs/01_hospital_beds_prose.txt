@@ -1,0 +1,41 @@
+# Bed Management Pilot: Discussion Paper
+
+## Introduction
+
+This paper collects what ward managers told the pilot team about bed
+management. It is not a specification and nothing in it is approved.
+The legacy bed board must have been installed in 2009, because the
+oldest ward records start that year, and it is still used on three wards.
+
+## What the wards told us
+
+Admissions staff said a bed is only useful if everyone sees the same
+status for it. The bed board shall show one status for each bed that every ward
+sees at the same time. They also said the colours matter less than the
+words, and that the cleaning team has strong opinions about both.
+
+The night coordinator spent a long while on transfers. Her main point
+was simple. A transfer request must reach the receiving ward within one minute of being entered.
+Nobody wanted to take the accept or decline decision away from the ward.
+
+Privacy came up late in the meeting and took ten minutes. The board must never show a patient's full name on a screen that visitors can see. The ward clerk and the charge nurse agreed that initials are enough there.
+
+A long paragraph from the infection control nurse, written down as she said it: isolation rooms are a constant worry, since the ward has six of them and a patient who needs one can wait for hours while a side room sits empty with a "keep free" note on the door; isolation beds should be marked so that they cannot be given to a patient who does not need isolation, though she accepted that on a full night the charge nurse will override the mark by phone and write it up afterwards; and the board has to keep working during a network outage on the ward, using the last data it received, because the wireless coverage in the east wing drops every time the lift runs.
+
+## Smaller points
+
+Bed numbers are printed on the headboard and the admitting nurse writes them on the whiteboard and calls the ward clerk. Cleaning staff will need to mark a bed as clean from a handheld device, and the housekeeping manager asked for this in writing twice.
+
+The board should show how long each bed has been empty. Nobody had asked for it, but the charge nurse liked the idea.
+
+The system should let a nurse swap two patients between beds in
+one step. The finance team will review the pilot in March, and the ward managers may attend the review if they wish.
+
+## Glossary
+
+Bed board: the screen at the nurses' station that lists every bed.
+Turnaround: the time between a discharge and the bed being ready again.
+
+## Revision history
+
+Draft 1 was circulated on 4 February. Draft 2 added the infection control notes.

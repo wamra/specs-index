@@ -1,0 +1,40 @@
+# Building Access Control: Requirement Tables
+
+## Table 1: Doors and readers
+
+| No. | Shall statement | Ref | MoSCoW |
+|-----|-----------------|-----|--------|
+| 1 | The access panel shall unlock a door only for a badge that is valid at that time. | AC-D1 | Must |
+| 2 | The reader shall beep twice when a badge is refused. | AC-D2 | Should |
+| 3 | The panel shall keep deciding locally when the server is unreachable. | AC-D3 | Must |
+| 4 | The reader shall show a green light when a badge is accepted. | AC-D4 | Should |
+
+## Table 2: Visitors
+
+| Ref | Requirement | Acceptance | MoSCoW |
+|-----|-------------|------------|--------|
+| V-1 | The system shall issue a visitor badge that expires at midnight. | A visitor badge is refused at 00:01. | Must |
+| V-2 | The system shall print the name of the host on the badge. | The printed badge shows the host. | Could |
+|  | The system shall notify the host when the visitor arrives. | The host receives a message within one minute. |  |
+
+## Table 3: Who to call
+
+| Name | Role | Phone | Email |
+|------|------|-------|-------|
+| M. Duval | Security desk, shall be reached 24 hours | 555-0101 | desk@example.org |
+| R. Haas | Facilities | 555-0102 | fac@example.org |
+
+## Table 4: Emergency behaviour
+
+| Requirement | Priority | Req ID |
+|-------------|----------|--------|
+| The panels shall unlock all exit doors when the fire alarm is active. | Must | AC-E1 |
+| The panels must not unlock doors to the server room during a fire alarm. | Must | AC-E2 |
+| The system shall record each emergency unlock in the event log. | Should | AC-E3 |
+
+## Table 5: Reports
+
+| Requirement | ID | Notes |
+|-------------|----|-------|
+| The system shall list every badge that has not been used in 90 days. | AC-R1 | Monthly |
+| The system shall export the door event log as CSV. | AC-R2 | Needs UTF-16? Ask the vendor. |

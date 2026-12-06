@@ -1,0 +1,36 @@
+# Ferry vehicle check-in: requirements and traceability
+
+## Requirements
+
+| Req ID | Statement | Type |
+|--------|-----------|------|
+| VCI_001 | The lane terminal shall identify a booked vehicle from its registration or booking barcode. | F |
+| VCI_002 | The lane terminal shall print a hanger tag showing the loading lane. | F |
+| VCI_003 | Vehicles over the declared height shall be referred to the marshal. | F |
+| VCI_004 | Check-in of a booked car shall take no longer than 45 seconds at the 90th percentile. | NF |
+| VCI_005 | Dangerous goods declarations must follow the IMDG Code. | C |
+| VCI_006 | The manifest shall be closed ten minutes before sailing. | F |
+
+## Derived requirements
+
+VCI_007 After the manifest closes, late arrivals shall be offered the next sailing at no charge.
+
+VCI_008 The marshal’s handheld shall show every referred vehicle with the reason for referral.
+
+VCI_009 Lane terminals shall operate between −10 °C and 45 °C in salt spray (enclosure IP66).
+
+## Forward trace
+
+| Requirement | Design element | Test case | Last run |
+|---|---|---|---|
+| VCI_001 | HLD-2.1 | AT-F-11 | 2026-11-03 |
+| VCI_002 | HLD-2.4 | AT-F-12 | 2026-11-03 |
+| VCI_003 | HLD-3.0 |  | not run |
+| VCI_006 |  | AT-F-19 | build 2026.11.3 |
+
+## Reverse trace
+
+| Test | Covers | Notes |
+|---|---|---|
+| AT-F-21 | VCI_007 | needs a closed manifest |
+| AT-F-22 | VCI_008 | handheld on firmware R12.4 |

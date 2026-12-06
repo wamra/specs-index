@@ -1,0 +1,38 @@
+# Ordering Kiosk Software
+
+The words in capitals follow RFC-8174. The security part is checked against ISO-27001 once a year. Release v2.1.0 was built on 2025-11-30, and the spare printer from the old kiosk, part PN-4471-B, was discontinued.
+
+## Security
+
+KS-1  The kiosk shall store receipts only as SHA-512 hashes.
+
+KS-2  All traffic to the back office shall use TLS-1.3 or later.
+
+### UTF-16 files
+
+KS-3  Log files shall be written as UTF-16 text.
+
+## Platform
+
+KS-4  The kiosk app shall run on Windows-11 with the “kiosk” profile.
+
+KS-5  The order interface shall support HTTP-2.
+
+## Output
+
+KS-6  The end-of-day report shall fit on one A4 page.
+
+KS-7  The kiosk shall offer invoice payment to B2B customers.
+
+KS-8  The receipt printer shall be part PN-4471-C or a compatible part.
+
+KS-9  The loyalty screen shall be available from Q3-2025.
+
+KS-10  The kiosk shall show its software version, for example v2.1.0, in the service menu.
+
+## Not requirements
+
+| Item | Standard |
+|------|----------|
+| SHA-512 | A hash family. |
+| RFC-8174 | Capital words in specifications. |

@@ -1,0 +1,35 @@
+# Animal shelter intake system
+
+## What the volunteers asked for
+
+| # | Who’s moaning | The thing | How bad | Sorted? |
+|---|---|---|---|---|
+| 1 | Front desk | Intake must capture the microchip number before a kennel is assigned. | very | no |
+| 2 | Vet nurse | Vaccination due dates need to appear on the kennel card. | very | no |
+| 3 | Rehoming | An animal on a legal hold cannot be listed for adoption. | very | partly |
+| 4 | Treasurer | Gift Aid declarations should be stored against the adoption fee. | meh |  |
+
+## Rules from the trustees
+
+| Rule text | Ref. | Came from |
+|---|---|---|
+| No animal shall be euthanised without two recorded approvals. | TR/07 | meeting 12-2025 |
+| Adopter addresses must be deleted six years after the last contact. | TR/08 | GDPR Art. 5 |
+| Every approval shall record the approver’s name and the time. | TR/09 | audit; see TR/07 |
+
+## Kennel sensors
+
+| Item | We want | Parent | Kit |
+|:--|:--|:--|:--|
+| ENV-1 | Kennel temperature shall be logged every five minutes. |  | probe DS18B20 |
+| ENV-2 | A reading above 28 °C shall page the duty keeper. | ENV-1 | pager |
+| ENV-3 | A silent probe shall page the duty keeper after fifteen minutes. | ENV-1 | pager |
+| ENV-5 | A door left open for ten minutes shall page the duty keeper. |  | contact |
+| ENV-4 | Sensor batteries shall last at least 18 months (TBR). |  | cell CR2032 |
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| Hold | A period in which an animal may not leave the site. |
+| Stray | An animal that must be reported to the warden. |
