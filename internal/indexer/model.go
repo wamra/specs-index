@@ -57,11 +57,11 @@ func (r *runner) refiner() reqparse.Refiner {
 
 // verifier and gapper answer the later loops of the model pass from the cache;
 // nil when the pass is off or limited to one loop.
-func (r *runner) verifier() func(reqparse.VerifyBlock) ([]bool, bool) {
+func (r *runner) verifier() func(reqparse.VerifyBlock) ([]reqparse.Check, bool) {
 	if r.settings.Refine == "" || r.settings.RefineLoops < 2 {
 		return nil
 	}
-	return func(b reqparse.VerifyBlock) ([]bool, bool) {
+	return func(b reqparse.VerifyBlock) ([]reqparse.Check, bool) {
 		answer, ok := r.cached(refine.VerifyQuestion(b))
 		if !ok {
 			return nil, false

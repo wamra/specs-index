@@ -134,3 +134,40 @@ func TestModelLoopTimeLimitKeepsCompletedLoops(t *testing.T) {
 		t.Errorf("after the continued run: %q", p.entities())
 	}
 }
+
+func TestModelLoopVerifyWithoutAnswerKeepsTheStatementsAndRetriesBounded(t *testing.T) {
+	f := &fakeOllama{installed: []string{"gemma4:e4b"}, brokenVerify: true}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	p := newRefineProject(t)
+	cfg := loopConfig(srv.URL, 5)
+	p.index(cfg)
+	kept := func() bool {
+		return slices.ContainsFunc(provenance(p.entities(), "model"), func(b string) bool { return strings.Contains(b, "renew a loan") })
+	}
+	// the first runs have no verify answer: the statements stay, the work is pending
+	for i := 1; i <= 2; i++ {
+		if s := p.refine(cfg); s.Outcome != StepPending {
+			t.Fatalf("run %d: %+v", i, s)
+		}
+		if !kept() {
+			t.Fatalf("run %d: a candidate was rejected for want of a verify answer: %q", i, p.entities())
+		}
+	}
+	// the last ask gives up; the candidates stay, as unverified
+	if s := p.refine(cfg); s.Outcome != StepOK || !strings.Contains(s.Summary, "without a usable verify answer") {
+		t.Fatalf("last run: %+v", s)
+	}
+	if !kept() || len(provenance(p.entities(), "model")) != 3 {
+		t.Fatalf("model requirements: %q", provenance(p.entities(), "model"))
+	}
+	ls, err := refine.ReadLoops(context.Background(), p.st.DB())
+	if err != nil || ls.Unchecked != 3 || ls.Verify.No != 0 {
+		t.Errorf("loops %+v, err %v", ls, err)
+	}
+	// nothing is asked again
+	chats := f.chats
+	if s := p.refine(cfg); s.Outcome != StepOK || f.chats != chats {
+		t.Errorf("after giving up: %+v, %d more requests", s, f.chats-chats)
+	}
+}

@@ -29,10 +29,11 @@ type fakeOllama struct {
 	answer    func(units []string) string // overrides the rule above
 	// the later loops: verify keeps a statement unless dropVerify says no, gap
 	// never promotes unless promote says yes
-	dropVerify func(candidate string) bool
-	promote    func(open string) bool
-	slowVerify time.Duration  // how long a verify question takes
-	counts     map[string]int // statements asked per role
+	dropVerify   func(candidate string) bool
+	promote      func(open string) bool
+	slowVerify   time.Duration  // how long a verify question takes
+	brokenVerify bool           // verify answers judge no item at all
+	counts       map[string]int // statements asked per role
 }
 
 func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -91,6 +92,9 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					case <-time.After(f.slowVerify):
 					case <-r.Context().Done():
 					}
+				}
+				if f.brokenVerify {
+					return `{"items":[]}`
 				}
 				var is []map[string]any
 				for _, it := range role.Items {

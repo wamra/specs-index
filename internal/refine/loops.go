@@ -32,6 +32,9 @@ type LoopStats struct {
 	// and no loop verified.
 	Label, Verify, Gap reqparse.LoopCount
 	Unverified         int
+	// Unchecked is what the model found that verify gave no usable answer for
+	// (kept as it is).
+	Unchecked int
 }
 
 // ReadLoops reads the loop records of every document.
@@ -61,6 +64,7 @@ func ReadLoops(ctx context.Context, db *sql.DB) (LoopStats, error) {
 		add(&s.Verify, r.Verify)
 		add(&s.Gap, r.Gap)
 		s.Unverified += r.Unverified
+		s.Unchecked += r.Unchecked
 	}
 	return s, rows.Err()
 }
@@ -84,6 +88,9 @@ func (s LoopStats) String() string {
 	out += fmt.Sprintf("; verify kept %d of %d, gap promoted %d of %d", s.Verify.Yes, s.Verify.Asked, s.Gap.Yes, s.Gap.Asked)
 	if s.Unverified > 0 {
 		out += fmt.Sprintf(", %d promoted statement(s) left unverified", s.Unverified)
+	}
+	if s.Unchecked > 0 {
+		out += fmt.Sprintf(", %d statement(s) kept without a usable verify answer", s.Unchecked)
 	}
 	return out
 }

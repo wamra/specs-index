@@ -138,6 +138,9 @@ type outcome struct {
 	j   job
 	a   Answer
 	err error
+	// invalid: the server answered, but the answer does not judge every
+	// statement of the question (cut off, empty or partial).
+	invalid bool
 }
 
 // reqStat describes one request, for the drain's account and for scaling.
@@ -181,7 +184,10 @@ func (m *Model) resolveInto(ctx context.Context, p plan, jobs []job, r *resolved
 	if len(jobs) == 1 {
 		a, trunc, err := m.ask(ctx, jobs[0].request, p.numCtx)
 		st := reqStat{asked: 1, took: a.Took, truncated: trunc}
-		if err == nil && a.Text != "" {
+		// the role's own check, as for an item of a batch: a cut-off, empty or
+		// partial answer is not an answer
+		valid := err == nil && a.Text != "" && roleOf(jobs[0].request).valid(jobs[0].request, a.Text)
+		if valid {
 			st.valid = 1
 		}
 		var item *provider.ItemError
@@ -190,7 +196,7 @@ func (m *Model) resolveInto(ctx context.Context, p plan, jobs []job, r *resolved
 			r.timedOutReqs++
 		}
 		r.reqs = append(r.reqs, st)
-		r.outs = append(r.outs, outcome{j: jobs[0], a: a, err: err})
+		r.outs = append(r.outs, outcome{j: jobs[0], a: a, err: err, invalid: err == nil && !valid})
 		return
 	}
 	texts, a, trunc, err := m.askBatch(ctx, p, jobs)

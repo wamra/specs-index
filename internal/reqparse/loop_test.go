@@ -24,6 +24,8 @@ const loopSrc = `# Lending desk
 type loopScript struct {
 	label  func(text string) *Verdict
 	verify func(candidate string) bool
+	// noVerdict, when set, makes verify give no usable answer for a candidate.
+	noVerdict func(candidate string) bool
 	gap    func(open string) bool
 
 	labelQ  []string
@@ -47,16 +49,23 @@ func (s *loopScript) options(loops int) Options {
 		}
 		return out, true
 	}
-	o.Verify = func(b VerifyBlock) ([]bool, bool) {
+	o.Verify = func(b VerifyBlock) ([]Check, bool) {
 		s.calls["verify"]++
 		if s.pending != nil && s.pending("verify", s.calls["verify"]) {
 			return nil, false
 		}
 		var cands []string
-		var keep []bool
+		var keep []Check
 		for _, it := range b.Items {
 			cands = append(cands, it.Candidate)
-			keep = append(keep, s.verify(it.Candidate))
+			switch {
+			case s.noVerdict != nil && s.noVerdict(it.Candidate):
+				keep = append(keep, CheckNone)
+			case s.verify(it.Candidate):
+				keep = append(keep, CheckKeep)
+			default:
+				keep = append(keep, CheckDrop)
+			}
 		}
 		s.verifyQ = append(s.verifyQ, cands)
 		return keep, true
@@ -172,6 +181,39 @@ func TestLoopUnverifiedPromotionIsNotKept(t *testing.T) {
 	}
 	if !has(got, "model|Members get a reminder") {
 		t.Errorf("the verified one was lost: %q", got)
+	}
+}
+
+func TestLoopVerifyWithoutAnswerNeverRejects(t *testing.T) {
+	// verify would drop everything, but gives no usable answer for the
+	// label's candidate: it stays, is counted, and is not asked again
+	s := &loopScript{label: labelOnly("Members"), verify: func(string) bool { return false }, gap: func(string) bool { return false },
+		noVerdict: func(string) bool { return true }}
+	res, got := s.run(5)
+	if !has(got, "model|Members get a reminder") {
+		t.Errorf("a candidate with no verify answer was rejected: %q", got)
+	}
+	if res.Loops.Unchecked != 1 || res.Loops.Verify.No != 0 || res.Loops.Verify.Yes != 0 {
+		t.Errorf("counts %+v", res.Loops)
+	}
+	asked := 0
+	for _, q := range s.verifyQ {
+		asked += len(q)
+	}
+	if asked != 1 {
+		t.Errorf("the candidate was asked %d times in one run", asked)
+	}
+	if res.Loops.Stop != StopSettled {
+		t.Errorf("stop %q: unanswered candidates must not keep the loop waiting", res.Loops.Stop)
+	}
+}
+
+func TestLoopUnansweredPromotionIsStillNotKept(t *testing.T) {
+	s := &loopScript{label: labelOnly("Members"), verify: func(string) bool { return true }, gap: func(t string) bool { return strings.HasPrefix(t, "A returned") },
+		noVerdict: func(c string) bool { return strings.HasPrefix(c, "A returned") }}
+	res, got := s.run(4)
+	if has(got, "A returned book") || !has(got, "Members get a reminder") || res.Loops.Unverified != 1 || res.Loops.Unchecked != 1 {
+		t.Errorf("%+v %q", res.Loops, got)
 	}
 }
 
