@@ -122,7 +122,7 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 		vecHits, err = s.vector(st, o.Embedder, vector.NewVec1(st.DB()), k+len(res))
 		switch {
 		case err == nil:
-		case mode == "auto" && (errors.Is(err, embed.ErrNotEmbedded) || errors.Is(err, embed.ErrFingerprintMismatch) || errors.Is(err, embed.ErrCloudNotAllowed) || errors.Is(err, provider.ErrDown)):
+		case mode == "auto" && (errors.Is(err, embed.ErrNotEmbedded) || errors.Is(err, embed.ErrFingerprintMismatch) || errors.Is(err, provider.ErrDown) || errors.Is(err, embed.ErrCloudNotAllowed)):
 			// never mix vector spaces, never lose the exact hits: plain full text
 			vecHits, useVec = nil, false
 			if o.Notice != nil {

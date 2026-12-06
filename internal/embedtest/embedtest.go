@@ -47,6 +47,8 @@ type Server struct {
 	Requests, Texts, Hits atomic.Int64
 	// Down makes every request fail with HTTP 503.
 	Down atomic.Bool
+	// Remote makes /api/tags report every model as running on another host.
+	Remote atomic.Bool
 }
 
 // New starts a fake Ollama producing vectors of the given size; models lists
@@ -77,7 +79,11 @@ func New(dims int, models ...string) *Server {
 	mux.HandleFunc("/api/tags", func(w http.ResponseWriter, r *http.Request) {
 		var ms []map[string]string
 		for _, m := range models {
-			ms = append(ms, map[string]string{"name": m, "model": m})
+			e := map[string]string{"name": m, "model": m}
+			if s.Remote.Load() {
+				e["remote_model"], e["remote_host"] = m, "https://hosted.example.test:443"
+			}
+			ms = append(ms, e)
 		}
 		json.NewEncoder(w).Encode(map[string]any{"models": ms})
 	})

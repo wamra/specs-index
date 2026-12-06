@@ -185,7 +185,7 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 	}
 	n, err := embed.Pending(ctx, st, emb, vs)
 	switch {
-	case errors.Is(err, embed.ErrCloudNotAllowed):
+	case errors.Is(err, embed.ErrCloudNotAllowed): // a hosted model, or a redirect off this machine
 		res.Embedding.State = EmbedCloudBlocked
 		res.Embedding.Embedded = n
 		res.Embedding.Note = "text-only index: " + err.Error()

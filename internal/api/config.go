@@ -174,7 +174,7 @@ func exampleConfig() string {
 		{"base_url", ""},
 		{"_comment_base_url", "Endpoint override. A host other than this machine counts as cloud."},
 		{"allow_cloud", false},
-		{"_comment_allow_cloud", "Must be true (or pass --allow-cloud) before document text is sent to a cloud provider."},
+		{"_comment_allow_cloud", "Must be true (or pass --allow-cloud) before document text is sent to a cloud provider or to an Ollama cloud or remote model."},
 		{"refine", map[string]string{}},
 		{"_comment_refine", "A model pass over the blocks the requirement rules cannot decide well; the rules always run. It is on by default (provider auto): it uses gemma4:e4b only if that is already installed in the local Ollama, downloads nothing and does nothing otherwise. To switch it off: {\"provider\": \"off\"}. provider: off, auto (only ever a model on this machine), ollama, openai (any OpenAI-compatible endpoint) or bedrock; model, base_url, api_key_env, region, profile and timeout_s (seconds per question) as needed. A model off this machine, Ollama's hosted models included, also needs allow_cloud. It runs in the background worker; what it finds is marked detected_by model and does not count as declared."},
 		{"convert", map[string]string{}},

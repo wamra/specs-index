@@ -46,6 +46,10 @@ type EmbedConfig struct {
 	// provider "bedrock" (credentials come from the default AWS chain).
 	Region  string `json:"region,omitempty"`
 	Profile string `json:"profile,omitempty"`
+	// AllowRemote skips the check that an ollama or openai server runs the
+	// model itself (see CheckLocalModel). It is the caller's cloud opt-in, never
+	// read from a file.
+	AllowRemote bool `json:"-"`
 }
 
 // Str returns a pointer to s (for the prefix fields).

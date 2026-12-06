@@ -159,7 +159,16 @@ func TestErrorClassification(t *testing.T) {
 	}
 	ctx := context.Background()
 	for code, want := range cases {
-		s := server(t, code, `{"error":"x"}`, nil)
+		// no model list, so the status is the answer to the embed request
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/api/tags" {
+				http.NotFound(w, r)
+				return
+			}
+			w.WriteHeader(code)
+			fmt.Fprint(w, `{"error":"x"}`)
+		}))
+		t.Cleanup(s.Close)
 		embs := map[string]Embedder{
 			Ollama: ollamaEmb(t, s.URL, "embeddinggemma"),
 			OpenAI: openaiEmb(t, s.URL, EmbedConfig{Model: "m"}),
@@ -322,13 +331,17 @@ func TestOpenAIHealthRestrictedKeyFallsBackToProbe(t *testing.T) {
 			w.WriteHeader(403)
 			return
 		}
+		if r.URL.Path == "/api/tags" {
+			w.WriteHeader(404)
+			return
+		}
 		fmt.Fprint(w, `{"data":[{"index":0,"embedding":[1,2]}]}`)
 	}))
 	defer s.Close()
 	if err := openaiEmb(t, s.URL, EmbedConfig{Model: "m"}).Health(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if len(paths) != 2 || paths[1] != "/v1/embeddings" {
+	if len(paths) != 3 || paths[1] != "/api/tags" || paths[2] != "/v1/embeddings" {
 		t.Fatalf("%v", paths)
 	}
 	// 401 stays a failure
