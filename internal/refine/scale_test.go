@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/wamra/specs-index/internal/provider"
@@ -218,16 +219,23 @@ func slowServer(slots int, each time.Duration) (*jsonGen, *sync.Mutex) {
 
 func TestDrainScalesToWhatTheServerCanDo(t *testing.T) {
 	texts := statements(160)
-	run := func(slots, bound int) Drained {
-		g, _ := slowServer(slots, 15*time.Millisecond)
-		m := newBatchModel(g, 2)
-		m.Concurrency = bound
-		st := openStore(t)
-		queueDocs(t, st, m, oneDoc, texts...)
-		d, err := Drain(context.Background(), st.DB(), m)
-		if err != nil || d.Answered != len(texts) {
-			t.Fatalf("slots %d: %+v, %v", slots, d, err)
-		}
+	// Each drain runs in a synctest bubble: the clock is virtual and moves
+	// only when every goroutine is blocked, so the fake server's 15 ms per
+	// request costs no real time and the throughput the scaler measures is a
+	// function of the slots alone, not of the speed or load of the host.
+	run := func(slots, bound int) (d Drained) {
+		synctest.Test(t, func(t *testing.T) {
+			g, _ := slowServer(slots, 15*time.Millisecond)
+			m := newBatchModel(g, 2)
+			m.Concurrency = bound
+			st := openStore(t)
+			queueDocs(t, st, m, oneDoc, texts...)
+			var err error
+			d, err = Drain(context.Background(), st.DB(), m)
+			if err != nil || d.Answered != len(texts) {
+				t.Fatalf("slots %d: %+v, %v", slots, d, err)
+			}
+		})
 		return d
 	}
 	parallel := run(8, 0)
