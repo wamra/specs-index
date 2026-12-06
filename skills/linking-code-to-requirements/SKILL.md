@@ -27,7 +27,7 @@ func (l *Limiter) Allow(key string) (ok bool, remaining int) {
 | Code no requirement should cover (refactor, tooling, build glue) | `Implements: none (<reason in a few words>)` |
 
 - IDs are written exactly as the document writes them, comma-separated, on one line.
-- Tag every function, method and type you add or whose behaviour you change. A private helper called only from a tagged symbol in the same file needs no tag.
+- Tag every function, method and type you add or change. A type that gains a field, and a function whose body you edit, count as changed even when the edit is one line. A private helper called only from a tagged symbol in the same file needs no tag.
 - A tag names only IDs that exist. Look each one up before you write it: the specs-index `show` or `search` tool when the project has it, otherwise search the documents.
 
 ## When no requirement covers what you built
@@ -50,7 +50,7 @@ List what you changed and fill this in. It goes in your final message.
 | | | |
 
 - Get the list from the code-index `impact` tool with `diff` set to `HEAD` when the project has a code index; otherwise from `git diff`.
-- Every row has a tag: an ID list or `none (<reason>)`. A row with an empty third column means the work is not finished.
+- Every row has a tag: an ID list or `none (<reason>)`. A row with an empty third column means the work is not finished: write the tag, then finish.
 - Below the table: `Requirements added:` followed by the new IDs, or `none`.
 
 ## Common mistakes
