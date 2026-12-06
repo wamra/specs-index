@@ -303,6 +303,8 @@ type candidate struct {
 	boldHead       bool // a bold line numbered like a section (**4.3 Door fault**)
 	fieldsBelow    bool // a heading with field lines (Status:, Priority:) directly under it
 	statementBelow bool // a heading whose first text block holds a shall or must
+	evidenceOnly   bool // the text after the token only points at files, lines or quoted sections
+	reference      bool // a list item that points at an ID defined earlier; a mention, not a definition
 	accepted       bool
 	evidence       string
 }
@@ -360,6 +362,7 @@ func (s Settings) accept(cands []*candidate) []Scheme {
 			c.accepted, c.evidence = true, EvLabelled
 		}
 	}
+	demoteReferences(cands)
 	// a bold line numbered like a section counts when the document numbers its
 	// requirements by section elsewhere and a statement follows the line
 	anySection := false
@@ -489,4 +492,86 @@ func IsGeneratedKey(key string) bool {
 		}
 	}
 	return key[len(generatedPrefix)] > '9'
+}
+
+// demoteReferences turns an accepted list or paragraph label into a reference
+// when the same ID was defined earlier in the document by a stronger position
+// (a table row or a heading) and the text after the label is only evidence: file
+// paths, line ranges, quoted section names. The item is then a pointer to that
+// definition and the ID in it is read as a mention.
+func demoteReferences(cands []*candidate) {
+	defined := map[string]int{} // ID text -> start of the first accepted table or heading definition
+	for _, c := range cands {
+		if !c.accepted || (c.pos != PosTable && c.pos != PosHeading) {
+			continue
+		}
+		if at, ok := defined[c.tok.Text]; !ok || c.start < at {
+			defined[c.tok.Text] = c.start
+		}
+	}
+	for _, c := range cands {
+		if !c.accepted || !c.evidenceOnly || (c.pos != PosList && c.pos != PosParagraph) {
+			continue
+		}
+		if at, ok := defined[c.tok.Text]; ok && at < c.start {
+			c.accepted, c.reference, c.evidence = false, true, ""
+		}
+	}
+}
+
+var (
+	pointerPath = regexp.MustCompile(`^[A-Za-z0-9_.~@+-]*(?:[/\\][A-Za-z0-9_.~@+-]+)+/?$|^[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\.[A-Za-z][A-Za-z0-9]{0,5}$`)
+	pointerLine = regexp.MustCompile(`^(?:[Ll]ines?\s+)?[0-9]+(?:\s*[-\x{2013}]\s*[0-9]+)?$`)
+	quotedName  = regexp.MustCompile("^[\"'\u201c\u2018][^\"'\u201d\u2019]{1,80}[\"'\u201d\u2019]$")
+)
+
+// isEvidenceText reports whether text, the part of a list item after its ID,
+// is a list of pointers: ";"-separated groups of file paths (optionally with
+// ":18" or ":1-3, 55-62" line ranges), "line 7" and quoted section names, with
+// at least one path.
+func isEvidenceText(text string) bool {
+	text = strings.TrimSpace(strings.TrimRight(strings.TrimSpace(text), ".;"))
+	if text == "" {
+		return false
+	}
+	paths := 0
+	for _, group := range strings.Split(text, ";") {
+		group = strings.TrimSpace(group)
+		if group == "" {
+			return false
+		}
+		// a parenthesised note after a pointer: "schema.sql:18 (symbols table)"
+		for strings.Contains(group, "(") && strings.HasSuffix(group, ")") {
+			group = strings.TrimSpace(group[:strings.LastIndex(group, "(")])
+		}
+		first := true
+		for _, tok := range strings.FieldsFunc(group, func(r rune) bool { return r == ' ' || r == ',' || r == '\t' }) {
+			tok = strings.Trim(tok, "`*_.")
+			if tok == "" {
+				continue
+			}
+			if i := strings.LastIndexByte(tok, ':'); i > 0 && pointerLine.MatchString(tok[i+1:]) {
+				tok = tok[:i]
+			}
+			switch {
+			case pointerPath.MatchString(tok):
+				paths++
+			case pointerLine.MatchString(tok) && !first:
+			case quotedName.MatchString(tok):
+			case strings.EqualFold(tok, "line") || strings.EqualFold(tok, "lines"):
+			default:
+				if !quotedPart(group) {
+					return false
+				}
+			}
+			first = false
+		}
+	}
+	return paths > 0
+}
+
+// quotedPart reports whether group holds quoted names, whose words may be
+// anything.
+func quotedPart(group string) bool {
+	return strings.ContainsAny(group, "\"\u201c")
 }

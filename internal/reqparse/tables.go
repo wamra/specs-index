@@ -19,6 +19,9 @@ type tableInfo struct {
 	stmtHdr bool // the statement column is named like a requirement text, not a generic "description"
 	titCol  int
 	skip    map[int]bool // row-number columns
+	// notReq marks a results, plan or schedule table: its rows are not
+	// requirements, whatever their first column looks like.
+	notReq bool
 }
 
 var smallInt = regexp.MustCompile(`^[0-9]{1,3}$`)
@@ -175,6 +178,7 @@ func (a *analyzer) collectTables() {
 				}
 			}
 		}
+		ti.notReq = a.notRequirementTable(ti)
 		a.tables[tb.Seq] = ti
 	}
 }
@@ -215,7 +219,7 @@ func (a *analyzer) rowHasProse(ti *tableInfo, r *blocks.Block) bool {
 }
 
 func (a *analyzer) collectRows(ti *tableInfo) {
-	if ti.idCol < 0 {
+	if ti.idCol < 0 || ti.notReq {
 		return
 	}
 	for _, r := range ti.rows {
@@ -294,7 +298,7 @@ func (a *analyzer) declareRow(c *candidate) {
 // statement cell reads as a requirement.
 func (a *analyzer) buildTableRules() {
 	for _, ti := range a.tables {
-		if ti.stmtCol < 0 || a.neg[ti.table.Section] {
+		if ti.stmtCol < 0 || ti.notReq || a.neg[ti.table.Section] {
 			continue
 		}
 		explicit := ti.idCol < 0 || ti.roles[ti.stmtCol] == RoleStatement
@@ -332,3 +336,101 @@ func (a *analyzer) buildTableRules() {
 		}
 	}
 }
+
+// resultCell matches the cells of a results table: a verdict, a yes/no, a
+// number, a duration or a percentage. "FAIL / pass" and "pass (3)" count.
+var resultCell = regexp.MustCompile(`(?i)^(?:(?:pass(?:ed)?|fail(?:ed|s)?|ok|yes|no|n/?a|none|partial(?:ly)?|skip(?:ped)?|timeout|error|true|false|x|[\x{2713}\x{2714}\x{2717}\x{2718}\x{2705}\x{274c}\x{2610}\x{2611}]|` +
+	`[<>~=]?[0-9]+(?:[.,][0-9]+)?\s*(?:%|ms|s|sec|min|h|d|kb|mb|gb|x|/[0-9]+)?|[-\x{2013}\x{2014}])` +
+	`(?:\s*(?:/|,|\()\s*|\s+)?)+\)?$`)
+
+// scheduleHeaders are header names of plan, milestone and schedule tables.
+var scheduleHeaders = map[string]bool{
+	"milestone": true, "milestones": true, "phase": true, "stage": true, "sprint": true, "iteration": true,
+	"wave": true, "step": true, "week": true, "deliverable": true, "deliverables": true, "deadline": true,
+	"due": true, "due date": true, "duration": true, "effort": true, "eta": true, "timeline": true,
+	"start": true, "end": true, "start date": true, "end date": true, "date": true, "gate": true,
+	"exit": true, "exit criteria": true, "estimate": true,
+}
+
+// planIDHeaders are the ID-column headers that make a table a plan.
+var planIDHeaders = map[string]bool{
+	"milestone": true, "phase": true, "stage": true, "sprint": true, "iteration": true, "wave": true,
+	"step": true, "week": true,
+}
+
+// notRequirementTable reports whether a table holds results or a plan rather
+// than requirements. A table whose statement column is named like a
+// requirement, or whose statement cells read as requirements, never is one.
+func (a *analyzer) notRequirementTable(ti *tableInfo) bool {
+	if ti.stmtHdr || len(ti.rows) < 2 {
+		return false
+	}
+	if ti.stmtCol >= 0 {
+		stated := 0
+		for _, r := range ti.rows {
+			if cell, ok := cellText(r, ti.stmtCol); ok && cell.Text != "" {
+				if _, good := classifyRange(a, cell.Start, cell.End); good {
+					stated++
+				}
+			}
+		}
+		if stated*3 >= len(ti.rows) {
+			return false
+		}
+	}
+	// plan: the ID column is a milestone or phase, or the header names several schedule columns
+	sched := 0
+	for c, h := range ti.header.Cells {
+		n := normHeader(h.Text)
+		if c == ti.idCol && planIDHeaders[n] {
+			return true
+		}
+		if scheduleHeaders[n] {
+			sched++
+		}
+	}
+	if sched >= 2 {
+		return true
+	}
+	// results: two or more columns whose filled cells are almost all verdicts or numbers
+	resultCols, verdicts := 0, 0
+	for c := range ti.header.Cells {
+		if c == ti.idCol || ti.skip[c] {
+			continue
+		}
+		filled, hits := 0, 0
+		for _, r := range ti.rows {
+			if cell, ok := cellText(r, c); ok && strings.TrimSpace(cell.Text) != "" {
+				filled++
+				txt := strings.Trim(strings.TrimSpace(cell.Text), "*_` ")
+				if resultCell.MatchString(txt) {
+					hits++
+					if verdictCell.MatchString(txt) {
+						verdicts++
+					}
+				}
+			}
+		}
+		if filled >= 2 && float64(hits) >= 0.8*float64(filled) {
+			resultCols++
+		}
+	}
+	if resultCols < 2 {
+		return false
+	}
+	// yes/no and number columns alone are a feature matrix; a verdict word or a
+	// results header says the table reports outcomes
+	if verdicts > 0 {
+		return true
+	}
+	for _, h := range ti.header.Cells {
+		if resultHeaders[normHeader(h.Text)] {
+			return true
+		}
+	}
+	return false
+}
+
+var verdictCell = regexp.MustCompile(`(?i)\b(?:pass(?:ed)?|fail(?:ed|s)?|timeout|error|skip(?:ped)?)\b`)
+
+var resultHeaders = map[string]bool{"result": true, "results": true, "outcome": true, "verdict": true, "score": true}
