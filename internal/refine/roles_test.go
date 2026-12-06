@@ -127,7 +127,9 @@ func (g *roleGen) Generate(_ context.Context, q provider.GenRequest) (provider.G
 		out := map[string]json.RawMessage{}
 		roles := map[string]bool{}
 		for k, raw := range items {
-			r, a := one(string(raw))
+			req, echo := untagged(string(raw))
+			r, a := one(req)
+			a = echoed(a, echo)
 			roles[r] = true
 			g.items[r]++
 			out[k] = json.RawMessage(a)

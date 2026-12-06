@@ -3,10 +3,13 @@ package refine
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/wamra/specs-index/internal/provider"
@@ -17,16 +20,20 @@ import (
 // over-counts on purpose: a batch that does not fit is cut off and loses
 // answers, one that is a little small only costs a request.
 const (
-	tokenChars        = 3
-	DefaultBatchItems = 8    // most questions in one request when nothing says otherwise
-	MaxBatchItems     = 64   // most the config file may ask for
-	fallbackWindow    = 4096 // tokens of context assumed for a server that does not say
-	ollamaFallback    = 8192 // the context the single question always used
-	maxNumCtx         = 32768
-	roundCtx          = 1024
-	itemOverhead      = 12 // tokens of key and punctuation around an item
-	itemOutputBase    = 16 // tokens of answer per item besides its units
-	maxBatchTokens    = 8192
+	tokenChars         = 3
+	DefaultBatchItems  = 8    // most questions in one request when nothing says otherwise
+	MaxBatchItems      = 64   // most the config file may ask for
+	fallbackWindow     = 4096 // tokens of context assumed for a server that does not say
+	ollamaFallback     = 8192 // the context the single question always used
+	maxNumCtx          = 32768
+	roundCtx           = 1024
+	itemOverhead       = 12 // tokens of key and punctuation around an item
+	itemOutputBase     = 16 // tokens of answer per item besides its units
+	echoLen            = 4  // hex digits of the echo code of an item
+	echoIn             = 8  // tokens the echo adds to an item of the message
+	echoOut            = 8  // and to the answer for it
+	maxBatchTokens     = 8192
+	unknownServerItems = 4 // most questions in one request to a server that does not tell its context
 )
 
 // job is one queued question.
@@ -50,14 +57,14 @@ type plan struct {
 // answer.
 func itemTokens(request string) (in, out int) {
 	ro := roleOf(request)
-	in = len(request)/tokenChars + itemOverhead
+	in = len(request)/tokenChars + itemOverhead + echoIn
 	switch ro.name {
 	case RoleVerify:
-		return in, itemOutputBase + verifyCount(request)*verifyTokens
+		return in, echoOut + itemOutputBase + verifyCount(request)*verifyTokens
 	case RoleGap:
-		return in, itemOutputBase + gapCount(request)*gapTokens
+		return in, echoOut + itemOutputBase + gapCount(request)*gapTokens
 	}
-	return in, itemOutputBase + unitCount(request)*unitTokens + len(request)/tokenChars
+	return in, echoOut + itemOutputBase + unitCount(request)*unitTokens + len(request)/tokenChars
 }
 
 // settle decides the context and the batch size of a drain over jobs. For a
@@ -103,6 +110,13 @@ func (m *Model) settle(ctx context.Context, jobs []job) plan {
 		p.window = m.ContextTokens
 	default:
 		p.window = fallbackWindow
+	}
+	// a server that tells nothing about its context, and a window nobody set:
+	// the context sent with a request is ignored by such a server, so keep the
+	// batches small enough that a window that is not the one assumed cannot
+	// garble them. A batch size set in the config file stands.
+	if !isWindower && m.ContextTokens == 0 && m.BatchItems == 0 {
+		p.maxItems = min(p.maxItems, unknownServerItems)
 	}
 	p.window -= p.window / 20
 	return p
@@ -271,9 +285,9 @@ func (m *Model) askBatch(ctx context.Context, p plan, jobs []job) (texts []strin
 			schema.WriteByte(',')
 			props.WriteByte(',')
 		}
-		user.WriteString(`"` + k + `":` + j.request)
+		user.WriteString(`"` + k + `":` + tagged(j.request))
 		schema.WriteString(`"` + k + `"`)
-		props.WriteString(`"` + k + `":` + string(ro.schema))
+		props.WriteString(`"` + k + `":` + string(batchItemSchema(ro)))
 		_, out := itemTokens(j.request)
 		outTokens += out
 	}
@@ -299,15 +313,84 @@ func (m *Model) askBatch(ctx context.Context, p plan, jobs []job) (texts []strin
 		if !ok || len(raw) > maxAnswer {
 			continue
 		}
-		var buf bytes.Buffer
-		if json.Compact(&buf, raw) != nil {
-			continue
-		}
-		if ro.valid(j.request, buf.String()) {
-			texts[i] = buf.String()
+		answer, ok := untag(raw, j.request)
+		if ok && ro.valid(j.request, answer) {
+			texts[i] = answer
 		}
 	}
 	return texts, a, false, nil
+}
+
+// An item of a batch is told apart by position, and a model that answers
+// "2" with what it said about "3" would have a wrong answer cached under the
+// wrong question. So every item carries a short code of its question text, the
+// echo, which the model copies into its answer for that item; an answer whose
+// echo is not the item's is no answer for it and the item is asked alone.
+// The echo is never part of a question or of a cached answer.
+
+// echoOf is the echo code of a question: the first hex digits of its hash.
+func echoOf(request string) string {
+	sum := sha256.Sum256([]byte(request))
+	return hex.EncodeToString(sum[:])[:echoLen]
+}
+
+// tagged is the question as it is put in a batch: with its echo code as the
+// first key.
+func tagged(request string) string {
+	if len(request) < 2 || request[0] != '{' {
+		return request
+	}
+	sep := ","
+	if request[1] == '}' {
+		sep = ""
+	}
+	return `{"echo":"` + echoOf(request) + `"` + sep + request[1:]
+}
+
+// untag reads the answer to one item of a batch: the answer as it would be to
+// the question alone, with the echo taken off. ok is false when the echo is
+// missing or is not that of the question.
+func untag(raw json.RawMessage, request string) (answer string, ok bool) {
+	var m map[string]json.RawMessage
+	if json.Unmarshal(raw, &m) != nil {
+		return "", false
+	}
+	var echo string
+	if json.Unmarshal(m["echo"], &echo) != nil || echo != echoOf(request) {
+		return "", false
+	}
+	delete(m, "echo")
+	var out strings.Builder
+	e := json.NewEncoder(&out)
+	e.SetEscapeHTML(false)
+	if e.Encode(m) != nil {
+		return "", false
+	}
+	return strings.TrimSuffix(out.String(), "\n"), true
+}
+
+var itemSchemas sync.Map // role name -> json.RawMessage
+
+// batchItemSchema is the schema of the answer to one item of a batch: that of
+// the role with the echo code in front.
+func batchItemSchema(ro role) json.RawMessage {
+	if s, ok := itemSchemas.Load(ro.name); ok {
+		return s.(json.RawMessage)
+	}
+	var m map[string]any
+	if json.Unmarshal(ro.schema, &m) != nil {
+		return ro.schema
+	}
+	req, _ := m["required"].([]any)
+	m["required"] = append([]any{"echo"}, req...)
+	props, _ := m["properties"].(map[string]any)
+	props["echo"] = map[string]any{"type": "string"}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return ro.schema
+	}
+	itemSchemas.Store(ro.name, json.RawMessage(b))
+	return b
 }
 
 // blockOf reads the units of a question back, to check an answer to it.

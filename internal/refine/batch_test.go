@@ -34,6 +34,7 @@ type reqRec struct {
 	numCtx int
 	tokens int
 	users  []string
+	echoes []string // the echo code of each item of a batch
 }
 
 func verdictJSON(question string) string {
@@ -57,22 +58,44 @@ func verdictJSON(question string) string {
 	return string(s)
 }
 
+// untagged splits an item of a batch into its question and its echo code.
+func untagged(raw string) (request, echo string) {
+	var v struct {
+		Echo string `json:"echo"`
+	}
+	_ = json.Unmarshal([]byte(raw), &v)
+	rest := raw[len(`{"echo":""`)+len(v.Echo):]
+	if strings.HasPrefix(rest, ",") {
+		return "{" + rest[1:], v.Echo
+	}
+	return "{" + rest, v.Echo
+}
+
+// echoed puts an echo code in front of the answer to an item of a batch.
+func echoed(answer, echo string) string {
+	if answer == "{}" {
+		return `{"echo":"` + echo + `"}`
+	}
+	return `{"echo":"` + echo + `",` + answer[1:]
+}
+
 func (g *jsonGen) Generate(ctx context.Context, q provider.GenRequest) (provider.GenResult, error) {
 	r := reqRec{system: q.System, numCtx: q.Context, tokens: q.MaxTokens}
-	var qs []string
+	var qs, echoes []string
 	if q.System == BatchSystem {
 		var items map[string]json.RawMessage
 		if err := json.Unmarshal([]byte(q.User), &items); err != nil {
 			return provider.GenResult{}, fmt.Errorf("fake: batch is not an object: %v", err)
 		}
 		for i := 1; i <= len(items); i++ {
-			qs = append(qs, string(items[strconv.Itoa(i)]))
+			x, e := untagged(string(items[strconv.Itoa(i)]))
+			qs, echoes = append(qs, x), append(echoes, e)
 		}
 	} else {
 		qs = []string{q.User}
 	}
 	r.items = len(qs)
-	r.users = qs
+	r.users, r.echoes = qs, echoes
 	g.mu.Lock()
 	if g.asked == nil {
 		g.asked = map[string]int{}
@@ -104,7 +127,7 @@ func (g *jsonGen) Generate(ctx context.Context, q provider.GenRequest) (provider
 		if g.skip != nil && g.skip(x) {
 			continue
 		}
-		parts = append(parts, fmt.Sprintf("%q:%s", strconv.Itoa(i+1), verdictJSON(x)))
+		parts = append(parts, fmt.Sprintf("%q:%s", strconv.Itoa(i+1), echoed(verdictJSON(x), echoes[i])))
 	}
 	res.Text = "{" + strings.Join(parts, ",") + "}"
 	return res, nil
@@ -325,7 +348,7 @@ func TestAnItemWithAnUnlocatablePartIsAskedAgain(t *testing.T) {
 			// item 2 names a part that is not in its text
 			a := verdictJSON(r.users[0])
 			bad := strings.Replace(verdictJSON(r.users[1]), `"label":"other","parts":[]`, `"label":"requirement","parts":["invented words"]`, 1)
-			return provider.GenResult{Text: fmt.Sprintf(`{"1":%s,"2":%s,"3":%s}`, a, bad, verdictJSON(r.users[2]))}, nil, true
+			return provider.GenResult{Text: fmt.Sprintf(`{"1":%s,"2":%s,"3":%s}`, echoed(a, r.echoes[0]), echoed(bad, r.echoes[1]), echoed(verdictJSON(r.users[2]), r.echoes[2]))}, nil, true
 		}
 		return provider.GenResult{}, nil, false
 	}}
