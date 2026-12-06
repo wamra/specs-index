@@ -26,6 +26,7 @@ var Preferred = []string{"gemma4:e4b"}
 type Choice struct {
 	Identity string // "" when there is no pass: rules alone
 	Note     string // why there is none, when the config asked for one
+	workers  int    // questions asked at once
 	gen      provider.GenConfig
 	auto     bool // the model is picked among the installed ones
 	local    bool // refine.provider is auto: only ever a model on this machine
@@ -64,6 +65,7 @@ func Configured(cfg config.Config, pinned string) Choice {
 		return Choice{Note: fmt.Sprintf("the model pass is skipped: set refine.model for provider %q", c.gen.Provider)}
 	}
 	c.Identity = Identity(c.gen.Provider, c.gen.Model)
+	c.workers = r.Concurrency
 	return c
 }
 
@@ -75,8 +77,13 @@ func leaves(g provider.GenConfig) bool {
 type Model struct {
 	Identity string
 	Name     string
-	gen      provider.Generator
+	// Concurrency is the number of questions Drain asks at once; 0 or 1 asks
+	// one at a time.
+	Concurrency int
+	gen         provider.Generator
 }
+
+func (m *Model) concurrency() int { return max(m.Concurrency, 1) }
 
 // NewModel builds a model over a generator; tests and the evaluation harness
 // use it.
@@ -139,7 +146,9 @@ func Connect(ctx context.Context, cfg config.Config, pinned string) (m *Model, n
 		return nil, "", err
 	}
 	gate(hc)
-	return NewModel(g.Provider, g.Model, gen), "", nil
+	model := NewModel(g.Provider, g.Model, gen)
+	model.Concurrency = config.RefineWorkers(c.workers)
+	return model, "", nil
 }
 
 func has(installed []string, name string) bool {
