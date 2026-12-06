@@ -91,6 +91,8 @@ type Result struct {
 	// Dropped are the rule requirements the model pass took away or replaced
 	// by nothing; see Options.Refine.
 	Dropped []Req
+	// Loops says how the loops of the model pass went; zero without one.
+	Loops LoopReport
 }
 
 // Options are the inputs of Analyze besides the document.
@@ -105,6 +107,11 @@ type Options struct {
 	// Refine is the model pass; nil leaves the rules' reading. See
 	// refine.go.
 	Refine Refiner
+	// Verify and Gap are the later loops of the model pass, used when
+	// Settings.RefineLoops is above 1: each gives one answer per item and
+	// false for what it could not judge, ok is false when it has no answer yet.
+	Verify func(VerifyBlock) (keep []bool, ok bool)
+	Gap    func(GapBlock) (sameKind []bool, ok bool)
 }
 
 // negSection matches the headings of sections that are not requirements:

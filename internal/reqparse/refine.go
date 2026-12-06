@@ -260,6 +260,9 @@ func (a *analyzer) lead(b *blocks.Block) string {
 // keywords aside for a stated reason (setAside). A requirement with an author
 // ID is never touched, and every requirement made here is a stretch of the
 // source with no ID.
+//
+// When Settings.RefineLoops is above 1 and Options.Verify is set, the answers
+// of that first loop are reviewed by the later loops (see loop.go).
 func (a *analyzer) refine() {
 	if a.o.Refine == nil {
 		return
@@ -273,8 +276,7 @@ func (a *analyzer) refine() {
 			declared[r.Block] = true
 		}
 	}
-	drop := map[int]bool{}
-	var added []Req
+	var chunks []*loopChunk
 	asked := 0
 	for bi := range a.t.Blocks {
 		b := &a.t.Blocks[bi]
@@ -301,32 +303,20 @@ func (a *analyzer) refine() {
 			headings = append(headings, clipText(h, maxContext))
 		}
 		for from := 0; from < len(units) && asked < maxDocBlocks; from += maxUnits {
-			rb := RefineBlock{Headings: headings, Lead: lead, Units: units[from:min(from+maxUnits, len(units))]}
+			c := &loopChunk{b: b, rb: RefineBlock{Headings: headings, Lead: lead, Units: units[from:min(from+maxUnits, len(units))]}}
+			for i := range c.rb.Units {
+				c.units = append(c.units, &loopUnit{chunk: c, u: c.rb.Units[i]})
+			}
 			asked++
-			vs, ok := a.o.Refine(rb)
-			if !ok {
-				continue
-			}
-			seen := map[int]bool{}
-			for _, v := range vs {
-				if v.Unit < 0 || v.Unit >= len(rb.Units) || seen[v.Unit] {
-					continue
-				}
-				seen[v.Unit] = true
-				a.apply(b, rb.Units[v.Unit], v, drop, &added)
-			}
+			chunks = append(chunks, c)
 		}
 	}
-	if len(drop) == 0 && len(added) == 0 {
+	if len(chunks) == 0 {
 		return
 	}
-	var kept []Req
-	for i, r := range a.res.Reqs {
-		if !drop[i] {
-			kept = append(kept, r)
-		}
-	}
-	a.res.Reqs = append(kept, added...)
+	run := &loopRun{a: a, chunks: chunks, drop: map[int]bool{}, max: a.o.Settings.loops()}
+	run.run()
+	run.finish()
 }
 
 func sortBySpan(ix []int, reqs []Req) {
@@ -396,7 +386,7 @@ func (a *analyzer) apply(b *blocks.Block, u RefineUnit, v Verdict, drop map[int]
 		}
 		return
 	}
-	if !v.Requirement || strings.HasSuffix(strings.TrimRight(u.Text, `"')*_ `), "?") {
+	if !v.Requirement || isQuestion(u.Text) {
 		return // a question asks for nothing yet, whatever the refiner says
 	}
 	if setAside(u.Text) {

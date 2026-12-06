@@ -32,6 +32,7 @@ const (
 // job is one queued question.
 type job struct {
 	key, request string
+	role         string
 	doc          int64
 	tries        int
 }
@@ -48,7 +49,15 @@ type plan struct {
 // itemTokens estimates the tokens an item adds to the message and to the
 // answer.
 func itemTokens(request string) (in, out int) {
-	return len(request)/tokenChars + itemOverhead, itemOutputBase + unitCount(request)*unitTokens + len(request)/tokenChars
+	ro := roleOf(request)
+	in = len(request)/tokenChars + itemOverhead
+	switch ro.name {
+	case RoleVerify:
+		return in, itemOutputBase + verifyCount(request)*verifyTokens
+	case RoleGap:
+		return in, itemOutputBase + gapCount(request)*gapTokens
+	}
+	return in, itemOutputBase + unitCount(request)*unitTokens + len(request)/tokenChars
 }
 
 // settle decides the context and the batch size of a drain over jobs. For a
@@ -57,7 +66,7 @@ func itemTokens(request string) (in, out int) {
 // above the window of the model nor maxNumCtx. For the others the window is
 // refine.context_tokens or a conservative default.
 func (m *Model) settle(ctx context.Context, jobs []job) plan {
-	p := plan{system: len(BatchSystem)/tokenChars + 1, maxItems: DefaultBatchItems}
+	p := plan{system: maxBatchSystem()/tokenChars + 1, maxItems: DefaultBatchItems}
 	if m.BatchItems > 0 {
 		p.maxItems = min(m.BatchItems, MaxBatchItems)
 	}
@@ -113,7 +122,7 @@ func (p plan) take(jobs []job, limit int) int {
 	}
 	budget := p.window - p.system
 	n := 0
-	for n < len(jobs) && n < limit && jobs[n].doc == jobs[0].doc && jobs[n].tries == 0 {
+	for n < len(jobs) && n < limit && jobs[n].doc == jobs[0].doc && jobs[n].tries == 0 && jobs[n].role == jobs[0].role {
 		in, out := itemTokens(jobs[n].request)
 		budget -= in + out
 		if budget < 0 && n > 0 {
@@ -242,6 +251,7 @@ func b2i(b bool) int {
 // to jobs[i] when it can be used as an answer to that question alone (every
 // unit judged, parts in the source), else "".
 func (m *Model) askBatch(ctx context.Context, p plan, jobs []job) (texts []string, a Answer, truncated bool, err error) {
+	ro := roleOf(jobs[0].request)
 	var user strings.Builder
 	var schema bytes.Buffer
 	user.WriteByte('{')
@@ -257,14 +267,14 @@ func (m *Model) askBatch(ctx context.Context, p plan, jobs []job) (texts []strin
 		}
 		user.WriteString(`"` + k + `":` + j.request)
 		schema.WriteString(`"` + k + `"`)
-		props.WriteString(`"` + k + `":` + string(Schema))
+		props.WriteString(`"` + k + `":` + string(ro.schema))
 		_, out := itemTokens(j.request)
 		outTokens += out
 	}
 	user.WriteByte('}')
 	schema.WriteString(`],"properties":{` + props.String() + `}}`)
 	start := time.Now()
-	r, err := m.gen.Generate(ctx, provider.GenRequest{System: BatchSystem, User: user.String(), Schema: schema.Bytes(),
+	r, err := m.gen.Generate(ctx, provider.GenRequest{System: ro.batchSystem, User: user.String(), Schema: schema.Bytes(),
 		MaxTokens: min(outTokens, maxBatchTokens), Context: p.numCtx})
 	a = Answer{InputTokens: r.InputTokens, OutputTokens: r.OutputTokens, Took: time.Since(start)}
 	texts = make([]string, len(jobs))
@@ -287,7 +297,7 @@ func (m *Model) askBatch(ctx context.Context, p plan, jobs []job) (texts []strin
 		if json.Compact(&buf, raw) != nil {
 			continue
 		}
-		if b, ok := blockOf(j.request); ok && len(Parse(b, buf.String())) == len(b.Units) {
+		if ro.valid(j.request, buf.String()) {
 			texts[i] = buf.String()
 		}
 	}

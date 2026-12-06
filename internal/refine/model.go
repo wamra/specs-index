@@ -195,8 +195,9 @@ func (m *Model) Ask(ctx context.Context, question string) (Answer, error) {
 // answer was cut.
 func (m *Model) ask(ctx context.Context, question string, numCtx int) (Answer, bool, error) {
 	start := time.Now()
-	r, err := m.gen.Generate(ctx, provider.GenRequest{System: System, User: question, Schema: Schema,
-		MaxTokens: outputBudget(unitCount(question), question), Context: numCtx})
+	ro := roleOf(question)
+	r, err := m.gen.Generate(ctx, provider.GenRequest{System: ro.system, User: question, Schema: ro.schema,
+		MaxTokens: ro.out(question), Context: numCtx})
 	a := Answer{InputTokens: r.InputTokens, OutputTokens: r.OutputTokens, Took: time.Since(start)}
 	if err != nil {
 		return a, false, err

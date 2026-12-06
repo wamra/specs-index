@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -69,6 +70,7 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 			rows.Close()
 			return d, err
 		}
+		j.role = roleOf(j.request).name
 		// a question queued for another model waits for the next read of its
 		// document
 		if Key(m.Identity, j.request) == j.key {
@@ -85,6 +87,7 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	if len(jobs) == 0 {
 		return d, nil
 	}
+	jobs = byRole(jobs)
 
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -184,6 +187,30 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 		return d, ctx.Err() // stopped from outside before every question was asked
 	}
 	return d, stop
+}
+
+// byRole puts the questions of one role of a document next to each other, so
+// that they share requests (a batch never mixes roles); the order of the
+// questions and of the documents is otherwise the queue's.
+func byRole(jobs []job) []job {
+	first := map[int64]int{}
+	for i, j := range jobs {
+		if _, ok := first[j.doc]; !ok {
+			first[j.doc] = i
+		}
+	}
+	rank := map[string]int{RoleLabel: 0, RoleVerify: 1, RoleGap: 2}
+	out := slices.Clone(jobs)
+	slices.SortStableFunc(out, func(a, b job) int {
+		if a.tries != b.tries {
+			return a.tries - b.tries
+		}
+		if a.doc != b.doc {
+			return first[a.doc] - first[b.doc]
+		}
+		return rank[a.role] - rank[b.role]
+	})
+	return out
 }
 
 // Put caches an answer.
