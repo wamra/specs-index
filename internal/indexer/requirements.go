@@ -28,6 +28,7 @@ type settingsDoc struct {
 	Vague    []string                  `json:"vague_terms,omitempty"`
 	Escape   []string                  `json:"escape_clauses,omitempty"`
 	Refine   string                    `json:"refine,omitempty"`
+	Loops    int                       `json:"refine_loops,omitempty"`
 }
 
 type settingsPrefix struct {
@@ -37,6 +38,9 @@ type settingsPrefix struct {
 
 func encodeSettings(s reqparse.Settings) string {
 	d := settingsDoc{Registry: map[string]settingsPrefix{}, Strict: s.Strict, Columns: s.Columns, Links: s.Links, Vague: s.VagueTerms, Escape: s.EscapeClauses, Refine: s.Refine}
+	if s.Refine != "" {
+		d.Loops = s.RefineLoops // the loops only matter, and so only re-read documents, with a model pass
+	}
 	for k, p := range s.Registry {
 		sp := settingsPrefix{Type: p.Type}
 		if p.Re != nil {
@@ -53,7 +57,7 @@ func decodeSettings(s string) (reqparse.Settings, error) {
 	if err := json.Unmarshal([]byte(s), &d); err != nil {
 		return reqparse.Settings{}, err
 	}
-	out := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: d.Strict, Columns: d.Columns, Links: d.Links, VagueTerms: d.Vague, EscapeClauses: d.Escape, Refine: d.Refine}
+	out := reqparse.Settings{Registry: map[string]reqparse.Prefix{}, Strict: d.Strict, Columns: d.Columns, Links: d.Links, VagueTerms: d.Vague, EscapeClauses: d.Escape, Refine: d.Refine, RefineLoops: d.Loops}
 	for k, sp := range d.Registry {
 		p := reqparse.Prefix{Name: k, Type: sp.Type}
 		if sp.Pattern != "" {
@@ -118,7 +122,8 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 	for _, p := range project {
 		proj[p] = true
 	}
-	res := reqparse.Analyze(tree, src, reqparse.Options{Settings: r.settings, Project: proj, TypeOf: r.typeOf, Refine: r.refiner()})
+	res := reqparse.Analyze(tree, src, reqparse.Options{Settings: r.settings, Project: proj, TypeOf: r.typeOf, Refine: r.refiner(), Verify: r.verifier(), Gap: r.gapper()})
+	r.loops = res.Loops
 	for _, q := range res.Dropped {
 		r.rejected = append(r.rejected, rejection{line: q.Span.StartLine, text: string(src[q.Span.Start:q.Span.End])})
 	}

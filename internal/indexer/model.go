@@ -24,26 +24,62 @@ type rejection struct {
 	text string
 }
 
+// cached returns the answer to a question from the cache. A question without
+// one is queued for the background worker.
+func (r *runner) cached(q string) (string, bool) {
+	key := refine.Key(r.settings.Refine, q)
+	answer, ok, err := refine.Lookup(r.ctx, r.db, key)
+	if err != nil {
+		if r.askErr == nil {
+			r.askErr = err
+		}
+		return "", false
+	}
+	if !ok {
+		r.asks = append(r.asks, question{key, q})
+	}
+	return answer, ok
+}
+
 // refiner answers from the cache; nil when no model pass applies.
 func (r *runner) refiner() reqparse.Refiner {
 	if r.settings.Refine == "" {
 		return nil
 	}
 	return func(b reqparse.RefineBlock) ([]reqparse.Verdict, bool) {
-		q := refine.Question(b)
-		key := refine.Key(r.settings.Refine, q)
-		answer, ok, err := refine.Lookup(r.ctx, r.db, key)
-		if err != nil {
-			if r.askErr == nil {
-				r.askErr = err
-			}
-			return nil, false
-		}
+		answer, ok := r.cached(refine.Question(b))
 		if !ok {
-			r.asks = append(r.asks, question{key, q})
 			return nil, false
 		}
 		return refine.Parse(b, answer), true
+	}
+}
+
+// verifier and gapper answer the later loops of the model pass from the cache;
+// nil when the pass is off or limited to one loop.
+func (r *runner) verifier() func(reqparse.VerifyBlock) ([]bool, bool) {
+	if r.settings.Refine == "" || r.settings.RefineLoops < 2 {
+		return nil
+	}
+	return func(b reqparse.VerifyBlock) ([]bool, bool) {
+		answer, ok := r.cached(refine.VerifyQuestion(b))
+		if !ok {
+			return nil, false
+		}
+		return refine.ParseVerify(b, answer), true
+	}
+}
+
+func (r *runner) gapper() func(reqparse.GapBlock) ([]bool, bool) {
+	if r.settings.Refine == "" || r.settings.RefineLoops < 2 {
+		return nil
+	}
+	return func(b reqparse.GapBlock) ([]bool, bool) {
+		answer, ok := r.cached(refine.GapQuestion(b))
+		if !ok {
+			return nil, false
+		}
+		return refine.ParseGap(b, answer), true
 	}
 }
 
@@ -59,6 +95,11 @@ func (r *runner) storeModelWork(tx *sql.Tx, docID int64) error {
 	}
 	for _, q := range r.asks {
 		if _, err := tx.Exec(`INSERT OR IGNORE INTO model_queue(doc_id, key, request, tries) VALUES (?, ?, ?, ?)`, docID, q.key, q.request, tries[q.key]); err != nil {
+			return err
+		}
+	}
+	if r.loops.Max > 0 {
+		if _, err := tx.Exec(`INSERT INTO findings(kind, key, doc_id, line, detail) VALUES (?, '', ?, 0, ?)`, refine.FindingLoops, docID, refine.EncodeLoops(r.loops)); err != nil {
 			return err
 		}
 	}

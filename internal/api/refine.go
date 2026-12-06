@@ -47,6 +47,9 @@ type ModelSummary struct {
 	Model   string `json:"model"` // provider|model|prompt version, "" when none is in effect
 	Waiting int    `json:"waiting"`
 	Note    string `json:"note"`
+	// Loops says how many loops the documents took and why each stopped, when
+	// the model pass made any (refine.max_loops above 1).
+	Loops string `json:"loops,omitempty"`
 }
 
 func modelSummary(ctx context.Context, st *store.Store, cfg config.Config) (*ModelSummary, error) {
@@ -77,6 +80,11 @@ func modelSummary(ctx context.Context, st *store.Store, cfg config.Config) (*Mod
 	if m.Waiting, err = refine.Waiting(ctx, st.DB()); err != nil {
 		return nil, err
 	}
+	ls, err := refine.ReadLoops(ctx, st.DB())
+	if err != nil {
+		return nil, err
+	}
+	m.Loops = ls.String()
 	if m.Waiting > 0 {
 		m.State = ModelWaiting
 		how := "run `specs-index work --status`"
@@ -153,15 +161,31 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 		return StepPending, "the index could not be read again: " + err.Error()
 	}
 	dctx, cancel := drainContext(ctx, cfg)
-	d, derr := refine.Drain(dctx, st.DB(), m)
-	cancel()
-	if d.Answered+d.Failed > 0 {
-		// apply what was answered, also after the time limit
-		bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), IndexLockWait)
-		defer cancel()
-		ctx = bg
-		if err := reread(); err != nil {
-			return StepPending, fmt.Sprintf("%d answer(s) cached; they apply at the next index run: %v", d.Answered, err)
+	defer cancel()
+	// One round of questions is asked per loop of the model pass: the next
+	// loop's questions only exist once the last loop's answers are applied.
+	// The rounds share the time limit and stop on the first drain that gives
+	// up, so what a loop answered stays applied and the next run continues.
+	var d refine.Drained
+	var derr error
+	for round := 0; round <= config.MaxRefineLoops; round++ {
+		var r refine.Drained
+		r, derr = refine.Drain(dctx, st.DB(), m)
+		d.Answered, d.Failed, d.Requests = d.Answered+r.Answered, d.Failed+r.Failed, d.Requests+r.Requests
+		d.InputTokens, d.OutputTokens = d.InputTokens+r.InputTokens, d.OutputTokens+r.OutputTokens
+		d.Left, d.Consumers, d.BatchItems = r.Left, max(d.Consumers, r.Consumers), max(d.BatchItems, r.BatchItems)
+		if r.Answered+r.Failed > 0 {
+			// apply what was answered, also after the time limit; this also
+			// queues the questions of the next loop
+			bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), IndexLockWait)
+			err := rereadIndex(bg, st, root, cfg)
+			cancel()
+			if err != nil {
+				return StepPending, fmt.Sprintf("%d answer(s) cached; they apply at the next index run: %v", d.Answered, err)
+			}
+		}
+		if derr != nil || r.Answered+r.Failed == 0 || r.Left > 0 {
+			break
 		}
 	}
 	summary := fmt.Sprintf("%s: %d block(s) answered, %d unanswerable, %d waiting; %d input and %d output tokens",
@@ -169,6 +193,9 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 	if d.Requests > 0 {
 		// what the run settled on, for tuning refine.concurrency and refine.batch_items
 		summary += fmt.Sprintf("; %d request(s), up to %d block(s) each, %d at once", d.Requests, d.BatchItems, d.Consumers)
+	}
+	if ls, err := refine.ReadLoops(context.WithoutCancel(ctx), st.DB()); err == nil && ls.Documents > 0 {
+		summary += "; " + ls.String()
 	}
 	switch {
 	case errors.Is(derr, provider.ErrDown):

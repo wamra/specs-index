@@ -27,6 +27,12 @@ type fakeOllama struct {
 	chats     int
 	paths     []string
 	answer    func(units []string) string // overrides the rule above
+	// the later loops: verify keeps a statement unless dropVerify says no, gap
+	// never promotes unless promote says yes
+	dropVerify func(candidate string) bool
+	promote    func(open string) bool
+	slowVerify time.Duration  // how long a verify question takes
+	counts     map[string]int // statements asked per role
 }
 
 func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -62,8 +68,54 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			} `json:"units"`
 		}
 		answer := func(content string) string {
+			var role struct {
+				Role  string `json:"role"`
+				Items []struct {
+					N    int    `json:"n"`
+					Cand string `json:"candidate"`
+				} `json:"items"`
+				Open []struct {
+					N    int    `json:"n"`
+					Text string `json:"text"`
+				} `json:"open"`
+			}
+			json.Unmarshal([]byte(content), &role)
+			if f.counts == nil {
+				f.counts = map[string]int{}
+			}
+			switch role.Role {
+			case "verify":
+				f.counts["verify"] += len(role.Items)
+				if f.slowVerify > 0 {
+					select {
+					case <-time.After(f.slowVerify):
+					case <-r.Context().Done():
+					}
+				}
+				var is []map[string]any
+				for _, it := range role.Items {
+					keep := f.dropVerify == nil || !f.dropVerify(it.Cand)
+					verdict := "drop"
+					if keep {
+						verdict = "keep"
+					}
+					is = append(is, map[string]any{"n": it.N, "about_product": keep, "asks_for": keep, "testable_as_written": keep, "verdict": verdict})
+				}
+				j, _ := json.Marshal(map[string]any{"items": is})
+				return string(j)
+			case "gap":
+				f.counts["gap"] += len(role.Open)
+				var os []map[string]any
+				for _, o := range role.Open {
+					same := f.promote != nil && f.promote(o.Text)
+					os = append(os, map[string]any{"n": o.N, "same_kind": same, "label": "other"})
+				}
+				j, _ := json.Marshal(map[string]any{"open": os})
+				return string(j)
+			}
 			var u unitsOf
 			json.Unmarshal([]byte(content), &u)
+			f.counts["label"] += len(u.Units)
 			var texts []string
 			for _, x := range u.Units {
 				texts = append(texts, x.Text)
@@ -86,7 +138,7 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return string(j)
 		}
 		out := ""
-		if strings.Contains(q.Messages[0].Content, "one key per item") {
+		if strings.Contains(q.Messages[0].Content, "one key per item") || strings.Contains(q.Messages[0].Content, "one key per request") {
 			var items map[string]json.RawMessage
 			json.Unmarshal([]byte(q.Messages[1].Content), &items)
 			res := map[string]json.RawMessage{}
