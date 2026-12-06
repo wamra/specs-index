@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -18,10 +19,19 @@ import (
 
 // GenRequest is one question to a text model. Schema, when set, is the JSON
 // schema the answer has to follow, for the providers that can enforce it.
+// Context, when set, is the number of tokens of context to ask the server for
+// (Ollama's num_ctx); the other providers ignore it.
 type GenRequest struct {
 	System, User string
 	Schema       json.RawMessage
 	MaxTokens    int
+	Context      int
+}
+
+// Windower is a Generator that can tell how many tokens of context its model
+// accepts at most.
+type Windower interface {
+	ContextWindow(ctx context.Context) (int, error)
 }
 
 // GenResult is the answer. Truncated says it was cut at MaxTokens.
@@ -132,14 +142,50 @@ type OllamaGenerator struct {
 	BaseURL, Model string
 	HTTP           *http.Client
 	Timeout        time.Duration
+
+	mu   sync.Mutex
+	size int // the context window once it is known
+}
+
+// ContextWindow reads the context length of the model from the server (POST
+// /api/show, model_info "<architecture>.context_length") and keeps it. A
+// failure is not kept, so a later call asks again. No document text is sent.
+func (g *OllamaGenerator) ContextWindow(ctx context.Context) (int, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.size > 0 {
+		return g.size, nil
+	}
+	own, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	var out struct {
+		Info map[string]json.RawMessage `json:"model_info"`
+	}
+	if err := postJSON(own, g.HTTP, g.BaseURL+"/api/show", nil, map[string]any{"model": g.Model}, &out); err != nil {
+		return 0, err
+	}
+	for k, v := range out.Info {
+		var n int
+		if strings.HasSuffix(k, ".context_length") && json.Unmarshal(v, &n) == nil && n > g.size {
+			g.size = n
+		}
+	}
+	if g.size <= 0 {
+		return 0, fmt.Errorf("%w: no context length in the model information", ErrMalformed)
+	}
+	return g.size, nil
 }
 
 // Generate asks the model with thinking off, temperature 0 and a fixed seed.
 func (g *OllamaGenerator) Generate(ctx context.Context, q GenRequest) (GenResult, error) {
+	numCtx := ollamaContext
+	if q.Context > 0 {
+		numCtx = q.Context
+	}
 	body := map[string]any{
 		"model": g.Model, "stream": false, "think": false, "keep_alive": "5m",
 		"messages": []map[string]string{{"role": "system", "content": q.System}, {"role": "user", "content": q.User}},
-		"options":  map[string]any{"temperature": 0, "seed": genSeed, "num_predict": q.MaxTokens, "num_ctx": ollamaContext},
+		"options":  map[string]any{"temperature": 0, "seed": genSeed, "num_predict": q.MaxTokens, "num_ctx": numCtx},
 	}
 	if q.Schema != nil {
 		body["format"] = q.Schema

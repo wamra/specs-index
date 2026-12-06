@@ -35,23 +35,28 @@ type Drained struct {
 	Answered, Failed          int // Failed: cached as unanswerable, the rules stand
 	Left                      int // still waiting
 	InputTokens, OutputTokens int
+	Requests                  int // sent to the model, re-asked ones included
+	Consumers                 int // requests open at once when the drain ended
+	BatchItems                int // most questions in one request when it ended
 }
 
-// Drain asks m about every queued question of its identity that has no answer,
-// up to m.Concurrency at a time, and caches each answer as it comes, so a
-// drain that stops early loses nothing. A question the server rejects is
-// cached as empty, so it is not asked again; one that runs out of time stays
-// queued, and after maxTimeouts of those in a row, or when the server is gone,
-// the drain stops with the error. A question that ran out of time before is
-// asked after the others, so it cannot keep them waiting.
+// Drain asks m about every queued question of its identity that has no answer
+// and caches each answer as it comes, so a drain that stops early loses
+// nothing. Neighbouring questions of one document go to the model in one
+// request (see Model.resolve); the answer is split and cached question by
+// question under the key of each, so a later run with another batch size
+// reuses them. A question the server rejects is cached as empty, so it is not
+// asked again; one that runs out of time stays queued, and after maxTimeouts
+// requests of those in a row, or when the server is gone, the drain stops with
+// the error. A question that ran out of time before is asked alone and after
+// the others, so it cannot keep them waiting.
 //
 // Only the calling goroutine touches the database, so the order in which
 // answers arrive changes nothing but the timestamps: a question's answer is
 // stored under its key.
 func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	var d Drained
-	type job struct{ key, request string }
-	rows, err := db.QueryContext(ctx, `SELECT key, request FROM model_queue WHERE key NOT IN (SELECT key FROM model_cache)
+	rows, err := db.QueryContext(ctx, `SELECT key, request, min(doc_id), max(tries) FROM model_queue WHERE key NOT IN (SELECT key FROM model_cache)
 		GROUP BY key ORDER BY max(tries), min(rowid)`)
 	if err != nil {
 		return d, err
@@ -59,7 +64,7 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	var jobs []job
 	for rows.Next() {
 		var j job
-		if err := rows.Scan(&j.key, &j.request); err != nil {
+		if err := rows.Scan(&j.key, &j.request, &j.doc, &j.tries); err != nil {
 			rows.Close()
 			return d, err
 		}
@@ -85,16 +90,14 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	// what a stop leaves behind is still written: an answer that has arrived
 	// is never lost to the time limit
 	wctx := context.WithoutCancel(ctx)
-	type result struct {
-		j   job
-		a   Answer
-		err error
-	}
-	resc := make(chan result)
-	workers := min(m.concurrency(), len(jobs))
+	p := m.settle(runCtx, jobs)
+	resc := make(chan resolved)
+	consumers := m.concurrency()
+	batch := p.maxItems
+	d.Consumers, d.BatchItems = consumers, batch
 	next, inflight := 0, 0
 	timeouts := 0
-	var stop error  // the last question that ran out of time
+	var stop error  // the last request that ran out of time
 	var fatal error // what ends the drain early
 	halt := func(err error) {
 		if fatal == nil {
@@ -102,37 +105,31 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 		}
 		cancel()
 	}
-	handle := func(r result) {
-		a, err := r.a, r.err
+	handle := func(o outcome) (stored bool) {
+		a, err := o.a, o.err
 		var item *provider.ItemError
 		timedOut := errors.As(err, &item) && item.Reason == "timeout"
 		final := err == nil || !timedOut && (errors.As(err, &item) || errors.Is(err, provider.ErrMalformed))
 		if fatal != nil && !final {
-			return // asked while the drain was ending: it stays queued
+			return false // asked while the drain was ending: it stays queued
 		}
 		switch {
 		case timedOut:
-			timeouts++
-			if _, err := db.ExecContext(wctx, `UPDATE model_queue SET tries = tries + 1 WHERE key = ?`, r.j.key); err != nil {
+			if _, err := db.ExecContext(wctx, `UPDATE model_queue SET tries = tries + 1 WHERE key = ?`, o.j.key); err != nil {
 				halt(err)
-				return
 			}
 			stop = err
-			if timeouts >= maxTimeouts {
-				halt(err)
-			}
-			return
+			return false
 		case !final:
 			halt(err)
-			return
+			return false
 		case err != nil:
 			a.Text = ""
 		}
-		if err := Put(wctx, db, r.j.key, m.Identity, a); err != nil {
+		if err := Put(wctx, db, o.j.key, m.Identity, a); err != nil {
 			halt(err)
-			return
+			return false
 		}
-		timeouts = 0
 		d.InputTokens += a.InputTokens
 		d.OutputTokens += a.OutputTokens
 		if err == nil {
@@ -140,24 +137,41 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 		} else {
 			d.Failed++
 		}
+		return true
 	}
-	// the next question is asked when an answer has come, so that one at a
-	// time is the order of the queue and nothing is asked after a stop
+	// the next questions are asked when an answer has come, so that one
+	// request at a time is the order of the queue and nothing is asked after a
+	// stop
 	fill := func() {
-		for fatal == nil && runCtx.Err() == nil && next < len(jobs) && inflight < workers {
-			j := jobs[next]
-			next++
+		for fatal == nil && runCtx.Err() == nil && next < len(jobs) && inflight < consumers {
+			n := p.take(jobs[next:], batch)
+			run := jobs[next : next+n]
+			next += n
 			inflight++
-			go func() {
-				a, err := m.Ask(runCtx, j.request)
-				resc <- result{j, a, err}
-			}()
+			go func() { resc <- m.resolve(runCtx, p, run) }()
 		}
 	}
 	for fill(); inflight > 0; fill() {
 		r := <-resc
 		inflight--
-		handle(r)
+		stored := 0
+		for _, o := range r.outs {
+			if handle(o) {
+				stored++
+			}
+		}
+		d.Requests += len(r.reqs)
+		d.InputTokens += r.wasted.InputTokens
+		d.OutputTokens += r.wasted.OutputTokens
+		if stored > 0 {
+			timeouts = 0
+		}
+		if r.timedOutReqs > 0 {
+			timeouts += r.timedOutReqs
+			if timeouts >= maxTimeouts && fatal == nil {
+				halt(stop)
+			}
+		}
 	}
 	d.Left = len(jobs) - d.Answered - d.Failed
 	switch {
