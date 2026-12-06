@@ -386,7 +386,7 @@ func (a *analyzer) apply(b *blocks.Block, u RefineUnit, v Verdict, drop map[int]
 					a.res.Dropped = append(a.res.Dropped, a.res.Reqs[i])
 				}
 			}
-		case len(parts) > 1 && len(u.rules) == 1:
+		case len(parts) > 1 && len(u.rules) == 1 && !fragmentary(u, v.Parts):
 			// split only what the rules took as one
 			drop[u.rules[0]] = true
 			whole := a.span(u.start, u.end)
@@ -403,6 +403,9 @@ func (a *analyzer) apply(b *blocks.Block, u RefineUnit, v Verdict, drop map[int]
 		return // the rules know why this is no requirement
 	}
 	switch {
+	case len(parts) > 1 && fragmentary(u, v.Parts), len(parts) == 1 && !standsAlone(u.Text[v.Parts[0][0]:v.Parts[0][1]]) && standsAlone(u.Text):
+		// a bit of a sentence that has its subject elsewhere: the sentence
+		make1(u.start, u.end, RuleModelAdd, Span{})
 	case len(parts) == 0 || len(parts) == 1 && 5*(parts[0][1]-parts[0][0]) >= 4*(u.end-u.start):
 		// nearly the whole unit: take the unit, which does not move when the
 		// model cuts a word differently another time
