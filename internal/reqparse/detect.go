@@ -108,9 +108,11 @@ type Options struct {
 	// refine.go.
 	Refine Refiner
 	// Verify and Gap are the later loops of the model pass, used when
-	// Settings.RefineLoops is above 1: each gives one answer per item and
-	// false for what it could not judge, ok is false when it has no answer yet.
-	Verify func(VerifyBlock) (keep []bool, ok bool)
+	// Settings.RefineLoops is above 1: each gives one answer per item, ok is
+	// false when it has no answer yet. Verify gives CheckNone for an item it
+	// could not judge: the statement then stays as it is, unverified, and is
+	// not asked again in the run. Gap gives false for what it could not judge.
+	Verify func(VerifyBlock) (checks []Check, ok bool)
 	Gap    func(GapBlock) (sameKind []bool, ok bool)
 }
 

@@ -27,6 +27,15 @@ func Waiting(ctx context.Context, db *sql.DB) (int, error) {
 	return n, err
 }
 
+// maxAsks is the number of times a verify question may be put without a usable
+// answer (cut off, partial, or rejected by the server) before the drain stops
+// waiting for one. Each run asks it once more; until then it stays queued with
+// no cached answer, so the statements it judges stay as they are and are asked
+// again. After that the last answer is cached as it is (empty when there was
+// none), and the loop leaves those statements unverified; it never takes them
+// back for want of an answer.
+const maxAsks = 3
+
 // maxTimeouts is the number of questions in a row that may run out of time
 // before a drain gives up.
 const maxTimeouts = 3
@@ -47,8 +56,10 @@ type Drained struct {
 // nothing. Neighbouring questions of one document go to the model in one
 // request (see Model.resolve); the answer is split and cached question by
 // question under the key of each, so a later run with another batch size
-// reuses them. A question the server rejects is cached as empty, so it is not
-// asked again; one that runs out of time stays queued, and after maxTimeouts
+// reuses them. A label or gap question the server rejects is cached as empty, so it
+// is not asked again; a verify question without a usable answer (rejected,
+// cut off or partial) stays queued for the next run, up to maxAsks asks, and
+// is cached as it stands after that (see maxAsks); one that runs out of time stays queued, and after maxTimeouts
 // requests of those in a row, or when the server is gone, the drain stops with
 // the error. A question that ran out of time before is asked alone and after
 // the others, so it cannot keep them waiting.
@@ -125,6 +136,14 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 		case !final:
 			halt(err)
 			return false
+		case o.j.role == RoleVerify && (err != nil || o.invalid) && o.j.tries+1 < maxAsks:
+			// no answer is not a verdict: ask again at the next run
+			if _, err := db.ExecContext(wctx, `UPDATE model_queue SET tries = tries + 1 WHERE key = ?`, o.j.key); err != nil {
+				halt(err)
+			}
+			d.InputTokens += a.InputTokens
+			d.OutputTokens += a.OutputTokens
+			return false
 		case err != nil:
 			a.Text = ""
 		}
@@ -134,7 +153,7 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 		}
 		d.InputTokens += a.InputTokens
 		d.OutputTokens += a.OutputTokens
-		if err == nil {
+		if err == nil && !(o.invalid && o.j.role == RoleVerify) {
 			d.Answered++
 		} else {
 			d.Failed++

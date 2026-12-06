@@ -42,6 +42,17 @@ const (
 	StopWaiting = "waiting" // a question has no answer yet: the next worker run continues
 )
 
+// Check is the verdict of the verify role on one statement. CheckNone is no
+// answer: the model gave nothing usable for it, which never counts as a no.
+type Check int
+
+// The verdicts of a verify answer.
+const (
+	CheckNone Check = iota
+	CheckKeep
+	CheckDrop
+)
+
 // LoopCount is what one question role saw: statements asked about, those the
 // model said yes to (a requirement, kept, or the same kind) and no to.
 type LoopCount struct{ Asked, Yes, No int }
@@ -53,6 +64,10 @@ type LoopReport struct {
 	Stop               string // StopSettled, StopMax or StopWaiting
 	Label, Verify, Gap LoopCount
 	Unverified         int // statements gap promoted that no later loop verified: not kept
+	// Unchecked counts the statements the model found that the verify role
+	// gave no usable answer for: they stay as they are (a gap promotion does
+	// not, see Unverified) and are not asked again in the run.
+	Unchecked int
 }
 
 // VerifyBlock is the question of the verify role: statements the model found,
@@ -102,6 +117,7 @@ type loopUnit struct {
 	promoted bool  // made a candidate by gap
 	gapSeen  string
 	checked  []int // candidates a verify answer covered
+	unasked  []int // candidates a verify answer gave nothing usable for
 }
 
 type loopRun struct {
@@ -324,7 +340,7 @@ func (r *loopRun) plan(withGap bool) plan {
 				continue
 			}
 			for _, i := range u.reqs {
-				if r.gone[i] {
+				if r.gone[i] || slices.Contains(u.unasked, i) {
 					continue
 				}
 				text, _ := collapse(a.src, r.added[i].Span.Start, r.added[i].Span.End)
@@ -364,7 +380,7 @@ func (r *loopRun) plan(withGap bool) plan {
 func (r *loopRun) ask(p plan) bool {
 	complete := true
 	for _, q := range p.verify {
-		keep, ok := r.a.o.Verify(q.blk)
+		checks, ok := r.a.o.Verify(q.blk)
 		if !ok {
 			complete = false
 			continue
@@ -372,11 +388,21 @@ func (r *loopRun) ask(p plan) bool {
 		touched := map[*loopUnit]bool{}
 		for i, ref := range q.refs {
 			r.rep.Verify.Asked++
-			if i < len(keep) && keep[i] {
+			c := CheckNone
+			if i < len(checks) {
+				c = checks[i]
+			}
+			switch c {
+			case CheckKeep:
 				r.rep.Verify.Yes++
-			} else {
+			case CheckDrop:
 				r.rep.Verify.No++
 				r.gone[ref.req] = true
+			default:
+				// no answer is not a no: the candidate stays a candidate
+				r.rep.Unchecked++
+				ref.u.unasked = append(ref.u.unasked, ref.req)
+				continue
 			}
 			touched[ref.u] = true
 			ref.u.checked = append(ref.u.checked, ref.req)

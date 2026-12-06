@@ -86,7 +86,7 @@ func (m *ModelRun) options(asked func(q string)) reqparse.Options {
 		return refine.Parse(b, a), true
 	}
 	if m.Loops > 1 {
-		o.Verify = func(b reqparse.VerifyBlock) ([]bool, bool) {
+		o.Verify = func(b reqparse.VerifyBlock) ([]reqparse.Check, bool) {
 			a, ok := ask(refine.VerifyQuestion(b))
 			if !ok {
 				return nil, false

@@ -50,7 +50,7 @@ func TestParseVerifyDecidesFromTheChecklist(t *testing.T) {
 	a := `{"items":[{"n":1,"about_product":true,"asks_for":true,"testable_as_written":true,"verdict":"drop"},
 		{"n":2,"about_product":true,"asks_for":false,"testable_as_written":false,"verdict":"keep"}]}`
 	got := ParseVerify(vblock, a)
-	if len(got) != 2 || !got[0] || got[1] {
+	if len(got) != 2 || got[0] != reqparse.CheckKeep || got[1] != reqparse.CheckDrop {
 		t.Errorf("the checklist decides, not the verdict: %v", got)
 	}
 	for _, bad := range []string{``, `nothing`, `{"items":[]}`,
@@ -58,8 +58,8 @@ func TestParseVerifyDecidesFromTheChecklist(t *testing.T) {
 		`{"items":[{"n":1,"about_product":true,"asks_for":true,"testable_as_written":true},{"n":1,"about_product":true,"asks_for":true,"testable_as_written":true}]}`, // named twice
 	} {
 		for i, k := range ParseVerify(vblock, bad) {
-			if k {
-				t.Errorf("%q: item %d kept without a valid opinion", bad, i)
+			if k != reqparse.CheckNone {
+				t.Errorf("%q: item %d judged without a valid opinion", bad, i)
 			}
 		}
 	}

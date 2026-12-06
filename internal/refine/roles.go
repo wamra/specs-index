@@ -229,15 +229,16 @@ type verifyAnswer struct {
 	} `json:"items"`
 }
 
-// verifyDecisions reads an answer into one decision per item: keep when all
-// three checklist answers are true. The model's own verdict is advisory and
-// not used. An item that is missing, named twice or has an unanswered
-// question has no valid answer; complete is false then.
-func verifyDecisions(n int, answer string) (keep []bool, complete bool) {
-	keep = make([]bool, n)
+// verifyDecisions reads an answer into one check per item: keep when all
+// three checklist answers are true, else drop. The model's own verdict is
+// advisory and not used. An item that is missing, named twice or has an
+// unanswered question has no valid answer: it is CheckNone, never a drop, and
+// complete is false.
+func verifyDecisions(n int, answer string) (checks []reqparse.Check, complete bool) {
+	checks = make([]reqparse.Check, n)
 	var a verifyAnswer
 	if len(answer) > maxAnswer || json.Unmarshal([]byte(unfence(answer)), &a) != nil {
-		return keep, false
+		return checks, false
 	}
 	times := map[int]int{}
 	for _, it := range a.Items {
@@ -249,9 +250,12 @@ func verifyDecisions(n int, answer string) (keep []bool, complete bool) {
 			continue
 		}
 		valid++
-		keep[it.N-1] = *it.About && *it.Asks && *it.Testable
+		checks[it.N-1] = reqparse.CheckDrop
+		if *it.About && *it.Asks && *it.Testable {
+			checks[it.N-1] = reqparse.CheckKeep
+		}
 	}
-	return keep, valid == n
+	return checks, valid == n
 }
 
 func verifyComplete(n int, answer string) bool {
@@ -259,11 +263,12 @@ func verifyComplete(n int, answer string) bool {
 	return ok && n > 0
 }
 
-// ParseVerify reads the answer to the verify question about b: whether each
-// item is kept. An item the answer does not judge is not kept.
-func ParseVerify(b reqparse.VerifyBlock, answer string) []bool {
-	keep, _ := verifyDecisions(len(b.Items), answer)
-	return keep
+// ParseVerify reads the answer to the verify question about b: the check of
+// each item. An item the answer does not judge is CheckNone, which is no
+// answer and not a rejection.
+func ParseVerify(b reqparse.VerifyBlock, answer string) []reqparse.Check {
+	checks, _ := verifyDecisions(len(b.Items), answer)
+	return checks
 }
 
 func gapDecisions(n int, answer string) (same []bool, complete bool) {
@@ -313,8 +318,8 @@ func Complete(question, answer string) bool { return roleOf(question).valid(ques
 func Reading(question, answer string) string {
 	switch roleOf(question).name {
 	case RoleVerify:
-		keep, _ := verifyDecisions(verifyCount(question), answer)
-		return fmt.Sprint("verify", keep)
+		checks, _ := verifyDecisions(verifyCount(question), answer)
+		return fmt.Sprint("verify", checks)
 	case RoleGap:
 		same, _ := gapDecisions(gapCount(question), answer)
 		return fmt.Sprint("gap", same)
