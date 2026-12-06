@@ -355,13 +355,18 @@ func TestModelPassCloudGate(t *testing.T) {
 }
 
 func TestModelPassOpenAICompatible(t *testing.T) {
+	var mu sync.Mutex // questions arrive at once
 	var body map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/chat/completions" {
 			http.NotFound(w, r)
 			return
 		}
-		json.NewDecoder(r.Body).Decode(&body)
+		var got map[string]any
+		json.NewDecoder(r.Body).Decode(&got)
+		mu.Lock()
+		body = got
+		mu.Unlock()
 		// nonsense that is not the asked format: the rules stand, and the
 		// question is not asked again
 		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]string{"content": "Sure! Here you go."}, "finish_reason": "stop"}}})

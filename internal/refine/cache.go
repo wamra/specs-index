@@ -38,12 +38,16 @@ type Drained struct {
 }
 
 // Drain asks m about every queued question of its identity that has no answer,
-// and caches each answer as it comes, so a drain that stops early loses
-// nothing. A question the server rejects is cached as empty, so it is not
-// asked again; one that runs out of time stays queued, and after maxTimeouts
-// of those in a row, or when the server is gone, the drain stops with the
-// error. A question that ran out of time before is asked after the others, so
-// it cannot keep them waiting.
+// up to m.Concurrency at a time, and caches each answer as it comes, so a
+// drain that stops early loses nothing. A question the server rejects is
+// cached as empty, so it is not asked again; one that runs out of time stays
+// queued, and after maxTimeouts of those in a row, or when the server is gone,
+// the drain stops with the error. A question that ran out of time before is
+// asked after the others, so it cannot keep them waiting.
+//
+// Only the calling goroutine touches the database, so the order in which
+// answers arrive changes nothing but the timestamps: a question's answer is
+// stored under its key.
 func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	var d Drained
 	type job struct{ key, request string }
@@ -72,43 +76,95 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	if err := rows.Close(); err != nil {
 		return d, err
 	}
+	if len(jobs) == 0 {
+		return d, nil
+	}
+
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	// what a stop leaves behind is still written: an answer that has arrived
+	// is never lost to the time limit
+	wctx := context.WithoutCancel(ctx)
+	type result struct {
+		j   job
+		a   Answer
+		err error
+	}
+	resc := make(chan result)
+	workers := min(m.concurrency(), len(jobs))
+	next, inflight := 0, 0
 	timeouts := 0
-	var stop error
-	for i, j := range jobs {
-		if err := ctx.Err(); err != nil {
-			d.Left = len(jobs) - i
-			return d, err
+	var stop error  // the last question that ran out of time
+	var fatal error // what ends the drain early
+	halt := func(err error) {
+		if fatal == nil {
+			fatal = err
 		}
-		a, err := m.Ask(ctx, j.request)
+		cancel()
+	}
+	handle := func(r result) {
+		a, err := r.a, r.err
 		var item *provider.ItemError
+		timedOut := errors.As(err, &item) && item.Reason == "timeout"
+		final := err == nil || !timedOut && (errors.As(err, &item) || errors.Is(err, provider.ErrMalformed))
+		if fatal != nil && !final {
+			return // asked while the drain was ending: it stays queued
+		}
 		switch {
-		case errors.As(err, &item) && item.Reason == "timeout":
+		case timedOut:
 			timeouts++
-			d.Left++
-			if _, err := db.ExecContext(ctx, `UPDATE model_queue SET tries = tries + 1 WHERE key = ?`, j.key); err != nil {
-				return d, err
-			}
-			if timeouts >= maxTimeouts {
-				d.Left += len(jobs) - i - 1
-				return d, err
+			if _, err := db.ExecContext(wctx, `UPDATE model_queue SET tries = tries + 1 WHERE key = ?`, r.j.key); err != nil {
+				halt(err)
+				return
 			}
 			stop = err
-			continue
-		case errors.As(err, &item) || errors.Is(err, provider.ErrMalformed):
-			a.Text = ""
-			d.Failed++
+			if timeouts >= maxTimeouts {
+				halt(err)
+			}
+			return
+		case !final:
+			halt(err)
+			return
 		case err != nil:
-			d.Left += len(jobs) - i
-			return d, err
-		default:
-			d.Answered++
+			a.Text = ""
+		}
+		if err := Put(wctx, db, r.j.key, m.Identity, a); err != nil {
+			halt(err)
+			return
 		}
 		timeouts = 0
 		d.InputTokens += a.InputTokens
 		d.OutputTokens += a.OutputTokens
-		if err := Put(ctx, db, j.key, m.Identity, a); err != nil {
-			return d, err
+		if err == nil {
+			d.Answered++
+		} else {
+			d.Failed++
 		}
+	}
+	// the next question is asked when an answer has come, so that one at a
+	// time is the order of the queue and nothing is asked after a stop
+	fill := func() {
+		for fatal == nil && runCtx.Err() == nil && next < len(jobs) && inflight < workers {
+			j := jobs[next]
+			next++
+			inflight++
+			go func() {
+				a, err := m.Ask(runCtx, j.request)
+				resc <- result{j, a, err}
+			}()
+		}
+	}
+	for fill(); inflight > 0; fill() {
+		r := <-resc
+		inflight--
+		handle(r)
+	}
+	d.Left = len(jobs) - d.Answered - d.Failed
+	switch {
+	case fatal != nil:
+		return d, fatal
+	case next < len(jobs):
+		return d, ctx.Err() // stopped from outside before every question was asked
 	}
 	return d, stop
 }

@@ -145,7 +145,7 @@ func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
 	if c, err = Load(); err != nil || c.RefineOn() {
 		t.Errorf("none: %+v, %v", c.Refine, err)
 	}
-	for _, bad := range []string{`{"refine":{"provider":"yes"}}`, `{"refine":{"provider":"auto","timeout_s":-1}}`} {
+	for _, bad := range []string{`{"refine":{"provider":"yes"}}`, `{"refine":{"provider":"auto","timeout_s":-1}}`, `{"refine":{"concurrency":-1}}`, `{"refine":{"concurrency":17}}`} {
 		writeConfig(t, home, bad)
 		if _, err := Load(); err == nil {
 			t.Errorf("%s accepted", bad)
@@ -195,4 +195,15 @@ func noConverter(t *testing.T) []string {
 	t.Helper()
 	t.Setenv("PATH", t.TempDir())
 	return []string{StepRefine, StepEmbed}
+}
+
+func TestRefineConcurrency(t *testing.T) {
+	home := isolate(t)
+	for body, want := range map[string]int{`{"refine":{}}`: 4, `{"refine":{"concurrency":1}}`: 1, `{"refine":{"concurrency":16}}`: 16} {
+		writeConfig(t, home, body)
+		c, err := Load()
+		if err != nil || RefineWorkers(c.Refine.Concurrency) != want {
+			t.Errorf("%s: %d, %v; want %d", body, RefineWorkers(c.Refine.Concurrency), err, want)
+		}
+	}
 }

@@ -51,9 +51,28 @@ type Refine struct {
 	Region    string `json:"region,omitempty"`
 	Profile   string `json:"profile,omitempty"`
 	TimeoutS  int    `json:"timeout_s,omitempty"` // seconds one question may take
+	// Concurrency is the number of questions asked at once: 0 (the default,
+	// DefaultRefineConcurrency) to MaxRefineConcurrency.
+	Concurrency int `json:"concurrency,omitempty"`
 	// Defaulted says the config file names no provider, so nobody asked for
 	// the pass: it says nothing until it has found a model.
 	Defaulted bool `json:"-"`
+}
+
+// Questions asked at once by the model pass: the default, and the most the
+// config file may ask for.
+const (
+	DefaultRefineConcurrency = 4
+	MaxRefineConcurrency     = 16
+)
+
+// RefineWorkers is the number of questions to ask at once for a refine.concurrency
+// of n: the default for 0.
+func RefineWorkers(n int) int {
+	if n <= 0 {
+		return DefaultRefineConcurrency
+	}
+	return min(n, MaxRefineConcurrency)
 }
 
 // RefineOn reports whether the config file asks for the model pass.
@@ -276,6 +295,9 @@ func Load() (Config, error) {
 	if c.Refine.TimeoutS < 0 || c.Refine.TimeoutS > 600 {
 		return c, fmt.Errorf("refine.timeout_s %d: want 0 (the default) to 600", c.Refine.TimeoutS)
 	}
+	if c.Refine.Concurrency < 0 || c.Refine.Concurrency > MaxRefineConcurrency {
+		return c, fmt.Errorf("refine.concurrency %d: want 0 (the default, %d) to %d", c.Refine.Concurrency, DefaultRefineConcurrency, MaxRefineConcurrency)
+	}
 	for k, v := range c.Types {
 		if !prefixRe.MatchString(k) {
 			return c, fmt.Errorf("types: prefix %q: want upper-case letters and digits starting with a letter, as in BRD", k)
@@ -419,6 +441,9 @@ func merge(c *Config, o Config) {
 	}
 	if o.Refine.TimeoutS != 0 {
 		c.Refine.TimeoutS = o.Refine.TimeoutS
+	}
+	if o.Refine.Concurrency != 0 {
+		c.Refine.Concurrency = o.Refine.Concurrency
 	}
 	c.Index, c.Repos, c.Paths = o.Index, o.Repos, o.Paths
 	if o.Convert.Provider == "" {
