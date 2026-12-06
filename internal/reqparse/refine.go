@@ -281,21 +281,25 @@ func (a *analyzer) refine() {
 		if declared[b.Seq] || !a.refinable(b) {
 			continue
 		}
+		if why := a.skipBlock(b); why != "" && skipped(why, "", b.Start, b.End) {
+			continue
+		}
 		rules := byBlock[b.Seq]
 		sortBySpan(rules, a.res.Reqs)
+		lead := a.lead(b)
 		units := a.unitsOf(b, rules)
 		undecided := false
 		for _, u := range units {
 			undecided = undecided || !u.firm
 		}
-		if !undecided {
+		units = a.askable(b, units)
+		if !undecided || len(units) == 0 {
 			continue
 		}
 		var headings []string
 		for _, h := range a.t.Sections[b.Section].Path {
 			headings = append(headings, clipText(h, maxContext))
 		}
-		lead := a.lead(b)
 		for from := 0; from < len(units) && asked < maxDocBlocks; from += maxUnits {
 			rb := RefineBlock{Headings: headings, Lead: lead, Units: units[from:min(from+maxUnits, len(units))]}
 			asked++
