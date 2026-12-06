@@ -159,6 +159,9 @@ type Settings struct {
 	// and prompt version), "" for none. It is not a parsing rule: Analyze takes
 	// the answers from Options.Refine.
 	Refine string
+	// RefineLoops is refine.max_loops: the most loops of the model pass (see
+	// loop.go); below 2 is a single pass.
+	RefineLoops int
 }
 
 // Validate checks the settings and returns a clear error for the first

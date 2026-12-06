@@ -27,7 +27,7 @@ import (
 // PromptVersion names the prompt, the question and answer format and the
 // validation. It is part of the cache key: change it when any of them changes
 // what a document reads as.
-const PromptVersion = "p3"
+const PromptVersion = "p4"
 
 // Identity names what answered: the provider, the model and the prompt
 // version. "" is no model pass.
@@ -85,7 +85,7 @@ Label each unit:
 
 A statement about the work (who will do what, orders to place, meetings, schedules, budgets) is "other" even when it says should or must. So is a question, and a hope about how people will feel. In notes or minutes, a statement is a "requirement" only when it itself says what the product has to do.
 
-"parts": usually []. Fill it only when the unit holds more than one separate requirement, or when only a stretch of the unit is the requirement and the rest is talk around it. Then give each requirement as one part, copied exactly, character for character, from the unit's text, in the order they appear, without overlap. Never rewrite, shorten with "..." or add words. For example, the unit "Clerks enter each order and print a receipt; a manager signs it off." holds three requirements, so its parts are ["Clerks enter each order","print a receipt","a manager signs it off"].
+"parts": usually []. Fill it only when the unit holds two or more separate requirements. Cut at the joining word so that each part is a full clause where possible. When the parts share one subject, start the first part at the subject; later parts may begin at their verb. Never cut a part out of a unit that is not a requirement as a whole. Copy each part exactly, character for character, from the unit's text, in the order they appear, without overlap. Never rewrite, shorten with "..." or add words. For example, the unit "The elevator announces each floor and closes its doors after ten seconds; a technician must reset it after a fault." holds three requirements, so its parts are ["The elevator announces each floor","closes its doors after ten seconds","a technician must reset it after a fault"].
 
 `
 
