@@ -36,12 +36,13 @@ type Drained struct {
 	Left                      int // still waiting
 	InputTokens, OutputTokens int
 	Requests                  int // sent to the model, re-asked ones included
-	Consumers                 int // requests open at once when the drain ended
+	Consumers                 int // requests open at once that gave the best throughput
 	BatchItems                int // most questions in one request when it ended
 }
 
 // Drain asks m about every queued question of its identity that has no answer
-// and caches each answer as it comes, so a drain that stops early loses
+// and caches each answer as it comes, with as many requests open at once as
+// the server turns out to be able to use, up to m.Concurrency (see scaler), so a drain that stops early loses
 // nothing. Neighbouring questions of one document go to the model in one
 // request (see Model.resolve); the answer is split and cached question by
 // question under the key of each, so a later run with another batch size
@@ -92,9 +93,7 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	wctx := context.WithoutCancel(ctx)
 	p := m.settle(runCtx, jobs)
 	resc := make(chan resolved)
-	consumers := m.concurrency()
-	batch := p.maxItems
-	d.Consumers, d.BatchItems = consumers, batch
+	sc := newScaler(min(m.concurrency(), len(jobs)), p.maxItems, time.Now())
 	next, inflight := 0, 0
 	timeouts := 0
 	var stop error  // the last request that ran out of time
@@ -143,8 +142,8 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	// request at a time is the order of the queue and nothing is asked after a
 	// stop
 	fill := func() {
-		for fatal == nil && runCtx.Err() == nil && next < len(jobs) && inflight < consumers {
-			n := p.take(jobs[next:], batch)
+		for fatal == nil && runCtx.Err() == nil && next < len(jobs) && inflight < sc.consumers() {
+			n := p.take(jobs[next:], sc.batchItems())
 			run := jobs[next : next+n]
 			next += n
 			inflight++
@@ -161,6 +160,9 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 			}
 		}
 		d.Requests += len(r.reqs)
+		for _, q := range r.reqs {
+			sc.record(q, time.Now())
+		}
 		d.InputTokens += r.wasted.InputTokens
 		d.OutputTokens += r.wasted.OutputTokens
 		if stored > 0 {
@@ -174,6 +176,7 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 		}
 	}
 	d.Left = len(jobs) - d.Answered - d.Failed
+	d.Consumers, d.BatchItems = sc.settled(), sc.batchItems()
 	switch {
 	case fatal != nil:
 		return d, fatal
