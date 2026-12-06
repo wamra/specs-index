@@ -1,0 +1,36 @@
+# Community radio playout: functional description
+
+## 1 Scheduling
+
+### 1.1 The log
+
+⟦I q1¦PL.1⟧ ⟦R q1 functional¦The playout system shall build each hour’s running order from the music log and the advert bookings.⟧
+
+### 1.2 Fixed points
+
+⟦I q2¦PL.2⟧ ⟦R q2 functional¦The news bulletin shall start within two seconds of the top of the hour.⟧
+
+⟦I q3¦PL.3⟧ ⟦R q3 functional¦To protect the bulletin described just above, the system shall fade or drop the last track as needed.⟧
+(Depends on ⟦L q3 depends_on q2¦the bulletin described just above⟧.)
+
+## 2 Compliance
+
+### 2.1 Recording
+
+⟦I q4¦PL.4⟧ ⟦R q4 constraint¦All output must be recorded and kept for 42 days.⟧
+
+### 2.2 Watershed
+
+⟦I q5¦PL.5⟧ ⟦R q5 constraint¦Tracks marked explicit shall not be scheduled before 21:00.⟧ This sits under the broadcast code, ⟦L q5 traces_to ?section-1.6¦section 1.6⟧ of the regulator’s edition.
+
+## 3 Presenter desk
+
+⟦I q6¦PL.6⟧ ⟦R q6 functional¦A presenter can insert an item into the running order while on air.⟧
+
+⟦I q7¦PL.7⟧ ⟦R q7 functional¦Anything inserted that way is still subject to the watershed rule in ⟦L q7 references q5¦section 2.2⟧.⟧
+
+⟦I q8¦PL.8⟧ ⟦R q8 functional¦The desk shall show a countdown to the fixed point defined by the first requirement of ⟦L q8 references q2¦section 1.2⟧ above.⟧
+
+## 4 Fallback
+
+⟦I q9¦PL.9⟧ ⟦R q9 nonfunctional¦If the studio goes silent for eight seconds, the standby playlist takes over.⟧ The standby playlist is the one the recording rule applies to as well: see ⟦L q9 references q4¦the recording requirement⟧. Archive handling is covered in ⟦L q9 references ?section-6.3 dangling_ref¦section 6.3⟧.

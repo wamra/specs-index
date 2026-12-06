@@ -1,0 +1,31 @@
+# Dock-and-ride bike share: consolidated requirements
+
+Merged from three spreadsheets and an email. IDs kept as their authors wrote them.
+
+## From the council tender
+
+R1. Docking stations shall be solar powered with no trenching of the pavement.
+R2. At least 95 % of stations shall report their status within any five-minute window.
+
+R3. The operator must publish a live feed of available bikes in GBFS v3.0 format.
+
+## From the app team
+
+- REQ_APP_9 – The app shows the price per minute before the unlock is confirmed.
+- REQ_APP_08 – The app warns the rider before a ride starts if the battery is below 20 %.
+- REQ_APP_07 – A rider can unlock a bike by scanning the code on the handlebar.
+- riders should also be able to report a flat tyre with a photo
+
+## From operations
+
+[OPS.4.1] The back office shall raise a rebalancing task when a station is empty for 30 minutes.
+[OPS.4.2] Tasks shall be ordered by walking distance from the van’s last position. Needs OPS.4.1 first.
+[OPS.4.3] A bike reported as damaged shall be locked out of hire until a mechanic clears it. Raised from the flat tyre item in the app list.
+
+## From Dana’s email
+
+**Req #12:** Monthly pass holders get the first 45 minutes of every ride free.
+
+**Req #13:** A ride that ends outside a station is charged a €5 retrieval fee, unless the rider reports a full dock. This replaces what Req #12 implied about free rides.
+
+Model numbers for reference: lock KL-300-B, battery 48V-14Ah, charger IEC 62133 certified.

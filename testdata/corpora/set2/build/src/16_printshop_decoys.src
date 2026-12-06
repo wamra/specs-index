@@ -1,0 +1,27 @@
+# Print shop preflight service
+
+Stack notes: runs ⟦N¦Ubuntu 24.04 LTS⟧, current tag ⟦N¦v5.12.0-beta.1⟧, last good commit ⟦N¦e41b7a9c⟧, image digest ⟦N¦sha256:7d1f0a⟧.
+
+## Checks
+
+⟦R p0 functional¦The service shall be called by the web shop after every upload.⟧
+
+⟦I p1¦PF-100⟧ ⟦R p1 functional¦Uploads shall be validated against ⟦N¦PDF/X-4⟧ and rejected with a readable list of failures.⟧
+
+⟦I p2¦PF-101⟧ ⟦R p2 functional¦Images below 250 dpi at final size shall be flagged.⟧
+
+⟦I p3¦PF-102⟧ ⟦R p3 constraint¦Colour conversion must use the ⟦N¦FOGRA39⟧ profile unless the job ticket names ⟦N¦ISO 12647-2⟧ conditions.⟧
+
+⟦I p4¦PF-103⟧ ⟦R p4 nonfunctional¦A 200-page ⟦N¦A4⟧ file shall be checked in less than 90 seconds on one ⟦N¦x86-64⟧ core.⟧
+
+⟦I p5¦PF-104⟧ ⟦R p5 functional¦Callbacks to the shop shall be signed with ⟦N¦HMAC-SHA1⟧ until the shop supports newer schemes.⟧
+
+⟦I p6¦PF-105⟧ ⟦R p6 constraint¦Customer files must be purged 30 days after dispatch.⟧ Satisfies ⟦L p6 implements ?POL-DP-4¦POL-DP-4⟧.
+
+## Known issues
+
+Error ⟦N¦E-1017⟧ appears when fonts are ⟦N¦CID-0⟧ keyed; see vendor bulletin ⟦N¦KB-220914⟧. The press itself is a ⟦N¦SM-74⟧ and takes ⟦N¦SRA3⟧ stock. Replacement is pencilled in for ⟦N¦FY2028⟧. We moved off ⟦N¦HTTP/1.1⟧ in ⟦N¦Sprint 31⟧.
+
+## Fonts
+
+⟦I p7¦PF-110⟧ ⟦R p7 functional¦Missing fonts shall never be substituted silently.⟧

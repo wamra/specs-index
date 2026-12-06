@@ -1,0 +1,49 @@
+# Box office rebuild: story backlog
+
+Sprint planning for the autumn season. Points are rough.
+
+## Epic: Selling seats
+
+### TIX-101 Pick a seat
+
+As a patron, I want to pick my seat on a plan of the house, so that I can sit with my friends.
+
+Acceptance criteria
+
+- A seat held in one basket cannot be selected in another for ten minutes.
+- Wheelchair spaces and their companion seats are shown with a distinct symbol, not colour alone.
+
+Estimate: 5 pts
+
+### TIX-102 Concessions
+
+As a box office volunteer, I want to apply a concession at the counter, so that students pay the right price.
+
+Blocked by TIX-101.
+
+Acceptance criteria
+
+1. Given a valid student card, when the volunteer selects “student”, then the basket total drops to the concession price.
+2. The reason for every manual discount is recorded against the sale.
+
+## Epic: After the sale
+
+### TIX-110 Exchanges
+
+As a patron who cannot make the night, I want to swap my ticket for another performance without ringing anyone.
+
+Relates to TIX-102 for how price differences are shown.
+
+### TIX-111 Refunds
+
+As the treasurer, I need refunds to go back to the original card so that the books reconcile.
+
+- Card numbers must never be stored by us; the payment provider keeps them, per PCI DSS 4.0.
+
+### TIX-119 Door scanning
+
+As a steward, I want to scan tickets on my own phone, so that … (benefit TBD)
+
+## Parking lot
+
+Gift vouchers, a loyalty scheme, and whether we keep selling raffle tickets at the bar. Nobody has written these up. See pull request #482 for the old seat plan.

@@ -1,0 +1,31 @@
+# Parking Garage Control: Requirements v0.4
+
+## Change notes
+
+PG-03 was withdrawn in v0.3 and the number is used again below for a different item.
+
+## Entry and exit
+
+PG-01: The barrier shall open when a valid ticket is inserted.
+PG-02: The barrier shall stay open for at least eight seconds after a vehicle has triggered it.
+PG-02: The ticket machine shall print the entry time on every ticket.
+
+PG-03: The garage shall offer a monthly pass for registered vehicles.
+
+PG-04: The exit barrier shall open for a vehicle whose ticket was paid in the last 15 minutes, as per PG-01.
+
+## Payment
+
+PG-05: The payment terminal shall accept
+  (a) contactless cards,
+  (b) coins up to a total of 50, and
+  (c) mobile wallet payments.
+
+Rules for the terminal screen:
+
+(a) The screen shall show the amount due in large digits.
+(b) The screen must not show any part of a card number.
+
+PG-08: A lost-ticket fee shall be charged, and it depends on PG-11.
+
+PG-09: The terminal shall respond to a card tap within two seconds.

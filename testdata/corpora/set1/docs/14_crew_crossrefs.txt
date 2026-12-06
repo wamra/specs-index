@@ -1,0 +1,50 @@
+# Crew Rostering: Requirements and Links
+
+## Roster rules
+
+### CR-1 Publication
+
+CR-1: The system shall publish each crew roster 14 days before the first duty.  
+
+### CR-2 Late warning
+
+CR-2: The system shall warn the planner when a roster is not yet published 16 days before the first duty; this refines CR-1.
+
+### CR-3 Rest
+
+CR-3: Crew shall not be rostered for duty within 12 hours of the end of a previous duty, derived from union agreement clause 4.2.
+
+### CR-4 Fatigue report
+
+CR-4: The system shall produce a fatigue report for every duty; this satisfies BR-12.
+
+### CR-5 Report export
+
+CR-5: The fatigue report shall be exportable as a spreadsheet and depends on CR-4.
+
+### CR-6 Short rest
+
+CR-6: A planner may shorten the rest period to 10 hours once a month, which conflicts with CR-3.
+
+### CR-7 Late warning, new version
+
+CR-7: The system shall warn the planner 18 days before the first duty; this supersedes CR-2.
+
+### CR-8 Standby
+
+CR-8: The system shall keep a standby crew list for each base, see section 5.3.
+
+### CR-9 Swaps
+
+CR-9: A crew member shall be able to ask for a duty swap, as per CR-77.
+
+### CR-10 Swap approval
+Depends on: CR-9
+
+CR-10: The planner shall approve or refuse a swap request within 24 hours.
+
+## Test notes
+
+Test case TC-31 verifies CR-1 and has been run twice. The planners' wiki has more, see the intro page, which is not in this repository.
+
+Not every note links to a requirement: the roster tool was bought in 2018.

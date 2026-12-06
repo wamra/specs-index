@@ -1,0 +1,35 @@
+# Apiary Records Specification
+
+## 1. Hives
+
+**APR-001** The application shall keep one record per hive, identified by apiary and stand number.
+
+**APR-002** The application shall record each inspection with date, inspector, queen sighting and brood frames counted.
+
+**APR-003** The application shall remind the keeper when a hive has not been inspected for 21 days in the active season.
+
+Parent: APR-002
+
+## 2. Treatments
+
+**APR-004** The application shall record every medicine applied, with batch number and withdrawal period.
+
+**APR-005** The application shall prevent a honey harvest from being logged during a withdrawal period.
+
+Depends on: APR-004
+
+## 3. Offline use
+
+**APR-006** The application shall work without a mobile signal and synchronise when one returns.
+
+**APR-007** Synchronisation shall not overwrite a newer inspection with an older one.
+
+Refines: APR-006
+
+## 4. Reporting
+
+**APR-008** The application shall export the annual colony return as a CSV file.
+
+**APR-009** The export shall list treatments in date order.
+
+Verified by: APT-03

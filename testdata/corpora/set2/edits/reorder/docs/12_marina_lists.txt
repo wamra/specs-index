@@ -1,0 +1,28 @@
+# Marina berth management
+
+## Berth allocation
+
+The harbour office wants the following.
+
+1. A vessel shall only be allocated to a berth it physically fits.
+2. The system shall hold the length, beam and draught limit of every berth.
+3. Visitor arrivals:
+   - a skipper can request a visitor berth by radio or web form
+   - the office confirms the berth number before the vessel passes the breakwater
+   - unpaid visitor fees block a second visit
+4. Annual berth holders who are away for more than three nights should be asked
+   to release the berth for visitors.
+
+## Utilities
+
+* Shore power must be metered per berth and billed monthly.
+* Water points are switched off automatically below −2 °C.
+* Pontoon C has the old pedestals (type CEE 17).
+* A pedestal fault shall be visible on the office wall map within one minute.
+
+## Safety
+
+- [ ] The tide gate status shall be shown on every booking confirmation.
+- [x] Order new throw lines
+- [ ] Fuel berth bookings must not overlap a refuelling tanker visit.
+- [ ] Ask Priya about the VHF CH80 licence renewal

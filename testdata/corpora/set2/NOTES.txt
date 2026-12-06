@@ -1,0 +1,65 @@
+Corpus 2: labelling notes.
+
+GENERAL: section paths follow a minimal heading scanner (ATX and setext headings only); bold lines, numbered lines, list captions and table headers are not headings.
+GENERAL: a requirement span covers the statement only, without list markers, check boxes, table pipes, author IDs, brackets, colons or dashes after an ID, and trailing field lines. The closing full stop is inside the span when the span is a whole sentence and absent when the span is a clause.
+GENERAL: will, may, should, can, has to and needs to count as requirement wording only when they state what the system, product or a named role must or may do. Plain present tense counts where the document is clearly specifying behaviour ("The scheduler allocates only doors ...").
+GENERAL: compound is set on each clause when one sentence holds two obligations that were labelled separately. One obligation with a list of values or actions is one requirement.
+GENERAL: case is set on statements that start in lower case or use an upper-case obligation keyword.
+GENERAL: link evidence is the target mention only. The link src is always a requirement. Refines and Parent: parent_of with src = the refined (parent) requirement. Satisfies and Supports: implements. Design column: traces_to. Test line, Test case column or Covers column: verified_by with src = the requirement and dst = ?test. "see", "cf.", "relates to": references.
+GENERAL: dangling_ref is set on a link (not on the requirement) when the target belongs to the document's own scheme, or is a section of the document, and does not exist. Needs, tests, design elements, policies and external clauses are unresolved without the flag.
+GENERAL: not_ids lists tokens shaped like IDs that are not requirement IDs (standards, versions, hashes, dates, quarters, part and ticket numbers); a few entries are names that carry digits only loosely or not at all. The list is not exhaustive for ordinary quantities such as "30-minute", "90th" or "200-page".
+GENERAL: edit scenarios are named typo, reorder and insert. typo introduces one spelling slip inside one requirement; reorder swaps two statements (with their IDs where the scenario moves whole lines, text only in document 12); insert adds exactly one new requirement. Edited documents are stored as edits/<scenario name>/heldout/<document>; their truth is the scenario's after. Scenarios exist for documents 01, 03, 07, 08, 10, 11 and 12.
+
+GENERAL: in a reverse trace matrix the evidence of verified_by is the requirement ID in the Covers column, because the link src is the requirement and the test is named only in the first column.
+
+01 a1, a2: objectives in a table, kind business.
+01 a7: "should take ... into account" labelled functional without a vague flag.
+01 (no ref): background, the out-of-scope paragraph ("The board may revisit it") and the document control table are not requirements.
+02 b11: "in line with clause 7.3 of the trust deed" gives traces_to ?clause-7.3.
+02 (no ref): the Definitions paragraph ("The registrar is the only person who can close one") is read as a definition; disputable, an analyst could call it an access rule.
+03 c9: conflicts with DKB-OP-09, which is never defined; dangling_ref.
+03 c5: keying in the plate and logging the event are labelled as one requirement; disputable.
+03 c10: rate TBD, flagged tbd.
+03 (no ref): the scope paragraph and the notes for reviewers are not requirements.
+04 d1, d4, d7, d8, d10: the ID appears only in the heading; id_span points there. The acceptance bullets under a story do not inherit its ID.
+04 d2, d3, d5, d6: acceptance, no author ID; no link to the story is labelled because none is written.
+04 d9: bullet under a story, labelled constraint.
+04 d10: story with a placeholder benefit, flagged tbd.
+04 (no ref): the parking lot list is not requirements.
+05 e7, e8, e9: requirements below the table, ID followed by a space.
+05 (no ref): requirement IDs in the first column of the forward trace and test IDs in the first column of the reverse trace are mentions, neither author IDs nor decoys.
+06 f1, f2: one sentence, two obligations, compound.
+06 f5: invoice cadence and content in one sentence, labelled once; disputable.
+06 f3, f2: the leading time condition ("At 8:15 pm", "after that") is inside the span.
+06 f7, f8: constraint.
+06 f9: the accountant's wish for unchanged export columns, labelled constraint; the span starts at "wants"; disputable.
+06 (no ref): "Rafa likes it grouped by oven" is read as a preference; disputable.
+06 (no ref): other remarks about Rafa, Ines, the accountant and the next meeting ("someone must bring pastries") are not requirements; "the paper book must have survived" is history.
+07 g7: bullet without an ID between items with IDs.
+07 g10: "the flat tyre item" resolves to g7.
+08 h1, h4: same ID LC-1 on different requirements. h6, h8: same ID LC-5 on identical statements. All flagged duplicate_id.
+08 h9: LC-7 reused after the change note, flagged reused_id. The change note mentions LC-7 and is not labelled.
+08 h10: depends on h9; refers to LC-12, never defined, dangling_ref.
+09 i1, i2: compound. i4: vague. i5: the list in brackets is part of one requirement. i7: expected outcome, kind business; disputable.
+09 (no ref): "Finance should publish the fuel figures" and the sentences about crews, residents and councillors are not requirements.
+10 j7, j9: the lower-case "cf." and "depends on" lines belong to the requirement above them.
+10 j12: escape clause.
+11 k1 to k4: informal table without IDs; the "#" column holds row numbers, not IDs.
+11 k5 to k7: ID column follows the statement.
+11 (no ref): glossary rows, including "must be reported to the warden", are definitions; disputable for the second.
+12 m3, m4, m5: nested list items without full stops, lower-case start.
+12 m6: wrapped over two lines.
+12 (no ref): "Pontoon C has the old pedestals", the ticked and unticked to-do items about throw lines and the licence renewal are not requirements.
+13 n1, n4, n9: vague. n5: vague and tbr. n8: "TBC" amount flagged tbd. n10: upper-case MUST NOT without an actor.
+13 (no ref): open points are not requirements, including the charity number "to go on letters (check with Moira)"; disputable.
+14: no requirements by design. "Bridget must remember", "nobody needs to change it" and the bonfire reminder under "site rule 14" are about people and site conduct, not a system or product.
+15 o1, o2, o3: three-line Given/When/Then, one requirement each; the ID is on its own line.
+15 o5: disposal after 90 days and the passport exception are labelled as one criterion; disputable.
+15 o6, o7: statements under "Scenario:" captions, no author ID.
+15 o8: functional requirement under a Traceability heading.
+16 p0: obligation without an ID ahead of the numbered ones.
+16 (no ref): known issues, stack notes and the replacement plan are not requirements.
+17 q3: "the bulletin described just above" gives depends_on q2.
+17 q7: "section 2.2" resolves to q5. q8: "section 1.2" resolves to q2, because the sentence names the first requirement of that section.
+17 q9: "the recording requirement" resolves to q4; section 6.3 does not exist, dangling_ref. "section 1.6" of the regulator's edition gives traces_to ?section-1.6 without the flag, as an external citation.
+18: control document with regular layout.

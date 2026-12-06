@@ -1,0 +1,34 @@
+---
+type: srs
+version: 0.1
+---
+# School Meal Ordering Requirements
+
+## SMO-001 Order a meal
+Status: approved    Priority: P0
+
+The service shall let a parent choose a meal for each school day of the coming week.
+
+## SMO-004 Kitchen list
+Status: approved    Priority: P1
+Parent: SMO-001
+Verified by: TC-61
+
+The service shall give the kitchen a list of meals to prepare, grouped by class, by 07:00 each school day.
+
+## SMO-003 Order cut-off
+Status: draft    Priority: P1
+Parent: SMO-001
+
+The service shall stop accepting orders for a day at 18:00 on the day before.
+
+## SMO-002 Allergy check
+Status: approved    Priority: P0
+Depends on: SMO-001
+
+The service shall warn the parent when a chosen meal contains an allergen recorded for the child.
+
+## SMO-005 Cancellation
+Status: draft    Priority: P2
+
+The service shall let a parent cancel a meal until 07:00 on the day without a charge.

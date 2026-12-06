@@ -1,0 +1,33 @@
+# Leisure Centre Booking — Requirements (working copy)
+
+## Pool
+
+| No | Requirement |
+|----|-------------|
+| LC-1 | Lane swimmers shall be able to book a 45-minute session up to seven days ahead. |
+| LC-2 | The system shall not accept more bookings per session than the lifegaurd ratio allows. |
+| LC-3 | Parents booking a child’s lesson shall record any medical note the teacher needs. |
+
+## Courts
+
+| No | Requirement |
+|----|-------------|
+| LC-1 | A badminton court shall be bookable by the hour by members and non-members. |
+| LC-4 | Floodlights on the outdoor courts shall switch on only for booked hours. |
+
+## Payments
+
+LC-5 The centre shall refund a cancelled booking in full when notice is at least 24 hours.
+
+LC-6 A family account shall share one credit balance.
+
+LC-5 The centre shall refund a cancelled booking in full when notice is at least 24 hours.
+
+## Changes agreed in October
+
+LC-7 (locker hire) was dropped on 14/10/2026. The number was then handed out again by mistake.
+
+LC-7 Staff shall be able to block a whole hall for a gala with one action.
+
+LC-8 A blocked hall shall trigger the notification described in LC-12 to everyone already booked.
+Depends on: LC-7

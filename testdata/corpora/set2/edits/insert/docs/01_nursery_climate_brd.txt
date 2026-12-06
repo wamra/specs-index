@@ -1,0 +1,51 @@
+# Glasshouse Climate Programme – Business Requirements
+
+Prepared for the growers’ board. Baseline Q2-2027.
+
+## 1. Background
+
+Last winter two bays lost seedling trays overnight because nobody saw the vents had stuck. The current controller was bought in 2014 and its supplier no longer answers the phone.
+
+## 2. Objectives
+
+| Ref | Objective | Owner |
+|-----|-----------|-------|
+| GHC-O1 | Cut seedling losses caused by temperature excursions by half within two growing seasons. | Head grower |
+| GHC-O2 | Reduce gas used per square metre by 12 % against the 2025 baseline. | Operations |
+
+## 3. Business requirements
+
+GHC-010: The system shall record air temperature and humidity in every bay at least once a minute.
+Supports: GHC-O1
+
+GHC-011: The system shall alert the duty grower by text message when a bay stays outside its band for more than ten minutes.
+Supports: GHC-O1. Depends on: GHC-010.
+
+GHC-012: Growers must be able to override any vent or boiler setting from a phone.
+
+GHC-013: An override shall expire after four hours unless the grower renews it.
+Refines: GHC-012
+
+GHC-014: The heating schedule should take the next day’s weather forecast into account.
+Supports: GHC-O2
+
+## 4. Constraints
+
+GHC-020: The solution must reuse the existing vent motors; replacing them is not funded.
+
+GHC-021: All mains wiring must be signed off to BS 7671 before a bay goes live.
+
+GHC-022: Local control shall carry on for at least 72 hours when the broadband line is down.
+
+GHC-023: Sensors in the propagation bay must tolerate daily misting.
+
+## 5. Out of scope
+
+Irrigation dosing stays on the old timers this year. The board may revisit it in FY27/28.
+
+## Document control
+
+| Version | Date | Change |
+|---|---|---|
+| 0.9 | 2026-09-14 | First circulation |
+| 1.0 | 2026-10-02 | Gas target agreed |

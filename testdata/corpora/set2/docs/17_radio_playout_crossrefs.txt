@@ -1,0 +1,36 @@
+# Community radio playout: functional description
+
+## 1 Scheduling
+
+### 1.1 The log
+
+PL.1 The playout system shall build each hour’s running order from the music log and the advert bookings.
+
+### 1.2 Fixed points
+
+PL.2 The news bulletin shall start within two seconds of the top of the hour.
+
+PL.3 To protect the bulletin described just above, the system shall fade or drop the last track as needed.
+(Depends on the bulletin described just above.)
+
+## 2 Compliance
+
+### 2.1 Recording
+
+PL.4 All output must be recorded and kept for 42 days.
+
+### 2.2 Watershed
+
+PL.5 Tracks marked explicit shall not be scheduled before 21:00. This sits under the broadcast code, section 1.6 of the regulator’s edition.
+
+## 3 Presenter desk
+
+PL.6 A presenter can insert an item into the running order while on air.
+
+PL.7 Anything inserted that way is still subject to the watershed rule in section 2.2.
+
+PL.8 The desk shall show a countdown to the fixed point defined by the first requirement of section 1.2 above.
+
+## 4 Fallback
+
+PL.9 If the studio goes silent for eight seconds, the standby playlist takes over. The standby playlist is the one the recording rule applies to as well: see the recording requirement. Archive handling is covered in section 6.3.

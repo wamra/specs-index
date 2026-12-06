@@ -1,0 +1,31 @@
+# Supporter database – requirements (very draft)
+
+## Records
+
+⟦I n1¦SD-REQ-001⟧ ⟦R n1 nonfunctional vague¦The database should be user friendly.⟧
+
+⟦I n2¦SD-REQ-002⟧ ⟦R n2 functional escape_clause¦Duplicate supporters shall be merged where possible.⟧
+
+⟦I n3¦SD-REQ-003⟧ ⟦R n3 functional tbd¦The system shall keep consent history for TBD years.⟧
+
+⟦I n4¦SD-REQ-004⟧ ⟦R n4 functional vague¦Reports must be flexible enough to answer whatever the trustees ask.⟧
+
+⟦I n5¦SD-REQ-005⟧ ⟦R n5 nonfunctional vague tbr¦Imports of large files should complete reasonably fast [TBR: what is large?].⟧
+
+## Appeals
+
+⟦I n6¦SD-REQ-010⟧ ⟦R n6 functional¦An appeal mailing shall exclude anyone who has opted out of post.⟧
+
+⟦I n7¦SD-REQ-011⟧ ⟦R n7 functional vague escape_clause¦If appropriate, lapsed donors may be contacted again after a suitable interval.⟧
+
+⟦I n8¦SD-REQ-012⟧ ⟦R n8 functional tbd¦Thank-you letters shall be generated for gifts over £TBC.⟧
+Depends on ⟦L n8 depends_on n6¦SD-REQ-010⟧ for the opt-out check.
+
+- ⟦R n9 functional vague,case¦support legacy pledges etc.⟧
+- ⟦R n10 constraint case¦MUST NOT store bank details in free-text notes⟧
+
+## Open points
+
+- Who owns data quality? TBD.
+- Hosting: TBD, maybe after the ⟦N¦2027-28⟧ budget.
+- Charity number ⟦N¦SC041122⟧ to go on letters (check with Moira).

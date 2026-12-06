@@ -1,0 +1,40 @@
+# Housekeeping board — acceptance criteria
+
+## Room status ⟦N¦v2⟧
+
+⟦I o1¦HK-AC-1⟧
+⟦R o1 acceptance¦Given a guest has checked out
+When the front desk posts the departure
+Then the room shows as “to clean” on the board within 30 seconds⟧
+
+⟦I o2¦HK-AC-2⟧
+⟦R o2 acceptance¦Given a room marked “to clean”
+When an attendant marks it finished
+Then it shows as “awaiting inspection”⟧
+
+⟦I o3¦HK-AC-3⟧
+⟦R o3 acceptance¦Given a room awaiting inspection
+When the supervisor rejects it
+Then the same attendant is asked to return, with the supervisor’s comment⟧
+Follows on from ⟦L o3 depends_on o2¦HK-AC-2⟧.
+
+## Lost property
+
+- ⟦I o4¦HK-AC-4⟧: ⟦R o4 acceptance¦An item logged as found carries room number, date, finder and a photo.⟧
+- ⟦I o5¦HK-AC-5⟧: ⟦R o5 acceptance¦Unclaimed items are listed for disposal after 90 days, except passports, which go to the duty manager the same day.⟧
+
+## Linen
+
+Scenario: short delivery
+⟦R o6 acceptance¦If the counted linen is more than 5 % below the delivery note, the board raises a dispute task.⟧
+
+Scenario: stained returns
+⟦R o7 acceptance¦Each rejected sheet is scanned and appears on the laundry’s credit list.⟧
+
+## Not covered
+
+Minibar restocking has its own sheet (form ⟦N¦F-22b⟧). The property system is on release ⟦N¦11.2 SP3⟧ and the radio handsets use DECT. Test data lives in ticket ⟦N¦OPS-5531⟧.
+
+## Traceability
+
+- ⟦R o8 functional¦The board shall keep a day’s history so that a manager can replay who changed each room.⟧ Checked by ⟦L o8 verified_by ?HKT-9¦HKT-9⟧.

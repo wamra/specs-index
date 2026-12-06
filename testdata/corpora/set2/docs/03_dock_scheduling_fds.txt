@@ -1,0 +1,48 @@
+# Chilled Depot Dock Booking — Functional Design
+
+Build reference 7.4.1-rc2, commit 9f3ac1d.
+
+## 1 Scope
+
+This design covers the twelve loading doors on the north face. It answers the business needs raised in the depot review.
+
+## 2 Slot booking
+
+### 2.1 Slots
+
+DKB-FD-01 — A haulier can book a door slot in 30-minute steps up to fourteen days ahead.
+Satisfies: NEED-3
+
+DKB-FD-02 — The scheduler allocates only doors whose temperature zone matches the declared load.
+Satisfies: NEED-5
+
+DKB-FD-03 — A slot not claimed within 20 minutes of its start is released to the waiting list.
+Test: DKB-AT-07
+
+### 2.2 Gate
+
+DKB-FD-04 — The gate camera reads the trailer plate and matches it to the booking.
+Depends on: DKB-FD-01
+
+DKB-FD-05 — If the plate cannot be read, the gate clerk keys it in and the event is logged with the clerk’s name.
+Refines: DKB-FD-04
+
+## 3 Interfaces
+
+DKB-IF-01 — Booking changes are published to the warehouse system as JSON messages over AMQP 1.0 within five seconds.
+
+DKB-IF-02 — All timestamps on the interface must use ISO 8601 with an explicit offset.
+
+## 4 Operations
+
+DKB-OP-01 — The booking screen stays available 99.5 % of each calendar month, measured between 04:00 and 22:00.
+
+DKB-OP-02 — Door status on the yard display is never more than 15 seconds old.
+Conflicts with: DKB-OP-09
+
+DKB-OP-03 — Detention charges are calculated from gate-in to gate-out at a rate of TBD per hour.
+Depends on: DKB-FD-04
+
+## 5 Notes for reviewers
+
+Reviewers should send comments to the depot manager by Friday. Door 7 is out of use until the ramp is repaired.

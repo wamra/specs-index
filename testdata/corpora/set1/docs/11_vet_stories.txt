@@ -1,0 +1,32 @@
+# Veterinary Clinic Diary: Stories
+
+## Today's diary
+
+As a receptionist, I want to see today's appointments by vet, so that I can answer walk-in questions quickly.
+
+Acceptance:
+
+- Given it is 08:00 and two vets are in, when I open the diary, then I see two columns, one per vet.
+- Given a vet is on leave, when I open the diary, then that vet's column is greyed out.
+
+## Reminders
+
+**Story 7:** As a pet owner I want a reminder text the day before my appointment so I do not forget it.
+
+Given an appointment tomorrow, when it is 18:00 today, then the owner is sent a text. If the owner has opted out, then no text is sent.
+
+## Records
+
+as a vet i want to attach photos to a visit record so that the next vet sees them.
+
+In order to avoid double bookings, the receptionist needs to see a warning when two animals are booked into the same room.
+
+Given a closed clinic
+  When an owner books online
+  Then the booking is refused and the owner sees the opening times.
+
+## Discussion
+
+Dr Okafor asked for “an easier way to find old records”, which is a wish and not yet a story. The practice manager will decide next week whether the photo story is in scope.
+
+As an administrator, I'd like to export a month of visits to a spreadsheet, so that the accountant does not ask me again.

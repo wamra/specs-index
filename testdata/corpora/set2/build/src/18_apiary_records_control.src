@@ -1,0 +1,35 @@
+# Apiary Records Specification
+
+## 1. Hives
+
+**⟦I s1¦APR-001⟧** ⟦R s1 functional¦The application shall keep one record per hive, identified by apiary and stand number.⟧
+
+**⟦I s2¦APR-002⟧** ⟦R s2 functional¦The application shall record each inspection with date, inspector, queen sighting and brood frames counted.⟧
+
+**⟦I s3¦APR-003⟧** ⟦R s3 functional¦The application shall remind the keeper when a hive has not been inspected for 21 days in the active season.⟧
+
+Parent: ⟦L s2 parent_of s3¦APR-002⟧
+
+## 2. Treatments
+
+**⟦I s4¦APR-004⟧** ⟦R s4 functional¦The application shall record every medicine applied, with batch number and withdrawal period.⟧
+
+**⟦I s5¦APR-005⟧** ⟦R s5 constraint¦The application shall prevent a honey harvest from being logged during a withdrawal period.⟧
+
+Depends on: ⟦L s5 depends_on s4¦APR-004⟧
+
+## 3. Offline use
+
+**⟦I s6¦APR-006⟧** ⟦R s6 nonfunctional¦The application shall work without a mobile signal and synchronise when one returns.⟧
+
+**⟦I s7¦APR-007⟧** ⟦R s7 nonfunctional¦Synchronisation shall not overwrite a newer inspection with an older one.⟧
+
+Refines: ⟦L s6 parent_of s7¦APR-006⟧
+
+## 4. Reporting
+
+**⟦I s8¦APR-008⟧** ⟦R s8 functional¦The application shall export the annual colony return as a CSV file.⟧
+
+**⟦I s9¦APR-009⟧** ⟦R s9 functional¦The export shall list treatments in date order.⟧
+
+Verified by: ⟦L s9 verified_by ?APT-03¦APT-03⟧

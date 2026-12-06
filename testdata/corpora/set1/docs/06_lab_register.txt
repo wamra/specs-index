@@ -1,0 +1,25 @@
+# Laboratory Sample Tracking: Requirements Register
+
+## Register
+
+| Requirement ID | Shall statement | State | Responsible | Method (T/I/A/D) | Parent | Satisfies |
+|---|---|---|---|---|---|---|
+| LST-001 | Each sample tube shall carry a unique barcode before it leaves the collection point. | Agreed | Lab ops | I | – | URS-4 |
+| LST-002 | The tracking system shall record the time and the operator at every hand-over. | Agreed | IT | T | LST-001 | URS-4 |
+| LST-003 | A sample that has been out of cold storage for more than 30 minutes shall be flagged. | Draft | Lab ops | T | LST-002 | URS-9 |
+| LST-004 | The system shall not allow a result to be released for a sample with a broken chain of custody. | Agreed | QA | D | LST-002 | URS-9 |
+
+## Retention rules
+
+| ID | Description | Responsible | Method |
+|----|-------------|-------------|--------|
+| RET-1 | Blood samples shall be kept for 7 days after the result is released. | Lab ops | I |
+| RET-2 | Tissue samples shall be kept for 30 days after the result is released. |  | I |
+| RET-3 | Samples for an accredited test (ISO-15189) shall not be discarded before the audit is closed. | 〃 | 〃 |
+
+## Terms
+
+| Term | Meaning |
+|------|---------|
+| Chain of custody | The record of who held a sample and when. A gap in it must be explained. |
+| Hand-over | Any change of who is responsible for a sample. |

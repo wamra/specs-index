@@ -1,0 +1,44 @@
+Collections Loan Register
+=========================
+
+Software requirements specification, issue C. Written against the sector standard SPECTRUM 5.1 and ISO 21127.
+
+Definitions
+-----------
+
+A loan is “open” until the object has been returned and its condition report countersigned. The registrar is the only person who can close one.
+
+Functional requirements
+-----------------------
+
+### Loan intake
+
+**LNS-F-010** The register shall create a loan record from a signed loan agreement, capturing lender, object list, insurance value and due date.
+
+**LNS-F-020** The register shall refuse to open a loan that has no insurance value.
+
+**LNS-F-030** Each object on a loan shall carry its own condition report with at least one photograph. (see LNS-F-010)
+
+### Reminders and returns
+
+**LNS-F-040** The register shall remind the registrar 60, 30 and 7 days before a loan falls due.
+
+**LNS-F-050** When a loan is overdue, the register shall flag every object on it in the gallery location list. Depends on LNS-F-040.
+
+**LNS-F-060** A loan shall not be closed while any condition report is missing a countersignature. Verified by LNS-T-14.
+
+Quality attributes
+------------------
+
+**LNS-Q-010** A search by accession number shall return in under two seconds with 250 000 records loaded.
+
+**LNS-Q-020** Insurance values shall be visible only to the registrar and the director.
+
+**LNS-Q-030** Photographs shall be stored with a SHA-256 checksum that is re-verified every quarter.
+
+Constraints
+-----------
+
+**LNS-C-010** The register must run on the museum’s existing Windows Server 2022 host.
+
+**LNS-C-020** Loan records must be retained for 25 years after closure, in line with clause 7.3 of the trust deed.

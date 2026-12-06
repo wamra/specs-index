@@ -1,0 +1,36 @@
+# Signalling Maintenance System: Requirements
+
+Assembled from four source documents. Numbering was kept as received.
+
+## User requirements
+
+URS-0042: The maintenance planner shall be able to list every signalling asset together with its last inspection date.
+
+URS-0043: A technician shall be able to record an inspection result from a handheld tablet, including a photo of the asset.
+
+## System requirements
+
+SYS_REQ_17 – The system shall not close a work order while a safety-critical defect on it is open.
+SYS_REQ_18 – The system shall raise an alert fourteen days before an inspection falls due.
+
+The old planning tool must have been retired in 2019, when its supplier closed down. The 2019 data was migrated once and will not be migrated again.
+
+## High-level requirements (supplier)
+
+HLR-12.3. Inspection intervals shall be configurable per asset class.
+
+HLR-12.4. The planner shall be able to override an interval for one asset, with a reason that is stored.
+
+## Feature list
+
+- F-7 Export the inspection history of an asset as CSV.
+
+## Non-functional
+
+NFR.SEC.3 All access to inspection records shall be logged with the user and the time.
+
+NFR.REL.1 The safety-related modules shall comply with EN-50128 at SIL-2 or better.
+
+## Added in review
+
+ZK-1: The system shall show points machines in a different colour from signals on the track diagram.

@@ -4,3 +4,5 @@
 internal/corpus/testdata/baddir/** -text
 # The gen corpus keeps CRLF, a byte order mark and non-breaking spaces exactly as written.
 internal/corpus/testdata/gen/** -text
+# The regression corpora keep CRLF and exact bytes: truth.json offsets depend on them.
+testdata/corpora/** -text

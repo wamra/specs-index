@@ -1,0 +1,49 @@
+# Glasshouse Climate Programme – Business Requirements
+
+Prepared for the growers’ board. Baseline ⟦N¦Q2-2027⟧.
+
+## 1. Background
+
+Last winter two bays lost seedling trays overnight because nobody saw the vents had stuck. The current controller was bought in 2014 and its supplier no longer answers the phone.
+
+## 2. Objectives
+
+| Ref | Objective | Owner |
+|-----|-----------|-------|
+| ⟦I a1¦GHC-O1⟧ | ⟦R a1 business¦Cut seedling losses caused by temperature excursions by half within two growing seasons.⟧ | Head grower |
+| ⟦I a2¦GHC-O2⟧ | ⟦R a2 business¦Reduce gas used per square metre by 12 % against the 2025 baseline.⟧ | Operations |
+
+## 3. Business requirements
+
+⟦I a3¦GHC-010⟧: ⟦R a3 functional¦The system shall record air temperature and humidity in every bay at least once a minute.⟧
+Supports: ⟦L a3 implements a1¦GHC-O1⟧
+
+⟦I a4¦GHC-011⟧: ⟦R a4 functional¦The system shall alert the duty grower by text message when a bay stays outside its band for more than ten minutes.⟧
+Supports: ⟦L a4 implements a1¦GHC-O1⟧. Depends on: ⟦L a4 depends_on a3¦GHC-010⟧.
+
+⟦I a5¦GHC-012⟧: ⟦R a5 functional¦Growers must be able to override any vent or boiler setting from a phone.⟧
+
+⟦I a6¦GHC-013⟧: ⟦R a6 functional¦An override shall expire after four hours unless the grower renews it.⟧
+Refines: ⟦L a5 parent_of a6¦GHC-012⟧
+
+⟦I a7¦GHC-014⟧: ⟦R a7 functional¦The heating schedule should take the next day’s weather forecast into account.⟧
+Supports: ⟦L a7 implements a2¦GHC-O2⟧
+
+## 4. Constraints
+
+⟦I a8¦GHC-020⟧: ⟦R a8 constraint¦The solution must reuse the existing vent motors; replacing them is not funded.⟧
+
+⟦I a9¦GHC-021⟧: ⟦R a9 constraint¦All mains wiring must be signed off to ⟦N¦BS 7671⟧ before a bay goes live.⟧
+
+⟦I a10¦GHC-022⟧: ⟦R a10 nonfunctional¦Local control shall carry on for at least 72 hours when the broadband line is down.⟧
+
+## 5. Out of scope
+
+Irrigation dosing stays on the old timers this year. The board may revisit it in ⟦N¦FY27/28⟧.
+
+## Document control
+
+| Version | Date | Change |
+|---|---|---|
+| ⟦N¦0.9⟧ | ⟦N¦2026-09-14⟧ | First circulation |
+| ⟦N¦1.0⟧ | ⟦N¦2026-10-02⟧ | Gas target agreed |

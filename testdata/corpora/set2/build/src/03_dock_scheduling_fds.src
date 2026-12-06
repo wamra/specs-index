@@ -1,0 +1,48 @@
+# Chilled Depot Dock Booking — Functional Design
+
+Build reference ⟦N¦7.4.1-rc2⟧, commit ⟦N¦9f3ac1d⟧.
+
+## 1 Scope
+
+This design covers the twelve loading doors on the north face. It answers the business needs raised in the depot review.
+
+## 2 Slot booking
+
+### 2.1 Slots
+
+⟦I c1¦DKB-FD-01⟧ — ⟦R c1 functional¦A haulier can book a door slot in 30-minute steps up to fourteen days ahead.⟧
+Satisfies: ⟦L c1 implements ?NEED-3¦NEED-3⟧
+
+⟦I c2¦DKB-FD-02⟧ — ⟦R c2 functional¦The scheduler allocates only doors whose temperature zone matches the declared load.⟧
+Satisfies: ⟦L c2 implements ?NEED-5¦NEED-5⟧
+
+⟦I c3¦DKB-FD-03⟧ — ⟦R c3 functional¦A slot not claimed within 20 minutes of its start is released to the waiting list.⟧
+Test: ⟦L c3 verified_by ?DKB-AT-07¦DKB-AT-07⟧
+
+### 2.2 Gate
+
+⟦I c4¦DKB-FD-04⟧ — ⟦R c4 functional¦The gate camera reads the trailer plate and matches it to the booking.⟧
+Depends on: ⟦L c4 depends_on c1¦DKB-FD-01⟧
+
+⟦I c5¦DKB-FD-05⟧ — ⟦R c5 functional¦If the plate cannot be read, the gate clerk keys it in and the event is logged with the clerk’s name.⟧
+Refines: ⟦L c4 parent_of c5¦DKB-FD-04⟧
+
+## 3 Interfaces
+
+⟦I c6¦DKB-IF-01⟧ — ⟦R c6 functional¦Booking changes are published to the warehouse system as JSON messages over ⟦N¦AMQP 1.0⟧ within five seconds.⟧
+
+⟦I c7¦DKB-IF-02⟧ — ⟦R c7 constraint¦All timestamps on the interface must use ⟦N¦ISO 8601⟧ with an explicit offset.⟧
+
+## 4 Operations
+
+⟦I c8¦DKB-OP-01⟧ — ⟦R c8 nonfunctional¦The booking screen stays available 99.5 % of each calendar month, measured between 04:00 and 22:00.⟧
+
+⟦I c9¦DKB-OP-02⟧ — ⟦R c9 nonfunctional¦Door status on the yard display is never more than 15 seconds old.⟧
+Conflicts with: ⟦L c9 conflicts_with ?DKB-OP-09 dangling_ref¦DKB-OP-09⟧
+
+⟦I c10¦DKB-OP-03⟧ — ⟦R c10 functional tbd¦Detention charges are calculated from gate-in to gate-out at a rate of TBD per hour.⟧
+Depends on: ⟦L c10 depends_on c4¦DKB-FD-04⟧
+
+## 5 Notes for reviewers
+
+Reviewers should send comments to the depot manager by Friday. Door 7 is out of use until the ramp is repaired.
