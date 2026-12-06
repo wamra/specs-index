@@ -207,3 +207,23 @@ func TestRefineConcurrency(t *testing.T) {
 		}
 	}
 }
+
+func TestRefineBatchSettings(t *testing.T) {
+	home := isolate(t)
+	writeConfig(t, home, `{"refine":{"context_tokens":8192,"batch_items":12}}`)
+	c, err := Load()
+	if err != nil || c.Refine.ContextTokens != 8192 || c.Refine.BatchItems != 12 {
+		t.Fatalf("%+v, %v", c.Refine, err)
+	}
+	writeConfig(t, home, `{"refine":{}}`)
+	if c, err = Load(); err != nil || c.Refine.ContextTokens != 0 || c.Refine.BatchItems != 0 {
+		t.Errorf("default: %+v, %v", c.Refine, err)
+	}
+	for _, bad := range []string{`{"refine":{"context_tokens":-1}}`, `{"refine":{"context_tokens":512}}`, `{"refine":{"context_tokens":2000000}}`,
+		`{"refine":{"batch_items":-1}}`, `{"refine":{"batch_items":65}}`} {
+		writeConfig(t, home, bad)
+		if _, err := Load(); err == nil {
+			t.Errorf("%s accepted", bad)
+		}
+	}
+}

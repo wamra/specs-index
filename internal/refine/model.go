@@ -24,12 +24,13 @@ var Preferred = []string{"gemma4:e4b"}
 // Choice is the model pass of a project as the config file and the index
 // settle it, without asking any server.
 type Choice struct {
-	Identity string // "" when there is no pass: rules alone
-	Note     string // why there is none, when the config asked for one
-	workers  int    // questions asked at once
-	gen      provider.GenConfig
-	auto     bool // the model is picked among the installed ones
-	local    bool // refine.provider is auto: only ever a model on this machine
+	Identity                  string // "" when there is no pass: rules alone
+	Note                      string // why there is none, when the config asked for one
+	workers                   int    // most requests open at once
+	contextTokens, batchItems int
+	gen                       provider.GenConfig
+	auto                      bool // the model is picked among the installed ones
+	local                     bool // refine.provider is auto: only ever a model on this machine
 }
 
 // Configured settles the pass from the config and the model "auto" picked
@@ -65,7 +66,7 @@ func Configured(cfg config.Config, pinned string) Choice {
 		return Choice{Note: fmt.Sprintf("the model pass is skipped: set refine.model for provider %q", c.gen.Provider)}
 	}
 	c.Identity = Identity(c.gen.Provider, c.gen.Model)
-	c.workers = r.Concurrency
+	c.workers, c.contextTokens, c.batchItems = r.Concurrency, r.ContextTokens, r.BatchItems
 	return c
 }
 
@@ -77,10 +78,15 @@ func leaves(g provider.GenConfig) bool {
 type Model struct {
 	Identity string
 	Name     string
-	// Concurrency is the number of questions Drain asks at once; 0 or 1 asks
+	// Concurrency is the most requests Drain has open at once; 0 or 1 asks
 	// one at a time.
 	Concurrency int
-	gen         provider.Generator
+	// ContextTokens is the context of the model in tokens when the server
+	// cannot tell (and the most to use when it can); 0 is automatic.
+	ContextTokens int
+	// BatchItems is the most questions in one request; 0 is automatic.
+	BatchItems int
+	gen        provider.Generator
 }
 
 func (m *Model) concurrency() int { return max(m.Concurrency, 1) }
@@ -148,6 +154,7 @@ func Connect(ctx context.Context, cfg config.Config, pinned string) (m *Model, n
 	gate(hc)
 	model := NewModel(g.Provider, g.Model, gen)
 	model.Concurrency = config.RefineWorkers(c.workers)
+	model.ContextTokens, model.BatchItems = c.contextTokens, c.batchItems
 	return model, "", nil
 }
 
@@ -178,14 +185,22 @@ type Answer struct {
 // Ask puts one question. An answer cut at the token limit is empty. An error
 // is of the classes of package provider.
 func (m *Model) Ask(ctx context.Context, question string) (Answer, error) {
+	a, _, err := m.ask(ctx, question, 0)
+	return a, err
+}
+
+// ask is Ask with the context to request (0 for the default) and whether the
+// answer was cut.
+func (m *Model) ask(ctx context.Context, question string, numCtx int) (Answer, bool, error) {
 	start := time.Now()
-	r, err := m.gen.Generate(ctx, provider.GenRequest{System: System, User: question, Schema: Schema, MaxTokens: outputBudget(unitCount(question), question)})
+	r, err := m.gen.Generate(ctx, provider.GenRequest{System: System, User: question, Schema: Schema,
+		MaxTokens: outputBudget(unitCount(question), question), Context: numCtx})
 	a := Answer{InputTokens: r.InputTokens, OutputTokens: r.OutputTokens, Took: time.Since(start)}
 	if err != nil {
-		return a, err
+		return a, false, err
 	}
 	if !r.Truncated && len(r.Text) <= maxAnswer {
 		a.Text = r.Text
 	}
-	return a, nil
+	return a, r.Truncated, nil
 }

@@ -54,6 +54,13 @@ type Refine struct {
 	// Concurrency is the number of questions asked at once: 0 (the default,
 	// DefaultRefineConcurrency) to MaxRefineConcurrency.
 	Concurrency int `json:"concurrency,omitempty"`
+	// ContextTokens is the context window of the model in tokens, for a
+	// server that cannot tell it (and the most to use when it can): 0 is
+	// automatic (MinRefineContext to MaxRefineContext otherwise).
+	ContextTokens int `json:"context_tokens,omitempty"`
+	// BatchItems is the most questions put to the model in one request: 0 is
+	// automatic, from the context window of the model.
+	BatchItems int `json:"batch_items,omitempty"`
 	// Defaulted says the config file names no provider, so nobody asked for
 	// the pass: it says nothing until it has found a model.
 	Defaulted bool `json:"-"`
@@ -64,6 +71,9 @@ type Refine struct {
 const (
 	DefaultRefineConcurrency = 4
 	MaxRefineConcurrency     = 16
+	MinRefineContext         = 1024
+	MaxRefineContext         = 1 << 20
+	MaxRefineBatchItems      = 64
 )
 
 // RefineWorkers is the number of questions to ask at once for a refine.concurrency
@@ -295,6 +305,12 @@ func Load() (Config, error) {
 	if c.Refine.TimeoutS < 0 || c.Refine.TimeoutS > 600 {
 		return c, fmt.Errorf("refine.timeout_s %d: want 0 (the default) to 600", c.Refine.TimeoutS)
 	}
+	if n := c.Refine.ContextTokens; n != 0 && (n < MinRefineContext || n > MaxRefineContext) {
+		return c, fmt.Errorf("refine.context_tokens %d: want 0 (automatic) or %d to %d", n, MinRefineContext, MaxRefineContext)
+	}
+	if n := c.Refine.BatchItems; n < 0 || n > MaxRefineBatchItems {
+		return c, fmt.Errorf("refine.batch_items %d: want 0 (automatic) to %d", n, MaxRefineBatchItems)
+	}
 	if c.Refine.Concurrency < 0 || c.Refine.Concurrency > MaxRefineConcurrency {
 		return c, fmt.Errorf("refine.concurrency %d: want 0 (the default, %d) to %d", c.Refine.Concurrency, DefaultRefineConcurrency, MaxRefineConcurrency)
 	}
@@ -444,6 +460,12 @@ func merge(c *Config, o Config) {
 	}
 	if o.Refine.Concurrency != 0 {
 		c.Refine.Concurrency = o.Refine.Concurrency
+	}
+	if o.Refine.ContextTokens != 0 {
+		c.Refine.ContextTokens = o.Refine.ContextTokens
+	}
+	if o.Refine.BatchItems != 0 {
+		c.Refine.BatchItems = o.Refine.BatchItems
 	}
 	c.Index, c.Repos, c.Paths = o.Index, o.Repos, o.Paths
 	if o.Convert.Provider == "" {

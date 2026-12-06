@@ -43,6 +43,8 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			ms = append(ms, map[string]string{"name": n, "remote_model": n})
 		}
 		json.NewEncoder(w).Encode(map[string]any{"models": ms})
+	case "/api/show":
+		json.NewEncoder(w).Encode(map[string]any{"model_info": map[string]any{"gemma4.context_length": 131072}})
 	case "/api/chat":
 		f.chats++
 		var q struct {
@@ -53,21 +55,22 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		b, _ := io.ReadAll(r.Body)
 		json.Unmarshal(b, &q)
-		var u struct {
+		type unitsOf struct {
 			Units []struct {
 				N    int    `json:"n"`
 				Text string `json:"text"`
 			} `json:"units"`
 		}
-		json.Unmarshal([]byte(q.Messages[1].Content), &u)
-		var texts []string
-		for _, x := range u.Units {
-			texts = append(texts, x.Text)
-		}
-		out := ""
-		if f.answer != nil {
-			out = f.answer(texts)
-		} else {
+		answer := func(content string) string {
+			var u unitsOf
+			json.Unmarshal([]byte(content), &u)
+			var texts []string
+			for _, x := range u.Units {
+				texts = append(texts, x.Text)
+			}
+			if f.answer != nil {
+				return f.answer(texts)
+			}
 			var us []map[string]any
 			for i, t := range texts {
 				label, parts := "other", []string{}
@@ -80,7 +83,20 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				us = append(us, map[string]any{"n": i + 1, "label": label, "parts": parts})
 			}
 			j, _ := json.Marshal(map[string]any{"units": us})
+			return string(j)
+		}
+		out := ""
+		if strings.Contains(q.Messages[0].Content, "one key per item") {
+			var items map[string]json.RawMessage
+			json.Unmarshal([]byte(q.Messages[1].Content), &items)
+			res := map[string]json.RawMessage{}
+			for k, v := range items {
+				res[k] = json.RawMessage(answer(string(v)))
+			}
+			j, _ := json.Marshal(res)
 			out = string(j)
+		} else {
+			out = answer(q.Messages[1].Content)
 		}
 		json.NewEncoder(w).Encode(map[string]any{"message": map[string]string{"content": out}, "done_reason": "stop", "prompt_eval_count": 100, "eval_count": 20})
 	default:
@@ -291,7 +307,7 @@ func TestModelPassIsCachedAndStable(t *testing.T) {
 		t.Errorf("on again:\n%q\n%q", refined, got)
 	}
 	for _, path := range f.paths {
-		if path != "/api/tags" && path != "/api/chat" {
+		if path != "/api/tags" && path != "/api/chat" && path != "/api/show" {
 			t.Errorf("unexpected request %s", path)
 		}
 	}
