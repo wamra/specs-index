@@ -493,6 +493,7 @@ func (a *analyzer) labelAt(raw string) (c candidate, after int, ok bool) {
 			}
 		}
 	}
+	c.evidenceOnly = !c.owns && !c.statement && isEvidenceText(rest)
 	r0, _ := utf8.DecodeRuneInString(rest)
 	sentenceStart := rest != "" && (unicode.IsUpper(r0) || unicode.IsDigit(r0) || strings.ContainsRune("\"'`*_(\u201c\u2018\u00bf\u00a1", r0))
 	switch {
@@ -623,6 +624,9 @@ func (a *analyzer) add(c *candidate) {
 
 func (a *analyzer) recordIDs() {
 	for _, c := range a.cands {
+		if c.reference {
+			continue // a pointer to an ID defined earlier, read as a mention
+		}
 		ref := IDRef{Text: c.tok.Text, Prefix: c.tok.Prefix, Shape: c.tok.Shape, Pos: c.pos, Start: c.start, End: c.end,
 			Evidence: c.evidence, Accepted: c.accepted}
 		if c.accepted {
