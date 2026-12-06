@@ -166,6 +166,10 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 	}
 	summary := fmt.Sprintf("%s: %d block(s) answered, %d unanswerable, %d waiting; %d input and %d output tokens",
 		m.Name, d.Answered, d.Failed, d.Left, d.InputTokens, d.OutputTokens)
+	if d.Requests > 0 {
+		// what the run settled on, for tuning refine.concurrency and refine.batch_items
+		summary += fmt.Sprintf("; %d request(s), up to %d block(s) each, %d at once", d.Requests, d.BatchItems, d.Consumers)
+	}
 	switch {
 	case errors.Is(derr, provider.ErrDown):
 		return StepPending, summary + "; the model server is unreachable"

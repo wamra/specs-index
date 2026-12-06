@@ -51,8 +51,10 @@ type Refine struct {
 	Region    string `json:"region,omitempty"`
 	Profile   string `json:"profile,omitempty"`
 	TimeoutS  int    `json:"timeout_s,omitempty"` // seconds one question may take
-	// Concurrency is the number of questions asked at once: 0 (the default,
-	// DefaultRefineConcurrency) to MaxRefineConcurrency.
+	// Concurrency is the most requests open at once: the model pass starts
+	// with one and adds consumers while the server answers faster for it. 0
+	// is automatic, up to AutoRefineConcurrency; the most is
+	// MaxRefineConcurrency.
 	Concurrency int `json:"concurrency,omitempty"`
 	// ContextTokens is the context window of the model in tokens, for a
 	// server that cannot tell it (and the most to use when it can): 0 is
@@ -66,21 +68,21 @@ type Refine struct {
 	Defaulted bool `json:"-"`
 }
 
-// Questions asked at once by the model pass: the default, and the most the
-// config file may ask for.
+// Requests the model pass may have open at once: the most when
+// refine.concurrency is 0, and the most the config file may ask for.
 const (
-	DefaultRefineConcurrency = 4
-	MaxRefineConcurrency     = 16
-	MinRefineContext         = 1024
-	MaxRefineContext         = 1 << 20
-	MaxRefineBatchItems      = 64
+	AutoRefineConcurrency = 8
+	MaxRefineConcurrency  = 16
+	MinRefineContext      = 1024
+	MaxRefineContext      = 1 << 20
+	MaxRefineBatchItems   = 64
 )
 
-// RefineWorkers is the number of questions to ask at once for a refine.concurrency
-// of n: the default for 0.
+// RefineWorkers is the most requests to have open at once for a
+// refine.concurrency of n: AutoRefineConcurrency for 0.
 func RefineWorkers(n int) int {
 	if n <= 0 {
-		return DefaultRefineConcurrency
+		return AutoRefineConcurrency
 	}
 	return min(n, MaxRefineConcurrency)
 }
@@ -312,7 +314,7 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("refine.batch_items %d: want 0 (automatic) to %d", n, MaxRefineBatchItems)
 	}
 	if c.Refine.Concurrency < 0 || c.Refine.Concurrency > MaxRefineConcurrency {
-		return c, fmt.Errorf("refine.concurrency %d: want 0 (the default, %d) to %d", c.Refine.Concurrency, DefaultRefineConcurrency, MaxRefineConcurrency)
+		return c, fmt.Errorf("refine.concurrency %d: want 0 (automatic, up to %d) to %d", c.Refine.Concurrency, AutoRefineConcurrency, MaxRefineConcurrency)
 	}
 	for k, v := range c.Types {
 		if !prefixRe.MatchString(k) {

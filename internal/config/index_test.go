@@ -199,7 +199,7 @@ func noConverter(t *testing.T) []string {
 
 func TestRefineConcurrency(t *testing.T) {
 	home := isolate(t)
-	for body, want := range map[string]int{`{"refine":{}}`: 4, `{"refine":{"concurrency":1}}`: 1, `{"refine":{"concurrency":16}}`: 16} {
+	for body, want := range map[string]int{`{"refine":{}}`: 8, `{"refine":{"concurrency":1}}`: 1, `{"refine":{"concurrency":16}}`: 16} {
 		writeConfig(t, home, body)
 		c, err := Load()
 		if err != nil || RefineWorkers(c.Refine.Concurrency) != want {

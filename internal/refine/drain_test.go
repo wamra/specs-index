@@ -111,17 +111,18 @@ func TestDrainAsksAtMostConcurrencyAtOnce(t *testing.T) {
 	if err != nil || d.Answered != 12 || d.Left != 0 || d.InputTokens != 120 || d.OutputTokens != 24 {
 		t.Fatalf("%+v, %v", d, err)
 	}
-	if got := gen.peak.Load(); got != 3 {
-		t.Errorf("most questions at once = %d, want 3", got)
+	if got := gen.peak.Load(); got > 3 {
+		t.Errorf("most questions at once = %d, want at most 3", got)
 	}
 	if n := len(cached(t, st)); n != 12 {
 		t.Errorf("cached %d answers, want 12", n)
 	}
 }
 
-func TestDrainWithoutConcurrencyAsksOneAtATime(t *testing.T) {
+func TestDrainWithOneConsumerAsksOneAtATime(t *testing.T) {
 	gen := &fakeGen{delay: func(string) time.Duration { return time.Millisecond }}
 	m := NewModel(provider.Ollama, "m", gen)
+	m.Concurrency = 1
 	st := queueN(t, m, texts(6)...)
 	if d, err := Drain(context.Background(), st.DB(), m); err != nil || d.Answered != 6 {
 		t.Fatalf("%+v, %v", d, err)

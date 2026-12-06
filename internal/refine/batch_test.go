@@ -397,33 +397,48 @@ func TestBatchTimeoutKeepsTheQuestionsQueuedAndTheNextRunAsksThemAlone(t *testin
 		return provider.GenResult{}, &provider.ItemError{Reason: "timeout"}, slow && r.items > 1
 	}}
 	m := newBatchModel(g, 4)
+	m.Concurrency = 1
 	st := openStore(t)
-	queueDocs(t, st, m, func(i int) int { return i / 4 }, statements(16)...)
+	queueDocs(t, st, m, func(i int) int { return i / 8 }, statements(16)...)
 	d, err := Drain(context.Background(), st.DB(), m)
 	var item *provider.ItemError
-	if !errors.As(err, &item) || d.Answered != 0 || d.Left != 16 || len(cached(t, st)) != 0 {
+	// the batches that time out are not asked again in this run (they stay
+	// queued); the scaler cuts the batch, so the questions after them get through
+	if !errors.As(err, &item) || d.Left == 0 || d.Left >= 16 || d.Answered+d.Left != 16 || len(cached(t, st)) != d.Answered {
 		t.Fatalf("%+v, %v", d, err)
 	}
-	if d.Requests != maxTimeouts {
-		t.Errorf("%d requests, want the stop after %d timeouts in a row", d.Requests, maxTimeouts)
+	var queued, tried int
+	if err := st.DB().QueryRow(`SELECT count(*), count(CASE WHEN tries > 0 THEN 1 END) FROM model_queue WHERE key NOT IN (SELECT key FROM model_cache)`).Scan(&queued, &tried); err != nil || queued != d.Left || tried != queued {
+		t.Errorf("queued %d, tried %d, %v; every question that timed out counts a try", queued, tried, err)
 	}
 	slow = false
 	g.mu.Lock()
 	g.requests = nil
 	g.mu.Unlock()
+	left := d.Left
 	d, err = Drain(context.Background(), st.DB(), m)
-	if err != nil || d.Answered != 16 {
+	if err != nil || d.Answered != left || d.Left != 0 {
 		t.Fatalf("second drain %+v, %v", d, err)
 	}
-	// the three that timed out are asked alone; the rest still go in batches
-	alone := 0
 	for _, n := range sizes(g) {
-		if n == 1 {
-			alone++
+		if n != 1 {
+			t.Errorf("request sizes %v: a question that timed out is asked alone", sizes(g))
+			break
 		}
 	}
-	if alone < 4*maxTimeouts {
-		t.Errorf("%d questions asked alone (%v), want at least the %d that timed out", alone, sizes(g), 4*maxTimeouts)
+}
+
+func TestBatchTimeoutsStopTheDrain(t *testing.T) {
+	g := &jsonGen{hook: func(r reqRec, _ string) (provider.GenResult, error, bool) {
+		return provider.GenResult{}, &provider.ItemError{Reason: "timeout"}, true
+	}}
+	m := newBatchModel(g, 4)
+	st := openStore(t)
+	queueDocs(t, st, m, func(i int) int { return i / 4 }, statements(32)...)
+	d, err := Drain(context.Background(), st.DB(), m)
+	var item *provider.ItemError
+	if !errors.As(err, &item) || d.Answered != 0 || d.Left != 32 || d.Requests != maxTimeouts {
+		t.Fatalf("%+v, %v; want the stop after %d requests in a row ran out of time", d, err, maxTimeouts)
 	}
 }
 
@@ -439,6 +454,7 @@ func TestResumeAfterCancelReusesAnswersAcrossBatchSizes(t *testing.T) {
 		return provider.GenResult{}, nil, false
 	}, delay: func(reqRec) time.Duration { return time.Millisecond }}
 	m := newBatchModel(g, 8)
+	m.Concurrency = 1
 	st := openStore(t)
 	queueDocs(t, st, m, oneDoc, texts...)
 	d, err := Drain(ctx, st.DB(), m)

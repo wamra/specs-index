@@ -78,8 +78,10 @@ func leaves(g provider.GenConfig) bool {
 type Model struct {
 	Identity string
 	Name     string
-	// Concurrency is the most requests Drain has open at once; 0 or 1 asks
-	// one at a time.
+	// Concurrency is the most requests Drain has open at once, 1 to
+	// config.MaxRefineConcurrency; 0 is automatic (up to
+	// config.AutoRefineConcurrency). Drain starts with one and adds more while
+	// the server answers faster for it.
 	Concurrency int
 	// ContextTokens is the context of the model in tokens when the server
 	// cannot tell (and the most to use when it can); 0 is automatic.
@@ -89,7 +91,7 @@ type Model struct {
 	gen        provider.Generator
 }
 
-func (m *Model) concurrency() int { return max(m.Concurrency, 1) }
+func (m *Model) concurrency() int { return config.RefineWorkers(m.Concurrency) }
 
 // NewModel builds a model over a generator; tests and the evaluation harness
 // use it.
