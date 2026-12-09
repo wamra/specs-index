@@ -327,6 +327,31 @@ func refuseLink(p string) error {
 	return nil
 }
 
+// sources lists the places an index of root may still be at, newest first.
+func sources(root string) []string {
+	var out []string
+	if LastDB != nil {
+		if last := LastDB(root); last != "" {
+			out = append(out, last)
+		}
+	}
+	return append(out, filepath.Join(root, StateDir, DefaultDBName), filepath.Join(root, StateDir, LegacyDBName), filepath.Join(root, LegacyStateDir, LegacyDBName))
+}
+
+// HasIndex reports whether root has an index, also one that Prepare would
+// still move into place. It changes nothing.
+func HasIndex(root string) bool {
+	if _, err := os.Lstat(DBPath(root)); err == nil {
+		return true
+	}
+	for _, src := range sources(root) {
+		if fi, err := os.Lstat(src); err == nil && fi.Mode().IsRegular() {
+			return true
+		}
+	}
+	return false
+}
+
 // Prepare checks the index location (CheckState) and then, once, moves an
 // existing index to where the index file now is. It looks, in this order, at
 // the place the index was last seen (after paths.db changed), the default
@@ -358,14 +383,7 @@ func Prepare(root string) error {
 		remember()
 		return nil
 	}
-	var sources []string
-	if LastDB != nil {
-		if last := LastDB(root); last != "" {
-			sources = append(sources, last)
-		}
-	}
-	sources = append(sources, def, filepath.Join(root, StateDir, LegacyDBName), filepath.Join(root, LegacyStateDir, LegacyDBName))
-	for _, src := range sources {
+	for _, src := range sources(root) {
 		if src == target {
 			continue
 		}

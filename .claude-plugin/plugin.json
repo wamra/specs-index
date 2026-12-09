@@ -1,8 +1,0 @@
-{
-  "name": "specs-index",
-  "description": "Search, trace and check coverage over a project's requirement and design documents (Markdown, Word, PDF) and Gherkin feature files: an MCP server with eight tools, eight skills (six /specs-index:<name> actions, specs-search and linking-code-to-requirements), one audit agent and hooks that keep the index current after edits. The binaries for macOS, Linux and Windows are bundled.",
-  "license": "MIT",
-  "author": {
-    "name": "wamra"
-  }
-}

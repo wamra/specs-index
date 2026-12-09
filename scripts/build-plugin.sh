@@ -4,6 +4,7 @@
 # TAG (vX.Y.Z) is the release tag: plugin.json then carries X.Y.Z. Without TAG plugin.json has no version.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PLUGIN="$ROOT/plugins/specs-index"
 OUT="${1:?usage: build-plugin.sh OUT [VERSION [TAG]]}"
 TAG="${3:-}"
 if [ -n "$TAG" ] && ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "build-plugin.sh: tag '$TAG' is not vX.Y.Z" >&2; exit 2; fi
@@ -26,14 +27,14 @@ done
 cp "$ROOT/scripts/plugin-launcher.sh" "$OUT/bin/specs-index"
 # The source plugin.json pins no version. A tag build adds the tag's X.Y.Z; a build without a tag
 # leaves it out, so the commit SHA is the version.
-cp "$ROOT/.claude-plugin/plugin.json" "$OUT/.claude-plugin/"
+cp "$PLUGIN/.claude-plugin/plugin.json" "$OUT/.claude-plugin/"
 if [ -n "$TAG" ]; then
   node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));if("version" in j)throw new Error("source plugin.json must not pin a version");j.version=process.argv[2];fs.writeFileSync(f,JSON.stringify(j,null,2)+"\n")' "$OUT/.claude-plugin/plugin.json" "${TAG#v}"
 fi
-cp "$ROOT/.mcp.json" "$OUT/"
-for d in "$ROOT"/skills/*/; do mkdir -p "$OUT/skills/$(basename "$d")" && cp "$d/SKILL.md" "$OUT/skills/$(basename "$d")/"; done
+for d in "$PLUGIN"/skills/*/; do mkdir -p "$OUT/skills/$(basename "$d")" && cp "$d/SKILL.md" "$OUT/skills/$(basename "$d")/"; done
 # The plugin has no agents today; stage them when they appear.
-[ -d "$ROOT/agents" ] && { mkdir -p "$OUT/agents" && cp "$ROOT"/agents/*.md "$OUT/agents/"; }
-[ -d "$ROOT/hooks" ] && cp -R "$ROOT/hooks" "$OUT/hooks"
+[ -d "$PLUGIN/agents" ] && { mkdir -p "$OUT/agents" && cp "$PLUGIN"/agents/*.md "$OUT/agents/"; }
+# Tests stay in the repository.
+mkdir -p "$OUT/hooks" && cp "$PLUGIN/hooks/hooks.json" "$PLUGIN/hooks/register.ts" "$OUT/hooks/"
 cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_LICENSES.txt" "$ROOT/README.md" "$OUT/"
 chmod +x "$OUT"/bin/*

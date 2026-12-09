@@ -106,6 +106,60 @@ func sameDir(a, b string) bool {
 	return filepath.Clean(a) == filepath.Clean(b)
 }
 
+// cmdIndexProbe is `index --hook --probe`: it prints whether the project has an
+// index or an automatic run would build one, and runs and writes nothing. Like
+// every hook run it exits 0; without a line on stdout the answer is unknown.
+func cmdIndexProbe(pos []string, out, errw io.Writer) int {
+	note := func(format string, a ...any) int {
+		fmt.Fprintf(errw, "index --hook --probe: "+format+"\n", a...)
+		return 0
+	}
+	if len(pos) > 1 {
+		return note("takes at most one PATH")
+	}
+	dir := "."
+	if len(pos) == 1 {
+		dir = pos[0]
+	}
+	if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
+		return note("%s is not a directory", dir)
+	}
+	root, err := workspace.Find(dir)
+	if err != nil {
+		return note("%v", err)
+	}
+	cfg, err := loadConfig()
+	if err != nil {
+		return note("%v", err)
+	}
+	if err := workspace.CheckState(root); err != nil {
+		return note("%v", err)
+	}
+	x := cfg.IndexFor(root)
+	state, reason := "none", ""
+	switch {
+	case workspace.HasIndex(root):
+		state = "indexed"
+	case x.Auto == config.AutoOff:
+		reason = "index.auto is off and the project has no index"
+	default:
+		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(x.Deadline)*time.Second)
+		defer cancel()
+		if why := noAutoCreate(ctx, root, x); why != "" {
+			reason = why
+		} else {
+			state = "will_index"
+		}
+	}
+	b, _ := json.Marshal(struct {
+		State  string `json:"state"`
+		Reason string `json:"reason,omitempty"`
+		Root   string `json:"root"`
+	}{state, reason, root})
+	fmt.Fprintf(out, "%s\n", b)
+	return 0
+}
+
 // noAutoCreate says why an automatic run must not build the first index of
 // root, or "" when it may.
 func noAutoCreate(ctx context.Context, root string, x config.IndexSettings) string {
@@ -186,7 +240,7 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 			}
 			edited = in.file(dir)
 		}
-		// The project is the one the MCP server of this session works on
+		// The project is the one the tools of this session work on
 		// (CLAUDE_PROJECT_DIR, which Claude Code sets for hooks too), so that
 		// what a hook indexes is what search reads. An edit elsewhere, such
 		// as in a nested repository, is judged against that project.

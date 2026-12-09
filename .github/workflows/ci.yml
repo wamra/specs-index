@@ -31,7 +31,7 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
 
-  # Proves that an MCP client can start the server the way .mcp.json does on Windows:
+  # Proves that the binary's mcp subcommand, which the plugin's tools run, starts on Windows:
   # `sh` (Git for Windows) running the launcher, which picks the windows binary.
   mcp-windows:
     runs-on: windows-latest

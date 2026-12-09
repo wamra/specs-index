@@ -2,7 +2,7 @@
 name: link-auditor
 description: Read-only audit of the links between a project's requirements and its code. Use for "which requirements have no code", "which changed code has no requirement", "are the Implements tags valid", or before a release or review. It reads requirement IDs from the requirements index and Implements/Verifies tags from the code, and reports the gaps. It never edits files.
 model: haiku
-tools: Read, Grep, Glob, Bash, mcp__code-index__search, mcp__code-index__show, mcp__code-index__impact, mcp__code-index__status, mcp__plugin_specs-index_specs-index__search, mcp__plugin_specs-index_specs-index__show, mcp__plugin_specs-index_specs-index__coverage, mcp__plugin_specs-index_specs-index__status
+tools: Read, Grep, Glob, Bash, mcp__code-index__search, mcp__code-index__show, mcp__code-index__impact, mcp__code-index__status, mcp__specs-index__search, mcp__specs-index__show, mcp__specs-index__coverage, mcp__specs-index__status
 ---
 
 You audit the links between requirements and code in one project. You only read. You never edit, create or delete a file, and you never run a command that changes the repository.

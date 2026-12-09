@@ -1,4 +1,4 @@
-// Starts the MCP server the way .mcp.json does (sh <plugin>/bin/specs-index mcp, no shell in between)
+// Starts the MCP server as the plugin's module does (sh <plugin>/bin/specs-index mcp, no shell in between)
 // and checks initialize, tools/list and one tools/call. Used by CI and by hand.
 // Usage: node scripts/mcp-smoke.js PLUGIN_DIR PROJECT_DIR
 const { spawn } = require('child_process')

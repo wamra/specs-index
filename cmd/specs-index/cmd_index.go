@@ -21,6 +21,7 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 	stdinHook := fs.Bool("stdin-hook", false, "with --hook: read the Claude Code hook JSON from stdin (cwd, event, edited file)")
 	event := fs.String("event", eventSession, "with --hook: what triggered the run, session or edit (--stdin-hook takes it from the hook JSON)")
 	status := fs.Bool("status", false, "with --hook: print what was done on stdout")
+	probe := fs.Bool("probe", false, "with --hook: decide only, run nothing; print {\"state\":\"indexed|will_index|none\",\"reason\":...} (will_index: an automatic run would build the first index)")
 	if hookArgsPresent(args) {
 		fs.SetOutput(io.Discard) // a hook never fails the host over its own arguments
 	}
@@ -31,11 +32,14 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 		}
 		return code
 	}
+	if *hook && *probe {
+		return cmdIndexProbe(pos, out, errw)
+	}
 	if *hook {
 		return cmdIndexHook(pos, *stdinHook, *event, *status, out, errw)
 	}
-	if *stdinHook || *status {
-		return usageErr(errw, "index: --stdin-hook and --status need --hook")
+	if *stdinHook || *status || *probe {
+		return usageErr(errw, "index: --stdin-hook, --status and --probe need --hook")
 	}
 	if len(pos) != 0 {
 		return usageErr(errw, "index takes no arguments (it indexes the registered sources; see `add`)")

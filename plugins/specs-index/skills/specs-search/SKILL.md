@@ -5,7 +5,7 @@ description: Search, trace and check the coverage of a project's requirement doc
 
 # specs-search
 
-`specs-index` keeps one SQLite index per project, by default at `<project>/.index/specs.db` (the file name or location can be changed with `paths.db` in the config file `~/.config/specs-index/config.json`, or per project under `repos`; `specs-index config` shows the one in use), built from Markdown, Word and PDF requirement/design documents and Gherkin `.feature` files. Every answer names the source file and lines. The same tools are available as MCP tools (`add_source`, `remove_source`, `index`, `search`, `show`, `trace`, `coverage`, `status`) and as slash skills (`/specs-index:add`, `:index`, `:search`, `:trace`, `:coverage`, `:status`). The project root is the nearest ancestor of the working directory that has a `.git`; for the MCP server it is `CLAUDE_PROJECT_DIR`.
+`specs-index` keeps one SQLite index per project, by default at `<project>/.index/specs.db` (the file name or location can be changed with `paths.db` in the config file `~/.config/specs-index/config.json`, or per project under `repos`; `specs-index config` shows the one in use), built from Markdown, Word and PDF requirement/design documents and Gherkin `.feature` files. Every answer names the source file and lines. The same operations are available as tools (`add_source`, `remove_source`, `index`, `search`, `show`, `trace`, `coverage`, `status`; each is named `mcp__specs-index__<tool>`) and as slash skills (`/specs-index:add`, `:index`, `:search`, `:trace`, `:coverage`, `:status`). The project root is the nearest ancestor of the working directory that has a `.git`; for the tools it is `CLAUDE_PROJECT_DIR`.
 
 **Source files are never edited.** The tool only reads them; its only writes are under `.index/`, one `.index/` line in the repository's `info/exclude`, and the user's config file when a pattern is added. Change requirements by editing the documents yourself, then run `index`.
 
@@ -97,7 +97,7 @@ Edge kinds: `parent_of`, `implements`, `verified_by`, `depends_on`, `conflicts_w
 
 ## Coverage
 
-`specs-index coverage` lists: requirements with an author ID and without an implementing design (requirements found only by rule are counted and listed apart under `rule_detected`; `--include-detected`, or `include_detected` in the MCP tool, merges them into the main list), designs without a verifying scenario or criterion, scenarios verifying nothing, dangling IDs (referenced but never defined, with the evidence span of the reference), unresolved links to a section or URL,  duplicate IDs, conflicting requirements, and, when an embedder is configured, candidate conflicts from vector similarity (skipped above 5,000 embedded chunks or with `--no-candidates`; a note says so).
+`specs-index coverage` lists: requirements with an author ID and without an implementing design (requirements found only by rule are counted and listed apart under `rule_detected`; `--include-detected`, or `include_detected` in the tool, merges them into the main list), designs without a verifying scenario or criterion, scenarios verifying nothing, dangling IDs (referenced but never defined, with the evidence span of the reference), unresolved links to a section or URL,  duplicate IDs, conflicting requirements, and, when an embedder is configured, candidate conflicts from vector similarity (skipped above 5,000 embedded chunks or with `--no-candidates`; a note says so).
 
 ## Embeddings are optional
 

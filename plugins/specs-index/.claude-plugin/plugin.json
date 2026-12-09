@@ -1,0 +1,34 @@
+{
+  "name": "specs-index",
+  "description": "Search, trace and check coverage over a project's requirement and design documents (Markdown, Word, PDF) and Gherkin feature files: eight tools, a /specs command, eight skills (six /specs-index:<name> actions, specs-search and linking-code-to-requirements), one audit agent and hooks that keep the index current after edits. The binaries for macOS, Linux and Windows are bundled.",
+  "userConfig": {
+    "binary": {
+      "type": "string",
+      "title": "specs-index binary",
+      "description": "Command or absolute path of the specs-index executable.",
+      "default": "specs-index"
+    },
+    "guidance": {
+      "type": "boolean",
+      "title": "Tell the model about the index",
+      "description": "Add one short paragraph to the system prompt, in a project that has a specs index or will get one automatically, saying what the tools are for. Turn off to keep the system prompt unchanged.",
+      "default": true
+    },
+    "nudge": {
+      "type": "boolean",
+      "title": "Hint when Grep, Glob or a Bash search is used for a lookup",
+      "description": "In a project that has a specs index, when the model calls Grep or Glob, or runs grep, rg, ag, ack, git grep or find -name in Bash, with one identifier as the pattern, the call runs unchanged and one short line after its result names the specs-index search tool. Never blocks or rewrites the call; not shown for subagents; at most nudge_cap times per session. Turn off for no hints.",
+      "default": true
+    },
+    "nudge_cap": {
+      "type": "number",
+      "title": "Most hints per session",
+      "description": "How many Grep/Glob/Bash search hints one session gets before they stop (0 gives none). Only used when nudge is on.",
+      "default": 3
+    }
+  },
+  "license": "MIT",
+  "author": {
+    "name": "wamra"
+  }
+}

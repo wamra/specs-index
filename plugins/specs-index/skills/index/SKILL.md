@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 The user's text is in `$ARGUMENTS`. Only these flags are meaningful: `--reembed`, `--infer`, `--no-embed`. Ignore anything else in it and tell the user it was ignored.
 
-With no flags, or only `--reembed`, call the specs-index MCP tool `index` (with `reembed` set when given). The MCP tool has no other options, so for `--infer` or `--no-embed` run the CLI with the Bash tool:
+With no flags, or only `--reembed`, call the specs-index tool `index` (with `reembed` set when given). The tool has no other options, so for `--infer` or `--no-embed` run the CLI with the Bash tool:
 
 ```
 sh "${CLAUDE_PLUGIN_ROOT}/bin/specs-index" index

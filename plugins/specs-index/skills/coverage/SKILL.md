@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 The user's text is in `$ARGUMENTS`. The only meaningful options are `--no-candidates` and `--include-detected`; ignore anything else in it.
 
-Call the specs-index MCP tool `coverage` (with `no_candidates` and `include_detected` set when those options were given), or run the CLI with the Bash tool:
+Call the specs-index tool `coverage` (with `no_candidates` and `include_detected` set when those options were given), or run the CLI with the Bash tool:
 
 ```
 sh "${CLAUDE_PLUGIN_ROOT}/bin/specs-index" coverage

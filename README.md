@@ -10,7 +10,7 @@ A Claude Code plugin that indexes a project's requirement and design documents (
 - **Read-only on your documents.** The only writes are `<project>/.index/`, one `.index/` line in `.git/info/exclude`, and the config file when you add a pattern.
 - **One SQLite file per project,** with the binaries for macOS, Linux and Windows (amd64 and arm64) bundled in the plugin. Nothing to put on `PATH`.
 - **Indexes by itself.** Hooks index a git repository when a session starts and after each edit; only changed files are parsed. Embedding and later steps run in a detached worker afterwards and pick up where they stopped. Files are chosen by wildcard or regular-expression pattern (`**/*.md`, `**/*.feature` by default); add your own with `/specs-index:add '**/*SRS*.md'` or `'re:(?i)srs.*\.md$'`. Word (`.docx`) and PDF files are matched by default when their name holds `BRD` or `FDS` in capitals.
-- **Eight MCP tools, eight skills and one agent:** `/specs-index:add`, `index`, `search`, `trace`, `coverage`, `status`, the `specs-search` skill, the `linking-code-to-requirements` skill and the `link-auditor` agent (see below).
+- **Eight tools (`mcp__specs-index__<name>`), a `/specs` command, eight skills and one agent:** `/specs-index:add`, `index`, `search`, `trace`, `coverage`, `status`, the `specs-search` skill, the `linking-code-to-requirements` skill and the `link-auditor` agent (see below).
 
 ## Install
 
@@ -27,7 +27,34 @@ claude plugin disable specs-index
 claude plugin uninstall specs-index
 ```
 
-The plugin declares no options, so `claude plugin configure specs-index` has nothing to set. Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index. Requirement identities live in their own file, `ledger.json`, beside the index database (with a `ledger.json.bak` copy): requirements keep their keys through edits, moves and file renames, and `specs-index ledger export` / `ledger import` back it up or move it to another machine. `specs-index config init` writes a commented config file (`~/.config/specs-index/config.json`, the only source of settings): `paths.db` sets the name or location of the index database, `index.include` and `index.ignore` the file patterns, and `index.auto` (`off`, `session` or `edit`) the automatic runs, for all projects or one. `index.auto_steps` lists the follow-up steps the worker runs (`refine`, then `embed`; `index.auto_embed: false` takes embedding out). The questions to the model take at most three quarters of a worker run when embedding follows.
+`claude plugin configure specs-index` sets the plugin's options: `binary` (command or path of the executable, default the bundled one), `guidance` (one short section of the system prompt, on by default), `nudge` (one hint line after a Grep, Glob or Bash search for a single identifier, on by default) and `nudge_cap` (hints per session, default 3). The guidance and the hints appear only in a project that has an index or will get one from the automatic run; with the default patterns that is any git repository holding a Markdown or `.feature` file.
+
+`/specs <query>` searches, `/specs show <key>` opens one entry, `/specs index` indexes the project and `/specs status`, or `/specs` alone, shows the index.
+
+Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index. Requirement identities live in their own file, `ledger.json`, beside the index database (with a `ledger.json.bak` copy): requirements keep their keys through edits, moves and file renames, and `specs-index ledger export` / `ledger import` back it up or move it to another machine. `specs-index config init` writes a commented config file (`~/.config/specs-index/config.json`, the only source of settings): `paths.db` sets the name or location of the index database, `index.include` and `index.ignore` the file patterns, and `index.auto` (`off`, `session` or `edit`) the automatic runs, for all projects or one. `index.auto_steps` lists the follow-up steps the worker runs (`refine`, then `embed`; `index.auto_embed: false` takes embedding out). The questions to the model take at most three quarters of a worker run when embedding follows.
+
+## Upgrading from 1.x: new tool names
+
+2.0 registers the eight tools from the plugin's hooks module instead of an MCP server declared in `.mcp.json`. The names change:
+
+| 1.x | 2.0 |
+|---|---|
+| `mcp__plugin_specs-index_specs-index__<tool>` | `mcp__specs-index__<tool>` |
+
+Replace the old names in deny rules (your settings and each project's `.claude/settings*.json`) and in the `tools:` list of your own agents and skills. Old rules match nothing, so a denied tool is no longer denied until its rule names the new one.
+
+**Permissions:** like the code-index and session-index tools, the tools run without a permission prompt, in plan mode too, `index`, `add_source` and `remove_source` included, and only deny rules block them. Ask rules and `PreToolUse` hooks do not apply to them.
+
+Other differences from 1.x:
+
+- The module needs a Claude Code version that loads hooks modules. With `disableAllHooks` set the tools are absent.
+- The tools' schemas are loaded at the start of a session, not on demand.
+- The plugin reads at most 4 MiB of what a call prints; a larger answer is lost and the call reports that there was none.
+- A call the server fails (no index yet, for example) reaches Claude as an ordinary result holding the error text, not one marked as an error.
+- A call is stopped after 90 seconds, `index` after 5 minutes. For a longer run use `/specs index` (10 minutes) or the command line.
+- Each call starts the bundled binary; no server process stays running.
+
+The binary's `specs-index mcp` command stays, for other MCP clients.
 
 ## What stays on this machine
 

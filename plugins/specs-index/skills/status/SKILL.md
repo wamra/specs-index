@@ -4,7 +4,7 @@ description: Show the registered sources and patterns, index counts, the last au
 disable-model-invocation: true
 ---
 
-Call the specs-index MCP tool `status`, or run the CLI with the Bash tool:
+Call the specs-index tool `status`, or run the CLI with the Bash tool:
 
 ```
 sh "${CLAUDE_PLUGIN_ROOT}/bin/specs-index" status
