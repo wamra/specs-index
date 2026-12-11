@@ -144,6 +144,21 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 			byDef[slot{q.AuthorID, q.DefLine}] = i
 		}
 	}
+	// A table row that only points at other IDs (a traceability or results
+	// table) is not a definition: the parser reads no requirement there, so the
+	// v1.0.1 entity made from it must not take the ID from the real statement.
+	rowLine := map[int]bool{}
+	for i := range tree.Blocks {
+		if tree.Blocks[i].Kind == blocks.TableRow {
+			rowLine[tree.Blocks[i].StartLine] = true
+		}
+	}
+	defined := map[string]bool{}
+	for _, q := range res.Reqs {
+		if q.AuthorID != "" {
+			defined[q.AuthorID] = true
+		}
+	}
 	used := map[int]bool{}
 	merged := map[string]string{} // key -> position of the definition a kept entity covers
 	dropped := map[string]bool{}
@@ -155,6 +170,9 @@ func (r *runner) analyze(rel string, src []byte, doc model.Doc, tree *blocks.Tre
 		}
 		e.AuthorID, e.IDSource, e.DetectedBy, e.Parsed = e.Key, "declared", "declared", true
 		e.BlockSeq, e.SectionSeq = -1, -1
+		if _, ok := byDef[slot{e.Key, e.StartLine}]; !ok && rowLine[e.StartLine] && defined[e.Key] {
+			continue
+		}
 		if i, ok := byDef[slot{e.Key, e.StartLine}]; ok {
 			used[i] = true
 			q := res.Reqs[i]
