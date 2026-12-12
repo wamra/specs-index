@@ -23,7 +23,7 @@ specs-index itself is MIT licensed (see LICENSE). The binaries link the Go modul
 | github.com/aws/aws-sdk-go-v2/service/sts | v1.52.0 | LICENSE.txt | Apache-2.0 |
 | github.com/aws/smithy-go | v1.28.9 | LICENSE | Apache-2.0 |
 | github.com/ledongthuc/pdf | v0.0.0-20261125152515-e8918f005efa | LICENSE | BSD-3-Clause |
-| github.com/ncruces/go-sqlite3 | v0.38.0 | LICENSE | MIT |
+| github.com/ncruces/go-sqlite3 | v0.38.2 | LICENSE | MIT |
 | github.com/ncruces/go-sqlite3-wasm/v6 | v6.7.35401 | LICENSE | MIT-0 |
 | github.com/ncruces/julianday | v1.0.0 | LICENSE | MIT |
 | golang.org/x/sys | v0.50.0 | LICENSE | BSD-3-Clause |
@@ -315,7 +315,7 @@ SOFTWARE.
 
 Applies to:
 
-- github.com/ncruces/go-sqlite3 v0.38.0
+- github.com/ncruces/go-sqlite3 v0.38.2
 
 ```text
 MIT License
