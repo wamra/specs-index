@@ -1,6 +1,6 @@
 // Package config loads the settings: defaults, then
-// ~/.config/specs-index/config.json. The file is the only source: no
-// environment variable changes a setting.
+// ~/.config/specs-index/config.json. The file is the only source, with one
+// exception: SPECS_INDEX_PEERS replaces paths.peers.
 package config
 
 import (
@@ -159,6 +159,8 @@ type Config struct {
 	// project, keyed by the project root.
 	Paths Paths           `json:"paths"`
 	Repos map[string]Repo `json:"repos,omitempty"`
+	// Search holds the search settings; see SearchConfig.
+	Search SearchConfig `json:"search"`
 	// Index chooses the files indexed by pattern and steers the automatic
 	// runs; see Index.
 	Index Index `json:"index"`
@@ -238,7 +240,20 @@ func (c *Config) UnmarshalJSON(b []byte) error {
 // project root.
 type Paths struct {
 	DB string `json:"db,omitempty"`
+	// Peers are other project roots whose indexes `search --peers` also
+	// searches (absolute or "~/" paths; see ExpandPeer). Only the top-level
+	// section reads it; SPECS_INDEX_PEERS replaces the list.
+	Peers []string `json:"peers,omitempty"`
 }
+
+// SearchConfig is the "search" section.
+type SearchConfig struct {
+	// IncludePeers makes `search` also search paths.peers without --peers (default false).
+	IncludePeers *bool `json:"include_peers,omitempty"`
+}
+
+// IncludePeersOn reports whether search.include_peers is on (default false).
+func (s SearchConfig) IncludePeersOn() bool { return s.IncludePeers != nil && *s.IncludePeers }
 
 // Repo is one entry of "repos": the settings of the project at that root.
 type Repo struct {
@@ -290,6 +305,17 @@ func Load() (Config, error) {
 		if json.Unmarshal(b, &has) == nil && slices.Equal(f.Index.AutoSteps, []string{StepEmbed}) {
 			comment, _ := has.Comment.(string)
 			c.stepsPredateRefine = has.Refine == nil || strings.Contains(comment, earlierStepsComment)
+		}
+	}
+	if v := os.Getenv(PeersEnv); v != "" {
+		c.Paths.Peers = SplitPeers(v)
+	}
+	if err := validatePeers("paths.", c.Paths.Peers); err != nil {
+		return c, err
+	}
+	for k, r := range c.Repos {
+		if len(r.Paths.Peers) > 0 {
+			return c, fmt.Errorf("repos[%q].paths.peers: peers are set in the top-level paths section only", k)
 		}
 	}
 	if c.Dims < 0 {
@@ -488,6 +514,9 @@ func merge(c *Config, o Config) {
 		c.Refine.BatchItems = o.Refine.BatchItems
 	}
 	c.Index, c.Repos, c.Paths = o.Index, o.Repos, o.Paths
+	if o.Search.IncludePeers != nil {
+		c.Search.IncludePeers = o.Search.IncludePeers
+	}
 	if o.Convert.Provider == "" {
 		o.Convert.Provider = c.Convert.Provider
 	}

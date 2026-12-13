@@ -46,6 +46,13 @@ type HitInfo struct {
 	SourceRef
 	// How the hit was identified and where its statement is; see Provenance.
 	Provenance
+	// Project, ProjectRoot and ProjectScore are set only when peer projects
+	// were searched: the label and root of the project the hit came from (its
+	// Path is relative to that root) and the score its own project gave it.
+	// Score is then the rank-fusion score of the merged list.
+	Project      string   `json:"project,omitempty"`
+	ProjectRoot  string   `json:"project_root,omitempty"`
+	ProjectScore *float64 `json:"project_score,omitempty"`
 }
 
 // SearchResult is the result of search. Notes explains a degraded run (for
@@ -58,6 +65,11 @@ type SearchResult struct {
 	// Notice is set when auto mode degraded to exact and full-text results
 	// (fingerprint mismatch, no embeddings yet, embedder down); omitted otherwise.
 	Notice string `json:"notice,omitempty"`
+	// Projects and PeerNotes are set only when peer projects were searched:
+	// one entry per project searched, and one line for each peer that was
+	// skipped or searched without its vector leg.
+	Projects  []ProjectInfo `json:"projects,omitempty"`
+	PeerNotes []string      `json:"peer_notes,omitempty"`
 }
 
 // ValidateSearchOptions rejects an unknown mode with ErrInvalidArgument.
@@ -80,6 +92,21 @@ var QueryEmbedTimeout = 5 * time.Second
 // notice; vector and hybrid modes report the problem as an error. Database
 // errors are errors in every mode.
 func Search(ctx context.Context, st *store.Store, root, query string, cfg config.Config, o SearchOptions) (SearchResult, error) {
+	return searchIn(ctx, st, root, query, cfg, o, func() (embed.Embedder, string, string, error) {
+		emb, state, note, err := SetupEmbedder(cfg, o.AllowCloud)
+		if emb != nil {
+			emb = timedEmbedder{emb, QueryEmbedTimeout}
+		}
+		return emb, state, note, err
+	})
+}
+
+// embedderSource yields the embedder of a search and its state (see
+// SetupEmbedder); it is called only for a query that is not a pure error.
+type embedderSource func() (e embed.Embedder, state, note string, err error)
+
+// searchIn is Search over one index with the embedder src gives.
+func searchIn(ctx context.Context, st *store.Store, root, query string, cfg config.Config, o SearchOptions, src embedderSource) (SearchResult, error) {
 	mode := o.Mode
 	if mode == "" {
 		mode = "auto"
@@ -105,7 +132,7 @@ func Search(ctx context.Context, st *store.Store, root, query string, cfg config
 	}
 	var hits []search.Hit
 	if perr == nil {
-		emb, state, note, err := SetupEmbedder(cfg, o.AllowCloud)
+		emb, state, note, err := src()
 		if err != nil {
 			return res, err
 		}
@@ -116,7 +143,6 @@ func Search(ctx context.Context, st *store.Store, root, query string, cfg config
 			res.Notes = append(res.Notes, "full text only: "+note)
 		}
 		if emb != nil {
-			emb = timedEmbedder{emb, QueryEmbedTimeout}
 			if mode == "vector" || mode == "hybrid" {
 				// search skips the vector side for a pure-ID query, so check the
 				// embedder here: an explicit vector mode must not succeed silently

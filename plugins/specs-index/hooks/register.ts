@@ -104,6 +104,10 @@ const SPECS: Record<'add_source' | 'coverage' | 'index' | 'remove_source' | 'sea
           ],
           "type": "string"
         },
+        "peers": {
+          "description": "Also search the peer projects the config lists (read-only). Default false: this project only.",
+          "type": "boolean"
+        },
         "query": {
           "description": "Search text, an entity key such as BRD-001, or text with filters type: (requirement, design, acceptance, feature, scenario, section), status:, priority:, tag:, path:, detected:declared|rule|model, flag: (a quality hint: compound, dangling_ref, duplicate_id, escape_clause, missing_modal, no_verification, reused_id, tbd, tbr, vague), has:scenario, has:fds (each can be negated with a leading minus). Required.",
           "type": "string"

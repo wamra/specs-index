@@ -784,3 +784,70 @@ func TestAddSourceSavesAPatternInTheConfigFile(t *testing.T) {
 		t.Error("a pattern leaving the root was accepted")
 	}
 }
+
+func TestSearchPeersArgument(t *testing.T) {
+	setHome(t)
+	mk := func(name, doc string) string {
+		root := filepath.Join(t.TempDir(), name)
+		if err := os.MkdirAll(filepath.Join(root, "docs"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		root, _ = filepath.EvalSymlinks(root)
+		if err := os.WriteFile(filepath.Join(root, "docs", "brd.md"), []byte(doc), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		indexed2(t, root)
+		return root
+	}
+	alpha := mk("alpha", "# A\n\n## BRD-001 Export of reports\n\nThe system shall export the zebra reports.\n")
+	beta := mk("beta", "# B\n\n## BRD-100 Export of invoices\n\nThe system shall export the zebra invoices.\n")
+	configtest.Set(t, "paths.peers", []string{beta})
+	keys := func(id string, args string) []string {
+		msgs := serve(t, alpha, call(1, "search", args))
+		r := result(t, byID(t, msgs, "1"))
+		if r.IsError {
+			t.Fatalf("%s: %s", args, r.Content[0].Text)
+		}
+		var v struct {
+			Hits []struct{ Key, Project string }
+		}
+		if err := json.Unmarshal([]byte(r.Content[0].Text), &v); err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, h := range v.Hits {
+			out = append(out, h.Key+"@"+h.Project)
+		}
+		return out
+	}
+	if got := keys("a", `{"query":"zebra"}`); strings.Join(got, ",") != "BRD-001@" {
+		t.Errorf("without peers: %v", got)
+	}
+	if got := keys("b", `{"query":"zebra","peers":false}`); strings.Join(got, ",") != "BRD-001@" {
+		t.Errorf("peers false: %v", got)
+	}
+	if got := keys("c", `{"query":"zebra","peers":true}`); strings.Join(got, ",") != "BRD-001@alpha,BRD-100@beta" {
+		t.Errorf("peers true: %v", got)
+	}
+	// search.include_peers makes peers the default, as for the CLI
+	configtest.Set(t, "search.include_peers", true)
+	if got := keys("d", `{"query":"zebra"}`); strings.Join(got, ",") != "BRD-001@alpha,BRD-100@beta" {
+		t.Errorf("include_peers: %v", got)
+	}
+	// no peer directory parameter
+	msgs := serve(t, alpha, call(1, "search", `{"query":"zebra","peer":"/etc"}`))
+	if r := result(t, byID(t, msgs, "1")); !r.IsError {
+		t.Errorf("a peer directory argument was accepted: %s", r.Content[0].Text)
+	}
+}
+
+// indexed2 registers docs and indexes a project made of docs/ only.
+func indexed2(t *testing.T, root string) {
+	t.Helper()
+	msgs := serve(t, root, call(1, "add_source", `{"path":"docs"}`), call(2, "index", `{}`))
+	for _, id := range []string{"1", "2"} {
+		if r := result(t, byID(t, msgs, id)); r.IsError {
+			t.Fatalf("setup call %s failed: %s", id, r.Content[0].Text)
+		}
+	}
+}

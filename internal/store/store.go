@@ -28,6 +28,7 @@ type Store struct {
 	db   *sql.DB
 	path string
 
+	readOnly  bool
 	closeOnce sync.Once
 	closeErr  error
 }
@@ -104,16 +105,80 @@ func Open(path string) (*Store, error) {
 	return &Store{db: db, path: path}, nil
 }
 
+// ErrOldSchema matches an index whose schema is older than this build reads.
+var ErrOldSchema = errors.New("index schema is older than this specs-index reads")
+
+// OldSchemaError reports an index made by an older specs-index that has not
+// been migrated yet; OpenReadOnly never migrates.
+type OldSchemaError struct {
+	Path           string
+	Have, Supports int
+}
+
+func (e *OldSchemaError) Error() string {
+	return fmt.Sprintf("index database %s has schema version %d but this specs-index reads version %d: "+
+		"open that project with specs-index to migrate it (the database was not changed)", e.Path, e.Have, e.Supports)
+}
+
+// Is lets errors.Is(err, ErrOldSchema) match.
+func (e *OldSchemaError) Is(target error) bool { return target == ErrOldSchema }
+
+// OpenReadOnly opens the existing index at path for reading only, as another
+// project's index is read. It never creates a file or directory, never applies
+// the schema or a migration and never changes the journal mode: the
+// connection is opened with mode=ro and query_only, and waits (busy_timeout)
+// for a writer instead of failing. It does not use immutable=1, which would
+// read a database that is being written to without its locks and fail on a
+// torn page. The schema version must equal SchemaVersion: a newer index is
+// refused with a *NewerSchemaError, an older one with an *OldSchemaError.
+func OpenReadOnly(path string) (*Store, error) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", path)
+	}
+	q := url.Values{}
+	q.Add("mode", "ro")
+	q.Add("_txlock", "deferred")
+	q.Add("_pragma", "busy_timeout(30000)")
+	q.Add("_pragma", "query_only(1)")
+	db, err := openDB(path, q)
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", path, err)
+	}
+	have, err := readVersion(context.Background(), db)
+	if err != nil {
+		db.Close()
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	switch {
+	case have > SchemaVersion:
+		db.Close()
+		return nil, &NewerSchemaError{Path: path, Have: have, Supports: SchemaVersion}
+	case have < SchemaVersion:
+		db.Close()
+		return nil, &OldSchemaError{Path: path, Have: have, Supports: SchemaVersion}
+	}
+	return &Store{db: db, path: path, readOnly: true}, nil
+}
+
 // Path is the path the index database was opened at.
 func (s *Store) Path() string { return s.path }
 
 // DB returns the underlying database handle.
 func (s *Store) DB() *sql.DB { return s.db }
 
-// Close checkpoints the WAL (TRUNCATE), then closes the database. It is safe
+// Close checkpoints the WAL (TRUNCATE), then closes the database; a read-only
+// store only closes. It is safe
 // to call more than once.
 func (s *Store) Close() error {
 	s.closeOnce.Do(func() {
+		if s.readOnly {
+			s.closeErr = s.db.Close() // nothing to checkpoint, and nothing may be written
+			return
+		}
 		if _, err := s.db.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`); err != nil {
 			s.closeErr = fmt.Errorf("checkpoint: %w", err)
 		}

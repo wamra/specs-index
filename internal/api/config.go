@@ -42,6 +42,10 @@ type ConfigResult struct {
 	TypePatterns map[string]string `json:"type_patterns"`
 	Requirements RequirementsInfo  `json:"requirements"`
 	Index        IndexInfo         `json:"index"`
+	// Peers are the roots of paths.peers (SPECS_INDEX_PEERS included), and
+	// IncludePeers is search.include_peers.
+	Peers        []string `json:"peers"`
+	IncludePeers bool     `json:"include_peers"`
 }
 
 // RequirementsInfo is the requirements section in effect: strict mode and the
@@ -115,6 +119,8 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 	if cfg.APIKeyEnv != "" {
 		r.APIKeySet = os.Getenv(cfg.APIKeyEnv) != ""
 	}
+	r.Peers, _ = cfg.PeerRoots()
+	r.Peers, r.IncludePeers = nonNil(r.Peers), cfg.Search.IncludePeersOn()
 	x := cfg.IndexFor(root)
 	r.Index = IndexInfo{Include: nonNil(x.Include), Ignore: nonNil(x.Ignore), Auto: x.Auto,
 		AutoDebounceMS: x.Debounce, AutoDeadlineS: x.Deadline, AutoEmbed: x.Embed, AutoCreate: x.Create, AutoSteps: nonNil(x.Steps), AutoWorkS: x.Work}
@@ -166,7 +172,7 @@ func ConfigInit() (ConfigInitResult, error) {
 
 func exampleConfig() string {
 	ex := []struct{ k, v any }{
-		{"_comment", "specs-index settings. Delete this file to use the defaults. This file is the only source of settings."},
+		{"_comment", "specs-index settings. Delete this file to use the defaults. This file is the only source of settings, except SPECS_INDEX_PEERS (paths.peers)."},
 		{"provider", map[string]string{"embed": config.DefaultProvider}},
 		{"_comment_provider", "embed: ollama (local, default), openai (any OpenAI-compatible endpoint), bedrock (cloud), or none for full text search only."},
 		{"model", config.DefaultModel},
@@ -179,8 +185,10 @@ func exampleConfig() string {
 		{"_comment_refine", "A model pass over the blocks the requirement rules cannot decide well; the rules always run. It is on by default (provider auto): it uses gemma4:e4b only if that is already installed in the local Ollama, downloads nothing and does nothing otherwise. To switch it off: {\"provider\": \"off\"}. provider: off, auto (only ever a model on this machine), ollama, openai (any OpenAI-compatible endpoint) or bedrock; model, base_url, api_key_env, region, profile, timeout_s (seconds per question) and concurrency (the most requests open at once, 0 = automatic, up to 8, at most 16: the worker starts with one and adds more only while the server answers faster for it), max_loops (the most loops of the model pass per document, 1 to 10, default 5: loop 1 labels the blocks, each later loop has the model verify what it found and look for what it missed, and the passes stop sooner when a loop changes nothing; 1 is a single pass), batch_items (most blocks of a document in one request, 0 = automatic from the context window, at most 64) and context_tokens (context window of the model for a server that cannot tell it, 0 = automatic) as needed. A model off this machine, Ollama's hosted models included, also needs allow_cloud. It runs in the background worker; what it finds is marked detected_by model and does not count as declared."},
 		{"convert", map[string]string{}},
 		{"_comment_convert", "Word (.docx) and PDF files are read by built-in readers. Scanned PDFs have no text and complex layouts read poorly: for those a converter, a program on this machine, can turn a file into Markdown. provider: off, auto (the default: docling if it is installed on PATH, otherwise nothing), docling, or command with \"command\": [\"program\", \"arg\", \"{input}\", \"{output}\"] (no shell; without {output} the Markdown is read from standard output). when: needed (default) or always; extensions: [\".pdf\"] by default; timeout_s: seconds per file (default 300). For docling: artifacts_path names pre-fetched models; unless allow_model_downloads is true it runs with HF_HUB_OFFLINE=1. specs-index installs nothing and calls no hosted service."},
-		{"paths", map[string]string{"db": ""}},
-		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.db. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. An existing index at the default location is moved to the new one."},
+		{"paths", map[string]any{"db": "", "peers": []string{}}},
+		{"_comment_paths", "db: the index database of a project. Empty means {root}/.index/specs.db. A bare file name such as \"myindex.sqlite\" is a file inside the project's .index/ directory. Any other value is a path: ~ is the home directory, {root} the project root, a relative path is relative to the project root. An existing index at the default location is moved to the new one. peers: other project roots (absolute or ~/ paths; a relative path is an error) that `specs-index search --peers` also searches, read-only; the environment variable SPECS_INDEX_PEERS (entries separated by the OS path-list separator) replaces the list. Only this top-level section reads peers."},
+		{"search", map[string]any{"include_peers": false}},
+		{"_comment_search", "include_peers: true makes `specs-index search` also search the peer projects of paths.peers without --peers; --peers=false switches it off for one call. Peers are read-only: their indexes are never created, migrated or changed."},
 		{"index", map[string]any{"include": config.DefaultInclude, "ignore": config.DefaultIgnore, "auto": config.DefaultAuto,
 			"auto_debounce_ms": config.DefaultAutoDebounceMS, "auto_deadline_s": config.DefaultAutoDeadlineS, "auto_embed": true, "auto_create": true, "auto_steps": nil, "auto_work_s": config.DefaultAutoWorkS}},
 		{"_comment_index", "include: files of a project that are indexed without `add`, as patterns relative to the project root (** matches any number of directories, matching is case-sensitive); a pattern starting with re: is a regular expression searched for in the path, for example \"re:(?i)(brd|fds).*\\\\.md$\"; ignore: files and directories left out. A missing key means these defaults, an empty list means none. auto: off, session (index when a Claude Code session starts) or edit (also after a file edit); only changed files are parsed. auto_debounce_ms: least gap between automatic runs of one project. auto_deadline_s: time limit of one automatic run. auto_steps: the follow-up steps a background worker runs after the text index is current, null for all of them (convert: run the converter of the convert section on the files that wait for it; refine: ask the model of the refine section, unless it is off; embed: embed the chunks that wait for a vector; a run that stops early continues next time). auto_work_s: time limit of one worker run. auto_embed: false takes the embed step out. auto_create: an automatic run may build the first index of a git repository."},

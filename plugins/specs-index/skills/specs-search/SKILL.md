@@ -41,7 +41,7 @@ After an automatic run a background worker embeds the new text; `status` shows w
 ## Search query grammar
 
 ```
-specs-index search "<query>" [--mode auto|exact|fts|vector|hybrid] [--k 10] [--json]
+specs-index search "<query>" [--mode auto|exact|fts|vector|hybrid] [--k 10] [--peers] [--peer DIR] [--json]
 ```
 
 - Free text: words, `"quoted phrases"`, `AND` / `OR` / `NOT`, and `prefix*`.
@@ -52,6 +52,7 @@ specs-index search "<query>" [--mode auto|exact|fts|vector|hybrid] [--k 10] [--j
 - Relationship filters: `has:scenario` (a `verified_by` link to a scenario), `has:fds` (an `implements` link from a design), and their negations `-has:scenario`, `-has:fds`.
 - Exclusion: `-word` and `-"phrase"` drop hits whose own text contains it (a requirement's ID, title, statement, steps and tags, not the document title or headings above it).
 - A query made only of filters lists the matching entities. A query starting with `-` needs `--` before it: `specs-index search --root . -- '-tag:smoke type:scenario'`.
+- Peers: `specs-index search --peers QUERY` also searches the peer projects listed in `paths.peers` of the config file, read-only (`--peer DIR` adds one project for one call; `--peers=false` switches `search.include_peers` off). The tool takes `peers: true` and no directory. Hits then carry `project` and `project_root`, their paths are relative to that project, and a peer that cannot be searched is named in `peer_notes` and skipped. Peers are never indexed or changed by the search.
 - Modes: `auto` (default) is exact IDs plus full text, plus meaning (vector) search when an embedder is configured and has embedded the index; `exact` matches IDs only; `fts` is full text only; `vector` and `hybrid` need an embedder and fail with an error without one.
 
 Examples:

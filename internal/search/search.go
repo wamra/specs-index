@@ -425,6 +425,9 @@ func isStale(root, rel string, d docState) bool {
 // a list scores 1/(rrfK+r), and scores add up across lists.
 const rrfK = 60
 
+// RRFK is rrfK for callers that fuse ranked lists of several indexes the same way.
+const RRFK = rrfK
+
 // overFetch is how many times k the KNN side is asked for when the query has
 // filters vec1 cannot apply inside its search (everything but a positive
 // type: or status:), because those hits are dropped after the lookup.

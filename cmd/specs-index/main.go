@@ -48,7 +48,7 @@ func init() {
 		"remove":   {cmdRemove, "remove PATH...              unregister sources and drop the documents they alone covered"},
 		"sources":  {cmdSources, "sources                     list the registered sources"},
 		"index":    {cmdIndex, "index [--reembed] [--infer] [--allow-cloud] [--no-embed]"},
-		"search":   {cmdSearch, "search QUERY [--mode auto|exact|fts|vector|hybrid] [--k 10]   (use -- before a query starting with -)"},
+		"search":   {cmdSearch, "search QUERY [--mode auto|exact|fts|vector|hybrid] [--k 10] [--peers] [--peer DIR]   (use -- before a query starting with -)"},
 		"show":     {cmdShow, "show KEY                   the entity with its source lines and direct edges"},
 		"trace":    {cmdTrace, "trace KEY [--direction down|up|both] [--depth 5] [--kinds a,b] [--include-inferred]"},
 		"coverage": {cmdCoverage, "coverage [--no-candidates]  requirements, designs and scenarios with gaps; dangling, duplicate and conflicting IDs"},

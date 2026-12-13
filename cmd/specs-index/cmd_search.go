@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"strings"
@@ -9,16 +10,27 @@ import (
 	"github.com/wamra/specs-index/internal/api"
 )
 
+// stringList is a repeatable flag.
+type stringList []string
+
+func (l *stringList) String() string     { return strings.Join(*l, ",") }
+func (l *stringList) Set(v string) error { *l = append(*l, v); return nil }
+
 func cmdSearch(args []string, out, errw io.Writer) int {
 	var c common
 	var o api.SearchOptions
 	fs := newFlags("search", errw, &c)
 	fs.StringVar(&o.Mode, "mode", "auto", "auto, exact, fts, vector or hybrid")
 	fs.IntVar(&o.K, "k", 10, "number of results")
+	peers := fs.Bool("peers", false, "also search paths.peers (read-only); --peers=false switches search.include_peers off for this call")
+	var peerDirs stringList
+	fs.Var(&peerDirs, "peer", "also search the project at DIR, read-only (repeatable)")
 	pos, code := parseInterspersed(fs, args)
 	if code >= 0 {
 		return code
 	}
+	peersSet := false
+	fs.Visit(func(f *flag.Flag) { peersSet = peersSet || f.Name == "peers" })
 	if len(pos) == 0 {
 		return usageErr(errw, "search: give a QUERY (use -- before a query that starts with -)")
 	}
@@ -38,12 +50,25 @@ func cmdSearch(args []string, out, errw io.Writer) int {
 		return fail(errw, err)
 	}
 	defer st.Close()
-	r, err := api.Search(context.Background(), st, root, query, cfg, o)
+	withConfigured := cfg.Search.IncludePeersOn()
+	if peersSet {
+		withConfigured = *peers
+	}
+	var roots []string
+	if withConfigured || len(peerDirs) > 0 {
+		if roots, err = api.PeerRoots(cfg, withConfigured, peerDirs, root); err != nil {
+			return fail(errw, err)
+		}
+	}
+	r, err := api.SearchProjects(context.Background(), st, root, query, cfg, o, roots)
 	if err != nil {
 		return fail(errw, err)
 	}
 	if c.json {
 		return printJSON(out, r)
+	}
+	for _, n := range r.PeerNotes {
+		fmt.Fprintf(errw, "search: %s\n", n)
 	}
 	if r.Notice != "" {
 		fmt.Fprintf(errw, "specs-index: %s\n", r.Notice)
@@ -58,6 +83,9 @@ func cmdSearch(args []string, out, errw io.Writer) int {
 	for _, h := range r.Hits {
 		fmt.Fprintf(out, "%s  %s  %s\n", h.Key, h.Type, h.Title)
 		fmt.Fprintf(out, "  %s:%d-%d", h.Path, h.StartLine, h.EndLine)
+		if h.Project != "" {
+			fmt.Fprintf(out, "  (project: %s)", h.Project)
+		}
 		if h.Location != "" {
 			fmt.Fprintf(out, " (%s)", h.Location)
 		}

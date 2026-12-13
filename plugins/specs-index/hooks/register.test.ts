@@ -68,6 +68,23 @@ test('a call runs the bundled server once for the project and passes only the ar
   expect(lines[2].params).toEqual({ name: 'search', arguments: { query: '-x; $(id)', k: 3, allow_cloud: true } })
 })
 
+test('search offers a peers boolean and no peer directory, and sends peers to the server as given', async ($, on) => {
+  const seen = world(on, () => ({ stdout: text('ok') }))
+  await $.session.start(START)
+  const props = (seen.tools.find((t) => t.name === 'search')?.inputSchema as { properties: Record<string, { type?: string }> }).properties
+  expect(props.peers?.type).toBe('boolean')
+  expect(Object.keys(props).some((k) => k === 'peer')).toBe(false)
+  await $.tool.call({ tool: 'mcp__specs-index__search', query: 'widget', peers: true })
+  await $.tool.call({ tool: 'mcp__specs-index__search', query: 'widget' })
+  // a value or directory the tool does not declare reaches the server, which refuses it
+  await $.tool.call({ tool: 'mcp__specs-index__search', query: 'widget', peers: 'yes', peer: '/etc' })
+  expect(seen.ran.map((r) => sent(r)[2].params.arguments)).toEqual([
+    { query: 'widget', peers: true },
+    { query: 'widget' },
+    { query: 'widget', peers: 'yes', peer: '/etc' },
+  ])
+})
+
 test('every tool calls the server tool of its own name; indexing gets longer', async ($, on) => {
   const seen = world(on, () => ({ stdout: text('ok') }))
   await $.session.start(START)

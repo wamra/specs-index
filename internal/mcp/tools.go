@@ -100,6 +100,8 @@ var tools = []tool{
 			"mode": map[string]any{"type": "string", "enum": []string{"auto", "exact", "fts", "vector", "hybrid"},
 				"description": "auto (default) uses meaning plus keywords when an embedder is configured and keywords alone otherwise; exact matches keys; fts is keyword search; vector and hybrid need an embedder."},
 			"k": map[string]any{"type": "integer", "minimum": 1, "maximum": maxK, "description": fmt.Sprintf("Maximum number of hits (default %d, at most %d).", defaultK, maxK)},
+			"peers": map[string]any{"type": "boolean",
+				"description": "Also search the peer projects the config lists (read-only). Default false: this project only."},
 		},
 		required: []string{"query"},
 		run:      toolSearch,
@@ -435,6 +437,7 @@ func toolSearch(ctx context.Context, s *server, raw json.RawMessage) (any, error
 		Query string          `json:"query"`
 		Mode  string          `json:"mode"`
 		K     json.RawMessage `json:"k"`
+		Peers bool            `json:"peers"`
 	}
 	if err := decodeArgs(raw, &a); err != nil {
 		return nil, err
@@ -458,8 +461,15 @@ func toolSearch(ctx context.Context, s *server, raw json.RawMessage) (any, error
 	if err != nil {
 		return nil, err
 	}
+	var peers []string
+	// as the CLI without --peers=false: search.include_peers makes it the default
+	if a.Peers || cfg.Search.IncludePeersOn() {
+		if peers, err = api.PeerRoots(cfg, true, nil, s.root); err != nil {
+			return nil, err
+		}
+	}
 	return s.withRead(func(st *store.Store) (any, error) {
-		return api.Search(ctx, st, s.root, q, cfg, opts)
+		return api.SearchProjects(ctx, st, s.root, q, cfg, opts, peers)
 	})
 }
 
