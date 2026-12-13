@@ -10,7 +10,7 @@ for t in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64 windows-amd64.exe win
 done
 [ -f "$OUT/bin/specs-index" ] || fail "missing the launcher"
 [ -z "$(find "$OUT/bin" -type f ! -perm -u+x)" ] || fail "a file in bin/ is not executable"
-[ -s "$OUT/agents/link-auditor.md" ] || fail "missing agents/link-auditor.md"
+for a in link-auditor gherkin-author; do [ -s "$OUT/agents/$a.md" ] || fail "missing agents/$a.md"; done
 [ ! -e "$OUT/.mcp.json" ] || fail ".mcp.json must not be shipped: the hooks module registers the tools"
 for f in hooks.json register.ts; do [ -s "$OUT/hooks/$f" ] || fail "missing hooks/$f"; done
 [ -z "$(find "$OUT" -name '*.test.ts')" ] || fail "test files must not be shipped"
@@ -18,7 +18,7 @@ for f in hooks.json register.ts; do [ -s "$OUT/hooks/$f" ] || fail "missing hook
 [ ! -e "$OUT/plugins" ] || fail "nested plugins/ must not be shipped"
 [ -z "$(find "$OUT" -name plugin.json -not -path "$OUT/.claude-plugin/plugin.json")" ] || fail "more than one plugin.json: the tree must hold one plugin"
 [ ! -e "$OUT/.claude-plugin/marketplace.json" ] || fail "the plugin tree must not hold marketplace.json"
-for c in add index search trace coverage status specs-search linking-code-to-requirements; do
+for c in add index search trace coverage status specs-search linking-code-to-requirements writing-gherkin-scenarios; do
   [ -s "$OUT/skills/$c/SKILL.md" ] || fail "missing skills/$c/SKILL.md"
 done
 for f in LICENSE README.md THIRD_PARTY_LICENSES.txt; do
@@ -102,7 +102,7 @@ for (const t of tools) if (!mod.includes(`'mcp__specs-index__${t}'`)) throw new 
 const bare = fs.mkdtempSync(path.join(process.env.CLAUDE_PROJECT_DIR, 'bare-'))
 const probe = spawnSync('sh', [path.join(out, 'bin/specs-index'), 'index', '--hook', '--probe', bare], { encoding: 'utf8', timeout: 60000 })
 if (probe.status !== 0 || JSON.parse(probe.stdout).state !== 'none') throw new Error(`index --hook --probe: ${probe.status} ${probe.stdout} ${probe.stderr}`)
-const texts = ['agents/link-auditor.md', ...fs.readdirSync(path.join(out, 'skills')).map((d) => `skills/${d}/SKILL.md`)]
+const texts = [...fs.readdirSync(path.join(out, 'agents')).map((f) => `agents/${f}`), ...fs.readdirSync(path.join(out, 'skills')).map((d) => `skills/${d}/SKILL.md`)]
 for (const f of texts) {
   for (const m of fs.readFileSync(path.join(out, f), 'utf8').matchAll(/mcp__specs-index__([a-z_]+)/g)) {
     if (!tools.includes(m[1])) throw new Error(`${f} names ${m[0]}, which is not a tool`)

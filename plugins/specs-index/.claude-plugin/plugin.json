@@ -1,6 +1,6 @@
 {
   "name": "specs-index",
-  "description": "Search, trace and check coverage over a project's requirement and design documents (Markdown, Word, PDF) and Gherkin feature files: eight tools, a /specs command, eight skills (six /specs-index:<name> actions, specs-search and linking-code-to-requirements), one audit agent and hooks that keep the index current after edits. The binaries for macOS, Linux and Windows are bundled.",
+  "description": "Search, trace and check coverage over a project's requirement and design documents (Markdown, Word, PDF) and Gherkin feature files: eight tools, a /specs command, nine skills (six /specs-index:<name> actions, specs-search, linking-code-to-requirements and writing-gherkin-scenarios), an audit agent, a scenario-writing agent and hooks that keep the index current after edits. The binaries for macOS, Linux and Windows are bundled.",
   "userConfig": {
     "binary": {
       "type": "string",
