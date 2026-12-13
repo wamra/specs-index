@@ -55,7 +55,7 @@ The step definitions are code: tag each step definition or hook that proves a re
 
 ## Open questions
 
-When the requirement is ambiguous (no threshold, no error behaviour, an undefined term), write the scenarios that the text does support and list the rest as questions next to the ID in the report. Do not write a scenario with a guessed value.
+When the requirement is ambiguous (no threshold, no error behaviour, an undefined term), write the scenarios that the text does support and list the rest as questions next to the ID in the report. Do not write a scenario with a guessed value. A scenario whose Then only restates its Given (`Given a page that meets AA ... Then no violations`) proves nothing: do not write it; report the ID as open with the question that would let a real scenario be written.
 
 ## Common mistakes
 
