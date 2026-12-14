@@ -125,15 +125,20 @@ func TestExpand(t *testing.T) {
 
 // Where an index may be, and whether paths.db is set: HasIndex must say yes
 // for every place Prepare would still move an index from, and for the
-// configured place itself, and no otherwise. 6 x 2 = 12, the two interact
-// (the configured place replaces the default one), so every combination runs.
+// configured place itself, and no otherwise. 7 x 2 = 14, less the one that
+// cannot occur; the two interact (the configured place replaces the default
+// one), so every combination runs.
 var hasIndexMatrix = matrixtest.Matrix{
 	Name: "has-index-place-config",
 	Dims: []matrixtest.Dim{
-		{Name: "place", Levels: []string{"none", "default", "earlier_name", "legacy_dir", "last_seen", "directory_instead_of_file"}},
+		{Name: "place", Levels: []string{"none", "default", "earlier_name", "legacy_dir", "last_seen", "configured_place", "directory_instead_of_file"}},
 		{Name: "paths_db", Levels: []string{"unset", "configured"}},
 	},
 	Strategy: matrixtest.Full,
+	Exclude: []matrixtest.Exclusion{{
+		Reason: "without paths.db there is no configured place a file could be at",
+		Match:  func(c matrixtest.Combo) bool { return c.Is("place", "configured_place") && c.Is("paths_db", "unset") },
+	}},
 }
 
 func TestHasIndexMatrix(t *testing.T) {
@@ -166,18 +171,21 @@ func TestHasIndexMatrix(t *testing.T) {
 			write(filepath.Join(root, LegacyStateDir, LegacyDBName))
 		case "last_seen":
 			write(elsewhere)
+		case "configured_place":
+			write(filepath.Join(root, "data", "new.db"))
 		case "directory_instead_of_file":
-			// a folder where the file should be is no index; Prepare moves
-			// regular files only
 			if err := os.MkdirAll(filepath.Join(root, StateDir, DefaultDBName), 0o755); err != nil {
 				t.Fatal(err)
 			}
 		}
-		// the oracle: Prepare moves a regular file from any of these places,
-		// so each counts as an index, configured or not. A directory at the
-		// default name is found only by Lstat of the index path itself, which
-		// is the default one when paths.db is unset.
-		want := map[string]bool{"default": true, "earlier_name": true, "legacy_dir": true, "last_seen": true}[c.Get("place")]
+		// the oracle, from the doc comments of HasIndex and Prepare: a regular
+		// file at the index path, or at any place Prepare would still move one
+		// from, is an index, whether paths.db is set or not.
+		want := map[string]bool{"default": true, "earlier_name": true, "legacy_dir": true, "last_seen": true, "configured_place": true}[c.Get("place")]
+		// Pinned, not specified: no document says what a folder at the index
+		// path is. HasIndex answers yes for anything at the index path itself
+		// (the default one when paths.db is unset) and no for a folder at a
+		// place Prepare moves from, since Prepare moves regular files only.
 		if c.Is("place", "directory_instead_of_file") && c.Is("paths_db", "unset") {
 			want = true
 		}

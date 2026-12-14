@@ -27,10 +27,14 @@ type renderWant struct {
 // renderOracle is written from the documentation of Converter and README: a
 // text file never goes to the converter; a Word or PDF file goes to it when
 // the converter is set to "always", or (set to "unreadable") when the built-in
-// reader cannot read it or reads mostly pictures. With "always" the built-in
-// reader is not consulted, so a failing converter fails the file; otherwise a
-// converter that fails leaves a built-in reading in place with a note, and
-// fails the file when there is none.
+// reader cannot read it or reads mostly pictures. A converter that fails
+// leaves a built-in reading in place with a note, and fails the file when
+// there is none.
+//
+// Pinned, not specified: with "always" the built-in reader is not consulted,
+// so a failing converter fails the file even when the built-in reader could
+// read it. No document says whether "always" should fall back; the rows
+// converter=always,outcome=fails record what the code does today.
 func renderOracle(kind, quality, mode, outcome string) renderWant {
 	if kind == "markdown" || kind == "feature" {
 		if quality == "corrupt" {
@@ -66,8 +70,8 @@ func renderOracle(kind, quality, mode, outcome string) renderWant {
 	return renderWant{calls: 1, status: statusFailed, reason: "the converter failed too: boom", failures: 1}
 }
 
-// 54 combinations and the dimensions interact (the converter matters only for
-// some kinds and qualities), so every combination runs.
+// Full: 31 combinations after the exclusions; the dimensions interact (the
+// converter matters only for some kinds and qualities).
 var renderMatrix = matrixtest.Matrix{
 	Name: "indexer-render-converter",
 	Dims: []matrixtest.Dim{
@@ -77,10 +81,28 @@ var renderMatrix = matrixtest.Matrix{
 		{Name: "outcome", Levels: []string{"ok", "fails"}},
 	},
 	Strategy: matrixtest.Full,
-	Exclude: []matrixtest.Exclusion{{
-		Reason: "only the PDF reader reports a file of mostly pictures as incomplete (textdoc.Document.Incomplete is set in internal/readers/pdftext alone)",
-		Match:  func(c matrixtest.Combo) bool { return c.Is("quality", "pictures") && !c.Is("kind", "pdf") },
-	}},
+	Exclude: []matrixtest.Exclusion{
+		{
+			Reason: "only the PDF reader reports a file of mostly pictures as incomplete (textdoc.Document.Incomplete is set in internal/readers/pdftext alone)",
+			Match:  func(c matrixtest.Combo) bool { return c.Is("quality", "pictures") && !c.Is("kind", "pdf") },
+		},
+		{
+			Reason: "without a converter there is no converter outcome",
+			Match:  func(c matrixtest.Combo) bool { return c.Is("converter", "none") && c.Is("outcome", "fails") },
+		},
+		{
+			Reason: "the converter of these tests reads Word and PDF files only, so a Markdown or feature file is never handed to it: one row with it set to always shows that, and its outcome and the unreadable setting cannot differ",
+			Match: func(c matrixtest.Combo) bool {
+				return (c.Is("kind", "markdown") || c.Is("kind", "feature")) && (c.Is("converter", "unreadable") || c.Is("outcome", "fails"))
+			},
+		},
+		{
+			Reason: "a converter for unreadable files is not asked about a file the built-in reader reads well, so its outcome cannot matter",
+			Match: func(c matrixtest.Combo) bool {
+				return c.Is("converter", "unreadable") && c.Is("quality", "good") && c.Is("outcome", "fails")
+			},
+		},
+	},
 }
 
 func TestRenderMatrix(t *testing.T) {
