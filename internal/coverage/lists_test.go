@@ -2,6 +2,7 @@ package coverage
 
 import (
 	"context"
+	"github.com/wamra/specs-index/internal/vector"
 	"testing"
 )
 
@@ -88,7 +89,7 @@ func TestModelGroupReportsWhatTheModelFoundAndTookAway(t *testing.T) {
 // A report over a database that cannot be read is an error, not an empty report.
 func TestRunReturnsReadErrors(t *testing.T) {
 	st := givenIndexOf(t, map[string]string{"kiln.md": "# Kiln\n\n## KL-1 Cooling\n\nThe kiln shall cool within four hours.\n"})
-	for _, table := range []string{"findings", "unresolved_links", "edges", "id_schemes"} {
+	for _, table := range []string{"findings", "unresolved_links", "edges", "id_schemes", "entities", "documents"} {
 		if _, err := st.DB().Exec(`ALTER TABLE ` + table + ` RENAME TO ` + table + `_away`); err != nil {
 			t.Fatal(err)
 		}
@@ -101,6 +102,27 @@ func TestRunReturnsReadErrors(t *testing.T) {
 	}
 	if r := whenReported(t, st, Options{}); r.DeclaredRequirements != 1 {
 		t.Errorf("after the tables are back: %d declared requirements, want 1", r.DeclaredRequirements)
+	}
+	// the candidate scan reads the chunks of the stored vectors
+	vs := vector.NewVec1(st.DB())
+	var chunk int64
+	if err := st.DB().QueryRow(`SELECT c.id FROM chunks c JOIN entities e ON e.id = c.entity_id WHERE e.key = 'KL-1' AND c.ord = 0`).Scan(&chunk); err != nil {
+		t.Fatal(err)
+	}
+	if err := vs.Upsert(context.Background(), chunk, []float32{1, 0, 0}, "requirement", ""); err != nil {
+		t.Fatal(err)
+	}
+	if r, err := Run(context.Background(), st, Options{}); err != nil || len(r.Candidates) != 0 || r.CandidatesNote != "" {
+		t.Fatalf("one vector: candidates %v note %q, %v; want none and no note", r.Candidates, r.CandidatesNote, err)
+	}
+	if _, err := st.DB().Exec(`ALTER TABLE chunks RENAME TO chunks_away`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Run(context.Background(), st, Options{}); err == nil {
+		t.Error("the candidate scan without the table chunks returned no error")
+	}
+	if _, err := Run(context.Background(), st, Options{NoCandidates: true}); err != nil {
+		t.Errorf("without the candidate scan the table chunks is not read: %v", err)
 	}
 	st.Close()
 	if _, err := Run(context.Background(), st, Options{}); err == nil {

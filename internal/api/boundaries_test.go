@@ -180,3 +180,50 @@ func TestDoctorVectorCheckByWhatTheIndexHolds(t *testing.T) {
 		t.Errorf("an index whose vectors are gone: %q", got)
 	}
 }
+
+// A read over an index that lost one of the tables it reads is an error, not
+// a shorter answer: each operation is run without each table it needs.
+func TestReadsOfAnIndexWithATableMissingAreErrors(t *testing.T) {
+	givenHome(t)
+	root := givenIndexedProject(t, "cur", linkedFiles)
+	cfg := whenConfigLoaded(t)
+	st, err := OpenForWrite(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	ctx := context.Background()
+	reads := map[string]func() error{
+		"status":  func() error { _, err := Status(ctx, st, root, cfg); return err },
+		"show":    func() error { _, err := Show(ctx, st, root, "BRD-001"); return err },
+		"search":  func() error { _, err := Search(ctx, st, root, "portal", cfg, SearchOptions{Mode: "fts"}); return err },
+		"trace":   func() error { _, err := Trace(ctx, st, root, "BRD-001", TraceOptions{}); return err },
+		"sources": func() error { _, err := Sources(st, root); return err },
+	}
+	needs := map[string][]string{
+		"status":  {"chunks", "documents", "edges", "entities", "meta", "sources"},
+		"show":    {"documents", "edges", "entities", "findings", "sections", "steps"},
+		"search":  {"chunks", "documents", "entities", "sections"},
+		"trace":   {"documents", "edges", "entities"},
+		"sources": {"sources"},
+	}
+	for name, tables := range needs {
+		for _, table := range tables {
+			if _, err := st.DB().Exec(`ALTER TABLE ` + table + ` RENAME TO ` + table + `_away`); err != nil {
+				t.Fatal(err)
+			}
+			if err := reads[name](); err == nil {
+				t.Errorf("%s without the table %s returned no error", name, table)
+			}
+			if _, err := st.DB().Exec(`ALTER TABLE ` + table + `_away RENAME TO ` + table); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	// with every table back, each read answers again
+	for name, read := range reads {
+		if err := read(); err != nil {
+			t.Errorf("%s after the tables are back: %v", name, err)
+		}
+	}
+}
