@@ -4,7 +4,7 @@ Behaviour that depends on several conditions at once is tested as a matrix: the 
 
 `scripts/coverage.sh` runs the tests, counts the combinations that passed and writes one description per matrix under `.git/coverage/matrices/`. The matrix sections below are those files, in file-name order; regenerate this page from them after a matrix changes.
 
-A combination whose result contradicts the documentation is not excluded: it is skipped inside the test with `known defect:` and its reason, and does not count as passed. At the time of writing that is the `id_unknown_columns` level of `reqparse-table-columns-by-row-shape` (4 combinations).
+A combination whose result contradicts the documentation is not excluded: it is skipped inside the test with `known defect:` and its reason, and does not count as passed. At the time of writing that is the `id_unknown_columns` level of `reqparse-table-columns-by-row-shape` (4 of its combinations).
 
 ## Reusable steps
 
@@ -610,34 +610,6 @@ Combinations:
 - command=config,form=json,args=wrong_positionals,index=present
 - command=config,form=json,args=wrong_positionals,index=absent
 
-### reader-kind-x-structure
-
-Test: `TestReaderKindByStructureMatrix`. Strategy: full factorial. Combinations run: 16 of 16 possible (16 after exclusions).
-
-| Dimension | Levels |
-|---|---|
-| kind | markdown, feature, docx, pdf |
-| structure | headed, table, empty, corrupt |
-
-Combinations:
-
-- kind=markdown,structure=headed
-- kind=markdown,structure=table
-- kind=markdown,structure=empty
-- kind=markdown,structure=corrupt
-- kind=feature,structure=headed
-- kind=feature,structure=table
-- kind=feature,structure=empty
-- kind=feature,structure=corrupt
-- kind=docx,structure=headed
-- kind=docx,structure=table
-- kind=docx,structure=empty
-- kind=docx,structure=corrupt
-- kind=pdf,structure=headed
-- kind=pdf,structure=table
-- kind=pdf,structure=empty
-- kind=pdf,structure=corrupt
-
 ### api-read-operation-by-index-state
 
 Test: `TestReadOperationsNeverWriteMatrix`. Strategy: full factorial. Combinations run: 30 of 30 possible (30 after exclusions).
@@ -679,6 +651,34 @@ Combinations:
 - operation=sources,index=populated
 - operation=sources,index=stale
 - operation=sources,index=locked
+
+### reader-kind-x-structure
+
+Test: `TestReaderKindByStructureMatrix`. Strategy: full factorial. Combinations run: 16 of 16 possible (16 after exclusions).
+
+| Dimension | Levels |
+|---|---|
+| kind | markdown, feature, docx, pdf |
+| structure | headed, table, empty, corrupt |
+
+Combinations:
+
+- kind=markdown,structure=headed
+- kind=markdown,structure=table
+- kind=markdown,structure=empty
+- kind=markdown,structure=corrupt
+- kind=feature,structure=headed
+- kind=feature,structure=table
+- kind=feature,structure=empty
+- kind=feature,structure=corrupt
+- kind=docx,structure=headed
+- kind=docx,structure=table
+- kind=docx,structure=empty
+- kind=docx,structure=corrupt
+- kind=pdf,structure=headed
+- kind=pdf,structure=table
+- kind=pdf,structure=empty
+- kind=pdf,structure=corrupt
 
 ### indexer-reindex-decision
 
@@ -823,16 +823,16 @@ Combinations:
 
 ### reqparse-table-columns-by-row-shape
 
-Test: `TestTableColumnsByRowShapeMatrix`. Strategy: full factorial. Combinations run: 19 of 20 possible (19 after exclusions).
+Test: `TestTableColumnsByRowShapeMatrix`. Strategy: full factorial. Combinations run: 22 of 24 possible (22 after exclusions).
 
 | Dimension | Levels |
 |---|---|
-| columns | id_requirement, id_description, id_unknown_columns, id_attributes_unknown, id_only |
+| columns | id_requirement, id_description, id_unknown_columns, id_attributes_unknown, id_only, id_decision |
 | rows | normal, empty_statement, duplicate_id, not_an_id |
 
 | Excluded | Combinations removed |
 |---|---|
-| a table with only an ID column has no statement cell that could be empty | 1 |
+| a table with only an ID column, and the decision log, have no statement cell that could be empty | 2 |
 
 Combinations:
 
@@ -855,6 +855,9 @@ Combinations:
 - columns=id_only,rows=normal
 - columns=id_only,rows=duplicate_id
 - columns=id_only,rows=not_an_id
+- columns=id_decision,rows=normal
+- columns=id_decision,rows=duplicate_id
+- columns=id_decision,rows=not_an_id
 
 ### mcp-tool-arguments-by-index-state
 
