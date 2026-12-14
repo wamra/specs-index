@@ -1,6 +1,7 @@
 package config
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -58,7 +59,9 @@ func TestRelativePeersAreRejected(t *testing.T) {
 func TestPeersEnvReplacesTheList(t *testing.T) {
 	home := isolate(t)
 	a, b := t.TempDir(), t.TempDir()
-	writeConfig(t, home, `{"paths":{"peers":["/from/file"]}}`)
+	fromFile := t.TempDir()
+	fb, _ := json.Marshal(fromFile)
+	writeConfig(t, home, `{"paths":{"peers":[`+string(fb)+`]}}`)
 	t.Setenv(PeersEnv, strings.Join([]string{a, "", b}, string(os.PathListSeparator)))
 	c, err := Load()
 	if err != nil {
@@ -73,7 +76,7 @@ func TestPeersEnvReplacesTheList(t *testing.T) {
 	}
 	t.Setenv(PeersEnv, "")
 	c, err = Load()
-	if err != nil || !reflect.DeepEqual(c.Paths.Peers, []string{"/from/file"}) {
+	if err != nil || !reflect.DeepEqual(c.Paths.Peers, []string{fromFile}) {
 		t.Errorf("empty environment: %v %v", c.Paths.Peers, err)
 	}
 }
@@ -89,15 +92,13 @@ func TestPeersInAReposEntryAreRejected(t *testing.T) {
 func TestExpandPeerArg(t *testing.T) {
 	home := isolate(t)
 	cwd, _ := os.Getwd()
+	abs := t.TempDir() // absolute on every OS (a volume-less "/abs/dir" is not on Windows)
 	for in, want := range map[string]string{
-		"~":        home,
-		"~/x":      filepath.Join(home, "x"),
-		"rel/dir":  filepath.Join(cwd, "rel", "dir"),
-		"/abs/dir": filepath.Clean("/abs/dir"),
+		"~":       home,
+		"~/x":     filepath.Join(home, "x"),
+		"rel/dir": filepath.Join(cwd, "rel", "dir"),
+		abs:       filepath.Clean(abs),
 	} {
-		if filepath.IsAbs(in) && filepath.VolumeName(want) == "" && os.PathSeparator == '\\' {
-			continue
-		}
 		got, err := ExpandPeerArg(in)
 		if err != nil || got != want {
 			t.Errorf("ExpandPeerArg(%q) = %q, %v; want %q", in, got, err, want)
