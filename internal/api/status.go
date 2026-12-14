@@ -239,7 +239,7 @@ func doctorIndex(ctx context.Context, root string, cfg config.Config, allowCloud
 		r.Checks = append(r.Checks, DoctorCheck{Name: name, Status: status, Detail: fmt.Sprintf(format, a...)})
 	}
 	dbp := workspace.DBPath(root)
-	st, err := OpenExisting(root)
+	st, err := OpenExistingReadOnly(root)
 	if err != nil {
 		add("index", CheckFail, "%v", err)
 		return r

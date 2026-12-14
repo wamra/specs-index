@@ -307,6 +307,17 @@ func (s *server) loadConfig() (config.Config, error) {
 // withRead opens the index for one call and closes it afterwards, so the CLI
 // can use the same index while the server runs.
 func (s *server) withRead(fn func(st *store.Store) (any, error)) (any, error) {
+	st, err := api.OpenExistingReadOnly(s.root)
+	if err != nil {
+		return nil, err
+	}
+	defer st.Close()
+	return fn(st)
+}
+
+// withExisting opens the existing index read-write, for a tool that changes
+// it but must not create it (remove_source).
+func (s *server) withExisting(fn func(st *store.Store) (any, error)) (any, error) {
 	st, err := api.OpenExisting(s.root)
 	if err != nil {
 		return nil, err
@@ -344,7 +355,7 @@ func toolAddSource(ctx context.Context, s *server, raw json.RawMessage) (any, er
 		return nil, err
 	}
 	if api.IsPattern(s.root, s.root, p) {
-		return patternResult(s, func(st *store.Store) ([]string, error) { return api.AddPatterns(s.root, []string{p}) })
+		return patternResult(s, false, func(st *store.Store) ([]string, error) { return api.AddPatterns(s.root, []string{p}) })
 	}
 	// Refuse before anything is created on disk; api.Add checks again.
 	if err := api.CheckSources(s.root, s.root, []string{p}); err != nil {
@@ -371,9 +382,9 @@ func toolRemoveSource(ctx context.Context, s *server, raw json.RawMessage) (any,
 		return nil, err
 	}
 	if api.IsPattern(s.root, s.root, p) {
-		return patternResult(s, func(st *store.Store) ([]string, error) { return api.RemovePatterns(st, s.root, []string{p}) })
+		return patternResult(s, true, func(st *store.Store) ([]string, error) { return api.RemovePatterns(st, s.root, []string{p}) })
 	}
-	return s.withRead(func(st *store.Store) (any, error) {
+	return s.withExisting(func(st *store.Store) (any, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
@@ -384,8 +395,13 @@ func toolRemoveSource(ctx context.Context, s *server, raw json.RawMessage) (any,
 // patternResult runs edit, which changes the include patterns of the project
 // in the config file, and returns the sources and patterns then in effect.
 // The index is opened only when it exists: a pattern needs none.
-func patternResult(s *server, edit func(st *store.Store) ([]string, error)) (any, error) {
-	st, err := api.OpenExisting(s.root)
+// Removing a pattern prunes the index (write); adding one only lists it.
+func patternResult(s *server, write bool, edit func(st *store.Store) ([]string, error)) (any, error) {
+	open := api.OpenExistingReadOnly
+	if write {
+		open = api.OpenExisting
+	}
+	st, err := open(s.root)
 	if err != nil && !errors.Is(err, api.ErrNoIndex) {
 		return nil, err
 	}

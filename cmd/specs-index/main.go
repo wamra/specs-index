@@ -168,13 +168,13 @@ func printJSON(out io.Writer, v any) int {
 
 func (c common) resolveRoot() (string, error) { return api.ResolveRoot(c.root) }
 
-// openExisting opens the index of the project for reading.
+// openExisting opens the index of the project for a command that only reads it.
 func (c common) openExisting() (*store.Store, string, error) {
 	root, err := c.resolveRoot()
 	if err != nil {
 		return nil, "", err
 	}
-	st, err := api.OpenExisting(root)
+	st, err := api.OpenExistingReadOnly(root)
 	return st, root, err
 }
 

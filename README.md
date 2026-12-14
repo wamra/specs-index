@@ -33,6 +33,12 @@ claude plugin uninstall specs-index
 
 Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index. Requirement identities live in their own file, `ledger.json`, beside the index database (with a `ledger.json.bak` copy): requirements keep their keys through edits, moves and file renames, and `specs-index ledger export` / `ledger import` back it up or move it to another machine. `specs-index config init` writes a commented config file (`~/.config/specs-index/config.json`, the only source of settings apart from `SPECS_INDEX_PEERS`): `paths.db` sets the name or location of the index database, `index.include` and `index.ignore` the file patterns, and `index.auto` (`off`, `session` or `edit`) the automatic runs, for all projects or one. `index.auto_steps` lists the follow-up steps the worker runs (`refine`, then `embed`; `index.auto_embed: false` takes embedding out). The questions to the model take at most three quarters of a worker run when embedding follows.
 
+## How reads open the index
+
+Every command and plugin tool that only reads the index (`search`, `show`, `trace`, `coverage`, `status`, `sources`, `doctor`, and the plugin's `search`, `show`, `trace`, `coverage` and `status`) opens it read-only: SQLite `mode=ro` with `query_only`, no migration, no change to the journal, no directory or `.gitignore`, no move of an index from an earlier location and no owner claim. Such a read leaves the database file byte for byte as it was and works while an index run holds a write transaction. Commands that write (`index`, `work`, `add`, `remove`, `embed` and the automatic index run) keep the read-write open, and they are the ones that migrate.
+
+Two things a read no longer repairs, and says so instead: with no index a read says "no index" and creates nothing, and an index made by an older specs-index (for example right after a plugin update, before the first index run) is refused with a message to run `specs-index index`; the automatic index run at the next session start upgrades it too.
+
 ## Peers
 
 `search` can also look in other projects, for example a platform repository next to the one you work in. The other projects are called peers. Their indexes are only read: a peer's index is never created, migrated, embedded or otherwise changed, and a peer you have not indexed yourself is skipped.

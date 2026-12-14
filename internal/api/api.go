@@ -67,6 +67,12 @@ const metaRoot = "root"
 // would otherwise cause. write says whether a changed root may be recorded; an
 // index with no recorded root is claimed on any use.
 func checkOwner(st *store.Store, root string, write bool) error {
+	return checkOwnerMode(st, root, write, false)
+}
+
+// checkOwnerMode is checkOwner; readOnly says the index was opened read-only,
+// so an owner is never recorded (a mismatch is refused or accepted as before).
+func checkOwnerMode(st *store.Store, root string, write, readOnly bool) error {
 	owner, err := st.Meta(metaRoot)
 	if err != nil {
 		return err
@@ -80,6 +86,9 @@ func checkOwner(st *store.Store, root string, write bool) error {
 	}
 	if owner != "" && !inside {
 		return fmt.Errorf("%w: paths.db names one file for every project; use a bare file name, a path with {root}, or a repos entry for this project", ErrOtherProject)
+	}
+	if readOnly {
+		return nil
 	}
 	if write {
 		return st.SetMeta(metaRoot, root)
@@ -126,6 +135,45 @@ func OpenExisting(root string) (*store.Store, error) {
 		return nil, err
 	}
 	if err := checkOwner(st, root, false); err != nil {
+		st.Close()
+		return nil, err
+	}
+	return st, nil
+}
+
+// ErrIndexNotMoved is returned by OpenExistingReadOnly when the index of root
+// still sits at an earlier location. Moving it is a write, so only a command
+// that writes (`specs-index index`, the automatic index run) does it.
+var ErrIndexNotMoved = errors.New("index is at an earlier location")
+
+// OpenExistingReadOnly opens the existing index of root for a command or tool
+// that only reads it: store.OpenReadOnly (mode=ro, query_only, no migration, no
+// WAL change), no workspace.Prepare (no directory, .gitignore, move of an
+// earlier index or config write) and no owner claim. An owner recorded for
+// another project is still refused. A missing index gives ErrNoIndex, an index
+// of an older schema an error that says to run `specs-index index`, which
+// migrates it; nothing is created or changed.
+func OpenExistingReadOnly(root string) (*store.Store, error) {
+	if err := workspace.CheckState(root); err != nil {
+		return nil, err
+	}
+	p := workspace.DBPath(root)
+	if _, err := os.Stat(p); err != nil {
+		if workspace.HasIndex(root) {
+			return nil, fmt.Errorf("%w: the index of this project is still at an earlier location; run `specs-index index` to move it (a read does not move files)", ErrIndexNotMoved)
+		}
+		return nil, fmt.Errorf("%w for this project (looked for %s); run `specs-index add PATH` then `specs-index index`", ErrNoIndex, DisplayPath(root, p))
+	}
+	st, err := store.OpenReadOnly(p)
+	if err != nil {
+		var old *store.OldSchemaError
+		if errors.As(err, &old) {
+			return nil, fmt.Errorf("the index of this project (%s) was made by an older specs-index (schema version %d, this one reads %d) and a read does not upgrade it: run `specs-index index` (the automatic index run also upgrades it); the index was not changed: %w",
+				DisplayPath(root, p), old.Have, old.Supports, err)
+		}
+		return nil, err
+	}
+	if err := checkOwnerMode(st, root, false, true); err != nil {
 		st.Close()
 		return nil, err
 	}

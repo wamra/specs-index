@@ -67,7 +67,7 @@ func cmdSources(args []string, out, errw io.Writer) int {
 		return fail(errw, err)
 	}
 	var r api.SourcesResult
-	st, err := api.OpenExisting(root)
+	st, err := api.OpenExistingReadOnly(root)
 	switch {
 	case errors.Is(err, api.ErrNoIndex):
 		r, err = api.PatternList(root) // no index yet: the patterns still apply
@@ -125,7 +125,7 @@ func cmdAdd(args []string, out, errw io.Writer) int {
 		if err != nil {
 			return fail(errw, err)
 		}
-	} else if st, err := api.OpenExisting(root); err == nil {
+	} else if st, err := api.OpenExistingReadOnly(root); err == nil {
 		defer st.Close()
 		if r, err = api.Sources(st, root); err != nil {
 			return fail(errw, err)
