@@ -3,12 +3,14 @@ package store
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"errors"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -283,33 +285,100 @@ func TestOpenParentIsAFile(t *testing.T) {
 // Creating a database switches it to WAL, which does not wait for the busy
 // timeout: openWithRetry tries again until the other process lets go.
 func TestOpenRetriesWhileTheDatabaseIsLocked(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "specs.db")
-	holder, err := openDB(path, url.Values{}) // rollback journal: the lock below blocks the switch to WAL
-	if err != nil {
-		t.Fatal(err)
+	// lockedDB returns a database another connection holds exclusively, and
+	// what releases it.
+	lockedDB := func() (path string, release func()) {
+		path = filepath.Join(t.TempDir(), "specs.db")
+		holder, err := openDB(path, url.Values{}) // rollback journal: the lock below blocks the switch to WAL
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { holder.Close() })
+		conn, err := holder.Conn(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, q := range []string{`CREATE TABLE t(x)`, `BEGIN EXCLUSIVE`} {
+			if _, err := conn.ExecContext(context.Background(), q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var once sync.Once
+		release = func() {
+			once.Do(func() {
+				conn.ExecContext(context.Background(), `COMMIT`)
+				conn.Close()
+			})
+		}
+		t.Cleanup(release)
+		return path, release
 	}
-	defer holder.Close()
-	conn, err := holder.Conn(context.Background())
-	if err != nil {
-		t.Fatal(err)
+
+	// Without a busy timeout one attempt fails at once, so what happens next
+	// is the retry alone.
+	q := url.Values{}
+	q.Add("_pragma", "busy_timeout(0)")
+	q.Add("_pragma", "journal_mode(wal)")
+	isLock := func(err error) bool {
+		return err != nil && (strings.Contains(err.Error(), "locked") || strings.Contains(err.Error(), "busy"))
 	}
-	if _, err := conn.ExecContext(context.Background(), `CREATE TABLE t(x)`); err != nil {
-		t.Fatal(err)
+	type opened struct {
+		db   *sql.DB
+		err  error
+		took time.Duration
 	}
-	if _, err := conn.ExecContext(context.Background(), `BEGIN EXCLUSIVE`); err != nil {
-		t.Fatal(err)
+	retrying := func(path string) opened {
+		done := make(chan opened, 1)
+		go func() {
+			start := time.Now()
+			db, err := openWithRetry(path, q)
+			done <- opened{db, err, time.Since(start)}
+		}()
+		select {
+		case o := <-done:
+			return o
+		case <-time.After(30 * time.Second):
+			t.Fatal("openWithRetry did not return")
+			return opened{}
+		}
 	}
-	released := time.AfterFunc(150*time.Millisecond, func() {
-		conn.ExecContext(context.Background(), `COMMIT`)
-		conn.Close()
-	})
+
+	// The lock is released a moment after the open starts: it succeeds, and
+	// a single attempt made while the lock was held did not.
+	path, release := lockedDB()
+	if db, err := openDB(path, q); !isLock(err) {
+		if err == nil {
+			db.Close()
+		}
+		t.Fatalf("one open of the locked database: %v, want a lock error", err)
+	}
+	released := time.AfterFunc(100*time.Millisecond, release)
 	defer released.Stop()
-	s, err := Open(path)
-	if err != nil {
-		t.Fatalf("Open while the database was locked for a moment: %v", err)
+	o := retrying(path)
+	if o.err != nil {
+		t.Fatalf("open while the database was locked for a moment: %v", o.err)
 	}
-	if err := s.Close(); err != nil {
+	if err := o.db.Close(); err != nil {
 		t.Fatal(err)
+	}
+
+	// With the lock never released the open gives up only after its 100
+	// attempts with their pauses of 20 ms: the pauses are a lower bound that
+	// a single attempt cannot reach, however slow or fast the machine.
+	if testing.Short() {
+		return // this half waits two seconds
+	}
+	path, _ = lockedDB()
+	o = retrying(path)
+	if o.err == nil {
+		o.db.Close()
+		t.Fatal("the open of a database that stays locked succeeded")
+	}
+	if !isLock(o.err) {
+		t.Errorf("the open of a database that stays locked: %v, want the lock error", o.err)
+	}
+	if o.took < 99*20*time.Millisecond {
+		t.Errorf("the open gave up after %v: it did not try 100 times", o.took)
 	}
 }
 
