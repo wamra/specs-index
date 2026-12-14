@@ -1,6 +1,9 @@
 package coverage
 
 import (
+	"fmt"
+	"reflect"
+	"sort"
 	"testing"
 
 	"github.com/wamra/specs-index/internal/matrixtest"
@@ -13,6 +16,7 @@ type gapOutcome struct {
 	declared, ruleDetected          int
 	withoutDesign, ruleWithout      bool // the requirement is listed
 	designUnverified, scenarioLoose bool
+	dangling                        []string // "id kind referrer side origin" of every link end nothing defines
 }
 
 // gapOracle follows the Report doc comment and the README ("Coverage counts
@@ -22,7 +26,12 @@ type gapOutcome struct {
 // declared implements link targets it; a design lacks verification unless a
 // declared verified_by link leaves it; a scenario is unlinked unless a
 // declared verified_by link reaches it; requirements found by rule are
-// counted and listed apart.
+// counted and listed apart. From the Dangling doc comment: a written link
+// whose end no entity defines is listed with the undefined ID, the entity at
+// the other end and the side; an ID in prose is listed too when its prefix is
+// a known one. A requirement found by rule has no ID, so a design or a tag
+// that names BRD-1 points at nothing; so does a tag that names a design the
+// project does not have. Such a link still counts for the end that exists.
 func gapOracle(c matrixtest.Combo) gapOutcome {
 	var o gapOutcome
 	implemented := c.Is("design", "field")
@@ -33,11 +42,25 @@ func gapOracle(c matrixtest.Combo) gapOutcome {
 	}
 	o.designUnverified = !c.Is("design", "none") && !c.Is("scenario", "tags_design")
 	o.scenarioLoose = c.Is("scenario", "untagged")
+	if c.Is("requirement", "rule") {
+		switch c.Get("design") {
+		case "field":
+			o.dangling = append(o.dangling, "BRD-1 implements FDS-1 target field")
+		case "prose":
+			o.dangling = append(o.dangling, "BRD-1 implements FDS-1 target prose", "BRD-1 references FDS-1 target mention")
+		}
+		if c.Is("scenario", "tags_requirement") {
+			o.dangling = append(o.dangling, "BRD-1 verified_by "+scenarioKey+" source tag")
+		}
+	}
+	if c.Is("design", "none") && c.Is("scenario", "tags_design") {
+		o.dangling = append(o.dangling, "FDS-1 verified_by "+scenarioKey+" source tag")
+	}
 	return o
 }
 
-// Full: 13 combinations after the exclusions; the lists depend on each other
-// (a scenario can only verify what exists).
+// Full: 24 combinations; the lists depend on each other (a link to something
+// that does not exist is a dangling one).
 func TestCoverageGapsMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "coverage-gaps",
@@ -47,14 +70,6 @@ func TestCoverageGapsMatrix(t *testing.T) {
 			{Name: "scenario", Levels: []string{"none", "untagged", "tags_requirement", "tags_design"}},
 		},
 		Strategy: matrixtest.Full,
-		Exclude: []matrixtest.Exclusion{
-			{Reason: "a requirement found by rule has no ID a design or a scenario tag could name", Match: func(c matrixtest.Combo) bool {
-				return c.Is("requirement", "rule") && (!c.Is("design", "none") || c.Is("scenario", "tags_requirement") || c.Is("scenario", "tags_design"))
-			}},
-			{Reason: "a scenario cannot tag a design that does not exist", Match: func(c matrixtest.Combo) bool {
-				return c.Is("design", "none") && c.Is("scenario", "tags_design")
-			}},
-		},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		files := map[string]string{}
@@ -94,8 +109,25 @@ func TestCoverageGapsMatrix(t *testing.T) {
 		}
 		thenListed(t, "designs without verification", r.DesignsWithoutVerification, list(want.designUnverified, "FDS-1")...)
 		thenListed(t, "unlinked scenarios", r.UnlinkedScenarios, list(want.scenarioLoose, scenarioKey)...)
-		if len(r.Dangling) != 0 || len(r.Duplicates) != 0 || len(r.Conflicts) != 0 || r.ModelDetected != nil {
-			t.Errorf("dangling %v duplicates %v conflicts %v model %v, want none", r.Dangling, r.Duplicates, r.Conflicts, r.ModelDetected)
+		var dangling []string
+		mentionSeen := false
+		for _, d := range r.Dangling {
+			dangling = append(dangling, fmt.Sprintf("%s %s %s %s %s", d.ID, d.Kind, d.Referrer, d.Side, d.Origin))
+			if d.Mention != (d.Origin == "mention") {
+				t.Errorf("dangling %s from %s: Mention = %v with origin %s", d.ID, d.Referrer, d.Mention, d.Origin)
+			}
+			if mentionSeen && !d.Mention {
+				t.Errorf("a mention is listed before the declared link %s from %s", d.ID, d.Referrer)
+			}
+			mentionSeen = mentionSeen || d.Mention
+		}
+		sort.Strings(dangling)
+		sort.Strings(want.dangling)
+		if !reflect.DeepEqual(dangling, want.dangling) {
+			t.Errorf("dangling = %q, want %q", dangling, want.dangling)
+		}
+		if len(r.Duplicates) != 0 || len(r.Conflicts) != 0 || r.ModelDetected != nil {
+			t.Errorf("duplicates %v conflicts %v model %v, want none", r.Duplicates, r.Conflicts, r.ModelDetected)
 		}
 		if r.CandidatesNote == "" || len(r.Candidates) != 0 {
 			t.Errorf("candidates %v note %q: a skipped scan lists nothing and says why", r.Candidates, r.CandidatesNote)

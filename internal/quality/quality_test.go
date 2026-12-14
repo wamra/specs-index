@@ -58,8 +58,8 @@ var flagCases = map[string]flagCase{
 	"no_verification": {"The kiln shall cool within four hours.\n", "", 1},
 }
 
-// Full: 20 combinations, one requirement that breaks exactly one rule (or
-// none) per combination.
+// Full: 11 combinations after the exclusion, one requirement that breaks
+// exactly one rule per combination, and one that breaks none.
 func TestFlagByInputMatrix(t *testing.T) {
 	if got := len(flagCases); got != len(quality.Names) {
 		t.Fatalf("%d flag cases for %d flags", got, len(quality.Names))
@@ -71,6 +71,12 @@ func TestFlagByInputMatrix(t *testing.T) {
 			{Name: "input", Levels: []string{"passing", "failing"}},
 		},
 		Strategy: matrixtest.Full,
+		Exclude: []matrixtest.Exclusion{{
+			Reason: "the passing input is the same clean document for every flag: one row checks that nothing in it carries any of the flags",
+			Match: func(c matrixtest.Combo) bool {
+				return c.Is("input", "passing") && c.Get("flag") != quality.Names[0]
+			},
+		}},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		flag := c.Get("flag")
@@ -108,6 +114,11 @@ func TestFlagByInputMatrix(t *testing.T) {
 			}
 		}
 		thenCarriers(t, st, flag, wantCarriers)
+		if c.Is("input", "passing") {
+			for _, name := range quality.Names {
+				thenCarriers(t, st, name, 0)
+			}
+		}
 		// the neighbour that breaks no rule never carries a flag
 		if got := quality.FlagNames(whenFlagsRead(t, st, "KL-2")); len(got) != 0 {
 			t.Errorf("flags of KL-2 = %v, want none", got)

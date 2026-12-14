@@ -310,7 +310,28 @@ func TestReadOnlyOpenCreatesNoFileAtAll(t *testing.T) {
 	if err := st.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if after := fileNames(t, parent); after != before {
+	after := fileNames(t, parent)
+	had := map[string]bool{}
+	for _, n := range strings.Split(before, "\n") {
+		had[n] = true
+	}
+	var added []string
+	for _, n := range strings.Split(after, "\n") {
+		if !had[n] {
+			added = append(added, n)
+		}
+		delete(had, n)
+	}
+	if len(had) != 0 {
+		t.Fatalf("files are gone after a read: %v", had)
+	}
+	// the one known mismatch: the two WAL companions, per index
+	for _, n := range added {
+		if !strings.HasSuffix(n, "/.index/specs.db-shm") && !strings.HasSuffix(n, "/.index/specs.db-wal") {
+			t.Fatalf("a read created %s", n)
+		}
+	}
+	if len(added) != 0 {
 		t.Skipf("known defect: a read-only open of an index in WAL mode leaves the companion files specs.db-shm and an empty specs.db-wal "+
 			"next to the database, in the current project and in a peer, where the doc comments of store.OpenReadOnly and "+
 			"api.OpenExistingReadOnly say that nothing is created (the README lists these files as part of an index, and the database "+

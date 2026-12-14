@@ -15,7 +15,9 @@ import (
 
 // What an automatic run does for each hook event, each index.auto setting and
 // each index state. Full: the setting and the event interact (auto=session
-// ignores edits only), and the product is 30.
+// ignores edits only); 16 combinations after the exclusions. A hook that
+// decides before it looks at the setting or the index is shown once, in the
+// row where a wrong decision would show: auto=edit and no index yet.
 var hookDecisionMatrix = matrixtest.Matrix{
 	Name: "hook-event-auto-setting-index-state",
 	Dims: []matrixtest.Dim{
@@ -24,6 +26,17 @@ var hookDecisionMatrix = matrixtest.Matrix{
 		{Name: "index", Levels: []string{"absent", "present"}},
 	},
 	Strategy: matrixtest.Full,
+	Exclude: []matrixtest.Exclusion{
+		{Reason: "an event that starts no run is refused before index.auto and the index are looked at: one row per event shows it", Match: func(c matrixtest.Combo) bool {
+			return (c.Is("event", "read_tool") || c.Is("event", "other_event")) && !(c.Is("auto", "edit") && c.Is("index", "absent"))
+		}},
+		{Reason: "index.auto off starts no run whatever the index state: the row without an index shows that none is made", Match: func(c matrixtest.Combo) bool {
+			return !c.Is("event", "read_tool") && !c.Is("event", "other_event") && c.Is("auto", "off") && c.Is("index", "present")
+		}},
+		{Reason: "index.auto session starts no run for an edit whatever the index state: the row without an index shows that none is made", Match: func(c matrixtest.Combo) bool {
+			return c.Is("event", "edit_tool") && c.Is("auto", "session") && c.Is("index", "present")
+		}},
+	},
 }
 
 func hookEventInput(kind, root string) map[string]any {
@@ -63,6 +76,9 @@ func hookOutcome(event, auto, index string) string {
 }
 
 func TestHookDecisionMatrix(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the hook once or twice per combination, a few seconds in all")
+	}
 	matrixtest.Run(t, hookDecisionMatrix, func(t *testing.T, c matrixtest.Combo) {
 		root := hookRepo(t)
 		if c.Is("index", "present") {

@@ -38,7 +38,8 @@ func readOracle(c matrixtest.Combo) readOutcome {
 	return readOutcome{found: true} // populated, locked
 }
 
-// Full: 30 combinations, and what an operation returns depends on the state.
+// Full: 21 combinations after the exclusions, and what an operation returns
+// depends on the state.
 // Every read entry point runs in every state the index of a project can be
 // in; besides its own result, none may create or change a file.
 func TestReadOperationsNeverWriteMatrix(t *testing.T) {
@@ -49,6 +50,14 @@ func TestReadOperationsNeverWriteMatrix(t *testing.T) {
 			{Name: "index", Levels: []string{"absent", "empty", "populated", "stale", "locked"}},
 		},
 		Strategy: matrixtest.Full,
+		Exclude: []matrixtest.Exclusion{
+			{Reason: "without an index the open fails before any operation runs: one row shows it", Match: func(c matrixtest.Combo) bool {
+				return c.Is("index", "absent") && !c.Is("operation", "search")
+			}},
+			{Reason: "only a search hit and a shown entity say that their file changed (the Stale fields): the other operations answer as for the populated index", Match: func(c matrixtest.Combo) bool {
+				return c.Is("index", "stale") && !c.Is("operation", "search") && !c.Is("operation", "show")
+			}},
+		},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		givenHome(t)

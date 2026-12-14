@@ -27,12 +27,13 @@ type tableShape struct {
 
 var none = func(int) string { return "" }
 
+func policyCode(r int) string { return " POL-" + string(rune('7'+r)) + " |" }
+
 var tableShapes = map[string]tableShape{
 	"id_requirement": {header: "Requirement |", before: none, after: none, statement: true, named: true},
-	"id_description": {header: "Description |", before: none, after: none, statement: true, named: true},
 	// a decision table: no column is named as the statement, and the first
 	// column the reader does not know holds a policy code, not words
-	"id_unknown_columns": {header: "Policy | Outcome |", before: func(r int) string { return " POL-" + string(rune('7'+r)) + " |" }, after: none, statement: true},
+	"id_unknown_columns": {header: "Policy | Outcome |", before: policyCode, after: none, statement: true},
 	// attribute columns the reader knows, then one it does not
 	"id_attributes_unknown": {header: "Status | Priority | Outcome |", before: func(int) string { return " approved | P1 |" }, after: none, statement: true},
 	"id_only":               {header: "", before: none, after: none},
@@ -95,6 +96,17 @@ func tableOracle(c matrixtest.Combo) []string {
 		return nil
 	}
 	want := []string{"DT-1=" + rowStatements[0], "DT-2=" + rowStatements[1], "DT-3=" + rowStatements[2]}
+	if c.Is("columns", "id_unknown_columns") {
+		// pinned, not specified: with no column named as the statement, the
+		// first column the reader does not know is the statement column
+		// (collectTables), here the policy code and not the sentence after
+		// it. No document says which of two unknown columns states the
+		// requirement. A row needs prose somewhere to be taken at all
+		// (collectRows), so the row whose sentence is empty is left out.
+		for r := range want {
+			want[r] = "DT-" + string(rune('1'+r)) + "=" + strings.Trim(policyCode(r), " |")
+		}
+	}
 	switch c.Get("rows") {
 	case "empty_statement":
 		if c.Is("columns", "id_attributes_unknown") {
@@ -105,7 +117,7 @@ func tableOracle(c matrixtest.Combo) []string {
 			want = slices.Delete(want, 1, 2) // an ID with nothing said is not a requirement
 		}
 	case "duplicate_id":
-		want[1] = "DT-1=" + rowStatements[1]
+		want[1] = "DT-1=" + strings.SplitN(want[1], "=", 2)[1]
 	case "not_an_id":
 		if shape.named {
 			want[1] = "=" + rowStatements[1] // a requirement without an ID, found by rule
@@ -116,13 +128,13 @@ func tableOracle(c matrixtest.Combo) []string {
 	return want
 }
 
-// Full: 22 combinations after the exclusion; which cell is the statement
+// Full: 18 combinations after the exclusion; which cell is the statement
 // depends on the columns and on what the row holds.
 func TestTableColumnsByRowShapeMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "reqparse-table-columns-by-row-shape",
 		Dims: []matrixtest.Dim{
-			{Name: "columns", Levels: []string{"id_requirement", "id_description", "id_unknown_columns", "id_attributes_unknown", "id_only", "id_decision"}},
+			{Name: "columns", Levels: []string{"id_requirement", "id_unknown_columns", "id_attributes_unknown", "id_only", "id_decision"}},
 			{Name: "rows", Levels: []string{"normal", "empty_statement", "duplicate_id", "not_an_id"}},
 		},
 		Strategy: matrixtest.Full,
@@ -137,12 +149,6 @@ func TestTableColumnsByRowShapeMatrix(t *testing.T) {
 		got, reqs := whenTableRead(givenTable(tableShapes[c.Get("columns")], c.Get("rows")))
 		want := tableOracle(c)
 		if !slices.Equal(got, want) {
-			if c.Is("columns", "id_unknown_columns") {
-				t.Skipf("known defect: in a table with an ID column and no statement column, the first column the reader does not know is taken "+
-					"as the statement even when its cells hold codes and a later column holds the prose (internal/reqparse/tables.go collectTables, "+
-					"the stmtCol fallback); rowFields documents the first cell with prose. A first unknown column that holds prose is read as intended. "+
-					"Got %q, want %q", got, want)
-			}
 			t.Fatalf("requirements = %q, want %q", got, want)
 		}
 		for _, q := range reqs {

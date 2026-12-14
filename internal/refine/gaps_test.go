@@ -20,52 +20,69 @@ const (
 	remoteBase = "https://models.example.test"
 )
 
-// Which model pass a config settles. Full: 5 x 2 x 2 x 2 = 40 less the
-// excluded ones; the conditions interact (the gate, the auto rule and the
-// missing model are checked one after the other).
+// Which model pass a config settles: where the model is x allow_cloud x a
+// named model. Full: 8 x 2 x 2 = 32, 18 after the exclusions; the conditions
+// are checked one after the other (off, the gate, the auto rule, the missing
+// model), so a later one cannot show once an earlier one decided.
 // Oracle, from the Configured/Refine doc comments: off gives no pass; a model
 // that is not on this machine needs allow_cloud; "auto" only ever uses this
 // machine; a provider other than ollama/auto with no model has nothing to ask;
 // otherwise the identity is "<provider>|<model>|<prompt version>" (auto and
 // ollama pick an unnamed model later, so no identity yet).
 func TestConfiguredMatrix(t *testing.T) {
+	type target struct {
+		provider, base string
+		leaves         bool // document text would go off this machine
+	}
+	targets := map[string]target{
+		"off":           {config.RefineOff, "", false},
+		"auto_local":    {config.RefineAuto, localBase, false},
+		"auto_remote":   {config.RefineAuto, remoteBase, true},
+		"ollama_local":  {config.Ollama, localBase, false},
+		"ollama_remote": {config.Ollama, remoteBase, true},
+		"openai_local":  {config.OpenAI, localBase, false},
+		"openai_remote": {config.OpenAI, remoteBase, true},
+		"bedrock":       {config.Bedrock, "", true}, // no base URL: always a service
+	}
 	m := matrixtest.Matrix{
 		Name: "refine-configured",
 		Dims: []matrixtest.Dim{
-			{Name: "provider", Levels: []string{config.RefineOff, config.RefineAuto, config.Ollama, config.OpenAI, config.Bedrock}},
-			{Name: "endpoint", Levels: []string{"local", "remote"}},
+			{Name: "target", Levels: []string{"off", "auto_local", "auto_remote", "ollama_local", "ollama_remote", "openai_local", "openai_remote", "bedrock"}},
 			{Name: "allowcloud", Levels: []string{"yes", "no"}},
 			{Name: "model", Levels: []string{"named", "unnamed"}},
 		},
 		Strategy: matrixtest.Full,
 		Exclude: []matrixtest.Exclusion{
-			{Reason: "bedrock has no base URL: the AWS SDK picks the regional endpoint, so local and remote do not exist", Match: func(c matrixtest.Combo) bool {
-				return c.Is("provider", config.Bedrock) && c.Is("endpoint", "remote")
+			{Reason: "off is decided before allow_cloud and the model are looked at: one row shows it", Match: func(c matrixtest.Combo) bool {
+				return c.Is("target", "off") && !(c.Is("allowcloud", "no") && c.Is("model", "unnamed"))
+			}},
+			{Reason: "allow_cloud is asked only for a model off this machine: for a local one the rows without it are the telling ones", Match: func(c matrixtest.Combo) bool {
+				return !targets[c.Get("target")].leaves && !c.Is("target", "off") && c.Is("allowcloud", "yes")
+			}},
+			{Reason: "without allow_cloud a model off this machine is refused before its name is looked at: one row per target shows it", Match: func(c matrixtest.Combo) bool {
+				return targets[c.Get("target")].leaves && c.Is("allowcloud", "no") && c.Is("model", "unnamed")
+			}},
+			{Reason: "auto refuses a model off this machine before its name is looked at: one row shows it", Match: func(c matrixtest.Combo) bool {
+				return c.Is("target", "auto_remote") && c.Is("allowcloud", "yes") && c.Is("model", "unnamed")
 			}},
 		},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
+		tg := targets[c.Get("target")]
 		cfg := config.Config{AllowCloud: c.Is("allowcloud", "yes")}
-		cfg.Refine.Provider = c.Get("provider")
-		if !c.Is("provider", config.Bedrock) {
-			cfg.Refine.BaseURL = localBase
-			if c.Is("endpoint", "remote") {
-				cfg.Refine.BaseURL = remoteBase
-			}
-		}
+		cfg.Refine.Provider, cfg.Refine.BaseURL = tg.provider, tg.base
 		if c.Is("model", "named") {
 			cfg.Refine.Model = "some-model:7b"
 		}
 		got := Configured(cfg, "")
 
-		prov, named := c.Get("provider"), c.Is("model", "named")
-		leaves := prov == config.Bedrock || c.Is("endpoint", "remote")
+		prov, named := tg.provider, c.Is("model", "named")
 		switch {
 		case prov == config.RefineOff:
 			wantNote(t, got, "the model pass is off", "")
-		case leaves && c.Is("allowcloud", "no"):
+		case tg.leaves && c.Is("allowcloud", "no"):
 			wantNote(t, got, "allow_cloud", "")
-		case prov == config.RefineAuto && leaves:
+		case prov == config.RefineAuto && tg.leaves:
 			wantNote(t, got, "only uses a model on this machine", "")
 		case !named && prov != config.RefineAuto && prov != config.Ollama:
 			wantNote(t, got, "set refine.model", "")
@@ -143,7 +160,8 @@ func connectCfg(prov, base, model string, allowCloud bool) config.Config {
 	return cfg
 }
 
-// Connect: configured provider x what the server lists x allow_cloud. Full.
+// Connect: configured provider x what the server lists x allow_cloud. Full:
+// 7 combinations after the exclusions.
 // Oracle from the Connect doc comment: auto takes the pinned or first
 // preferred installed model and never a remote one; a named model that is not
 // installed waits; a named model the server runs elsewhere needs allow_cloud.
@@ -156,6 +174,14 @@ func TestConnectMatrix(t *testing.T) {
 			{Name: "allowcloud", Levels: []string{"yes", "no"}},
 		},
 		Strategy: matrixtest.Full,
+		Exclude: []matrixtest.Exclusion{
+			{Reason: "allow_cloud is asked only for a model the server runs elsewhere: for a model on this machine the row without it is the telling one", Match: func(c matrixtest.Combo) bool {
+				return !c.Is("model", "hosted") && c.Is("allowcloud", "yes")
+			}},
+			{Reason: "auto and ollama differ only for a model the server runs elsewhere (auto never uses one): the other models are shown for auto", Match: func(c matrixtest.Combo) bool {
+				return !c.Is("model", "hosted") && c.Is("provider", config.Ollama)
+			}},
+		},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		s := fakeOllama(t, tagList, 200)
