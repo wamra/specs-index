@@ -15,7 +15,6 @@ import (
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/configtest"
 	"github.com/wamra/specs-index/internal/embedtest"
-	"github.com/wamra/specs-index/internal/filelock"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -71,18 +70,6 @@ func givenFile(t *testing.T, root, rel, body string) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
-		t.Fatal(err)
-	}
-}
-
-// givenEmptyIndex creates the index of root with no source and closes it.
-func givenEmptyIndex(t *testing.T, root string) {
-	t.Helper()
-	st, err := OpenForWrite(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := st.Close(); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -221,14 +208,4 @@ func givenIndexedWith(t *testing.T, root string, o IndexOptions) IndexResult {
 		t.Fatal(err)
 	}
 	return res
-}
-
-// filelockTry takes the lock file at p, as another process would, and
-// returns its release.
-func filelockTry(p string) (func(), error) {
-	l, err := filelock.Try(p)
-	if err != nil {
-		return nil, err
-	}
-	return l.Release, nil
 }

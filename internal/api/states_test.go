@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"github.com/wamra/specs-index/internal/filelock"
 	"os"
 	"path/filepath"
 	"strings"
@@ -90,9 +91,11 @@ func TestIndexOptionsThatNeedAnEmbedder(t *testing.T) {
 func TestPeerWithoutEmbeddingsIsSearchedByTextOnly(t *testing.T) {
 	givenHome(t)
 	parent := tempRoot(t)
-	cur := givenProjectIn(t, parent, "cur", map[string]string{"docs/brd.md": curDoc})
-	p1 := givenProjectIn(t, parent, "p1", map[string]string{"docs/brd.md": peer1Doc})
-	p2 := givenProjectIn(t, parent, "p2", map[string]string{"docs/brd.md": peer2Doc})
+	// one requirement per project, so that no order among a project's own
+	// hits is in play
+	cur := givenProjectIn(t, parent, "cur", map[string]string{"docs/brd.md": "# Cur\n\n## BRD-001 Export of reports\n\nThe system shall export the zebra reports as PDF.\n"})
+	p1 := givenProjectIn(t, parent, "p1", map[string]string{"docs/brd.md": "# One\n\n## BRD-100 Export of invoices\n\nThe system shall export the quagga invoices as CSV.\n"})
+	p2 := givenProjectIn(t, parent, "p2", map[string]string{"docs/brd.md": "# Two\n\n## BRD-200 Export of ledgers\n\nThe system shall export the quagga ledgers as XML.\n"})
 	givenIndexedWith(t, p1, IndexOptions{NoEmbed: true}) // never embedded
 	givenEmbedder(t, "other")
 	givenIndexedWith(t, p2, IndexOptions{}) // embedded by another model
@@ -247,14 +250,14 @@ func TestWorkRunsTheStepsOfAnIndexedProject(t *testing.T) {
 	}
 	// a worker that finds another one at work returns at once
 	got = nil
-	lock, err := filelockTry(WorkLockPath(db))
+	held, err := filelock.Try(WorkLockPath(db)) // as another process would
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := Work(ctx, root, cfg, names, func(s StepResult) { got = append(got, s) }); err != nil || len(got) != 0 {
 		t.Errorf("Work beside another worker: %v, %d step(s) ran", err, len(got))
 	}
-	lock()
+	held.Release()
 	// a run that is already cancelled starts no step
 	cctx, cancel := context.WithCancel(ctx)
 	cancel()

@@ -3,6 +3,7 @@ package readers
 import (
 	"context"
 	"errors"
+	"github.com/wamra/specs-index/internal/model"
 	"reflect"
 	"testing"
 
@@ -88,7 +89,7 @@ func TestReaderKindByStructureMatrix(t *testing.T) {
 		if r.Kind() != want.kind {
 			t.Errorf("Kind = %q, want %q", r.Kind(), want.kind)
 		}
-		text, isRenderer, err := whenRendered(t, r, name, givenSource(kind, structure))
+		text, isRenderer, err := render(t, r, name, givenSource(kind, structure))
 		if isRenderer != want.rendered {
 			t.Fatalf("Renderer = %v, want %v", isRenderer, want.rendered)
 		}
@@ -108,17 +109,17 @@ func TestReaderKindByStructureMatrix(t *testing.T) {
 		if tr.Path != name || tr.Size != len(text) {
 			t.Errorf("tree path %q size %d, want %q %d", tr.Path, tr.Size, name, len(text))
 		}
-		if got := thenHeadings(tr); !reflect.DeepEqual(got, want.headings) {
+		if got := headings(tr); !reflect.DeepEqual(got, want.headings) {
 			t.Errorf("headings = %q, want %q", got, want.headings)
 		}
-		if got := thenCount(tr, blocks.Table); got != want.tables {
+		if got := countKind(tr, blocks.Table); got != want.tables {
 			t.Errorf("tables = %d, want %d", got, want.tables)
 		}
 		doc, err := r.Entities(name, text, requirementTypes)
 		if err != nil {
 			t.Fatalf("Entities: %v", err)
 		}
-		if got := thenEntityTypes(doc); !reflect.DeepEqual(got, want.entityTypes) {
+		if got := entityTypes(doc); !reflect.DeepEqual(got, want.entityTypes) {
 			t.Errorf("entity types = %q, want %q", got, want.entityTypes)
 		}
 		if doc.Type != want.docType {
@@ -141,4 +142,50 @@ func TestRenderReturnsTheContextError(t *testing.T) {
 			}
 		}
 	}
+}
+
+// render makes the derived text of a file of a format that is not text;
+// for a text format it returns the bytes unchanged and renderer false.
+func render(t *testing.T, r Reader, name string, src []byte) (text []byte, renderer bool, err error) {
+	t.Helper()
+	rr, ok := r.(Renderer)
+	if !ok {
+		return src, false, nil
+	}
+	d, err := rr.Render(context.Background(), name, src)
+	if err != nil {
+		return nil, true, err
+	}
+	return d.Text, true, nil
+}
+
+// headings returns the non-empty section headings of a tree.
+func headings(tr *blocks.Tree) []string {
+	var out []string
+	for _, s := range tr.Sections {
+		if s.Heading != "" {
+			out = append(out, s.Heading)
+		}
+	}
+	return out
+}
+
+// countKind counts the blocks of a kind.
+func countKind(tr *blocks.Tree, k blocks.Kind) int {
+	n := 0
+	for _, b := range tr.Blocks {
+		if b.Kind == k {
+			n++
+		}
+	}
+	return n
+}
+
+// entityTypes lists the entity types of a parsed document, in order.
+func entityTypes(d model.Doc) []string {
+	var out []string
+	for _, e := range d.Entities {
+		out = append(out, e.Type)
+	}
+	return out
 }

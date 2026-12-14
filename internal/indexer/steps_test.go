@@ -9,7 +9,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/wamra/specs-index/internal/doctest"
 	"github.com/wamra/specs-index/internal/reqparse"
@@ -243,47 +242,10 @@ func (p *project) thenTextFile(rel string) (string, bool) {
 	return string(b), err == nil
 }
 
-// touch gives rel a new modification time without changing its content.
-func (p *project) touch(rel string, to time.Time) {
-	p.t.Helper()
-	if err := os.Chtimes(filepath.Join(p.root, filepath.FromSlash(rel)), to, to); err != nil {
-		p.t.Fatal(err)
-	}
-}
-
-// thenPaths returns the sorted paths of every document in the index.
-func (p *project) thenPaths() []string {
-	p.t.Helper()
-	rows, err := p.st.DB().Query(`SELECT path FROM documents`)
-	if err != nil {
-		p.t.Fatal(err)
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var s string
-		if err := rows.Scan(&s); err != nil {
-			p.t.Fatal(err)
-		}
-		out = append(out, s)
-	}
-	sort.Strings(out)
-	return out
-}
-
 // thenKeysAre fails the test unless the document at rel owns exactly keys.
 func (p *project) thenKeysAre(rel string, keys ...string) {
 	p.t.Helper()
 	if got := p.thenKeys(rel); strings.Join(got, ",") != strings.Join(keys, ",") {
 		p.t.Errorf("entities of %s = %v, want %v", rel, got, keys)
 	}
-}
-
-func mustRead(t *testing.T, root, rel string) string {
-	t.Helper()
-	b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
 }

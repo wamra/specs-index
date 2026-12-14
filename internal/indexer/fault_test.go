@@ -3,6 +3,8 @@ package indexer
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -50,7 +52,7 @@ func TestStoreFailuresStopTheRun(t *testing.T) {
 					if err := run(); err != nil {
 						t.Fatal(err)
 					}
-					p.put("docs/brd.md", []byte(mustRead(t, root, "docs/brd.md")+"\n- BRD-099: A new need shall hold.\n"))
+					p.put("docs/brd.md", []byte(fileText(t, root, "docs/brd.md")+"\n- BRD-099: A new need shall hold.\n"))
 					p.delete("features/search.feature")
 					p.put("features/access.feature", []byte("\x00bin"))
 					p.rename("features/upload.feature", "features/upload2.feature")
@@ -67,4 +69,13 @@ func TestStoreFailuresStopTheRun(t *testing.T) {
 			})
 		}
 	}
+}
+
+func fileText(t *testing.T, root, rel string) string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
 }

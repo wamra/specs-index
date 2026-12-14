@@ -1,7 +1,10 @@
 package indexer
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -124,7 +127,10 @@ func TestReindexMatrix(t *testing.T) {
 
 		switch change {
 		case "touched":
-			p.touch(subject, time.Now().Add(time.Hour))
+			later := time.Now().Add(time.Hour)
+			if err := os.Chtimes(filepath.Join(p.root, filepath.FromSlash(subject)), later, later); err != nil {
+				t.Fatal(err)
+			}
 		case "edited":
 			p.put(subject, editedFile(kind))
 		case "removed":
@@ -152,7 +158,7 @@ func TestReindexMatrix(t *testing.T) {
 		if got := p.thenKeys(""); !slices.Equal(got, want.keys) {
 			t.Errorf("entities = %v, want %v", got, want.keys)
 		}
-		if got := p.thenPaths(); !slices.Equal(got, want.docs) {
+		if got := p.documentPaths(); !slices.Equal(got, want.docs) {
 			t.Errorf("documents = %v, want %v", got, want.docs)
 		}
 		if p.thenDoc(bystanderPath).text != "" || !p.thenDoc(bystanderPath).exists {
@@ -181,4 +187,24 @@ func TestReindexMatrix(t *testing.T) {
 			}
 		}
 	})
+}
+
+// documentPaths returns the sorted paths of every document in the index.
+func (p *project) documentPaths() []string {
+	p.t.Helper()
+	rows, err := p.st.DB().Query(`SELECT path FROM documents`)
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var s string
+		if err := rows.Scan(&s); err != nil {
+			p.t.Fatal(err)
+		}
+		out = append(out, s)
+	}
+	sort.Strings(out)
+	return out
 }

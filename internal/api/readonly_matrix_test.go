@@ -66,7 +66,13 @@ func TestReadOperationsNeverWriteMatrix(t *testing.T) {
 		root := givenProject(t, "cur", map[string]string{"docs/brd.md": readDoc})
 		switch c.Get("index") {
 		case "empty":
-			givenEmptyIndex(t, root)
+			st, err := OpenForWrite(root) // creates the index; nothing is registered
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := st.Close(); err != nil {
+				t.Fatal(err)
+			}
 		case "populated":
 			givenIndexed(t, root, "docs")
 		case "stale":

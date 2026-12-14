@@ -2,7 +2,6 @@ package provider
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -92,33 +91,6 @@ func givenConverse(kind string) *fakeConverse {
 // whenGenerate asks g one question.
 func whenGenerate(g Generator) (GenResult, error) {
 	return g.Generate(context.Background(), GenRequest{System: "sys", User: "usr", MaxTokens: 10})
-}
-
-// thenErrorClass checks err against the class a response kind must map to.
-func thenErrorClass(t *testing.T, kind string, err error) {
-	t.Helper()
-	want := map[string]error{respAuth: ErrAuth, respDown: ErrDown, respItem: ErrItem, respMalformed: ErrMalformed, respTimeout: ErrItem}[kind]
-	if kind == respOK {
-		if err != nil {
-			t.Fatalf("ok answer failed: %v", err)
-		}
-		return
-	}
-	if !errors.Is(err, want) {
-		t.Fatalf("%s: err = %v, want class %v", kind, err, want)
-	}
-	if kind == respTimeout {
-		var ie *ItemError
-		if !errors.As(err, &ie) || ie.Reason != "timeout" {
-			t.Fatalf("timeout: err = %v, want item error \"timeout\"", err)
-		}
-	}
-	if (kind == respAuth || kind == respDown) && !IsSystemic(err) {
-		t.Fatalf("%s must be systemic: %v", kind, err)
-	}
-	if kind == respMalformed && IsSystemic(err) {
-		t.Fatalf("malformed must be bisectable, not systemic: %v", err)
-	}
 }
 
 const shortTimeout = 30 * time.Millisecond

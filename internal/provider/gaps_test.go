@@ -59,7 +59,7 @@ func TestGeneratorAnswerMatrix(t *testing.T) {
 			g = &BedrockGenerator{Model: "m", Timeout: timeout, API: givenConverse(kind)}
 		}
 		res, err := whenGenerate(g)
-		thenErrorClass(t, kind, err)
+		wantErrorClass(t, kind, err)
 		if kind == respOK {
 			if res.Text != "answer" {
 				t.Fatalf("text = %q", res.Text)
@@ -744,5 +744,32 @@ func TestLocalRedirectsStopAtTenRequests(t *testing.T) {
 	}
 	if err == nil || !strings.Contains(err.Error(), "stopped after 10 redirects") || hits.Load() != 10 {
 		t.Errorf("ten redirects: %v after %d requests, want it stopped after 10", err, hits.Load())
+	}
+}
+
+// wantErrorClass checks err against the class a response kind must map to.
+func wantErrorClass(t *testing.T, kind string, err error) {
+	t.Helper()
+	want := map[string]error{respAuth: ErrAuth, respDown: ErrDown, respItem: ErrItem, respMalformed: ErrMalformed, respTimeout: ErrItem}[kind]
+	if kind == respOK {
+		if err != nil {
+			t.Fatalf("ok answer failed: %v", err)
+		}
+		return
+	}
+	if !errors.Is(err, want) {
+		t.Fatalf("%s: err = %v, want class %v", kind, err, want)
+	}
+	if kind == respTimeout {
+		var ie *ItemError
+		if !errors.As(err, &ie) || ie.Reason != "timeout" {
+			t.Fatalf("timeout: err = %v, want item error \"timeout\"", err)
+		}
+	}
+	if (kind == respAuth || kind == respDown) && !IsSystemic(err) {
+		t.Fatalf("%s must be systemic: %v", kind, err)
+	}
+	if kind == respMalformed && IsSystemic(err) {
+		t.Fatalf("malformed must be bisectable, not systemic: %v", err)
 	}
 }

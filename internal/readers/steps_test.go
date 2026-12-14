@@ -1,12 +1,9 @@
 package readers
 
 import (
-	"context"
 	"testing"
 
-	"github.com/wamra/specs-index/internal/blocks"
 	"github.com/wamra/specs-index/internal/doctest"
-	"github.com/wamra/specs-index/internal/model"
 )
 
 // Document kinds and structures the steps know how to build and read.
@@ -71,50 +68,4 @@ func whenReaderFor(t *testing.T, kind string) (Reader, string) {
 		t.Fatalf("no reader for %s", name)
 	}
 	return r, name
-}
-
-// whenRendered makes the derived text of a file of a format that is not text;
-// for a text format it returns the bytes unchanged and renderer false.
-func whenRendered(t *testing.T, r Reader, name string, src []byte) (text []byte, renderer bool, err error) {
-	t.Helper()
-	rr, ok := r.(Renderer)
-	if !ok {
-		return src, false, nil
-	}
-	d, err := rr.Render(context.Background(), name, src)
-	if err != nil {
-		return nil, true, err
-	}
-	return d.Text, true, nil
-}
-
-// thenHeadings returns the non-empty section headings of a tree.
-func thenHeadings(tr *blocks.Tree) []string {
-	var out []string
-	for _, s := range tr.Sections {
-		if s.Heading != "" {
-			out = append(out, s.Heading)
-		}
-	}
-	return out
-}
-
-// thenCount counts the blocks of a kind.
-func thenCount(tr *blocks.Tree, k blocks.Kind) int {
-	n := 0
-	for _, b := range tr.Blocks {
-		if b.Kind == k {
-			n++
-		}
-	}
-	return n
-}
-
-// thenEntityTypes lists the entity types of a parsed document, in order.
-func thenEntityTypes(d model.Doc) []string {
-	var out []string
-	for _, e := range d.Entities {
-		out = append(out, e.Type)
-	}
-	return out
 }
