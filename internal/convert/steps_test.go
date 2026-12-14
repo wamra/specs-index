@@ -28,6 +28,9 @@ func givenTempRoot(t *testing.T) string {
 	for _, k := range []string{"TMPDIR", "TMP", "TEMP"} {
 		t.Setenv(k, root)
 	}
+	// the test binary is the converter: built with the race detector it would
+	// otherwise wait a second at exit, which is not the converter's time
+	t.Setenv("GORACE", "atexit_sleep_ms=0")
 	return root
 }
 

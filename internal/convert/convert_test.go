@@ -35,6 +35,11 @@ func thenError(t *testing.T, err error, want ...string) {
 	}
 }
 
+// The outcomes themselves (an error for no text, for a failure, for a limit,
+// for the time limit; the context's own error) are those of the Convert doc
+// comment and the package comment. The wording of the messages is stated in
+// no document: the fragments asserted below pin the current texts.
+//
 // The product is 3 x 7 = 21 and the channel changes what each outcome looks
 // like (where the Markdown is read, what "no output" means), so every
 // combination runs.
@@ -53,7 +58,13 @@ func TestConvertChannelOutcomeMatrix(t *testing.T) {
 		mode := map[string]string{"markdown": "ok", "empty": "empty", "exit_failure": "fail", "no_output": "silent",
 			"over_limit": "over", "timeout": "block", "cancelled": "block"}[outcome]
 		root := givenTempRoot(t)
-		conv := givenConverter(t, givenConfig(t, channel, mode, 1))
+		// only the timeout level may run out of time: the others get a limit no
+		// slow machine or instrumented build reaches
+		timeoutS := 120
+		if outcome == "timeout" {
+			timeoutS = 1
+		}
+		conv := givenConverter(t, givenConfig(t, channel, mode, timeoutS))
 		name := exeName(t)
 		if channel == chanDocling {
 			name = "docling"

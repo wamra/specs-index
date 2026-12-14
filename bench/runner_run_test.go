@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/wamra/specs-index/internal/configtest"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -188,6 +189,7 @@ func TestOllamaModelsListsNamesAndReportsBadAnswers(t *testing.T) {
 }
 
 func TestBuildIndexAndExportChunks(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	keepWorkspaceHook(t)
 	o := optionsFor(t, "--config", "baseline")
 	b, err := buildIndex(t.Context(), o, t.TempDir(), false)
@@ -229,6 +231,7 @@ func TestBuildIndexAndExportChunks(t *testing.T) {
 }
 
 func TestBaselineChildRunMeasuresTheFixtureCorpus(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	keepWorkspaceHook(t)
 	out := filepath.Join(t.TempDir(), "baseline.json")
 	var stdout, stderr bytes.Buffer
@@ -283,6 +286,7 @@ func TestBaselineChildRunMeasuresTheFixtureCorpus(t *testing.T) {
 }
 
 func TestConfigBRunsAgainstALocalEmbedderServer(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	keepWorkspaceHook(t)
 	srv := embedtest.New(768, gemmaModel)
 	defer srv.Close()
@@ -303,6 +307,7 @@ func TestConfigBRunsAgainstALocalEmbedderServer(t *testing.T) {
 }
 
 func TestRunErrorsAndNotRunResults(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	dir := t.TempDir()
 	var out, errw bytes.Buffer
 	for _, tc := range []struct {
@@ -377,6 +382,7 @@ func TestHelperChild(t *testing.T) {
 }
 
 func TestRunViaChildReadsTheChildResultAndAddsMemory(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	old := newCommand
 	t.Cleanup(func() { newCommand = old })
 	var gotArgs []string
@@ -407,6 +413,7 @@ func TestRunViaChildReadsTheChildResultAndAddsMemory(t *testing.T) {
 }
 
 func TestRunViaChildReportsAFailingChild(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	old := newCommand
 	t.Cleanup(func() { newCommand = old })
 	newCommand = func(name string, arg ...string) *exec.Cmd {

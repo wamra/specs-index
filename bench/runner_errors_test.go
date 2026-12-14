@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/wamra/specs-index/internal/configtest"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -41,6 +42,7 @@ func TestPercentileClampsTheRank(t *testing.T) {
 }
 
 func TestRunGoConfigFailsOnAMissingQueriesFile(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	keepWorkspaceHook(t)
 	o := optionsFor(t, "--config", "baseline", "--queries", filepath.Join(t.TempDir(), "none.json"))
 	if _, err := runGoConfig(t.Context(), o); err == nil {
@@ -49,6 +51,7 @@ func TestRunGoConfigFailsOnAMissingQueriesFile(t *testing.T) {
 }
 
 func TestRunGoConfigFailsWhenTheEmbedderIsDown(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	keepWorkspaceHook(t)
 	srv := embedtest.New(768, gemmaModel)
 	defer srv.Close()
@@ -61,6 +64,7 @@ func TestRunGoConfigFailsWhenTheEmbedderIsDown(t *testing.T) {
 }
 
 func TestCopyCorpusAndBuildIndexFailOnACorpusWithoutDocs(t *testing.T) {
+	configtest.Home(t) // the index code reads the config file: never the real one
 	keepWorkspaceHook(t)
 	empty := t.TempDir()
 	if err := copyCorpus(empty, t.TempDir()); err == nil {
