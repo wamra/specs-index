@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -407,7 +408,13 @@ func TestRunViaChildReadsTheChildResultAndAddsMemory(t *testing.T) {
 	if res.PeakRSSNote == "" {
 		t.Error("no note on the memory figure")
 	}
-	if res.PeakRSSBytes == nil || *res.PeakRSSBytes <= 0 {
+	// the peak is measured where the system reports the resource usage of a
+	// finished process; elsewhere the note says that it is not
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" { // see rss_other.go
+		if res.PeakRSSBytes != nil || res.PeakRSSNote != "not measured: process resource usage is unavailable on "+runtime.GOOS {
+			t.Errorf("peak RSS = %v (%s): want no figure and the note that it is not measured here", res.PeakRSSBytes, res.PeakRSSNote)
+		}
+	} else if res.PeakRSSBytes == nil || *res.PeakRSSBytes <= 0 {
 		t.Errorf("peak RSS = %v (%s): the test binary used some memory", res.PeakRSSBytes, res.PeakRSSNote)
 	}
 }

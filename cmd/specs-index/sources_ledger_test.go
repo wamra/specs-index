@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,6 +15,7 @@ import (
 func TestAddAndRemoveErrorPaths(t *testing.T) {
 	root := newWorkspace(t)
 	outside := t.TempDir()
+	notFound := missingFileText(t)
 	for _, tc := range []struct {
 		name string
 		args []string
@@ -21,7 +24,7 @@ func TestAddAndRemoveErrorPaths(t *testing.T) {
 	}{
 		{"remove without an index", []string{"remove", "docs"}, 1, "no index for this project"},
 		{"remove pattern not in config", []string{"remove", "docs/*.md"}, 1, "is not in this project's entry of the config file"},
-		{"add missing path", []string{"add", "nothere"}, 1, "no such file or directory"},
+		{"add missing path", []string{"add", "nothere"}, 1, "nothere: " + notFound},
 		{"add path outside root", []string{"add", outside}, 1, "is outside the project root"},
 		{"add without arguments", []string{"add"}, 2, "give at least one PATH or PATTERN"},
 		{"remove without arguments", []string{"remove"}, 2, "give at least one PATH or PATTERN"},
@@ -87,6 +90,7 @@ func TestSourcesAddRemovePatternsAndJSON(t *testing.T) {
 func TestLedgerErrorPaths(t *testing.T) {
 	root := indexed(t)
 	dir := t.TempDir()
+	notFound := missingFileText(t)
 	for _, tc := range []struct {
 		name string
 		args []string
@@ -97,10 +101,10 @@ func TestLedgerErrorPaths(t *testing.T) {
 		{"unknown subcommand", []string{"ledger", "bogus"}, 2, `unknown subcommand "bogus"`},
 		{"export with an argument", []string{"ledger", "export", "x", "--root", root}, 2, "ledger export takes no arguments"},
 		{"export unknown flag", []string{"ledger", "export", "--bogus"}, 2, "flag provided but not defined"},
-		{"export into a missing folder", []string{"ledger", "export", "--root", root, "--out", filepath.Join(dir, "no", "such", "l.json")}, 1, "no such file or directory"},
+		{"export into a missing folder", []string{"ledger", "export", "--root", root, "--out", filepath.Join(dir, "no", "such", "l.json")}, 1, filepath.Join(dir, "no", "such") + string(filepath.Separator)},
 		{"import without a file", []string{"ledger", "import", "--root", root}, 2, "give exactly one FILE"},
 		{"import unknown flag", []string{"ledger", "import", "--bogus"}, 2, "flag provided but not defined"},
-		{"import a missing file", []string{"ledger", "import", "--root", root, filepath.Join(dir, "missing.json")}, 1, "no such file or directory"},
+		{"import a missing file", []string{"ledger", "import", "--root", root, filepath.Join(dir, "missing.json")}, 1, filepath.Join(dir, "missing.json") + ": " + notFound},
 	} {
 		code, out, errw := cli(t, tc.args...)
 		if code != tc.code || out != "" || !strings.Contains(errw, tc.want) {
@@ -167,4 +171,16 @@ func TestWriteFileAtomicFailsWhenTheTargetIsADirectory(t *testing.T) {
 	if len(entries) != 1 || entries[0].Name() != "target" {
 		t.Errorf("the temporary file was not removed: %v", entries)
 	}
+}
+
+// missingFileText is what this system says for a file that is not there
+// ("no such file or directory", or the Windows wording).
+func missingFileText(t *testing.T) string {
+	t.Helper()
+	_, err := os.Stat(filepath.Join(t.TempDir(), "absent"))
+	var pe *fs.PathError
+	if !errors.As(err, &pe) {
+		t.Fatalf("stat of a missing file: %v", err)
+	}
+	return pe.Err.Error()
 }

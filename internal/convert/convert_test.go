@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -203,7 +204,10 @@ func TestNew(t *testing.T) {
 	}
 	empty := t.TempDir() // a PATH without docling
 	missing := filepath.Join(t.TempDir(), "nope")
-	notFound := func(name string) string { return "the converter \"" + name + "\" of the config file was not found" }
+	// the note quotes the name as Go does, so a Windows path shows its backslashes doubled
+	notFound := func(name string) string {
+		return "the converter " + strconv.Quote(name) + " of the config file was not found"
+	}
 	for _, tc := range []struct {
 		name     string
 		v        config.Convert

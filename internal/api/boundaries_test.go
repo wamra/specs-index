@@ -241,6 +241,9 @@ func TestReadsOfAnIndexWithATableMissingAreErrors(t *testing.T) {
 			if err := reads[name](); err == nil {
 				t.Errorf("%s without the table %s returned no error", name, table)
 			}
+			if n := st.DB().Stats().InUse; n != 0 {
+				t.Errorf("%s without the table %s left %d connection(s) in use", name, table, n)
+			}
 			if _, err := st.DB().Exec(`ALTER TABLE ` + table + `_away RENAME TO ` + table); err != nil {
 				t.Fatal(err)
 			}
