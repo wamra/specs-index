@@ -1,6 +1,7 @@
 package coverage
 
 import (
+	"context"
 	"testing"
 )
 
@@ -81,5 +82,28 @@ func TestModelGroupReportsWhatTheModelFoundAndTookAway(t *testing.T) {
 	// a model requirement does not count as declared or rule-detected
 	if r.DeclaredRequirements != 0 || r.RuleDetected.Requirements != 1 || len(r.RequirementsWithoutDesign) != 0 {
 		t.Errorf("declared %d, rule-detected %d, without design %v", r.DeclaredRequirements, r.RuleDetected.Requirements, itemKeys(r.RequirementsWithoutDesign))
+	}
+}
+
+// A report over a database that cannot be read is an error, not an empty report.
+func TestRunReturnsReadErrors(t *testing.T) {
+	st := givenIndexOf(t, map[string]string{"kiln.md": "# Kiln\n\n## KL-1 Cooling\n\nThe kiln shall cool within four hours.\n"})
+	for _, table := range []string{"findings", "unresolved_links", "edges", "id_schemes"} {
+		if _, err := st.DB().Exec(`ALTER TABLE ` + table + ` RENAME TO ` + table + `_away`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Run(context.Background(), st, Options{NoCandidates: true}); err == nil {
+			t.Errorf("Run without the table %s returned no error", table)
+		}
+		if _, err := st.DB().Exec(`ALTER TABLE ` + table + `_away RENAME TO ` + table); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if r := whenReported(t, st, Options{}); r.DeclaredRequirements != 1 {
+		t.Errorf("after the tables are back: %d declared requirements, want 1", r.DeclaredRequirements)
+	}
+	st.Close()
+	if _, err := Run(context.Background(), st, Options{}); err == nil {
+		t.Error("Run on a closed database must fail")
 	}
 }

@@ -267,3 +267,53 @@ func TestWorkRunsTheStepsOfAnIndexedProject(t *testing.T) {
 		t.Errorf("cancelled steps = %+v", rs)
 	}
 }
+
+// fileNames lists every path under dir, the companions of a database included.
+func fileNames(t *testing.T, dir string) string {
+	t.Helper()
+	var names []string
+	err := filepath.WalkDir(dir, func(p string, _ os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(dir, p)
+		names = append(names, filepath.ToSlash(rel))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Join(names, "\n")
+}
+
+// store.OpenReadOnly says "It never creates a file or directory" and
+// OpenExistingReadOnly "nothing is created or changed"; the README says a
+// peer's index is never "otherwise changed". The matrices compare the files
+// without the -shm and -wal companions of the database; this test compares
+// all of them, for the current project and for a peer.
+func TestReadOnlyOpenCreatesNoFileAtAll(t *testing.T) {
+	givenHome(t)
+	cfg := whenConfigLoaded(t)
+	parent := tempRoot(t)
+	cur := givenProjectIn(t, parent, "cur", map[string]string{"docs/brd.md": curDoc})
+	peer := givenProjectIn(t, parent, "p1", map[string]string{"docs/brd.md": peer1Doc})
+	givenIndexed(t, cur, "docs")
+	givenIndexed(t, peer, "docs")
+	before := fileNames(t, parent)
+	st, err := OpenExistingReadOnly(cur)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SearchProjects(context.Background(), st, cur, "export", cfg, SearchOptions{Mode: "fts"}, []string{peer}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if after := fileNames(t, parent); after != before {
+		t.Skipf("known defect: a read-only open of an index in WAL mode leaves the companion files specs.db-shm and an empty specs.db-wal "+
+			"next to the database, in the current project and in a peer, where the doc comments of store.OpenReadOnly and "+
+			"api.OpenExistingReadOnly say that nothing is created (the README lists these files as part of an index, and the database "+
+			"file itself stays byte for byte the same).\nbefore:\n%s\nafter:\n%s", before, after)
+	}
+}

@@ -1,6 +1,9 @@
 package quality_test
 
 import (
+	"context"
+	"database/sql"
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -259,5 +262,51 @@ func TestDuplicateIDNamesTheOtherDefinitions(t *testing.T) {
 		if !found {
 			t.Errorf("%s in %s carries no duplicate_id", d.key, d.path)
 		}
+	}
+}
+
+// A database that cannot be read is an error, never an empty answer.
+func TestReadErrorsAreReturned(t *testing.T) {
+	ctx := context.Background()
+	st := givenIndex(t, map[string]string{"kiln.md": kilnDoc("The kiln shall cool quickly, see KL-9.\n")})
+	db := st.DB()
+	var id int64
+	if err := db.QueryRow(`SELECT id FROM entities WHERE key = 'KL-1'`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := quality.ForEntity(ctx, db, -1); !errors.Is(err, sql.ErrNoRows) {
+		t.Errorf("an entity that does not exist: %v, want sql.ErrNoRows", err)
+	}
+	// without the table of links that did not resolve, dangling_ref cannot be worked out
+	if _, err := db.Exec(`ALTER TABLE unresolved_links RENAME TO unresolved_links_away`); err != nil {
+		t.Fatal(err)
+	}
+	if fs, err := quality.ForEntity(ctx, db, id); err == nil {
+		t.Errorf("ForEntity without unresolved_links = %v, want an error", quality.FlagNames(fs))
+	}
+	if c, err := quality.Counts(ctx, db); err == nil {
+		t.Errorf("Counts without unresolved_links = %v, want an error", c)
+	}
+	if _, err := db.Exec(`ALTER TABLE unresolved_links_away RENAME TO unresolved_links`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`ALTER TABLE entity_flags RENAME TO entity_flags_away`); err != nil {
+		t.Fatal(err)
+	}
+	if fs, err := quality.ForEntity(ctx, db, id); err == nil {
+		t.Errorf("ForEntity without entity_flags = %v, want an error", quality.FlagNames(fs))
+	}
+	if _, err := db.Exec(`ALTER TABLE entity_flags_away RENAME TO entity_flags`); err != nil {
+		t.Fatal(err)
+	}
+	if fs, err := quality.ForEntity(ctx, db, id); err != nil || !slices.Contains(quality.FlagNames(fs), "vague") {
+		t.Errorf("after the tables are back: %v, %v", quality.FlagNames(fs), err)
+	}
+	st.Close()
+	if _, err := quality.ForEntity(ctx, db, id); err == nil {
+		t.Error("ForEntity on a closed database must fail")
+	}
+	if _, err := quality.Counts(ctx, db); err == nil {
+		t.Error("Counts on a closed database must fail")
 	}
 }

@@ -36,6 +36,12 @@ var tableShapes = map[string]tableShape{
 	// attribute columns the reader knows, then one it does not
 	"id_attributes_unknown": {header: "Status | Priority | Outcome |", before: func(int) string { return " approved | P1 |" }, after: none, statement: true},
 	"id_only":               {header: "", before: none, after: none},
+	// a decision log: a column headed by a decision word makes the table one
+	// that states no requirements (notRequirementTable), unless its cells read
+	// as requirements, which these do not
+	"id_decision": {header: "Decision | Recommendation |", before: none, after: func(r int) string {
+		return [3]string{" Storage engine | SQLite, it is already a dependency. |", " Embedder | Local only. |", " Search | Full text first. |"}[r]
+	}},
 }
 
 // givenTable writes a three-row table of the shape; rows says what the middle
@@ -81,6 +87,9 @@ func whenTableRead(text string) (reqs []string, found []reqparse.Req) {
 // twice, which the quality flag duplicate_id reports).
 func tableOracle(c matrixtest.Combo) []string {
 	shape := tableShapes[c.Get("columns")]
+	if c.Is("columns", "id_decision") {
+		return nil // a decision log defines no requirements, whatever its rows hold
+	}
 	if !shape.statement {
 		// pinned, not specified: a row that is an ID and nothing else states nothing
 		return nil
@@ -107,19 +116,21 @@ func tableOracle(c matrixtest.Combo) []string {
 	return want
 }
 
-// Full: 19 combinations after the exclusion; which cell is the statement
+// Full: 22 combinations after the exclusion; which cell is the statement
 // depends on the columns and on what the row holds.
 func TestTableColumnsByRowShapeMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "reqparse-table-columns-by-row-shape",
 		Dims: []matrixtest.Dim{
-			{Name: "columns", Levels: []string{"id_requirement", "id_description", "id_unknown_columns", "id_attributes_unknown", "id_only"}},
+			{Name: "columns", Levels: []string{"id_requirement", "id_description", "id_unknown_columns", "id_attributes_unknown", "id_only", "id_decision"}},
 			{Name: "rows", Levels: []string{"normal", "empty_statement", "duplicate_id", "not_an_id"}},
 		},
 		Strategy: matrixtest.Full,
 		Exclude: []matrixtest.Exclusion{{
-			Reason: "a table with only an ID column has no statement cell that could be empty",
-			Match:  func(c matrixtest.Combo) bool { return c.Is("columns", "id_only") && c.Is("rows", "empty_statement") },
+			Reason: "a table with only an ID column, and the decision log, have no statement cell that could be empty",
+			Match: func(c matrixtest.Combo) bool {
+				return !tableShapes[c.Get("columns")].statement && c.Is("rows", "empty_statement")
+			},
 		}},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
@@ -127,9 +138,10 @@ func TestTableColumnsByRowShapeMatrix(t *testing.T) {
 		want := tableOracle(c)
 		if !slices.Equal(got, want) {
 			if c.Is("columns", "id_unknown_columns") {
-				t.Skipf("known defect: a table with an ID column and no statement column takes the first column it does not know as the statement, "+
-					"even when that cell holds no prose (internal/reqparse/tables.go collectTables, the stmtCol fallback), "+
-					"where rowFields documents the first cell with prose: got %q, want %q", got, want)
+				t.Skipf("known defect: in a table with an ID column and no statement column, the first column the reader does not know is taken "+
+					"as the statement even when its cells hold codes and a later column holds the prose (internal/reqparse/tables.go collectTables, "+
+					"the stmtCol fallback); rowFields documents the first cell with prose. A first unknown column that holds prose is read as intended. "+
+					"Got %q, want %q", got, want)
 			}
 			t.Fatalf("requirements = %q, want %q", got, want)
 		}
