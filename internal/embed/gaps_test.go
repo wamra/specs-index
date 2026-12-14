@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -638,13 +639,38 @@ func TestInferSkipsWhatIsAlreadyLinked(t *testing.T) {
 		if _, err := Infer(ctx, st, real); err != nil {
 			t.Fatal(err)
 		}
-		impl := count(t, st, `SELECT count(*) FROM edges WHERE explicit = 0 AND kind = 'implements' AND dst_key = 'BRD-100'`)
-		ver := count(t, st, `SELECT count(*) FROM edges WHERE explicit = 0 AND kind = 'verified_by' AND src_key = 'FDS-100'`)
-		if want := map[bool]int{true: 0, false: 1}[c.Is("requirement", "linked")]; impl != want {
-			t.Errorf("implements suggestions for BRD-100 = %d, want %d", impl, want)
+		// the fixture states BRD-100, FDS-100 and one scenario in the same
+		// words, so each is the other's nearest: the suggestion names them
+		suggested := func(q string) []string {
+			rows, err := st.DB().Query(q)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer rows.Close()
+			out := []string{}
+			for rows.Next() {
+				var k string
+				if err := rows.Scan(&k); err != nil {
+					t.Fatal(err)
+				}
+				out = append(out, k)
+			}
+			return out
 		}
-		if want := map[bool]int{true: 0, false: 1}[c.Is("design", "linked")]; ver != want {
-			t.Errorf("verified_by suggestions for FDS-100 = %d, want %d", ver, want)
+		impl := suggested(`SELECT src_key FROM edges WHERE explicit = 0 AND kind = 'implements' AND dst_key = 'BRD-100'`)
+		ver := suggested(`SELECT dst_key FROM edges WHERE explicit = 0 AND kind = 'verified_by' AND src_key = 'FDS-100'`)
+		wantImpl, wantVer := []string{"FDS-100"}, []string{"features/extra.feature#Quantum widget calibration"}
+		if c.Is("requirement", "linked") {
+			wantImpl = []string{}
+		}
+		if c.Is("design", "linked") {
+			wantVer = []string{}
+		}
+		if !reflect.DeepEqual(impl, wantImpl) {
+			t.Errorf("designs suggested for BRD-100 = %v, want %v", impl, wantImpl)
+		}
+		if !reflect.DeepEqual(ver, wantVer) {
+			t.Errorf("scenarios suggested for FDS-100 = %v, want %v", ver, wantVer)
 		}
 	})
 }

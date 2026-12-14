@@ -2,6 +2,8 @@ package mcp
 
 import (
 	"encoding/json"
+	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -59,9 +61,98 @@ func argumentOracle(c matrixtest.Combo) argumentOutcome {
 	return argumentOutcome{false, tc.field}
 }
 
-// Pairwise: 64 combinations in all, and the argument check does not depend
-// on the index state, so every pair of levels is enough.
+// keysAt returns the "key" of every object in the array v.
+func keysAt(v any) []string {
+	out := []string{}
+	arr, _ := v.([]any)
+	for _, e := range arr {
+		if o, ok := e.(map[string]any); ok {
+			out = append(out, fmt.Sprint(o["key"]))
+		}
+	}
+	return out
+}
+
+// thenValidResult checks what a tool answers for its valid arguments over the
+// indexed corpus (internal/corpus: 3 documents and 8 feature files, 25
+// requirements, 15 designs). The values are read off the corpus files:
+// BRD-004 is a child of BRD-003, implemented by FDS-002 and verified by one
+// scenario; BRD-015, BRD-019 and BRD-023 have no design.
+func thenValidResult(t *testing.T, tool, text string) {
+	t.Helper()
+	var r map[string]any
+	if err := json.Unmarshal([]byte(text), &r); err != nil {
+		t.Fatalf("the result is not a JSON object: %v\n%s", err, text)
+	}
+	eq := func(what string, got, want any) {
+		t.Helper()
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s %s = %v, want %v", tool, what, got, want)
+		}
+	}
+	switch tool {
+	case "search":
+		eq("query", r["query"], "upload")
+		keys := keysAt(r["hits"])
+		if len(keys) == 0 || keys[0] != "features/upload.feature" {
+			t.Errorf("search hits = %v, want the feature titled Document upload first", keys)
+		}
+		for _, h := range r["hits"].([]any) {
+			o := h.(map[string]any)
+			if !strings.Contains(strings.ToLower(fmt.Sprint(o["title"], o["snippet"])), "upload") {
+				t.Errorf("the hit %v does not hold the word searched for", o["key"])
+			}
+		}
+	case "show":
+		eq("key", r["key"], "BRD-004")
+		eq("title", r["title"], "Upload resume")
+		eq("outgoing", keysAt(r["outgoing"]), []string{"features/bulk_upload.feature#Resume an interrupted upload"})
+		eq("incoming", keysAt(r["incoming"]), []string{"FDS-002", "BRD-003"})
+	case "trace":
+		eq("key", r["key"], "BRD-001")
+		kids := keysAt(r["children"])
+		if len(kids) < 2 || kids[0] != "BRD-002" || kids[1] != "BRD-005" {
+			t.Errorf("trace children = %v, want them to start with BRD-002, BRD-005", kids)
+		}
+		first, _ := r["children"].([]any)[0].(map[string]any)
+		eq("children of BRD-002", keysAt(first["children"]), []string{"BRD-003", "FDS-001",
+			"features/upload.feature#Reject an oversized file", "features/upload.feature#Reject unsupported file types",
+			"features/upload.feature#Upload a single document"})
+	case "coverage":
+		eq("requirements_without_design", keysAt(r["requirements_without_design"]), []string{"BRD-015", "BRD-019", "BRD-023"})
+		eq("designs_without_verification", keysAt(r["designs_without_verification"]), []string{"FDS-014", "FDS-015"})
+		eq("declared_requirements", r["declared_requirements"], float64(25))
+	case "status":
+		eq("documents", r["documents"], float64(11))
+		eq("entities", r["entities"], float64(89))
+		eq("sources", r["sources"], float64(2))
+		eq("entities_by_type", r["entities_by_type"], map[string]any{"acceptance": float64(11), "design": float64(15),
+			"feature": float64(8), "requirement": float64(25), "scenario": float64(30)})
+	case "index":
+		// nothing changed since the fixture indexed the same 11 files
+		eq("scanned", r["scanned"], float64(11))
+		eq("unchanged", r["unchanged"], float64(11))
+		eq("parsed", r["parsed"], float64(0))
+		eq("failed", r["failed"], float64(0))
+		eq("embedding.state", r["embedding"].(map[string]any)["state"], "none")
+	case "add_source":
+		eq("changed", r["changed"], []any{"docs"})
+		eq("sources", len(r["sources"].([]any)), 2)
+	case "remove_source":
+		eq("changed", r["changed"], []any{"docs"})
+		eq("sources", r["sources"], []any{map[string]any{"path": "features", "kind": "dir"}})
+	default:
+		t.Fatalf("no expected result for the tool %s", tool)
+	}
+}
+
+// Full: every tool with every kind of arguments over both index states. The
+// suite takes a few seconds (each combination copies the corpus and half of
+// them index it), so it is left out of a -short run.
 func TestToolArgumentsMatrix(t *testing.T) {
+	if testing.Short() {
+		t.Skip("indexes the corpus once per combination")
+	}
 	names := make([]string, 0, len(tools))
 	for _, tl := range tools {
 		names = append(names, tl.name)
@@ -76,7 +167,7 @@ func TestToolArgumentsMatrix(t *testing.T) {
 			{Name: "arguments", Levels: []string{"valid", "missing_required", "wrong_type", "unknown_argument"}},
 			{Name: "index", Levels: []string{"absent", "present"}},
 		},
-		Strategy: matrixtest.Pairwise,
+		Strategy: matrixtest.Full,
 		Exclude: []matrixtest.Exclusion{
 			{Reason: "the tool has no required argument", Match: func(c matrixtest.Combo) bool {
 				return c.Is("arguments", "missing_required") && toolCases[c.Get("tool")].required == ""
@@ -132,6 +223,9 @@ func TestToolArgumentsMatrix(t *testing.T) {
 			}
 			if _, ok := obj[want.text]; !ok {
 				t.Errorf("the result has no %q field: %s", want.text, text)
+			}
+			if c.Is("index", "present") {
+				thenValidResult(t, c.Get("tool"), text)
 			}
 		}
 		// refused arguments and read tools never create or change a file of the project

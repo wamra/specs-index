@@ -10,13 +10,18 @@ import (
 	"github.com/wamra/specs-index/internal/matrixtest"
 )
 
-// The fixture: every project states one requirement. "zebra" is only in the
-// current project, "quagga" only in the peers, "export" in all and "wombat"
-// in none.
+// The fixture: every project states two requirements. Each word searched for
+// is in the title and the text of the first and once in the longer text of
+// the second, so the first ranks above the second in its own project.
+// "zebra" is only in the current project, "quagga" only in the peers,
+// "export" in all and "wombat" in none.
 const (
-	curDoc   = "# Cur\n\n## BRD-001 Export of reports\n\nThe system shall export the zebra reports as PDF.\n"
-	peer1Doc = "# One\n\n## BRD-100 Export of invoices\n\nThe system shall export the quagga invoices as CSV.\n"
-	peer2Doc = "# Two\n\n## BRD-200 Export of ledgers\n\nThe system shall export the quagga ledgers as XML.\n"
+	curDoc = "# Cur\n\n## BRD-001 Export of zebra reports\n\nThe system shall export the zebra reports as PDF.\n\n" +
+		"## BRD-002 Archive\n\nThe system shall keep old files for seven years and may later export a zebra summary of them on request.\n"
+	peer1Doc = "# One\n\n## BRD-100 Export of quagga invoices\n\nThe system shall export the quagga invoices as CSV.\n\n" +
+		"## BRD-101 Retention\n\nThe system shall keep old invoices for seven years and may later export a quagga summary of them on request.\n"
+	peer2Doc = "# Two\n\n## BRD-200 Export of quagga ledgers\n\nThe system shall export the quagga ledgers as XML.\n\n" +
+		"## BRD-201 Retention\n\nThe system shall keep old ledgers for seven years and may later export a quagga summary of them on request.\n"
 )
 
 var peerQueries = map[string]string{"local": "zebra", "peer": "quagga", "both": "export", "none": "wombat"}
@@ -32,17 +37,23 @@ type peerOutcome struct {
 // peerOracle follows the README section "Peers" and the doc comments of
 // SearchProjects and mergeProjects: a peer without a readable index is
 // skipped and named in the notes; with no peer searched the result is that of
-// Search; otherwise every project's best hit comes first, the current project
-// before the peers in path order, and every hit carries its project label.
+// Search; otherwise the lists are merged by rank: every project's best hit
+// comes first, then every project's second, the current project before the
+// peers in path order within one rank, and every hit carries its project
+// label.
 func peerOracle(c matrixtest.Combo) peerOutcome {
 	inLocal := c.Is("hits", "local") || c.Is("hits", "both")
 	inPeers := c.Is("hits", "peer") || c.Is("hits", "both")
-	var searched []string // labels of the peers that can be searched
+	type project struct {
+		label string
+		keys  []string // its own hits, best first
+	}
+	var searched []project // the peers that can be searched
 	var out peerOutcome
 	if !c.Is("peers", "none") {
 		switch c.Get("peerindex") {
 		case "present":
-			searched = append(searched, "p1:BRD-100")
+			searched = append(searched, project{"p1", []string{"BRD-100", "BRD-101"}})
 		case "absent":
 			out.notes = append(out.notes, "peer p1 skipped: no index at ")
 		case "unreadable":
@@ -50,25 +61,33 @@ func peerOracle(c matrixtest.Combo) peerOutcome {
 		}
 	}
 	if c.Is("peers", "many") {
-		searched = append(searched, "p2:BRD-200") // the second peer is always indexed
+		searched = append(searched, project{"p2", []string{"BRD-200", "BRD-201"}}) // the second peer is always indexed
 	}
 	if len(searched) == 0 {
 		if inLocal {
-			out.hits = []string{":BRD-001"}
+			out.hits = []string{":BRD-001", ":BRD-002"}
 		}
 		return out
 	}
-	n := 0
-	if inLocal {
-		out.hits, n = append(out.hits, "cur:BRD-001"), 1
+	all := []project{{"cur", []string{"BRD-001", "BRD-002"}}}
+	if !inLocal {
+		all[0].keys = nil
 	}
-	out.projects = append(out.projects, fmt.Sprintf("cur=%d", n))
-	for _, s := range searched {
-		n = 0
-		if inPeers {
-			out.hits, n = append(out.hits, s), 1
+	for _, p := range searched {
+		if !inPeers {
+			p.keys = nil
 		}
-		out.projects = append(out.projects, fmt.Sprintf("%s=%d", strings.SplitN(s, ":", 2)[0], n))
+		all = append(all, p)
+	}
+	for _, p := range all {
+		out.projects = append(out.projects, fmt.Sprintf("%s=%d", p.label, len(p.keys)))
+	}
+	for rank := 0; rank < 2; rank++ {
+		for _, p := range all {
+			if rank < len(p.keys) {
+				out.hits = append(out.hits, p.label+":"+p.keys[rank])
+			}
+		}
 	}
 	return out
 }
@@ -161,8 +180,16 @@ func TestPeerSearchMatrix(t *testing.T) {
 			if merged != (h.ProjectScore != nil) || merged != (h.ProjectRoot != "") {
 				t.Errorf("hit %s: project score %v root %q, want them set only for a merged search", h.Key, h.ProjectScore, h.ProjectRoot)
 			}
-			if merged && (h.ProjectRoot != filepath.Join(parent, h.Project) || h.Score != round6(1.0/61)) {
-				t.Errorf("hit %s: root %q score %v, want the root of %s and the first-rank score", h.Key, h.ProjectRoot, h.Score, h.Project)
+			if !merged {
+				continue
+			}
+			// the rank of the hit in its own project decides its merged score
+			rank := 1
+			if h.Key == "BRD-002" || h.Key == "BRD-101" || h.Key == "BRD-201" {
+				rank = 2
+			}
+			if h.ProjectRoot != filepath.Join(parent, h.Project) || h.Score != round6(1.0/float64(60+rank)) {
+				t.Errorf("hit %s: root %q score %v, want the root of %s and the score of rank %d", h.Key, h.ProjectRoot, h.Score, h.Project, rank)
 			}
 		}
 		// no index, the peers' included, is created, repaired or changed

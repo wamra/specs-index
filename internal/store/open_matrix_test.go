@@ -206,6 +206,43 @@ func TestOpenModeDatabaseStateMatrix(t *testing.T) {
 		if !readOnly && w.ok {
 			thenSchemaIs(t, path, strconv.Itoa(SchemaVersion))
 		}
+		// and it still holds what was in it: opening, and bringing an older
+		// database up to date, keeps the rows
+		if !readOnly && (state == stCurrent || state == stOlder) {
+			raw, err := openDB(path, url.Values{"mode": {"ro"}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer raw.Close()
+			one := func(q string) string {
+				var v string
+				if err := raw.QueryRow(q).Scan(&v); err != nil {
+					t.Errorf("%s: %v", q, err)
+				}
+				return v
+			}
+			if state == stCurrent {
+				if got := one(`SELECT path || ' ' || type FROM documents WHERE id = 1`); got != "a.md brd" {
+					t.Errorf("the document row is %q after the open, want a.md brd", got)
+				}
+				if got := metaOf(t, raw, "root"); got != "/somewhere" {
+					t.Errorf("meta root = %q after the open", got)
+				}
+			} else {
+				if got := one(`SELECT path || ' ' || sha256 FROM documents WHERE id = 1`); got != "docs/a.md abc" {
+					t.Errorf("the document row is %q after the migration, want docs/a.md abc", got)
+				}
+				if got := one(`SELECT key || ' ' || title || ' ' || body FROM entities WHERE doc_id = 1`); got != "BRD-001 Login Users log in." {
+					t.Errorf("the entity row is %q after the migration", got)
+				}
+				if got := one(`SELECT path || ' ' || kind FROM sources`); got != "docs dir" {
+					t.Errorf("the source row is %q after the migration", got)
+				}
+				if got := one(`SELECT count(*) FROM documents`); got != "1" {
+					t.Errorf("%s documents after the migration, want 1", got)
+				}
+			}
+		}
 		if readOnly && state == stOlder {
 			thenSchemaIs(t, path, "1")
 		}

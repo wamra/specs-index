@@ -63,9 +63,9 @@ func readerOracle(kind, structure string) readerWant {
 	return w
 }
 
-// Document kind x structure. Full: 4 x 4 = 16, and what a structure yields
-// depends on the kind (the Word and PDF readers fail on empty and corrupt
-// input where the text readers do not).
+// Document kind x structure. Full: 14 combinations after the exclusion, and
+// what a structure yields depends on the kind (the Word and PDF readers fail
+// on empty and corrupt input where the text readers do not).
 func TestReaderKindByStructureMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "reader-kind-x-structure",
@@ -74,6 +74,12 @@ func TestReaderKindByStructureMatrix(t *testing.T) {
 			{Name: "structure", Levels: []string{structHeaded, structTable, structEmpty, structCorrupt}},
 		},
 		Strategy: matrixtest.Full,
+		Exclude: []matrixtest.Exclusion{{
+			Reason: "a text format has no corrupt form: any bytes are its text, and text without a heading, a table or a keyword is the empty row",
+			Match: func(c matrixtest.Combo) bool {
+				return c.Is("structure", structCorrupt) && (c.Is("kind", kindMarkdown) || c.Is("kind", kindFeature))
+			},
+		}},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		kind, structure := c.Get("kind"), c.Get("structure")

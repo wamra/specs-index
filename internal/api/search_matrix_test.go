@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/wamra/specs-index/internal/embed"
@@ -15,7 +16,20 @@ type searchOutcome struct {
 	fails  bool  // the problem is an error
 	is     error // which, when the package names it
 	notice bool  // auto mode degraded to exact and full text, and says so
+	hits   []string
+	source []string // where each hit came from
 }
+
+// searchDoc has one requirement that holds the words searched for and one
+// that holds none of them: full text finds the first only, the nearest
+// vectors rank both.
+const searchDoc = readDoc + "\n## BRD-002 Account lock\n\nThe system shall lock an account after five failed attempts.\n"
+
+var (
+	textOnly   = searchOutcome{hits: []string{":BRD-001"}, source: []string{"fts"}}
+	vectorOnly = searchOutcome{hits: []string{":BRD-001", ":BRD-002"}, source: []string{"vector", "vector"}}
+	fused      = searchOutcome{hits: []string{":BRD-001", ":BRD-002"}, source: []string{"fts", "vector"}}
+)
 
 // searchOracle follows the doc comment of Search: "In auto mode a missing or
 // cloud-blocked embedder, an unreachable or unresponsive one, or an embedder
@@ -23,12 +37,22 @@ type searchOutcome struct {
 // full-text results plus a notice; vector and hybrid modes report the problem
 // as an error." Full-text mode needs no embedder at all.
 func searchOracle(c matrixtest.Combo) searchOutcome {
-	if c.Is("mode", "fts") || c.Is("embedder", "ok") {
-		return searchOutcome{}
+	if c.Is("mode", "fts") {
+		return textOnly
+	}
+	if c.Is("embedder", "ok") {
+		if c.Is("mode", "vector") {
+			return vectorOnly
+		}
+		// the requirement both lists hold comes first, and keeps the source
+		// of the list that found it by its words
+		return fused
 	}
 	if c.Is("mode", "auto") {
 		// with no embedder configured there is nothing that degraded
-		return searchOutcome{notice: !c.Is("embedder", "none")}
+		out := textOnly
+		out.notice = !c.Is("embedder", "none")
+		return out
 	}
 	switch c.Get("embedder") {
 	case "other_model":
@@ -52,7 +76,7 @@ func TestSearchModeByEmbedderMatrix(t *testing.T) {
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		givenHome(t)
-		root := givenProject(t, "cur", map[string]string{"docs/brd.md": readDoc})
+		root := givenProject(t, "cur", map[string]string{"docs/brd.md": searchDoc})
 		switch c.Get("embedder") {
 		case "none":
 			givenIndexedWith(t, root, IndexOptions{})
@@ -92,7 +116,14 @@ func TestSearchModeByEmbedderMatrix(t *testing.T) {
 		case err != nil:
 			t.Errorf("error = %v, want hits", err)
 		default:
-			thenHitKeys(t, res.Hits, ":BRD-001")
+			thenHitKeys(t, res.Hits, want.hits...)
+			var source []string
+			for _, h := range res.Hits {
+				source = append(source, h.Source)
+			}
+			if !reflect.DeepEqual(source, want.source) {
+				t.Errorf("hit sources = %v, want %v", source, want.source)
+			}
 			if (res.Notice != "") != want.notice {
 				t.Errorf("notice = %q, want one: %v", res.Notice, want.notice)
 			}

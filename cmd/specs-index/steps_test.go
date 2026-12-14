@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,13 +8,6 @@ import (
 
 	"github.com/wamra/specs-index/internal/configtest"
 )
-
-// givenNoIndexWorkspace returns a project root that has sources on disk but no
-// index yet.
-func givenNoIndexWorkspace(t *testing.T) string {
-	t.Helper()
-	return newWorkspace(t)
-}
 
 // whenCLI runs the command line and returns exit code, stdout and stderr.
 func whenCLI(t *testing.T, args ...string) (code int, stdout, stderr string) {
@@ -28,14 +20,6 @@ func thenExit(t *testing.T, got, want int, args []string, stdout, stderr string)
 	t.Helper()
 	if got != want {
 		t.Errorf("specs-index %s: exit %d, want %d\nstdout:\n%s\nstderr:\n%s", strings.Join(args, " "), got, want, stdout, stderr)
-	}
-}
-
-// thenStdoutIsJSON fails unless stdout holds one JSON document.
-func thenStdoutIsJSON(t *testing.T, stdout string) {
-	t.Helper()
-	if !json.Valid([]byte(stdout)) {
-		t.Errorf("stdout is not JSON:\n%s", stdout)
 	}
 }
 

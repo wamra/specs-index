@@ -1,8 +1,11 @@
 package main
 
 import (
+	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -12,7 +15,7 @@ import (
 
 // The read commands x output form x argument shape x index state. Full: the
 // index state changes the outcome of only some commands, so the dimensions
-// interact and the product (96) is small.
+// interact; 48 combinations after the exclusion.
 var readCommandMatrix = matrixtest.Matrix{
 	Name: "read-commands-exit-codes-and-streams",
 	Dims: []matrixtest.Dim{
@@ -22,6 +25,87 @@ var readCommandMatrix = matrixtest.Matrix{
 		{Name: "index", Levels: []string{"present", "absent"}},
 	},
 	Strategy: matrixtest.Full,
+	Exclude: []matrixtest.Exclusion{{
+		Reason: "arguments that break the command's shape are refused with exit 2 whatever the output form and the index state: one row per command shows it",
+		Match: func(c matrixtest.Combo) bool {
+			return !c.Is("args", "valid") && (c.Is("form", "json") || c.Is("index", "absent"))
+		},
+	}},
+}
+
+// fieldOfEach returns the value of field of every object in the array v.
+func fieldOfEach(v any, field string) []string {
+	out := []string{}
+	arr, _ := v.([]any)
+	for _, e := range arr {
+		if o, ok := e.(map[string]any); ok {
+			out = append(out, fmt.Sprint(o[field]))
+		}
+	}
+	return out
+}
+
+// thenReadJSON checks what the --json form of a read command holds. The
+// values are read off the corpus (internal/corpus): BRD-004 "Upload resume"
+// is a child of BRD-003 and implemented by FDS-002; BRD-015, BRD-019 and
+// BRD-023 have no design; 3 documents and 8 feature files state 89 entities.
+func thenReadJSON(t *testing.T, name string, present bool, stdout string) {
+	t.Helper()
+	var r map[string]any
+	if err := json.Unmarshal([]byte(stdout), &r); err != nil {
+		t.Fatalf("stdout is not one JSON object: %v\n%s", err, stdout)
+	}
+	eq := func(what string, got, want any) {
+		t.Helper()
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s --json: %s = %v, want %v", name, what, got, want)
+		}
+	}
+	switch name {
+	case "search":
+		eq("query", r["query"], "BRD-004")
+		eq("hit keys", fieldOfEach(r["hits"], "key"), []string{"BRD-004"})
+		eq("hit titles", fieldOfEach(r["hits"], "title"), []string{"Upload resume"})
+		eq("hit sources", fieldOfEach(r["hits"], "source"), []string{"exact"})
+	case "show":
+		eq("key", r["key"], "BRD-004")
+		eq("title", r["title"], "Upload resume")
+		eq("incoming", fieldOfEach(r["incoming"], "key"), []string{"FDS-002", "BRD-003"})
+		eq("incoming kinds", fieldOfEach(r["incoming"], "kind"), []string{"implements", "parent_of"})
+	case "trace":
+		eq("key", r["key"], "BRD-001")
+		if kids := fieldOfEach(r["children"], "key"); len(kids) < 2 || kids[0] != "BRD-002" || kids[1] != "BRD-005" {
+			t.Errorf("trace --json: children = %v, want them to start with BRD-002, BRD-005", kids)
+		}
+	case "coverage":
+		eq("requirements_without_design", fieldOfEach(r["requirements_without_design"], "key"), []string{"BRD-015", "BRD-019", "BRD-023"})
+		eq("designs_without_verification", fieldOfEach(r["designs_without_verification"], "key"), []string{"FDS-014", "FDS-015"})
+		eq("declared_requirements", r["declared_requirements"], float64(25))
+	case "status":
+		eq("documents", r["documents"], float64(11))
+		eq("entities", r["entities"], float64(89))
+		eq("sources", r["sources"], float64(2))
+	case "sources":
+		want := []string{}
+		if present {
+			want = []string{"docs", "features"}
+		}
+		eq("sources", fieldOfEach(r["sources"], "path"), want)
+		eq("changed", r["changed"], []any{})
+	case "doctor":
+		eq("ok", r["ok"], true)
+		names := fieldOfEach(r["checks"], "name")
+		if len(names) == 0 || names[0] != "index" || fieldOfEach(r["checks"], "status")[0] != "ok" {
+			t.Errorf("doctor --json: checks = %v, want the index check first and ok", r["checks"])
+		}
+	case "config":
+		eq("provider", r["provider"], "none")
+		eq("file_exists", r["file_exists"], true)
+		eq("db_source", r["db_source"], "config file (paths.db)")
+		eq("types", r["types"], map[string]any{"AC": "acceptance", "BRD": "requirement", "FDS": "design"})
+	default:
+		t.Fatalf("no expected JSON for the command %s", name)
+	}
 }
 
 // readCommandSpec is what the usage texts and README say about each command:
@@ -43,7 +127,7 @@ var readCommandSpec = map[string]struct {
 }
 
 func TestReadCommandsExitCodesAndStreams(t *testing.T) {
-	withoutIndex := givenNoIndexWorkspace(t)
+	withoutIndex := newWorkspace(t) // sources on disk, no index yet
 	absentDB := configtest.Get(t, "paths.db")
 	withIndex := indexed(t)
 	presentDB := configtest.Get(t, "paths.db")
@@ -95,7 +179,7 @@ func TestReadCommandsExitCodesAndStreams(t *testing.T) {
 		code, stdout, stderr := whenCLI(t, args...)
 		thenExit(t, code, wantCode, args, stdout, stderr)
 		if wantCode == 0 && c.Is("form", "json") {
-			thenStdoutIsJSON(t, stdout)
+			thenReadJSON(t, name, c.Is("index", "present"), stdout)
 		}
 		if doctorReport {
 			want := "no index"
