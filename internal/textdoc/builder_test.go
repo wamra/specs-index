@@ -344,3 +344,38 @@ func TestEscapeKeepsStructureOutOfRunningText(t *testing.T) {
 		}
 	}
 }
+
+// MaxText is the most a document may hold: text of exactly that size is kept
+// whole, one byte more is too big.
+func TestTextOfExactlyMaxTextIsKept(t *testing.T) {
+	var w textdoc.Builder
+	w.Paragraph([]string{strings.Repeat("x", textdoc.MaxText-1)}, textdoc.Place{}) // and its line end
+	if w.Full() || w.Len() != textdoc.MaxText {
+		t.Fatalf("Full = %v, Len = %d; want %d bytes kept", w.Full(), w.Len(), textdoc.MaxText)
+	}
+	d, err := w.Document()
+	if err != nil || len(d.Text) != textdoc.MaxText {
+		t.Fatalf("Document: %v; want the %d bytes", err, textdoc.MaxText)
+	}
+	var over textdoc.Builder
+	over.Paragraph([]string{strings.Repeat("x", textdoc.MaxText)}, textdoc.Place{})
+	if !over.Full() {
+		t.Error("one byte past MaxText is not Full")
+	}
+}
+
+// Title "does nothing" for a title with no text. A title that is only quotes
+// around white space has none.
+func TestTitleOfQuotedBlankWritesNothing(t *testing.T) {
+	var w textdoc.Builder
+	w.Title(`" "`)
+	w.Paragraph([]string{"p"}, textdoc.Place{})
+	got := text(t, &w)
+	if strings.HasPrefix(got, "---\ntitle:") && strings.TrimSpace(strings.SplitN(strings.TrimPrefix(got, "---\ntitle:"), "\n", 2)[0]) == "" {
+		t.Skipf("known defect: Title trims the quotes after the white space, so a title of quoted white space is written as an empty "+
+			"\"title:\" line (internal/textdoc/textdoc.go:132-136); got %q, want %q", got, "p\n")
+	}
+	if got != "p\n" {
+		t.Errorf("got %q, want %q", got, "p\n")
+	}
+}

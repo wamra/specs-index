@@ -415,3 +415,33 @@ func TestCappedStopsAtTheLimit(t *testing.T) {
 		t.Errorf("kept %q", c.b.String())
 	}
 }
+
+// The limit is the most that is kept, not one less: output that fills it
+// exactly is accepted, and the next byte is not.
+func TestCappedAcceptsExactlyTheLimit(t *testing.T) {
+	stopped := 0
+	c := &capped{max: 4, stop: func() { stopped++ }}
+	if n, err := c.Write([]byte("abcd")); n != 4 || err != nil || c.over || stopped != 0 {
+		t.Fatalf("a write of exactly the limit: %d, %v, over %v, stopped %d", n, err, c.over, stopped)
+	}
+	if _, err := c.Write([]byte("e")); err == nil || !c.over || stopped != 1 {
+		t.Errorf("one byte more: %v, over %v, stopped %d", err, c.over, stopped)
+	}
+}
+
+// The converter's output file must be a file it wrote: a link in its place,
+// which could point at any file of the machine, is not read.
+func TestReadOutputRefusesALink(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "elsewhere.md")
+	if err := os.WriteFile(target, []byte("# Not the converter's\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "out.md")
+	if err := os.Symlink(target, link); err != nil {
+		t.Skipf("this system does not let the test make a symbolic link: %v", err)
+	}
+	if b, err := readOutput(link); err == nil || !strings.Contains(err.Error(), "wrote no Markdown file") {
+		t.Errorf("a link as output: %q, %v; want it refused", b, err)
+	}
+}

@@ -399,3 +399,55 @@ func TestClosedHandleIsAnError(t *testing.T) {
 		t.Error("migrate on a closed handle succeeded")
 	}
 }
+
+// setVersion writes a schema version into a current database, as a build
+// with another schema, or a damaged file, would hold it.
+func setVersion(t *testing.T, version string) string {
+	t.Helper()
+	path := seedCurrent(t)
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetMeta("schema_version", version); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// The very next schema version is already one this build does not know: it
+// is refused as newer in both modes, not read as if it were the current one.
+func TestSchemaOneAheadIsNewer(t *testing.T) {
+	next := strconv.Itoa(SchemaVersion + 1)
+	for name, open := range map[string]func(string) (*Store, error){"read-only": OpenReadOnly, "read-write": Open} {
+		path := setVersion(t, next)
+		s, err := open(path)
+		if s != nil {
+			s.Close()
+		}
+		var newer *NewerSchemaError
+		if !errors.As(err, &newer) || newer.Have != SchemaVersion+1 || newer.Supports != SchemaVersion {
+			t.Errorf("%s open of schema version %s: %v, want it refused as newer than %d", name, next, err, SchemaVersion)
+		}
+		thenSchemaIs(t, path, next)
+	}
+}
+
+// A negative schema version is not a version: the open says so instead of
+// taking the database for an old one and migrating it.
+func TestNegativeSchemaVersionIsRefused(t *testing.T) {
+	for name, open := range map[string]func(string) (*Store, error){"read-only": OpenReadOnly, "read-write": Open} {
+		path := setVersion(t, "-1")
+		s, err := open(path)
+		if s != nil {
+			s.Close()
+		}
+		if err == nil || !strings.Contains(err.Error(), `"-1" is not a schema version`) || errors.Is(err, ErrOldSchema) {
+			t.Errorf("%s open of schema version -1: %v, want it refused as not a version", name, err)
+		}
+		thenSchemaIs(t, path, "-1")
+	}
+}

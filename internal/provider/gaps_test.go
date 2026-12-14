@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -41,16 +42,21 @@ func TestGeneratorAnswerMatrix(t *testing.T) {
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		kind := c.Get("answer")
+		// only the answer that never comes may run into the timeout
+		timeout := 30 * time.Second
+		if kind == respTimeout {
+			timeout = shortTimeout
+		}
 		var g Generator
 		switch c.Get("provider") {
 		case Ollama:
 			s := givenHTTPAnswer(t, kind, `{"message":{"content":"answer"},"done_reason":"length","prompt_eval_count":5,"eval_count":6}`)
-			g = &OllamaGenerator{BaseURL: s.URL, Model: "m", HTTP: s.Client(), Timeout: shortTimeout}
+			g = &OllamaGenerator{BaseURL: s.URL, Model: "m", HTTP: s.Client(), Timeout: timeout}
 		case OpenAI:
 			s := givenHTTPAnswer(t, kind, `{"choices":[{"message":{"content":"answer"},"finish_reason":"length"}],"usage":{"prompt_tokens":5,"completion_tokens":6}}`)
-			g = &OpenAIGenerator{BaseURL: s.URL, Model: "m", HTTP: s.Client(), Timeout: shortTimeout}
+			g = &OpenAIGenerator{BaseURL: s.URL, Model: "m", HTTP: s.Client(), Timeout: timeout}
 		case Bedrock:
-			g = &BedrockGenerator{Model: "m", Timeout: shortTimeout, API: givenConverse(kind)}
+			g = &BedrockGenerator{Model: "m", Timeout: timeout, API: givenConverse(kind)}
 		}
 		res, err := whenGenerate(g)
 		thenErrorClass(t, kind, err)
@@ -676,5 +682,67 @@ func TestOlderChunking(t *testing.T) {
 	}
 	if base, n, ok := cutVersion("a|b|v12"); base != "a|b" || n != 12 || !ok {
 		t.Errorf("cutVersion = %q %d %v", base, n, ok)
+	}
+}
+
+// The model pass asks for the same answer every time: temperature 0 and a
+// fixed seed are in the request itself, not left to the server's default.
+func TestOpenAIGeneratorAsksForADeterministicAnswer(t *testing.T) {
+	var body map[string]any
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body = nil
+		json.NewDecoder(r.Body).Decode(&body)
+		fmt.Fprint(w, `{"choices":[{"message":{"content":"x"},"finish_reason":"stop"}]}`)
+	}))
+	defer s.Close()
+	g := &OpenAIGenerator{BaseURL: s.URL, Model: "mm", HTTP: s.Client(), Timeout: 30 * time.Second}
+	if _, err := g.Generate(context.Background(), GenRequest{System: "S", User: "U", MaxTokens: 9}); err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := body["temperature"]; !ok || v != float64(0) {
+		t.Errorf("temperature = %v (sent: %v), want 0 in the request", v, ok)
+	}
+	if v, ok := body["seed"]; !ok || v != float64(genSeed) {
+		t.Errorf("seed = %v (sent: %v), want %d", v, ok, genSeed)
+	}
+	if _, ok := body["response_format"]; ok {
+		t.Errorf("a response format without a schema: %v", body["response_format"])
+	}
+}
+
+// A chain of local redirects is followed for ten requests and no further.
+func TestLocalRedirectsStopAtTenRequests(t *testing.T) {
+	var hits atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/hop/", func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		n, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/hop/"))
+		if n == 0 {
+			io.WriteString(w, "landed")
+			return
+		}
+		http.Redirect(w, r, "/hop/"+strconv.Itoa(n-1), http.StatusFound)
+	})
+	s := httptest.NewServer(mux)
+	defer s.Close()
+	hc := &http.Client{}
+	LocalRedirectsOnly(hc, errors.New("refused"))
+
+	resp, err := hc.Get(s.URL + "/hop/9") // nine redirects: ten requests
+	if err != nil {
+		t.Fatalf("nine redirects: %v", err)
+	}
+	b, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if string(b) != "landed" || hits.Load() != 10 {
+		t.Errorf("nine redirects: %q after %d requests, want it landed after 10", b, hits.Load())
+	}
+	hits.Store(0)
+	resp, err = hc.Get(s.URL + "/hop/10") // one more
+	if err == nil {
+		resp.Body.Close()
+	}
+	if err == nil || !strings.Contains(err.Error(), "stopped after 10 redirects") || hits.Load() != 10 {
+		t.Errorf("ten redirects: %v after %d requests, want it stopped after 10", err, hits.Load())
 	}
 }

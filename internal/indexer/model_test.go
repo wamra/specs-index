@@ -222,9 +222,27 @@ func TestModelPassLoopsFollowSettings(t *testing.T) {
 				_ = json.Unmarshal([]byte(r), &v)
 				roles[v.Role] = true
 			}
-			if roles[refine.RoleVerify] || roles[refine.RoleGap] {
-				if !c.wantVerify {
-					t.Errorf("later loops queued with %s: %v", c.name, roles)
+			if (roles[refine.RoleVerify] || roles[refine.RoleGap]) && !c.wantVerify {
+				t.Errorf("later loops queued with %s: %v", c.name, roles)
+			}
+			// what the loops did is kept per document: nothing with the pass
+			// off; with one loop the statements were labelled and never
+			// verified; with two they were
+			n := count(t, p.st, `SELECT count(*) FROM findings WHERE kind = ?`, refine.FindingLoops)
+			if want := map[bool]int{true: 1, false: 0}[c.wantAsked]; n != want {
+				t.Fatalf("%d loop reports stored, want %d", n, want)
+			}
+			if c.wantAsked {
+				var detail string
+				if err := p.st.DB().QueryRow(`SELECT detail FROM findings WHERE kind = ?`, refine.FindingLoops).Scan(&detail); err != nil {
+					t.Fatal(err)
+				}
+				var rep reqparse.LoopReport
+				if err := json.Unmarshal([]byte(detail), &rep); err != nil {
+					t.Fatal(err)
+				}
+				if rep.Max != c.loops || rep.Ran != c.loops || rep.Label.Asked != 2 || (rep.Verify.Asked == 2) != c.wantVerify || (rep.Verify.Asked == 0) == c.wantVerify {
+					t.Errorf("loop report %s, want %d loops run of %d, 2 statements labelled, verified: %v", detail, c.loops, c.loops, c.wantVerify)
 				}
 			}
 		})

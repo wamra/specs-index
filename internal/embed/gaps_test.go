@@ -180,6 +180,11 @@ func TestEmbedderErrorsAndGate(t *testing.T) {
 	if _, err := e.Embed(ctx, []string{"a", "b"}); !errors.Is(err, provider.ErrMalformed) || !strings.Contains(err.Error(), "got 1 embeddings for 2 inputs") {
 		t.Errorf("count mismatch: %v", err)
 	}
+	// more vectors than texts is as wrong as fewer: which belongs to which text?
+	e = &embedder{p: fakeProv{out: [][]float32{{1, 2}, {3, 4}}}}
+	if _, err := e.Embed(ctx, []string{"a"}); !errors.Is(err, provider.ErrMalformed) || !strings.Contains(err.Error(), "got 2 embeddings for 1 inputs") {
+		t.Errorf("more embeddings than inputs: %v", err)
+	}
 	e = &embedder{p: fakeProv{err: remote}}
 	if _, err := e.Embed(ctx, []string{"a"}); !errors.Is(err, ErrCloudNotAllowed) || !errors.Is(err, provider.ErrRemoteModel) || !strings.Contains(err.Error(), "--allow-cloud") {
 		t.Errorf("hosted model refusal in Embed: %v", err)
@@ -673,4 +678,52 @@ func TestInferSkipsWhatIsAlreadyLinked(t *testing.T) {
 			t.Errorf("scenarios suggested for FDS-100 = %v, want %v", ver, wantVer)
 		}
 	})
+}
+
+// atDistance answers every nearest-neighbour query with the real nearest
+// vector at a distance the test sets.
+type atDistance struct {
+	vector.Store
+	d float64
+}
+
+func (a atDistance) KNN(ctx context.Context, vec []float32, k int, f vector.Filter) ([]vector.Match, error) {
+	ms, err := a.Store.KNN(ctx, vec, k, f)
+	for i := range ms {
+		ms[i].Distance = a.d
+	}
+	return ms, err
+}
+
+// InferMaxDistance is "the cosine distance below which the nearest design or
+// scenario is suggested": a neighbour exactly at it is not below it.
+func TestInferDistanceLimitIsExclusive(t *testing.T) {
+	ctx := context.Background()
+	root, st := workspace(t)
+	writeExtra(t, root)
+	index(t, st, root)
+	real := vector.NewVec1(st.DB())
+	srv := embedtest.New(768, "embeddinggemma")
+	defer srv.Close()
+	if _, err := Pending(ctx, st, localEmbedder(t, srv, "embeddinggemma"), real); err != nil {
+		t.Fatal(err)
+	}
+	const q = `SELECT count(*) FROM edges WHERE explicit = 0 AND kind = 'implements' AND dst_key = 'BRD-100' AND src_key = 'FDS-100'`
+	if _, err := Infer(ctx, st, atDistance{real, InferMaxDistance}); err != nil {
+		t.Fatal(err)
+	}
+	if got := count(t, st, q); got != 0 {
+		t.Errorf("a design exactly at the limit was suggested")
+	}
+	below := 0.2 // exactly representable arithmetic is not needed below the limit
+	if _, err := Infer(ctx, st, atDistance{real, below}); err != nil {
+		t.Fatal(err)
+	}
+	if got := count(t, st, q); got != 1 {
+		t.Fatalf("a design below the limit was not suggested")
+	}
+	var conf float64
+	if err := st.DB().QueryRow(`SELECT confidence FROM edges WHERE explicit = 0 AND kind = 'implements' AND dst_key = 'BRD-100'`).Scan(&conf); err != nil || conf != 1-below {
+		t.Errorf("confidence = %v, %v; want 1 - distance = %v", conf, err, 1-below)
+	}
 }

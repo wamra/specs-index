@@ -321,3 +321,30 @@ func TestReadErrorsAreReturned(t *testing.T) {
 		t.Error("Counts on a closed database must fail")
 	}
 }
+
+// "A missing section in a document with numbered sections": the numbered
+// sections are its headings. The root section of a document (level 0, the
+// whole file) is not a heading, whatever text it carries.
+func TestRootSectionIsNotANumberedHeading(t *testing.T) {
+	plain := "# Kiln\n\n## Scope\n\nThis document covers the kiln.\n\n## Requirements\n\n" +
+		"KL-1: The kiln shall cool within four hours, see clause 7.3.\nVerification: test\n\nKL-2: The door shall stay shut above 60 degrees.\nVerification: test\n"
+	st := givenIndex(t, map[string]string{"kiln.md": plain})
+	var reason string
+	if err := st.DB().QueryRow(`SELECT reason FROM unresolved_links WHERE src_key = 'KL-1'`).Scan(&reason); err != nil || reason != "unknown_section" {
+		t.Fatalf("the fixture's link: reason %q, %v; want unknown_section", reason, err)
+	}
+	thenCarriers(t, st, quality.DanglingRef, 0) // no numbered heading, and the reference is not named "section"
+	res, err := st.DB().Exec(`UPDATE sections SET heading = '1 Kiln' WHERE level = 0`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		t.Fatalf("%d root sections, want 1", n)
+	}
+	thenCarriers(t, st, quality.DanglingRef, 0)
+	// a real numbered heading does raise it
+	if _, err := st.DB().Exec(`UPDATE sections SET heading = '1 Scope' WHERE heading = 'Scope'`); err != nil {
+		t.Fatal(err)
+	}
+	thenCarriers(t, st, quality.DanglingRef, 1)
+}

@@ -107,3 +107,49 @@ func TestRunReturnsReadErrors(t *testing.T) {
 		t.Error("Run on a closed database must fail")
 	}
 }
+
+// The group is there as soon as the model did anything: a pass that found no
+// requirement and only took one statement away is still reported, and so is
+// one that only found a requirement.
+func TestModelGroupWithOnlyOneKindOfResult(t *testing.T) {
+	const doc = "# Kiln\n\nThe kiln shall cool within four hours.\n"
+	st := givenIndexOf(t, map[string]string{"kiln.md": doc})
+	if _, err := st.DB().Exec(`INSERT INTO findings (kind, key, doc_id, line, detail) SELECT 'model_rejected', 'x', id, 3, 'The kiln is grey.' FROM documents`); err != nil {
+		t.Fatal(err)
+	}
+	g := whenReported(t, st, Options{}).ModelDetected
+	if g == nil || g.Requirements != 0 || len(g.WithoutDesign) != 0 || len(g.Rejected) != 1 || g.Rejected[0] != (Rejection{Path: "kiln.md", Line: 3, Text: "The kiln is grey."}) {
+		t.Errorf("only a rejection: model group = %+v, want the rejection and no requirement", g)
+	}
+
+	st = givenIndexOf(t, map[string]string{"kiln.md": doc})
+	if _, err := st.DB().Exec(`UPDATE entities SET detected_by = 'model' WHERE type = 'requirement'`); err != nil {
+		t.Fatal(err)
+	}
+	g = whenReported(t, st, Options{}).ModelDetected
+	if g == nil || g.Requirements != 1 || len(g.Rejected) != 0 {
+		t.Errorf("only a requirement: model group = %+v, want one requirement and no rejection", g)
+	}
+}
+
+// Evidence is "the verbatim source span and text": an unresolved link stored
+// without its text has none,
+// rather than a span with empty text.
+func TestUnresolvedLinkWithoutStoredTextHasNoEvidence(t *testing.T) {
+	st := givenIndexOf(t, map[string]string{"kiln.md": "# Kiln\n\nKL-1: The kiln shall cool within four hours, see section 9.\n"})
+	r := whenReported(t, st, Options{})
+	if len(r.Unresolved) != 1 || r.Unresolved[0].Evidence == nil || r.Unresolved[0].Evidence.Text == "" {
+		t.Fatalf("unresolved = %+v, want the one link with its evidence", r.Unresolved)
+	}
+	line := r.Unresolved[0].Line
+	if _, err := st.DB().Exec(`UPDATE unresolved_links SET evidence_text = NULL`); err != nil {
+		t.Fatal(err)
+	}
+	r = whenReported(t, st, Options{})
+	if len(r.Unresolved) != 1 || r.Unresolved[0].Evidence != nil {
+		t.Fatalf("unresolved = %+v, want the link without evidence", r.Unresolved)
+	}
+	if u := r.Unresolved[0]; u.Target != "9" || u.Referrer != "KL-1" || u.Line != line {
+		t.Errorf("the link itself changed: %+v", u)
+	}
+}

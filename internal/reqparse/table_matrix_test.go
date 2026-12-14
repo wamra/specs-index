@@ -171,3 +171,31 @@ func TestTableColumnsByRowShapeMatrix(t *testing.T) {
 		}
 	})
 }
+
+// A column is taken as the ID column without a header that says so only
+// when its cells are IDs and no ID repeats (collectTables): a column that
+// names the same thing in several rows groups the rows, it does not
+// identify them.
+func TestColumnOfRepeatedIDsIsNotTheIDColumn(t *testing.T) {
+	table := func(ids ...string) string {
+		var b strings.Builder
+		b.WriteString("# Order rules\n\n| Group | Requirement |\n|---|---|\n")
+		for i, id := range ids {
+			b.WriteString("| " + id + " | " + rowStatements[i] + " |\n")
+		}
+		return b.String()
+	}
+	got, _ := whenTableRead(table("DT-1", "DT-2", "DT-3"))
+	if want := []string{"DT-1=" + rowStatements[0], "DT-2=" + rowStatements[1], "DT-3=" + rowStatements[2]}; !slices.Equal(got, want) {
+		t.Errorf("distinct IDs: %q, want %q", got, want)
+	}
+	got, reqs := whenTableRead(table("DT-1", "DT-1", "DT-2"))
+	if want := []string{"=" + rowStatements[0], "=" + rowStatements[1], "=" + rowStatements[2]}; !slices.Equal(got, want) {
+		t.Errorf("a repeated ID: %q, want the three statements with no ID of their own", got)
+	}
+	for _, q := range reqs {
+		if q.DetectedBy != "rule" {
+			t.Errorf("%q: detected by %q, want rule", q.AuthorID, q.DetectedBy)
+		}
+	}
+}

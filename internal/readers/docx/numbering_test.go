@@ -1,6 +1,7 @@
 package docx
 
 import (
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -250,5 +251,34 @@ func TestBooleanValuesOfRuns(t *testing.T) {
 		if strings.Contains(text, "# Not bold") || strings.Contains(text, "**Not bold") {
 			t.Errorf("w:b w:val=%q was read as bold:\n%s", off, text)
 		}
+	}
+}
+
+// A label text of up to 100 characters is kept (only a longer one is
+// dropped), and a legal level keeps the leading zero of a level above it
+// that is numbered "01, 02, ...": legal numbering turns the levels above
+// into digits, and those already are.
+func TestLabelLengthLimitAndLegalLeadingZero(t *testing.T) {
+	longest := strings.Repeat("x", 98) + "%1" // 100 characters
+	a1, n1 := doctest.List(1, doctest.Level(0, 1, "decimal", longest))
+	a2, n2 := doctest.List(2, doctest.Level(0, 1, "decimalZero", "%1."),
+		`<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="decimalZero"/><w:isLgl/><w:lvlText w:val="%1.%2"/></w:lvl>`)
+	p := doctest.Body(doctest.Heading(1, "Labels"))
+	p.Document += doctest.Numbered("", 1, 0, "longest label")
+	p.Document += doctest.Numbered("", 2, 0, "zero top")
+	p.Document += doctest.Numbered("", 2, 1, "zero legal")
+	p.Numbering = a1 + a2 + n1 + n2
+	text := read(t, p)
+	var got []string
+	for _, l := range strings.Split(text, "\n") {
+		for _, item := range []string{"longest label", "zero top", "zero legal"} {
+			if strings.HasSuffix(l, item) {
+				got = append(got, strings.TrimLeft(strings.TrimPrefix(strings.TrimSpace(l), "- "), " "))
+			}
+		}
+	}
+	want := []string{strings.Repeat("x", 98) + "1 longest label", "01. zero top", "01.01 zero legal"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("labelled lines = %q, want %q\n%s", got, want, text)
 	}
 }
