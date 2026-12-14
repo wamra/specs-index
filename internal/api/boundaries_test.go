@@ -169,6 +169,32 @@ func TestDoctorVectorCheckByWhatTheIndexHolds(t *testing.T) {
 	if got := vec1(root); got != CheckOK+": nearest-neighbour query answered (8 dimensions)" {
 		t.Errorf("an embedded index: %q", got)
 	}
+	// pinned, not specified: an index that holds vectors and has lost the
+	// record of their size is not asked for a neighbour (there is no size to
+	// ask with); the check still answers instead of failing the doctor
+	st, err := OpenForWrite(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	size, err := st.Meta("embed_dims")
+	if err != nil || size != "8" {
+		t.Fatalf("stored vector size = %q, %v; want 8", size, err)
+	}
+	if err := st.SetMeta("embed_dims", ""); err != nil {
+		t.Fatal(err)
+	}
+	st.Close()
+	if got := vec1(root); got != CheckOK+": vector table answered a query (empty)" {
+		t.Errorf("vectors without a stored size: %q", got)
+	}
+	st, err = OpenForWrite(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SetMeta("embed_dims", size); err != nil {
+		t.Fatal(err)
+	}
+	st.Close()
 	// both documents go: the index keeps its vector size and has no vector left
 	for _, f := range []string{"brd.md", "fds.md"} {
 		if err := os.Remove(filepath.Join(root, "docs", f)); err != nil {
