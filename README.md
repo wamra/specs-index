@@ -31,6 +31,8 @@ claude plugin uninstall specs-index
 
 `/specs <query>` searches, `/specs show <key>` opens one entry, `/specs index` indexes the project and `/specs status`, or `/specs` alone, shows the index.
 
+`specs-index status --json` also carries the `index-status/1` form that the index-status plugin draws: `schema`, `plugin`, `version`, `taken` and `indexes`, with the pipeline stages from sources to embedded chunks, the coverage gaps and what needs attention with the command that fixes each. Every key the status JSON had is unchanged.
+
 Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index. Requirement identities live in their own file, `ledger.json`, beside the index database (with a `ledger.json.bak` copy): requirements keep their keys through edits, moves and file renames, and `specs-index ledger export` / `ledger import` back it up or move it to another machine. `specs-index config init` writes a commented config file (`~/.config/specs-index/config.json`, the only source of settings apart from `SPECS_INDEX_PEERS`): `paths.db` sets the name or location of the index database, `index.include` and `index.ignore` the file patterns, and `index.auto` (`off`, `session` or `edit`) the automatic runs, for all projects or one. `index.auto_steps` lists the follow-up steps the worker runs (`refine`, then `embed`; `index.auto_embed: false` takes embedding out). The questions to the model take at most three quarters of a worker run when embedding follows.
 
 ## How reads open the index

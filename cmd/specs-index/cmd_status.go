@@ -35,7 +35,7 @@ func cmdStatus(args []string, out, errw io.Writer) int {
 		return fail(errw, err)
 	}
 	if c.json {
-		return printJSON(out, r)
+		return printJSON(out, statusWithEnvelope{r, buildEnvelope(context.Background(), st, root, cfg, r)})
 	}
 	fmt.Fprintf(out, "index:      %s\n", r.DB)
 	fmt.Fprintf(out, "sources:    %d\n", r.Sources)
