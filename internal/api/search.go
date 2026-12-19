@@ -29,6 +29,10 @@ type SearchOptions struct {
 	Mode       string // auto (default), exact, fts, vector, hybrid
 	K          int
 	AllowCloud bool
+	// Explain asks SearchExplained for the explain object; ExplainTerms adds
+	// the cosines of the single query terms. Search ignores both.
+	Explain      bool
+	ExplainTerms bool
 }
 
 // HitInfo is one search result. Source is exact, fts, vector or filter.
@@ -72,6 +76,8 @@ type SearchResult struct {
 	// skipped or searched without its vector leg.
 	Projects  []ProjectInfo `json:"projects,omitempty"`
 	PeerNotes []string      `json:"peer_notes,omitempty"`
+	// Explain is set only by SearchExplained.
+	Explain *SearchExplain `json:"explain,omitempty"`
 }
 
 // ValidateSearchOptions rejects an unknown mode with ErrInvalidArgument.
@@ -123,14 +129,19 @@ func searchIn(ctx context.Context, st *store.Store, root, query string, cfg conf
 	if err := ValidateSearchOptions(o); err != nil {
 		return res, err
 	}
+	began := time.Now()
 	// A query that is exactly an entity key (any key, including scenario keys
 	// and feature paths) finds that entity first.
 	var exact []search.Hit
 	if mode != "fts" {
 		if k := strings.TrimSpace(query); k != "" {
 			var err error
+			te := time.Now()
 			if exact, err = search.Search(ctx, st, search.Query{IDs: []string{k}}, search.Options{Mode: "exact", K: 1, Root: root}); err != nil {
 				return res, err
+			}
+			if tr != nil && tr.ex != nil {
+				tr.exactDur = time.Since(te)
 			}
 		}
 	}
@@ -164,7 +175,10 @@ func searchIn(ctx context.Context, st *store.Store, root, query string, cfg conf
 			}
 		}
 		var notice string
-		if hits, err = search.Search(ctx, st, q, search.Options{Mode: mode, K: o.K, Root: root, Embedder: emb, Notice: &notice, Ran: ranOf(tr)}); err != nil {
+		if tr != nil && tr.ex != nil {
+			tr.routeDur = time.Since(began) - tr.exactDur
+		}
+		if hits, err = search.Search(ctx, st, q, search.Options{Mode: mode, K: o.K, Root: root, Embedder: emb, Notice: &notice, Ran: ranOf(tr), Trace: tr.exTrace()}); err != nil {
 			return res, err
 		}
 		res.Notice = notice
@@ -183,7 +197,11 @@ func searchIn(ctx context.Context, st *store.Store, root, query string, cfg conf
 			merged = merged[:k]
 		}
 		hits = merged
+		if tr != nil && tr.ex != nil {
+			tr.exactKey = exact[0].Key
+		}
 	}
+	hydrated := time.Now()
 	if tr != nil {
 		if len(exact) > 0 {
 			// the lookup of the whole query as a key found something: a leg of its own
@@ -223,6 +241,9 @@ func searchIn(ctx context.Context, st *store.Store, root, query string, cfg conf
 			hi.Provenance = Provenance{SectionPath: nonNil(h.SectionPath), Attributes: map[string]AttrInfo{}}
 		}
 		res.Hits = append(res.Hits, hi)
+	}
+	if tr != nil && tr.ex != nil {
+		tr.hydrateDur = time.Since(hydrated)
 	}
 	return res, nil
 }

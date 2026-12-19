@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/wamra/specs-index/internal/metrics"
+	"github.com/wamra/specs-index/internal/search"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -47,6 +48,12 @@ type searchTrace struct {
 	legs     map[string][]string // entity key -> legs that found it
 	fallback bool                // auto degraded to full text
 	timing   embedTiming
+	// The fields below are set only for an explained search (see explain.go).
+	ex         *search.Trace
+	routeDur   time.Duration // parsing and choosing the route
+	exactDur   time.Duration // the lookup of the whole query as a key
+	exactKey   string        // the entity that lookup found, "" for none
+	hydrateDur time.Duration
 }
 
 // embedTiming is the time the query embedding took; shared by the wrappers of
@@ -133,3 +140,14 @@ func ranOf(tr *searchTrace) *[]string {
 	}
 	return &tr.ran
 }
+
+// exTrace is the trace search.Search fills for an explained search, nil
+// otherwise.
+func (tr *searchTrace) exTrace() *search.Trace {
+	if tr == nil {
+		return nil
+	}
+	return tr.ex
+}
+
+func ms(d time.Duration) float64 { return float64(d) / float64(time.Millisecond) }

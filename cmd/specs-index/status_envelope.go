@@ -59,6 +59,8 @@ type envIndex struct {
 	Models []statusModel        `json:"models,omitempty"`
 	Search *metrics.SearchStats `json:"search,omitempty"`
 	Detail map[string]any       `json:"detail,omitempty"`
+	// Running lists the jobs that hold the index's lock files right now; empty when idle.
+	Running []api.RunningJob `json:"running"`
 }
 
 type envelope struct {
@@ -75,7 +77,7 @@ type statusWithEnvelope struct {
 }
 
 func buildEnvelope(ctx context.Context, st *store.Store, root string, cfg config.Config, r api.StatusResult) envelope {
-	ix := envIndex{ID: filepath.Base(root), Kind: "specs", Path: root, Checks: []envCheck{}, Attention: []envAttention{}}
+	ix := envIndex{ID: filepath.Base(root), Kind: "specs", Path: root, Checks: []envCheck{}, Attention: []envAttention{}, Running: api.RunningJobs(st.Path())}
 	docs, failed, pending := int64(r.Documents), int64(r.FailedDocs), int64(r.PendingDocs)
 	chunks, embedded := int64(r.Chunks), int64(r.EmbeddedChunks)
 	ix.Counts = map[string]int64{"sources": int64(r.Sources), "documents": docs, "entities": int64(r.Entities), "edges_explicit": int64(r.EdgesExplicit),

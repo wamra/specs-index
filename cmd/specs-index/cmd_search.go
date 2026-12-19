@@ -25,9 +25,17 @@ func cmdSearch(args []string, out, errw io.Writer) int {
 	peers := fs.Bool("peers", false, "also search paths.peers (read-only); --peers=false switches search.include_peers off for this call")
 	var peerDirs stringList
 	fs.Var(&peerDirs, "peer", "also search the project at DIR, read-only (repeatable)")
+	fs.BoolVar(&o.Explain, "explain", false, "add an explain object to the JSON result: route, stages with timing, per-leg ranks and cosines (needs --json; not logged as a search; this project only)")
+	fs.BoolVar(&o.ExplainTerms, "explain-terms", false, "with --explain: also embed each query word on its own and give its cosine to each hit")
 	pos, code := parseInterspersed(fs, args)
 	if code >= 0 {
 		return code
+	}
+	if o.Explain && !c.json {
+		return usageErr(errw, "search: --explain needs --json")
+	}
+	if o.ExplainTerms && !o.Explain {
+		return usageErr(errw, "search: --explain-terms needs --explain")
 	}
 	peersSet := false
 	fs.Visit(func(f *flag.Flag) { peersSet = peersSet || f.Name == "peers" })
@@ -55,10 +63,20 @@ func cmdSearch(args []string, out, errw io.Writer) int {
 		withConfigured = *peers
 	}
 	var roots []string
+	if o.Explain {
+		withConfigured, peerDirs = false, nil // an explained search covers this project only
+	}
 	if withConfigured || len(peerDirs) > 0 {
 		if roots, err = api.PeerRoots(cfg, withConfigured, peerDirs, root); err != nil {
 			return fail(errw, err)
 		}
+	}
+	if o.Explain {
+		r, err := api.SearchExplained(context.Background(), st, root, query, cfg, o)
+		if err != nil {
+			return fail(errw, err)
+		}
+		return printJSON(out, r)
 	}
 	r, err := api.SearchProjects(withMetrics(context.Background(), st, errw), st, root, query, cfg, o, roots)
 	if err != nil {

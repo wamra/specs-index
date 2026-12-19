@@ -50,7 +50,8 @@ func init() {
 		"remove":   {cmdRemove, "remove PATH...              unregister sources and drop the documents they alone covered"},
 		"sources":  {cmdSources, "sources                     list the registered sources"},
 		"index":    {cmdIndex, "index [--reembed] [--infer] [--allow-cloud] [--no-embed]"},
-		"search":   {cmdSearch, "search QUERY [--mode auto|exact|fts|vector|hybrid] [--k 10] [--peers] [--peer DIR]   (use -- before a query starting with -)"},
+		"search":   {cmdSearch, "search QUERY [--mode auto|exact|fts|vector|hybrid] [--k 10] [--peers] [--peer DIR] [--explain [--explain-terms]]   (use -- before a query starting with -; --explain needs --json)"},
+		"vectors":  {cmdVectors, "vectors [--limit 20000] [--dims 2]   a sample of the stored vectors reduced by PCA (JSON only; also writes the projection basis <db>.pca)"},
 		"show":     {cmdShow, "show KEY                   the entity with its source lines and direct edges"},
 		"trace":    {cmdTrace, "trace KEY [--direction down|up|both] [--depth 5] [--kinds a,b] [--include-inferred]"},
 		"coverage": {cmdCoverage, "coverage [--no-candidates]  requirements, designs and scenarios with gaps; dangling, duplicate and conflicting IDs"},
@@ -59,7 +60,7 @@ func init() {
 		"ledger":   {cmdLedger, "ledger export [--out FILE] | ledger import FILE    write the identity ledger to a file, or merge one in (conflicts are reported, never overwritten)"},
 		"work":     {cmdWork, "work                        run the follow-up steps of the automatic runs (index.auto_steps); started by index --hook"},
 		"mcp":      {cmdMCP, "mcp                         serve the tools over stdio for Claude Code (project: CLAUDE_PROJECT_DIR, else the working directory)"},
-		"config":   {cmdConfig, "config [init]               show the effective configuration, or write an example file"},
+		"config":   {cmdConfig, "config [init | set KEY=VALUE...]   show the effective configuration (--json lists the settable keys), write an example file, or change settable keys (an empty VALUE removes a key; SPECS_INDEX_CONFIG names another file)"},
 		"version":  {cmdVersion, "version"},
 	}
 }
