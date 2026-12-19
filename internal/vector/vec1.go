@@ -174,3 +174,29 @@ func (s *vec1) SetMeta(ctx context.Context, id int64, typ, status string) error 
 	_, err := s.db.ExecContext(ctx, `UPDATE chunk_vec SET type = ?, status = ? WHERE rowid = ?`, norm(typ), norm(status), id)
 	return err
 }
+
+// Decode turns the bytes of a stored vector into its values.
+func Decode(b []byte) []float32 { return decode(b) }
+
+// ScanAll calls fn for every stored vector in rowid order, with its metadata,
+// until fn returns false or an error. It only reads. The slice is fresh for
+// each call.
+func ScanAll(ctx context.Context, db *sql.DB, fn func(id int64, vec []float32, typ, status string) bool) error {
+	rows, err := db.QueryContext(ctx, `SELECT rowid, vector, type, status FROM chunk_vec ORDER BY rowid`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var b []byte
+		var typ, status sql.NullString
+		if err := rows.Scan(&id, &b, &typ, &status); err != nil {
+			return err
+		}
+		if !fn(id, decode(b), typ.String, status.String) {
+			break
+		}
+	}
+	return rows.Err()
+}

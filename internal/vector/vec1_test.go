@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/wamra/specs-index/internal/store"
@@ -216,5 +217,45 @@ func TestKNNUsesCosine(t *testing.T) {
 	ms, _ = vs.KNN(ctx, []float32{1, 0}, 1, Filter{})
 	if !eq(ids(ms), []int64{3}) {
 		t.Fatalf("after a later insert K=1 = %v, want 3", ids(ms))
+	}
+}
+
+func TestScanAllReadsVectorsBack(t *testing.T) {
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, err := store.Open(filepath.Join(dir, "db.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { st.Close() })
+	db := st.DB()
+	s := NewVec1(db)
+	ctx := context.Background()
+	want := map[int64][]float32{3: {1, 0, 0}, 1: {0, 1, 0}, 2: {0, 0, 0.5}}
+	for id, v := range want {
+		if err := s.Upsert(ctx, id, v, "Requirement", "Open"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var ids []int64
+	err = ScanAll(ctx, db, func(id int64, v []float32, typ, status string) bool {
+		ids = append(ids, id)
+		if !slices.Equal(v, want[id]) || typ != "requirement" || status != "open" {
+			t.Errorf("id %d = %v %q %q", id, v, typ, status)
+		}
+		return true
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !eq(ids, []int64{1, 2, 3}) {
+		t.Errorf("ids = %v, want rowid order", ids)
+	}
+	n := 0
+	_ = ScanAll(ctx, db, func(int64, []float32, string, string) bool { n++; return false })
+	if n != 1 {
+		t.Errorf("ScanAll did not stop: %d calls", n)
 	}
 }
