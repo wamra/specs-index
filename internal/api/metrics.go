@@ -13,8 +13,12 @@ import (
 // MetricsEnv turns the measuring off when it is set to off, 0, false or no.
 const MetricsEnv = "SPECS_INDEX_METRICS"
 
+// The index folder is shared with other indexes of the project, so the log has
+// this tool's own name.
+func init() { metrics.FileName = "specs-metrics.jsonl" }
+
 // NewRecorder returns the recorder of the metrics log that lies beside st's
-// database (metrics.jsonl in the index folder): how the models and search
+// database (specs-metrics.jsonl in the index folder): how the models and search
 // perform, for `status` to report. It is nil, recording nothing, with
 // SPECS_INDEX_METRICS=off. warn gets the first write problem. The caller puts
 // the recorder in the context of the commands it runs (metrics.With): the
