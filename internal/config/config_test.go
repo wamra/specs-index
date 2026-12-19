@@ -13,6 +13,7 @@ func isolate(t *testing.T) string {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
+	t.Setenv(ConfigEnv, "")
 	return home
 }
 
@@ -53,18 +54,16 @@ func TestFileSetsEverySetting(t *testing.T) {
 }
 
 // The config file is the only source of settings: a SPECS_INDEX_* variable
-// left in a shell changes nothing.
+// left in a shell changes nothing. SPECS_INDEX_CONFIG is not a setting: it
+// names the file (see TestConfigEnvNamesTheFile) and SPECS_INDEX_PEERS has
+// its own tests.
 func TestEnvironmentIsNotAConfigSource(t *testing.T) {
 	home := isolate(t)
 	writeConfig(t, home, `{"provider":{"embed":"none"},"model":"m1"}`)
-	other := filepath.Join(t.TempDir(), "other.json")
-	if err := os.WriteFile(other, []byte(`{"model":"m3"}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
 	for k, v := range map[string]string{
 		"EMBED_PROVIDER": "openai", "EMBED_MODEL": "m2", "EMBED_BASE_URL": "http://localhost:9",
 		"EMBED_API_KEY_ENV": "MY_KEY", "EMBED_REGION": "eu-west-1", "EMBED_PROFILE": "work", "EMBED_DIMS": "384",
-		"ALLOW_CLOUD": "true", "DB": filepath.Join(home, "x.db"), "CONFIG": other,
+		"ALLOW_CLOUD": "true", "DB": filepath.Join(home, "x.db"),
 	} {
 		t.Setenv("SPECS"+"_INDEX_"+k, v)
 	}
@@ -81,6 +80,23 @@ func TestEnvironmentIsNotAConfigSource(t *testing.T) {
 	}
 	if p, _ := Path(); p != filepath.Join(home, ".config", "specs-index", "config.json") {
 		t.Fatalf("the environment moved the config file: %s", p)
+	}
+}
+
+func TestConfigEnvNamesTheFile(t *testing.T) {
+	home := isolate(t)
+	writeConfig(t, home, `{"model":"m1"}`)
+	other := filepath.Join(t.TempDir(), "other.json")
+	if err := os.WriteFile(other, []byte(`{"model":"m3"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(ConfigEnv, other)
+	if p, _ := Path(); p != other {
+		t.Fatalf("Path() = %s, want %s", p, other)
+	}
+	c, err := Load()
+	if err != nil || c.Model != "m3" {
+		t.Fatalf("Load() = %q, %v; want the model of the named file", c.Model, err)
 	}
 }
 

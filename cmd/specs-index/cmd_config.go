@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"slices"
@@ -30,8 +31,32 @@ func cmdConfig(args []string, out, errw io.Writer) int {
 		}
 		fmt.Fprintf(out, "wrote %s\n", r.File)
 		return 0
+	case len(pos) >= 1 && pos[0] == "set":
+		if len(pos) == 1 {
+			return usageErr(errw, "config: usage: config set KEY=VALUE... (an empty VALUE removes the key; `config --json` lists the settable keys)")
+		}
+		r, err := api.ConfigSet(pos[1:])
+		if err != nil {
+			return fail(errw, fmt.Errorf("config set: %w", err))
+		}
+		if c.json {
+			return printJSON(out, r)
+		}
+		if len(r.Changes) == 0 {
+			fmt.Fprintf(out, "unchanged: %s\n", r.File)
+			return 0
+		}
+		for _, ch := range r.Changes {
+			fmt.Fprintf(out, "%s: %s -> %s\n", ch.Key, changeText(ch.Old), changeText(ch.New))
+		}
+		fmt.Fprintf(out, "wrote %s", r.File)
+		if r.Backup != "" {
+			fmt.Fprintf(out, " (previous file kept as %s)", r.Backup)
+		}
+		fmt.Fprintln(out)
+		return 0
 	case len(pos) != 0:
-		return usageErr(errw, "config: usage: config [init]")
+		return usageErr(errw, "config: usage: config [init | set KEY=VALUE...]")
 	}
 	cfg, err := loadConfig()
 	if err != nil {
@@ -114,6 +139,15 @@ func cmdConfig(args []string, out, errw io.Writer) int {
 	fmt.Fprintf(out, "auto:        %s (debounce %d ms, deadline %d s, embed %t, create %t)\n", r.Index.Auto, r.Index.AutoDebounceMS, r.Index.AutoDeadlineS, r.Index.AutoEmbed, r.Index.AutoCreate)
 	fmt.Fprintf(out, "auto steps:  %s (worker limit %d s)\n", strings.Join(r.Index.AutoSteps, ", "), r.Index.AutoWorkS)
 	return 0
+}
+
+// changeText renders a value of a config key for the change list.
+func changeText(v any) string {
+	if v == nil {
+		return "(not set)"
+	}
+	b, _ := json.Marshal(v)
+	return string(b)
 }
 
 // modelPassLine says what the refine section is and how to switch the model

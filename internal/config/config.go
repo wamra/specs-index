@@ -261,8 +261,16 @@ type Repo struct {
 	Index RepoIndex `json:"index"`
 }
 
-// Path returns the config file path, ~/.config/specs-index/config.json.
+// ConfigEnv names the file the settings are read from and written to, instead
+// of ~/.config/specs-index/config.json. Tests and sandboxes use it.
+const ConfigEnv = "SPECS_INDEX_CONFIG"
+
+// Path returns the config file path: the value of SPECS_INDEX_CONFIG when it
+// is set, else ~/.config/specs-index/config.json.
 func Path() (string, error) {
+	if p := os.Getenv(ConfigEnv); p != "" {
+		return p, nil
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
@@ -276,17 +284,27 @@ const earlierStepsComment = "after the text index is current (embed: "
 
 // Load reads the config file; a missing file means the defaults.
 func Load() (Config, error) {
-	c := Config{Provider: Providers{Embed: DefaultProvider}, Refine: Refine{Provider: DefaultRefine, Defaulted: true},
-		Convert: Convert{Provider: ConvertAuto}}
 	p, err := Path()
 	if err != nil {
-		return c, err
+		return Config{}, err
 	}
 	b, err := os.ReadFile(p)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
+		return parse(nil, p)
 	case err != nil:
-		return c, fmt.Errorf("read %s: %w", p, err)
+		return Config{}, fmt.Errorf("read %s: %w", p, err)
+	}
+	return parse(b, p)
+}
+
+// parse is Load over the text b of the config file named p; nil b is a
+// missing file.
+func parse(b []byte, p string) (Config, error) {
+	c := Config{Provider: Providers{Embed: DefaultProvider}, Refine: Refine{Provider: DefaultRefine, Defaulted: true},
+		Convert: Convert{Provider: ConvertAuto}}
+	switch {
+	case b == nil:
 	default:
 		var f Config
 		if err := json.Unmarshal(b, &f); err != nil {

@@ -18,6 +18,7 @@ func Home(t testing.TB) string {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
+	t.Setenv("SPECS_INDEX_CONFIG", "") // the file under the temporary home, whatever the shell sets
 	Set(t, "refine.provider", "off")
 	return home
 }

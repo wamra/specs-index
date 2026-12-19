@@ -21,6 +21,12 @@ import (
 // file path with the home directory shown as "~". APIKeySet says only whether
 // the variable named by APIKeyEnv has a value; the value is never exposed.
 type ConfigResult struct {
+	// Schema, Effective and Settable are the config/1 form: the effective
+	// values as a nested object shaped like the file (no secret and no
+	// base_url), and the keys `config set` accepts with their value and default.
+	Schema     string            `json:"schema"`
+	Effective  map[string]any    `json:"effective"`
+	Settable   []config.KeyInfo  `json:"settable"`
 	File       string            `json:"file"`
 	FileExists bool              `json:"file_exists"`
 	DB         string            `json:"db"`
@@ -96,7 +102,7 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 	}
 	_, statErr := os.Stat(p)
 	r := ConfigResult{
-		File: tildePath(p), FileExists: statErr == nil,
+		Schema: ConfigSchema, File: tildePath(p), FileExists: statErr == nil,
 		Provider: cfg.Provider.Embed, Model: cfg.Model, BaseURL: RedactURL(cfg.BaseURL), AllowCloud: cfg.AllowCloud,
 		Dims: cfg.Dims, APIKeyEnv: cfg.APIKeyEnv, Region: cfg.Region, Profile: cfg.Profile,
 		Types:        markdown.MergeTypes(cfg.Types),
@@ -124,6 +130,21 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 	x := cfg.IndexFor(root)
 	r.Index = IndexInfo{Include: nonNil(x.Include), Ignore: nonNil(x.Ignore), Auto: x.Auto,
 		AutoDebounceMS: x.Debounce, AutoDeadlineS: x.Deadline, AutoEmbed: x.Embed, AutoCreate: x.Create, AutoSteps: nonNil(x.Steps), AutoWorkS: x.Work}
+	r.Settable = cfg.SettableInfo()
+	r.Effective = map[string]any{"provider": map[string]any{"embed": cfg.Provider.Embed}, "dims": cfg.Dims, "allow_cloud": cfg.AllowCloud}
+	for _, k := range r.Settable {
+		parts := strings.Split(k.Name, ".")
+		cur := r.Effective
+		for _, p := range parts[:len(parts)-1] {
+			next, ok := cur[p].(map[string]any)
+			if !ok {
+				next = map[string]any{}
+				cur[p] = next
+			}
+			cur = next
+		}
+		cur[parts[len(parts)-1]] = k.Value
+	}
 	r.DB = DisplayPath(root, workspace.DBPath(root))
 	switch v, _ := config.ConfiguredDB(root); {
 	case v != "":
@@ -132,6 +153,38 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 		r.DBSource = "default"
 	}
 	return r, nil
+}
+
+// ConfigSchema names the JSON form of config.
+const ConfigSchema = "config/1"
+
+// ConfigSetResult is the result of config set.
+type ConfigSetResult struct {
+	Schema string `json:"schema"`
+	config.SetResult
+}
+
+// ConfigSet applies KEY=VALUE assignments to the config file; see config.Set.
+// An unknown key or a value that does not fit is an ErrInvalidArgument.
+func ConfigSet(args []string) (ConfigSetResult, error) {
+	as := make([]config.Assignment, 0, len(args))
+	for _, a := range args {
+		x, err := config.ParseAssignment(a)
+		if err != nil {
+			return ConfigSetResult{Schema: "config-set/1"}, fmt.Errorf("%w: %v", ErrInvalidArgument, err)
+		}
+		as = append(as, x)
+	}
+	r, err := config.Set(as)
+	out := ConfigSetResult{Schema: "config-set/1", SetResult: r}
+	out.File = tildePath(r.File)
+	if r.Backup != "" {
+		out.Backup = tildePath(r.Backup)
+	}
+	if errors.Is(err, config.ErrUnknownKey) || errors.Is(err, config.ErrInvalidValue) {
+		err = fmt.Errorf("%w: %v", ErrInvalidArgument, err)
+	}
+	return out, err
 }
 
 // ConfigInitResult is the result of config init.
@@ -172,7 +225,7 @@ func ConfigInit() (ConfigInitResult, error) {
 
 func exampleConfig() string {
 	ex := []struct{ k, v any }{
-		{"_comment", "specs-index settings. Delete this file to use the defaults. This file is the only source of settings, except SPECS_INDEX_PEERS (paths.peers)."},
+		{"_comment", "specs-index settings. Delete this file to use the defaults. This file (or the one SPECS_INDEX_CONFIG names) is the only source of settings, except SPECS_INDEX_PEERS (paths.peers)."},
 		{"provider", map[string]string{"embed": config.DefaultProvider}},
 		{"_comment_provider", "embed: ollama (local, default), openai (any OpenAI-compatible endpoint), bedrock (cloud), or none for full text search only."},
 		{"model", config.DefaultModel},

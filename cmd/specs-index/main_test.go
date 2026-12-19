@@ -31,6 +31,7 @@ func setHome(t *testing.T) string {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
+	t.Setenv("SPECS_INDEX_CONFIG", "")
 	writeConfig(t, home, `{"provider":{"embed":"none"}}`)
 	return home
 }
