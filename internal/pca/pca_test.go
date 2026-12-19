@@ -89,7 +89,7 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 		t.Fatal("Load found a file that is not there")
 	}
 	b, _ := Fit(cloud(100), 2)
-	b.Fingerprint, b.Count, b.Limit = "fp", 100, 100
+	b.Fingerprint, b.Count = "fp", 100
 	if err := Save(db, b); err != nil {
 		t.Fatal(err)
 	}

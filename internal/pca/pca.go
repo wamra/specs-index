@@ -1,7 +1,9 @@
 // Package pca reduces embedding vectors to a few dimensions with a principal
 // component analysis written in plain Go (power iteration on the covariance,
 // never formed), and keeps the basis in a cache file so that later queries
-// can be projected into the same space.
+// can be projected into the same space. The basis holds MaxDims components,
+// is fitted once on a fixed-size sample and is kept while the vector count
+// stays within Tolerance of the count it was fitted at.
 package pca
 
 import (
@@ -14,7 +16,7 @@ import (
 )
 
 // Schema names the cache file format.
-const Schema = "pca-basis/1"
+const Schema = "pca-basis/2"
 
 // MaxFit is the most points the basis is fitted on; a larger sample is
 // thinned evenly to this many.
@@ -35,10 +37,19 @@ type Basis struct {
 	Fingerprint string      `json:"fingerprint"` // embedder fingerprint of the vectors
 	Dims        int         `json:"dims"`
 	Count       int         `json:"count"` // vectors in the index when fitted
-	Limit       int         `json:"limit"` // sample size asked for
 	Mean        []float64   `json:"mean"`
 	Components  [][]float64 `json:"components"`
 	Variance    []float64   `json:"variance"` // explained variance ratio per component
+}
+
+// Tolerance is how far the vector count may drift from the count a basis was
+// fitted at (as a fraction of it) before the basis is fitted again.
+const Tolerance = 0.10
+
+// Fresh reports whether b is a basis of this embedder and vector size that
+// still serves count vectors: fitted at a count within Tolerance of count.
+func (b Basis) Fresh(fingerprint string, dims, count int) bool {
+	return b.Fingerprint == fingerprint && b.Dims == dims && b.Count > 0 && math.Abs(float64(count-b.Count)) <= Tolerance*float64(b.Count)
 }
 
 // Fit computes the first m components of rows (m <= MaxDims). It is

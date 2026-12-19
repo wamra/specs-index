@@ -82,9 +82,11 @@ func TestVectorsSampleIsDeterministicAndLimited(t *testing.T) {
 	if string(a) != string(b) {
 		t.Error("two runs on the same index give different points")
 	}
-	// a cached basis gives the same positions as a fitted one
-	if !again.Cached || lim.Cached {
-		t.Errorf("cached: first %v second %v", lim.Cached, again.Cached)
+	// a cached basis gives the same positions as a fitted one; the basis does
+	// not depend on the limit, so the first run fits it and every later one
+	// reuses it
+	if full.Cached || !lim.Cached || !again.Cached {
+		t.Errorf("cached: full %v limit %v again %v", full.Cached, lim.Cached, again.Cached)
 	}
 	if err := os.Remove(dbFile(t) + ".pca"); err != nil {
 		t.Fatal(err)
@@ -151,4 +153,57 @@ func TestVectorsFlagErrors(t *testing.T) {
 		t.Errorf("with an argument: exit %d, want 2", code)
 	}
 	_ = filepath.Join
+}
+
+func TestVectorsBasisIsStable(t *testing.T) {
+	root, _ := embeddedWorkspace(t)
+	cache := dbFile(t) + ".pca"
+	read := func() []byte {
+		b, err := os.ReadFile(cache)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	wide := vectorsOf(t, root, "--limit", "200000", "--dims", "32")
+	first := read()
+	narrow := vectorsOf(t, root, "--limit", "7", "--dims", "2")
+	if string(read()) != string(first) {
+		t.Fatal("a different --limit or --dims rewrote the basis")
+	}
+	byKey := map[string][]float64{}
+	for _, p := range wide.Points {
+		byKey[p.Key+"|"+p.T] = p.V
+	}
+	for _, p := range narrow.Points {
+		if v := byKey[p.Key+"|"+p.T]; v == nil || v[0] != p.V[0] || v[1] != p.V[1] {
+			t.Fatalf("point %s: %v vs %v", p.Key, byKey[p.Key+"|"+p.T], p.V)
+		}
+	}
+	// the cached count is what the 10% rule compares against: a count within
+	// 10% keeps the basis, a far one refits it
+	var b map[string]any
+	json.Unmarshal(first, &b)
+	total := int(b["count"].(float64))
+	if total < 9 {
+		t.Fatalf("fixture too small for a 10%% window: %d vectors", total)
+	}
+	setCount := func(n int) []byte {
+		b["count"] = n
+		raw, _ := json.Marshal(b)
+		if err := os.WriteFile(cache, raw, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return raw
+	}
+	near := setCount(total + 1)
+	vectorsOf(t, root)
+	if string(read()) != string(near) {
+		t.Error("a count within 10% refitted the basis")
+	}
+	setCount(total * 2)
+	vectorsOf(t, root)
+	if string(read()) != string(first) {
+		t.Error("a count beyond 10% did not refit the basis")
+	}
 }

@@ -82,10 +82,12 @@ func validateVectors(o *VectorsOptions) error {
 // Vectors reads the stored vectors of the index, takes an evenly spread,
 // deterministic sample of at most o.Limit of them (in chunk-id order) and
 // reduces them to o.Dims dimensions. It only reads the database; the
-// projection basis is kept in <db>.pca so that an explained search can place
-// its query and hits in the same space. The cache is used when it was fitted
-// for this embedder, this number of vectors, this limit and at least this
-// many dimensions; otherwise the basis is fitted again and replaced.
+// projection basis (pca.MaxDims components) is kept in <db>.pca so that an
+// explained search can place its query and hits in the same space. It is
+// fitted once on a fixed-size sample, whatever o.Limit and o.Dims are, and
+// used while it was fitted for this embedder and a vector count within 10% of
+// the current one; otherwise it is fitted again and replaced. o.Dims only
+// picks how many of its first components are returned.
 func Vectors(ctx context.Context, st *store.Store, o VectorsOptions) (VectorsResult, error) {
 	if err := validateVectors(&o); err != nil {
 		return VectorsResult{}, err
@@ -135,12 +137,15 @@ func Vectors(ctx context.Context, st *store.Store, o VectorsOptions) (VectorsRes
 	r.Dims, r.Count, r.Normalized = len(rows[0]), len(rows), unit
 
 	b, cached := pca.Load(st.Path())
-	if !cached || b.Fingerprint != fp || b.Count != r.Total || b.Limit != o.Limit || b.Dims != r.Dims || len(b.Components) < o.Dims {
-		var err error
-		if b, err = pca.Fit(rows, o.Dims); err != nil {
+	if !cached || !b.Fresh(fp, r.Dims, r.Total) || len(b.Components) < min(o.Dims, pca.MaxDims, r.Dims) {
+		fit, err := fitRows(ctx, db, rows, r.Total, r.Count)
+		if err != nil {
 			return r, err
 		}
-		b.Fingerprint, b.Count, b.Limit = fp, r.Total, o.Limit
+		if b, err = pca.Fit(fit, pca.MaxDims); err != nil {
+			return r, err
+		}
+		b.Fingerprint, b.Count = fp, r.Total
 		_ = pca.Save(st.Path(), b) // a cache that cannot be written only costs the next search its positions
 		cached = false
 	}
@@ -163,6 +168,33 @@ func Vectors(ctx context.Context, st *store.Store, o VectorsOptions) (VectorsRes
 		r.Points = append(r.Points, VectorPoint{Key: l.key, V: round6s(b.Project(rows[i], o.Dims)), G: gi[l.group], K: ki[l.kind], T: l.text, TS: l.ts})
 	}
 	return r, nil
+}
+
+// fitRows returns the vectors the basis is fitted on: an evenly spread
+// sample of min(total, pca.MaxFit) of them, the same whatever the export's
+// limit is. The export's own rows are reused when they are that sample.
+func fitRows(ctx context.Context, db *sql.DB, rows [][]float32, total, count int) ([][]float32, error) {
+	n := min(total, pca.MaxFit)
+	if count == n {
+		return rows, nil
+	}
+	want := make(map[int]bool, n)
+	for j := 0; j < n; j++ {
+		want[int(int64(j)*int64(total)/int64(n))] = true
+	}
+	var out [][]float32
+	pos := 0
+	err := vector.ScanAll(ctx, db, func(_ int64, v []float32, _, _ string) bool {
+		if want[pos] {
+			out = append(out, v)
+		}
+		pos++
+		return true
+	})
+	if err == nil && len(out) == 0 {
+		return rows, nil
+	}
+	return out, err
 }
 
 func absDiff(a, b float64) float64 {

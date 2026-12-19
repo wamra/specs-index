@@ -284,8 +284,8 @@ func buildExplain(ctx context.Context, st *store.Store, query string, res Search
 	}
 	// positions in the vectors projection, when `vectors` has made one for
 	// this index as it is now
-	if b, ok := pca.Load(st.Path()); ok && b.Dims == len(t.QueryVec) && b.Count == n && b.Fingerprint != "" {
-		if cur, _ := st.Meta("embed_fingerprint"); cur == b.Fingerprint && len(b.Components) >= 2 {
+	if b, ok := pca.Load(st.Path()); ok && b.Dims == len(t.QueryVec) && b.Fingerprint != "" {
+		if cur, _ := st.Meta("embed_fingerprint"); b.Fresh(cur, b.Dims, n) && len(b.Components) >= 2 {
 			x.QueryXY = round6s(b.Project(t.QueryVec, 2))
 			for i := range x.Hits {
 				if v, ok := vecs[x.Hits[i].Key]; ok {
