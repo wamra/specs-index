@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/wamra/specs-index/internal/embed"
 	"github.com/wamra/specs-index/internal/model"
@@ -45,6 +46,9 @@ type Options struct {
 	// a leg that found nothing is listed too. Each hit says which legs found it
 	// (Hit.Legs).
 	Ran *[]string
+	// Trace, when non-nil, receives the stages, legs and candidates of the
+	// search (see Trace). It does not change the result.
+	Trace *Trace
 }
 
 // Hit is one search result: an entity, once however many chunks of it match,
@@ -79,6 +83,8 @@ type found struct {
 	Hit
 	doc  docState
 	dist float64 // cosine distance, vector hits only
+	// chunk is the nearest chunk, vector hits only.
+	chunk int64
 }
 
 // Search runs q against the index.
@@ -100,8 +106,11 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 	default:
 		return nil, fmt.Errorf("unknown search mode %q (use auto, exact, fts, vector or hybrid)", mode)
 	}
-	s := &searcher{ctx: ctx, db: st.DB(), q: q}
+	s := &searcher{ctx: ctx, db: st.DB(), q: q, tr: o.Trace}
 	s.where, s.args = s.filterSQL()
+	tr := o.Trace
+	var exactAll, ftsList, finalList []found
+	var vecMS, ftsMS float64
 
 	var res []found
 	seen := map[string]bool{}
@@ -127,6 +136,7 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 		}
 	}
 	if mode != "fts" {
+		t0 := time.Now()
 		fs, err := s.exact()
 		if err != nil {
 			return nil, err
@@ -134,7 +144,12 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 		if len(q.IDs) > 0 {
 			ran = append(ran, LegExact)
 			note(LegExact, fs)
+			if tr != nil {
+				tr.stage("leg:exact", "Exact ID", time.Since(t0), len(q.IDs), len(fs), "key or author ID")
+				tr.Legs = append(tr.Legs, TraceLeg{ID: LegExact, Metric: "exact", Scanned: len(q.IDs), Candidates: len(fs)})
+			}
 		}
+		exactAll = fs
 		add(fs)
 	}
 	if mode == "vector" && len(q.IDs) == 0 && plainText(q) == "" {
@@ -144,17 +159,30 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 	var vecHits []found
 	if useVec {
 		var err error
+		t0 := time.Now()
 		vecHits, err = s.vector(st, o.Embedder, vector.NewVec1(st.DB()), k+len(res))
+		if tr != nil && tr.Embedded {
+			vecMS = ms(time.Since(t0)) - tr.EmbedMS
+		}
 		switch {
 		case err == nil:
 			// vector returns nothing, and asks nothing, for a query without words
 			if plainText(q) != "" {
 				ran = append(ran, LegVector)
 				note(LegVector, vecHits)
+				if tr != nil {
+					n := 0
+					_ = s.db.QueryRowContext(ctx, `SELECT count(*) FROM chunk_vec`).Scan(&n)
+					tr.stage("leg:vector", "Vector scan", time.Duration(vecMS*float64(time.Millisecond)), n, len(vecHits), "flat index, cosine")
+					tr.Legs = append(tr.Legs, TraceLeg{ID: LegVector, Metric: "cosine_distance", Scanned: n, Candidates: len(vecHits)})
+				}
 			}
 		case mode == "auto" && (errors.Is(err, embed.ErrNotEmbedded) || errors.Is(err, embed.ErrFingerprintMismatch) || errors.Is(err, provider.ErrDown) || errors.Is(err, embed.ErrCloudNotAllowed)):
 			// never mix vector spaces, never lose the exact hits: plain full text
 			vecHits, useVec = nil, false
+			if tr != nil {
+				tr.QueryVec = nil
+			}
 			if o.Notice != nil {
 				*o.Notice = "vector search skipped, showing exact and full-text results only: " + err.Error()
 			}
@@ -168,8 +196,10 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 		for i := range vecHits {
 			vecHits[i].Score = 1 - vecHits[i].dist
 		}
+		finalList = vecHits
 		add(vecHits)
 	default:
+		t0 := time.Now()
 		fs, err := s.text(k + len(res))
 		if err != nil {
 			return nil, err
@@ -180,9 +210,28 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 		}
 		ran = append(ran, leg)
 		note(leg, fs)
-		if useVec {
-			fs = fuse(fs, vecHits)
+		ftsList = fs
+		if tr != nil {
+			ftsMS = ms(time.Since(t0))
+			n := 0
+			label, nt := "Full text", "bm25"
+			if leg == LegFilter {
+				label, nt = "Filters only", "filter listing"
+			} else {
+				_ = s.db.QueryRowContext(ctx, `SELECT count(*) FROM entities`).Scan(&n)
+			}
+			tr.stage("leg:"+leg, label, time.Duration(ftsMS*float64(time.Millisecond)), n, len(fs), nt)
+			tr.Legs = append(tr.Legs, TraceLeg{ID: leg, Metric: map[string]string{LegFTS: "bm25", LegFilter: "none"}[leg], Scanned: n, Candidates: len(fs)})
 		}
+		if useVec {
+			t1 := time.Now()
+			in := len(fs) + len(vecHits)
+			fs = fuse(fs, vecHits)
+			if tr != nil {
+				tr.stage("fuse", "Rank fusion", time.Since(t1), in, len(fs), fmt.Sprintf("RRF k=%d", rrfK))
+			}
+		}
+		finalList = fs
 		add(fs)
 	}
 	if mode == "auto" && len(res) == 0 && q.Text == "" && len(q.IDs) == 0 && len(q.Exclude) == 0 &&
@@ -210,10 +259,29 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 	if o.Ran != nil {
 		*o.Ran = ran
 	}
+	if tr != nil {
+		legs := map[string]map[string]TraceLegHit{}
+		if len(q.IDs) > 0 && mode != "fts" {
+			legs[LegExact] = legHits(exactAll, func(found) float64 { return 0 })
+		}
+		if len(vecHits) > 0 && useVec {
+			legs[LegVector] = legHits(vecHits, func(f found) float64 { return f.dist })
+		}
+		if len(ftsList) > 0 {
+			if s.ftsExpr() == "" {
+				legs[LegFilter] = legHits(ftsList, func(found) float64 { return 0 })
+			} else {
+				legs[LegFTS] = legHits(ftsList, func(f found) float64 { return -f.Score })
+			}
+		}
+		tr.candidates(append(append([]found{}, exactAll...), finalList...), legs)
+		tr.stage("filter", "Cut to k", 0, len(tr.Candidates), len(hits), fmt.Sprintf("k=%d", k))
+	}
 	return hits, nil
 }
 
 type searcher struct {
+	tr    *Trace
 	ctx   context.Context
 	db    *sql.DB
 	q     Query
@@ -577,7 +645,17 @@ func (s *searcher) vector(st *store.Store, e embed.Embedder, vs vector.Store, k 
 	if err := embed.CheckFingerprint(s.ctx, st, e); err != nil {
 		return nil, err
 	}
+	t0 := time.Now()
 	qv, err := e.EmbedQuery(s.ctx, text)
+	if s.tr != nil {
+		s.tr.Embedded, s.tr.EmbedMS = true, ms(time.Since(t0))
+		s.tr.stage("embed", "Embed query", time.Since(t0), 1, 1, "")
+		if err != nil {
+			s.tr.EmbedErr = err.Error()
+		} else {
+			s.tr.QueryVec = qv
+		}
+	}
 	if err != nil {
 		return nil, fmt.Errorf("embed query: %w", err)
 	}
@@ -635,7 +713,7 @@ func (s *searcher) vector(st *store.Store, e embed.Embedder, vs vector.Store, k 
 	var out []found
 	for _, m := range ms {
 		if f, ok := byChunk[m.ID]; ok {
-			f.dist = m.Distance
+			f.dist, f.chunk = m.Distance, m.ID
 			out = append(out, f)
 		}
 	}
