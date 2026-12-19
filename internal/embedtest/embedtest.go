@@ -49,6 +49,10 @@ type Server struct {
 	Down atomic.Bool
 	// Remote makes /api/tags report every model as running on another host.
 	Remote atomic.Bool
+	// Tokens, when above zero, is the number of prompt tokens the server
+	// reports for each text it embeds (Ollama prompt_eval_count, OpenAI
+	// usage.prompt_tokens); zero leaves the counts out, as before.
+	Tokens atomic.Int64
 }
 
 // New starts a fake Ollama producing vectors of the given size; models lists
@@ -74,7 +78,11 @@ func New(dims int, models ...string) *Server {
 		for i, t := range req.Input {
 			out[i] = Vector(t, dims)
 		}
-		json.NewEncoder(w).Encode(map[string]any{"embeddings": out})
+		body := map[string]any{"embeddings": out}
+		if n := s.Tokens.Load(); n > 0 {
+			body["prompt_eval_count"] = n * int64(len(req.Input))
+		}
+		json.NewEncoder(w).Encode(body)
 	})
 	mux.HandleFunc("/api/tags", func(w http.ResponseWriter, r *http.Request) {
 		var ms []map[string]string
@@ -105,7 +113,11 @@ func New(dims int, models ...string) *Server {
 		for i, t := range req.Input {
 			data[i] = map[string]any{"index": i, "embedding": Vector(t, dims)}
 		}
-		json.NewEncoder(w).Encode(map[string]any{"data": data})
+		body := map[string]any{"data": data}
+		if n := s.Tokens.Load(); n > 0 {
+			body["usage"] = map[string]int64{"prompt_tokens": n * int64(len(req.Input))}
+		}
+		json.NewEncoder(w).Encode(body)
 	})
 	s.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s.Hits.Add(1)

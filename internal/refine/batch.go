@@ -209,6 +209,7 @@ func (m *Model) resolveInto(ctx context.Context, p plan, jobs []job, r *resolved
 			st.timeout = true
 			r.timedOutReqs++
 		}
+		m.note(ctx, jobs, a, b2i(!valid), len(a.Text))
 		r.reqs = append(r.reqs, st)
 		r.outs = append(r.outs, outcome{j: jobs[0], a: a, err: err, invalid: err == nil && !valid})
 		return
@@ -221,12 +222,14 @@ func (m *Model) resolveInto(ctx context.Context, p plan, jobs []job, r *resolved
 	case timedOut:
 		// the server is too slow for this many questions at once: they stay
 		// queued, and are asked one at a time the next time
+		m.note(ctx, jobs, a, len(jobs), 0)
 		st.timeout = true
 		r.timedOutReqs++
 		r.reqs = append(r.reqs, st)
 		fail(err)
 		return
 	case err != nil && !errors.As(err, &item) && !errors.Is(err, provider.ErrMalformed):
+		m.note(ctx, jobs, a, len(jobs), 0)
 		r.reqs = append(r.reqs, st)
 		fail(err) // the server is gone, or the time is up
 		return
@@ -241,6 +244,11 @@ func (m *Model) resolveInto(ctx context.Context, p plan, jobs []job, r *resolved
 		}
 	}
 	st.valid = len(good)
+	charsOut := 0
+	for _, i := range good {
+		charsOut += len(texts[i])
+	}
+	m.note(ctx, jobs, a, len(bad), charsOut)
 	r.reqs = append(r.reqs, st)
 	for k, i := range good {
 		share := Answer{Text: texts[i], Took: a.Took / time.Duration(len(good)),

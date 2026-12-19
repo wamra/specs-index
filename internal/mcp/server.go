@@ -107,6 +107,8 @@ type server struct {
 	version  string               // negotiated handshake revision ("" before initialize)
 	fatalErr error                // first stdout write failure
 	stop     context.CancelFunc   // ends Serve
+
+	metricsWarned sync.Once // the metrics log is noted on stderr once per server
 }
 
 func newServer(root string, out io.Writer, log io.Writer) *server {

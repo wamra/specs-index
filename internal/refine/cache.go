@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/provider"
 )
 
@@ -69,6 +70,7 @@ type Drained struct {
 // stored under its key.
 func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	var d Drained
+	defer metrics.From(ctx).Flush() // what the requests counted, when ctx carries a metrics log
 	rows, err := db.QueryContext(ctx, `SELECT key, request, min(doc_id), max(tries) FROM model_queue WHERE key NOT IN (SELECT key FROM model_cache)
 		GROUP BY key ORDER BY max(tries), min(rowid)`)
 	if err != nil {

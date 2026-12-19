@@ -60,7 +60,7 @@ func cmdSearch(args []string, out, errw io.Writer) int {
 			return fail(errw, err)
 		}
 	}
-	r, err := api.SearchProjects(context.Background(), st, root, query, cfg, o, roots)
+	r, err := api.SearchProjects(withMetrics(context.Background(), st, errw), st, root, query, cfg, o, roots)
 	if err != nil {
 		return fail(errw, err)
 	}
@@ -118,7 +118,7 @@ func cmdShow(args []string, out, errw io.Writer) int {
 		return fail(errw, err)
 	}
 	defer st.Close()
-	r, err := api.Show(context.Background(), st, root, pos[0])
+	r, err := api.Show(withMetrics(context.Background(), st, errw), st, root, pos[0])
 	if err != nil {
 		return fail(errw, err)
 	}

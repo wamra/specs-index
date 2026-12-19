@@ -12,8 +12,10 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/provider"
 	"github.com/wamra/specs-index/internal/vector"
 )
@@ -408,17 +410,30 @@ func Pending(ctx context.Context, st Store, e Embedder, vs vector.Store) (int, e
 			return 0, err
 		}
 	}
+	// How the embedding model performs goes to the metrics log, when ctx carries
+	// one. Only the chunks embedded here count: probes and queries do not.
+	rec := metrics.From(ctx)
+	defer rec.Flush()
 	n := 0
 	for i := 0; i < len(todo); i += batchSize {
 		batch := todo[i:min(i+batchSize, len(todo))]
 		texts := make([]string, len(batch))
+		chars := 0
 		for j, c := range batch {
 			texts[j] = c.text
+			chars += len(c.text)
 		}
-		vecs, err := e.Embed(ctx, texts)
+		var usage provider.Usage
+		start := time.Now()
+		vecs, err := e.Embed(provider.WithUsage(ctx, &usage), texts)
+		call := metrics.Call{Stage: metrics.StageEmbed, Model: fp, Items: len(batch), CharsIn: chars,
+			TokIn: usage.In.Load(), Start: start, Dur: time.Since(start)}
 		if err != nil {
+			call.Failed = len(batch)
+			rec.Model(call)
 			return n, fmt.Errorf("embed: %w", err)
 		}
+		rec.Model(call)
 		if err := pin(st, fp, len(vecs[0])); err != nil {
 			return n, err
 		}

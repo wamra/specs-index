@@ -209,3 +209,11 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 	}
 	return StepOK, summary
 }
+
+// RefineIdentity is the identity of the model pass of the project as the
+// config and the index settle it ("" when there is none), without asking any
+// server.
+func RefineIdentity(st *store.Store, cfg config.Config) (string, error) {
+	_, c, err := reqSettings(st, cfg)
+	return c.Identity, err
+}

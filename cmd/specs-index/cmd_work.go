@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/wamra/specs-index/internal/api"
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/workspace"
 )
 
@@ -76,6 +77,8 @@ func cmdWork(args []string, out, errw io.Writer) (code int) {
 	defer stop()
 	ctx, cancel := context.WithTimeout(bg, time.Duration(x.Work)*time.Second)
 	defer cancel()
+	// the worker runs the embedding and the model pass: their speed is measured
+	ctx = metrics.With(ctx, api.NewRecorderAt(workspace.DBPath(root), func(msg string) { fmt.Fprintf(errw, "work: %s\n", msg) }))
 	err = api.Work(ctx, root, cfg, x.Steps, func(s api.StepResult) {
 		if s.Outcome == api.StepFailed {
 			fmt.Fprintf(errw, "work: %s failed: %s\n", s.Name, s.Summary)

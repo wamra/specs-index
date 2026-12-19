@@ -8,6 +8,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -54,7 +55,10 @@ type envIndex struct {
 	Counts    map[string]int64 `json:"counts"`
 	Checks    []envCheck       `json:"checks"`
 	Attention []envAttention   `json:"attention"`
-	Detail    map[string]any   `json:"detail,omitempty"`
+	// Models and Search say how the index's models and its search perform (see status_models.go).
+	Models []statusModel        `json:"models,omitempty"`
+	Search *metrics.SearchStats `json:"search,omitempty"`
+	Detail map[string]any       `json:"detail,omitempty"`
 }
 
 type envelope struct {
@@ -130,6 +134,7 @@ func buildEnvelope(ctx context.Context, st *store.Store, root string, cfg config
 			}
 		}
 	}
+	statusModels(ctx, st, cfg, &ix)
 	switch {
 	case r.Sources == 0 || docs == 0:
 		ix.State = "empty"

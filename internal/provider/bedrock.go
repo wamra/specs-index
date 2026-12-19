@@ -245,10 +245,12 @@ func (e *BedrockEmbedder) Embed(ctx context.Context, texts []string, prefix stri
 			}
 			var out struct {
 				Embedding []float32 `json:"embedding"`
+				Tokens    int64     `json:"inputTextTokenCount"`
 			}
 			if err := json.Unmarshal(raw, &out); err != nil {
 				return nil, fmt.Errorf("%w: decode: %v", ErrMalformed, err)
 			}
+			addUsage(ctx, out.Tokens, 0)
 			vecs = append(vecs, out.Embedding)
 		}
 	case familyCohere:

@@ -12,6 +12,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/workspace"
@@ -306,6 +307,15 @@ func (s *server) loadConfig() (config.Config, error) {
 
 // withRead opens the index for one call and closes it afterwards, so the CLI
 // can use the same index while the server runs.
+// measured returns ctx carrying the recorder of the metrics log beside st's
+// database. A problem writing it is noted on stderr, once per server, and
+// never reaches the tool's result or stdout.
+func (s *server) measured(ctx context.Context, st *store.Store) context.Context {
+	return metrics.With(ctx, api.NewRecorder(st, func(msg string) {
+		s.metricsWarned.Do(func() { fmt.Fprintf(s.log, "specs-index mcp: %s\n", msg) })
+	}))
+}
+
 func (s *server) withRead(fn func(st *store.Store) (any, error)) (any, error) {
 	st, err := api.OpenExistingReadOnly(s.root)
 	if err != nil {
@@ -444,7 +454,7 @@ func toolIndex(ctx context.Context, s *server, raw json.RawMessage) (any, error)
 			return nil, err
 		}
 		defer release()
-		return api.Index(ctx, st, s.root, cfg, api.IndexOptions{Reembed: a.Reembed})
+		return api.Index(s.measured(ctx, st), st, s.root, cfg, api.IndexOptions{Reembed: a.Reembed})
 	})
 }
 
@@ -485,7 +495,7 @@ func toolSearch(ctx context.Context, s *server, raw json.RawMessage) (any, error
 		}
 	}
 	return s.withRead(func(st *store.Store) (any, error) {
-		return api.SearchProjects(ctx, st, s.root, q, cfg, opts, peers)
+		return api.SearchProjects(s.measured(ctx, st), st, s.root, q, cfg, opts, peers)
 	})
 }
 
@@ -500,7 +510,7 @@ func toolShow(ctx context.Context, s *server, raw json.RawMessage) (any, error) 
 	if err != nil {
 		return nil, err
 	}
-	return s.withRead(func(st *store.Store) (any, error) { return api.Show(ctx, st, s.root, key) })
+	return s.withRead(func(st *store.Store) (any, error) { return api.Show(s.measured(ctx, st), st, s.root, key) })
 }
 
 func toolTrace(ctx context.Context, s *server, raw json.RawMessage) (any, error) {
@@ -530,7 +540,7 @@ func toolTrace(ctx context.Context, s *server, raw json.RawMessage) (any, error)
 		opts.Depth = *depth
 	}
 	return s.withRead(func(st *store.Store) (any, error) {
-		return api.Trace(ctx, st, s.root, key, opts)
+		return api.Trace(s.measured(ctx, st), st, s.root, key, opts)
 	})
 }
 

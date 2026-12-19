@@ -192,3 +192,21 @@ func TestNoModelsGivesEmptyList(t *testing.T) {
 		t.Errorf("models = %v (present %v)", v, ok)
 	}
 }
+
+func TestTokensAreReportedOnlyWhenSet(t *testing.T) {
+	s := New(8)
+	defer s.Close()
+	_, out := post(t, s.URL+"/api/embed", map[string]any{"input": []string{"a", "b"}})
+	if _, ok := out["prompt_eval_count"]; ok {
+		t.Error("tokens reported without being asked")
+	}
+	s.Tokens.Store(4)
+	_, out = post(t, s.URL+"/api/embed", map[string]any{"input": []string{"a", "b"}})
+	if string(out["prompt_eval_count"]) != "8" {
+		t.Errorf("prompt_eval_count = %s", out["prompt_eval_count"])
+	}
+	_, out = post(t, s.URL+"/v1/embeddings", map[string]any{"input": []string{"a"}})
+	if string(out["usage"]) != `{"prompt_tokens":4}` {
+		t.Errorf("usage = %s", out["usage"])
+	}
+}

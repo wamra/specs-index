@@ -8,12 +8,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/embed"
 	"github.com/wamra/specs-index/internal/graph"
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/provider"
 	"github.com/wamra/specs-index/internal/quality"
@@ -92,13 +94,18 @@ var QueryEmbedTimeout = 5 * time.Second
 // notice; vector and hybrid modes report the problem as an error. Database
 // errors are errors in every mode.
 func Search(ctx context.Context, st *store.Store, root, query string, cfg config.Config, o SearchOptions) (SearchResult, error) {
-	return searchIn(ctx, st, root, query, cfg, o, func() (embed.Embedder, string, string, error) {
+	started, tr := time.Now(), &searchTrace{}
+	res, err := searchIn(ctx, st, root, query, cfg, o, func() (embed.Embedder, string, string, error) {
 		emb, state, note, err := SetupEmbedder(cfg, o.AllowCloud)
 		if emb != nil {
-			emb = timedEmbedder{emb, QueryEmbedTimeout}
+			emb = timedEmbedder{emb, QueryEmbedTimeout, tr.timer()}
 		}
 		return emb, state, note, err
-	})
+	}, tr)
+	if err == nil {
+		logSearch(ctx, root, o, res, started, tr)
+	}
+	return res, err
 }
 
 // embedderSource yields the embedder of a search and its state (see
@@ -106,7 +113,8 @@ func Search(ctx context.Context, st *store.Store, root, query string, cfg config
 type embedderSource func() (e embed.Embedder, state, note string, err error)
 
 // searchIn is Search over one index with the embedder src gives.
-func searchIn(ctx context.Context, st *store.Store, root, query string, cfg config.Config, o SearchOptions, src embedderSource) (SearchResult, error) {
+// tr, when not nil, collects what the search did for the metrics log.
+func searchIn(ctx context.Context, st *store.Store, root, query string, cfg config.Config, o SearchOptions, src embedderSource, tr *searchTrace) (SearchResult, error) {
 	mode := o.Mode
 	if mode == "" {
 		mode = "auto"
@@ -141,6 +149,9 @@ func searchIn(ctx context.Context, st *store.Store, root, query string, cfg conf
 				return res, errors.New(note)
 			}
 			res.Notes = append(res.Notes, "full text only: "+note)
+			if tr != nil {
+				tr.fallback = true
+			}
 		}
 		if emb != nil {
 			if mode == "vector" || mode == "hybrid" {
@@ -153,10 +164,13 @@ func searchIn(ctx context.Context, st *store.Store, root, query string, cfg conf
 			}
 		}
 		var notice string
-		if hits, err = search.Search(ctx, st, q, search.Options{Mode: mode, K: o.K, Root: root, Embedder: emb, Notice: &notice}); err != nil {
+		if hits, err = search.Search(ctx, st, q, search.Options{Mode: mode, K: o.K, Root: root, Embedder: emb, Notice: &notice, Ran: ranOf(tr)}); err != nil {
 			return res, err
 		}
 		res.Notice = notice
+		if tr != nil && notice != "" {
+			tr.fallback = true
+		}
 	}
 	if len(exact) > 0 {
 		merged := append([]search.Hit{}, exact...)
@@ -169,6 +183,23 @@ func searchIn(ctx context.Context, st *store.Store, root, query string, cfg conf
 			merged = merged[:k]
 		}
 		hits = merged
+	}
+	if tr != nil {
+		if len(exact) > 0 {
+			// the lookup of the whole query as a key found something: a leg of its own
+			if !slices.Contains(tr.ran, search.LegExact) {
+				tr.ran = append(tr.ran, search.LegExact)
+			}
+			for i := range hits {
+				if hits[i].Key == exact[0].Key && !slices.Contains(hits[i].Legs, search.LegExact) {
+					hits[i].Legs = append([]string{search.LegExact}, hits[i].Legs...)
+				}
+			}
+		}
+		tr.legs = map[string][]string{}
+		for _, h := range hits {
+			tr.legs[h.Key] = h.Legs
+		}
 	}
 	keys := make([]string, 0, len(hits))
 	for _, h := range hits {
@@ -203,6 +234,8 @@ func searchIn(ctx context.Context, st *store.Store, root, query string, cfg conf
 type timedEmbedder struct {
 	embed.Embedder
 	d time.Duration
+	// timing, when not nil, adds up the time of the query embeddings.
+	timing *embedTiming
 }
 
 func (t timedEmbedder) bound(ctx context.Context, call func(context.Context) error) error {
@@ -221,6 +254,8 @@ func (t timedEmbedder) Embed(ctx context.Context, texts []string) (out [][]float
 }
 
 func (t timedEmbedder) EmbedQuery(ctx context.Context, q string) (out []float32, err error) {
+	start := time.Now()
+	defer func() { t.timing.add(time.Since(start)) }()
 	err = t.bound(ctx, func(c context.Context) (e error) { out, e = t.Embedder.EmbedQuery(c, q); return })
 	return
 }
@@ -325,7 +360,17 @@ type ShowResult struct {
 
 // Show returns the entity key with its source lines and direct edges. An
 // unknown key returns *graph.UnknownKeyError.
+// When ctx carries a metrics recorder the entity is logged as opened, by its
+// current key (the one search returns).
 func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, error) {
+	r, err := show(ctx, st, root, key)
+	if err == nil {
+		metrics.From(ctx).Opened(r.Key)
+	}
+	return r, err
+}
+
+func show(ctx context.Context, st *store.Store, root, key string) (ShowResult, error) {
 	db := st.DB()
 	r := ShowResult{Tags: []string{}, Steps: []StepInfo{}, Outgoing: []EdgeInfo{}, Incoming: []EdgeInfo{}, LinkCells: []LinkCell{}, QualityFlags: []string{}, FlagDetails: []quality.Flag{}, Aliases: []string{}, IdentityStatus: "active", UnresolvedLinks: []UnresolvedInfo{}}
 	var id int64
@@ -337,7 +382,7 @@ func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, e
 	if err == sql.ErrNoRows {
 		var cur string
 		if db.QueryRowContext(ctx, `SELECT a.key FROM key_aliases a JOIN entities e ON e.key = a.key WHERE a.alias = ?`, key).Scan(&cur) == nil {
-			return Show(ctx, st, root, cur)
+			return show(ctx, st, root, cur)
 		}
 		_, terr := graph.Trace(ctx, st, key, graph.TraceOpts{Depth: 1})
 		if terr == nil {

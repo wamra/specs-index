@@ -75,7 +75,7 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 		return fail(errw, err)
 	}
 	defer release()
-	r, err := api.Index(context.Background(), st, root, cfg, o)
+	r, err := api.Index(withMetrics(context.Background(), st, errw), st, root, cfg, o)
 	if err != nil {
 		return fail(errw, err)
 	}

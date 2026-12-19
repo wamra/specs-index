@@ -41,6 +41,10 @@ type Options struct {
 	// exact + full text (fingerprint mismatch, no embeddings yet, embedder
 	// down). It is left untouched otherwise.
 	Notice *string
+	// Ran, when non-nil, receives the legs that ran (exact, fts, filter, vector):
+	// a leg that found nothing is listed too. Each hit says which legs found it
+	// (Hit.Legs).
+	Ran *[]string
 }
 
 // Hit is one search result: an entity, once however many chunks of it match,
@@ -58,6 +62,10 @@ type Hit struct {
 	Source                 string
 	// SectionPath is set for a section hit (see SectionType).
 	SectionPath []string
+	// Legs names the legs that found the hit: exact, fts, filter or vector. A
+	// hit found by both lists of a hybrid search has fts and vector here, while
+	// Source keeps saying fts.
+	Legs []string
 }
 
 const defaultK = 10
@@ -105,10 +113,27 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 			}
 		}
 	}
+	// which legs ran, and the keys each found (for Hit.Legs)
+	var ran []string
+	legKeys := map[string]map[string]bool{}
+	note := func(leg string, fs []found) {
+		m := legKeys[leg]
+		if m == nil {
+			m = map[string]bool{}
+			legKeys[leg] = m
+		}
+		for _, f := range fs {
+			m[f.Key] = true
+		}
+	}
 	if mode != "fts" {
 		fs, err := s.exact()
 		if err != nil {
 			return nil, err
+		}
+		if len(q.IDs) > 0 {
+			ran = append(ran, LegExact)
+			note(LegExact, fs)
 		}
 		add(fs)
 	}
@@ -122,6 +147,11 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 		vecHits, err = s.vector(st, o.Embedder, vector.NewVec1(st.DB()), k+len(res))
 		switch {
 		case err == nil:
+			// vector returns nothing, and asks nothing, for a query without words
+			if plainText(q) != "" {
+				ran = append(ran, LegVector)
+				note(LegVector, vecHits)
+			}
 		case mode == "auto" && (errors.Is(err, embed.ErrNotEmbedded) || errors.Is(err, embed.ErrFingerprintMismatch) || errors.Is(err, provider.ErrDown) || errors.Is(err, embed.ErrCloudNotAllowed)):
 			// never mix vector spaces, never lose the exact hits: plain full text
 			vecHits, useVec = nil, false
@@ -144,6 +174,12 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 		if err != nil {
 			return nil, err
 		}
+		leg := LegFTS
+		if s.ftsExpr() == "" {
+			leg = LegFilter
+		}
+		ran = append(ran, leg)
+		note(leg, fs)
 		if useVec {
 			fs = fuse(fs, vecHits)
 		}
@@ -157,6 +193,11 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 	stale := map[string]bool{}
 	for i, f := range res {
 		hits[i] = f.Hit
+		for _, leg := range legOrder {
+			if legKeys[leg][f.Key] {
+				hits[i].Legs = append(hits[i].Legs, leg)
+			}
+		}
 		if o.Root != "" {
 			v, ok := stale[f.Path]
 			if !ok {
@@ -165,6 +206,9 @@ func Search(ctx context.Context, st *store.Store, q Query, o Options) ([]Hit, er
 			}
 			hits[i].Stale = v
 		}
+	}
+	if o.Ran != nil {
+		*o.Ran = ran
 	}
 	return hits, nil
 }
@@ -650,3 +694,13 @@ func scanChunks(rows *sql.Rows, byChunk map[int64]found) error {
 	}
 	return rows.Err()
 }
+
+// The legs of a search, as Hit.Legs and Options.Ran name them.
+const (
+	LegExact  = "exact"  // the key or author ID of an entity
+	LegFTS    = "fts"    // full-text words
+	LegFilter = "filter" // a query made of filters only
+	LegVector = "vector" // nearest chunks to the query's embedding
+)
+
+var legOrder = []string{LegExact, LegFTS, LegFilter, LegVector}

@@ -41,7 +41,7 @@ func cmdTrace(args []string, out, errw io.Writer) int {
 		return fail(errw, err)
 	}
 	defer st.Close()
-	n, err := api.Trace(context.Background(), st, root, pos[0], o)
+	n, err := api.Trace(withMetrics(context.Background(), st, errw), st, root, pos[0], o)
 	if err != nil {
 		return fail(errw, err)
 	}

@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/embed"
@@ -254,6 +255,17 @@ func SearchProjects(ctx context.Context, st *store.Store, root, query string, cf
 	if len(peers) == 0 {
 		return Search(ctx, st, root, query, cfg, o)
 	}
+	// One event is logged for the whole call, in this project's metrics log: the
+	// peers are only read.
+	started, tr := time.Now(), &searchTrace{}
+	res, err := searchProjects(ctx, st, root, query, cfg, o, peers, tr)
+	if err == nil {
+		logSearch(ctx, root, o, res, started, tr)
+	}
+	return res, err
+}
+
+func searchProjects(ctx context.Context, st *store.Store, root, query string, cfg config.Config, o SearchOptions, peers []string, tr *searchTrace) (SearchResult, error) {
 	var once sync.Once
 	var sEmb embed.Embedder
 	var sState, sNote string
@@ -262,13 +274,13 @@ func SearchProjects(ctx context.Context, st *store.Store, root, query string, cf
 		once.Do(func() {
 			emb, state, note, err := SetupEmbedder(cfg, o.AllowCloud)
 			if emb != nil {
-				emb = newOnceEmbedder(timedEmbedder{emb, QueryEmbedTimeout})
+				emb = newOnceEmbedder(timedEmbedder{emb, QueryEmbedTimeout, tr.timer()})
 			}
 			sEmb, sState, sNote, sErr = emb, state, note, err
 		})
 		return sEmb, sState, sNote, sErr
 	}
-	local, err := searchIn(ctx, st, root, query, cfg, o, shared)
+	local, err := searchIn(ctx, st, root, query, cfg, o, shared, tr)
 	if err != nil {
 		return local, err
 	}
@@ -311,7 +323,7 @@ func SearchProjects(ctx context.Context, st *store.Store, root, query string, cf
 				src = func() (embed.Embedder, string, string, error) { return nil, EmbedNone, "", nil }
 			}
 		}
-		pr, err := searchIn(ctx, pst, proot, query, cfg, po, src)
+		pr, err := searchIn(ctx, pst, proot, query, cfg, po, src, nil)
 		pst.Close()
 		if err != nil {
 			if errors.Is(err, context.Canceled) {

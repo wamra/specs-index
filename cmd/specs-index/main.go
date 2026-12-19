@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/readers/pdftext"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/workspace"
@@ -184,4 +186,11 @@ func loadConfig() (config.Config, error) {
 		return cfg, fmt.Errorf("config: %w", err)
 	}
 	return cfg, nil
+}
+
+// withMetrics returns ctx carrying the recorder of the metrics log beside
+// st's database (nil, recording nothing, with SPECS_INDEX_METRICS=off). A
+// write problem is noted once on errw and never fails the command.
+func withMetrics(ctx context.Context, st *store.Store, errw io.Writer) context.Context {
+	return metrics.With(ctx, api.NewRecorder(st, func(msg string) { fmt.Fprintf(errw, "specs-index: %s\n", msg) }))
 }

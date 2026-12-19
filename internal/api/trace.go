@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/wamra/specs-index/internal/graph"
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/store"
 )
@@ -63,6 +64,11 @@ func Trace(ctx context.Context, st *store.Store, root, key string, o TraceOption
 	t := convertNode(n)
 	if err := locateTree(newPlaces(ctx, st, root), &t); err != nil {
 		return TraceNode{}, err
+	}
+	// the start of a trace is an entity opened by its key (an alias resolves to
+	// the current key), when ctx carries a metrics recorder
+	if !t.Missing {
+		metrics.From(ctx).Opened(t.Key)
 	}
 	return t, nil
 }

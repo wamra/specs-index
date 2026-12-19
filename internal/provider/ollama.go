@@ -81,6 +81,7 @@ func (e *OllamaEmbedder) Embed(ctx context.Context, texts []string, prefix strin
 	}
 	var out struct {
 		Embeddings [][]float32 `json:"embeddings"`
+		PromptEval int64       `json:"prompt_eval_count"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		if ctx.Err() != nil {
@@ -91,6 +92,7 @@ func (e *OllamaEmbedder) Embed(ctx context.Context, texts []string, prefix strin
 	if len(out.Embeddings) != len(texts) {
 		return nil, fmt.Errorf("%w: got %d embeddings for %d inputs", ErrMalformed, len(out.Embeddings), len(texts))
 	}
+	addUsage(ctx, out.PromptEval, 0)
 	if err := e.dims.check(out.Embeddings); err != nil {
 		return nil, err
 	}
