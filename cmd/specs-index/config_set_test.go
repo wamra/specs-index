@@ -74,7 +74,7 @@ func TestConfigJSONListsTheSettableKeys(t *testing.T) {
 	if by["index.auto"].Source != "file" || by["model"].Source != "default" {
 		t.Errorf("sources: index.auto %q model %q", by["index.auto"].Source, by["model"].Source)
 	}
-	t.Setenv("SPECS_INDEX_PEERS", "/abs/p")
+	t.Setenv("SPECS_INDEX_PEERS", "~/p")
 	var r2 api.ConfigResult
 	json.Unmarshal([]byte(mustOK(t, "config", "--root", root, "--json")), &r2)
 	for _, k := range r2.Settable {
@@ -235,9 +235,9 @@ func TestConfigSetValidatesBeforeWriting(t *testing.T) {
 
 func TestConfigSetListForms(t *testing.T) {
 	p := configFile(t, "")
-	mustOK(t, "config", "set", `index.include=["re:(a,b)\\.md$","docs/**/*.md"]`, "paths.peers=~/x, /abs/y")
+	mustOK(t, "config", "set", `index.include=["re:(a,b)\\.md$","docs/**/*.md"]`, "paths.peers=~/x, ~/y")
 	m := readCfg(t, p)
-	if !jsonDeepEq(m["index"].(map[string]any)["include"], []any{`re:(a,b)\.md$`, "docs/**/*.md"}) || !jsonDeepEq(m["paths"].(map[string]any)["peers"], []any{"~/x", "/abs/y"}) {
+	if !jsonDeepEq(m["index"].(map[string]any)["include"], []any{`re:(a,b)\.md$`, "docs/**/*.md"}) || !jsonDeepEq(m["paths"].(map[string]any)["peers"], []any{"~/x", "~/y"}) {
 		t.Errorf("lists = %v", m)
 	}
 	mustOK(t, "config", "set", "index.include=[]")
@@ -269,7 +269,7 @@ func TestSettableKeysAreAllInTheConfigStruct(t *testing.T) {
 	// to a valid value and read it back from `config --json`
 	p := configFile(t, "")
 	valid := map[string]string{
-		"model": "m", "search.include_peers": "true", "paths.peers": "/abs/a", "index.include": "docs/**/*.md", "index.ignore": "tmp",
+		"model": "m", "search.include_peers": "true", "paths.peers": "~/a", "index.include": "docs/**/*.md", "index.ignore": "tmp",
 		"index.auto": "off", "index.auto_debounce_ms": "123", "index.auto_deadline_s": "45", "index.auto_embed": "false",
 		"index.auto_steps": "embed", "index.auto_work_s": "67", "refine.model": "rm", "refine.concurrency": "2",
 	}
