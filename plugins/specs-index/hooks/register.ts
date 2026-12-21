@@ -445,7 +445,8 @@ const INDEX_TIMEOUT_MS = 300_000
 
 // One handler for the eight tools. CLAUDE_PROJECT_DIR is passed as the indexing hooks get it, so a tool reads what a hook indexed.
 async function serve($: EngineInterface, bin: string, name: string, e: unknown, timeoutMs?: number) {
-  const env = await $.process.hookEnv()
+  // SPECS_INDEX_CALLER marks the call as the model's, for the savings ledger
+  const env = { ...(await $.process.hookEnv()), SPECS_INDEX_CALLER: 'agent' }
   const r = await run($, bin, ['mcp'], env.CLAUDE_PROJECT_DIR, timeoutMs, { env, stdin: requests(name, e as Record<string, unknown>) })
   const a = r.ok ? answer(r.text) : r
   return { result: a.text.trim() || 'No output.', ...(a.ok ? {} : { isError: true as const }) } as never

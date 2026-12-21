@@ -62,6 +62,7 @@ test('a call runs the bundled server once for the project and passes only the ar
   expect(r.argv.slice(4)).toEqual(['mcp'])
   expect(r.init?.cwd).toBe('/work/repo')
   expect(r.init?.env?.CLAUDE_PROJECT_DIR).toBe('/work/repo')
+  expect(r.init?.env?.SPECS_INDEX_CALLER).toBe('agent')
   const lines = sent(r)
   expect(lines.map((m) => m.method)).toEqual(['initialize', 'notifications/initialized', 'tools/call'])
   // an argument the tool does not declare still reaches the server, which refuses it
