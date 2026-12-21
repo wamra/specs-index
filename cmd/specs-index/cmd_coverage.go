@@ -28,12 +28,14 @@ func cmdCoverage(args []string, out, errw io.Writer) int {
 		return fail(errw, err)
 	}
 	o.Types = cfg.Types
-	st, _, err := c.openExisting()
+	st, root, err := c.openExisting()
 	if err != nil {
 		return fail(errw, err)
 	}
 	defer st.Close()
-	r, err := api.Coverage(context.Background(), st, o)
+	ctx, out, flush := counted(withMetrics(context.Background(), st, errw), root, out)
+	defer flush()
+	r, err := api.Coverage(ctx, st, o)
 	if err != nil {
 		return fail(errw, err)
 	}

@@ -196,3 +196,25 @@ func loadConfig() (config.Config, error) {
 func withMetrics(ctx context.Context, st *store.Store, errw io.Writer) context.Context {
 	return metrics.With(ctx, api.NewRecorder(st, func(msg string) { fmt.Fprintf(errw, "specs-index: %s\n", msg) }))
 }
+
+// counted wraps out so the bytes the command writes are counted, and returns a
+// context whose savings events wait for that count. The caller defers the
+// returned flush, which writes them once the output is complete.
+func counted(ctx context.Context, root string, out io.Writer) (context.Context, io.Writer, func()) {
+	cw := metrics.NewCountingWriter(out)
+	ctx, pend := api.WithPending(ctx, root)
+	by := metrics.Caller(callerEnv, isTerminal(out))
+	return ctx, cw, func() { pend.Flush(cw.N(), by) }
+}
+
+// callerEnv names the variable that says who runs the command (agent, human, lab, other).
+const callerEnv = "SPECS_INDEX_CALLER"
+
+func isTerminal(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	if !ok {
+		return false
+	}
+	fi, err := f.Stat()
+	return err == nil && fi.Mode()&os.ModeCharDevice != 0
+}

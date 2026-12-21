@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"time"
 
 	"github.com/wamra/specs-index/internal/coverage"
+	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/model"
 	"github.com/wamra/specs-index/internal/store"
 )
@@ -133,6 +135,7 @@ type CoverageOptions struct {
 
 // Coverage reports the gaps in the indexed graph.
 func Coverage(ctx context.Context, st *store.Store, o CoverageOptions) (CoverageResult, error) {
+	started := time.Now()
 	rep, err := coverage.Run(ctx, st, coverage.Options{NoCandidates: o.NoCandidates, Types: o.Types, IncludeDetected: o.IncludeDetected})
 	if err != nil {
 		return CoverageResult{}, err
@@ -184,5 +187,37 @@ func Coverage(ctx context.Context, st *store.Store, o CoverageOptions) (Coverage
 	for _, d := range rep.Duplicates {
 		r.Duplicates = append(r.Duplicates, DuplicateDef{Key: d.Key, Path: d.Path, Line: d.Line, Detail: d.Detail})
 	}
+	if rec, p := metrics.From(ctx), pendingOf(ctx); rec != nil && p != nil {
+		// by hand, the report would have meant reading the indexed documents
+		files, err := indexedDocuments(ctx, st, p.root)
+		if err != nil {
+			return r, nil // recording never fails the command
+		}
+		n := len(r.RequirementsWithoutDesign) + len(r.DesignsWithoutVerification) + len(r.UnlinkedScenarios) + len(r.Dangling) +
+			len(r.Unresolved) + len(r.Duplicates) + len(r.Conflicts) + len(r.Candidates)
+		baseB, baseC := metrics.Baseline(1, fileSizes(files))
+		dur := time.Since(started)
+		p.add(func(outB int64, by string) {
+			rec.Command(metrics.Cmd{Op: "coverage", N: n, Dur: dur, Saving: metrics.Savings{OutB: outB, BaseB: baseB, BaseC: baseC, By: by}})
+		})
+	}
 	return r, nil
+}
+
+// indexedDocuments are the source documents of the index, sorted by path.
+func indexedDocuments(ctx context.Context, st *store.Store, root string) ([]rootedPath, error) {
+	rows, err := st.DB().QueryContext(ctx, `SELECT path FROM documents ORDER BY path`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []rootedPath
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			return nil, err
+		}
+		out = append(out, rootedPath{root, p})
+	}
+	return out, rows.Err()
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/wamra/specs-index/internal/graph"
 	"github.com/wamra/specs-index/internal/metrics"
@@ -55,6 +56,7 @@ func Trace(ctx context.Context, st *store.Store, root, key string, o TraceOption
 	if err := ValidateTraceOptions(o); err != nil {
 		return TraceNode{}, err
 	}
+	started := time.Now()
 	n, err := graph.Trace(ctx, st, key, graph.TraceOpts{
 		Direction: o.Direction, Depth: o.Depth, Kinds: o.Kinds, IncludeInferred: o.IncludeInferred,
 	})
@@ -70,7 +72,31 @@ func Trace(ctx context.Context, st *store.Store, root, key string, o TraceOption
 	if !t.Missing {
 		metrics.From(ctx).Opened(t.Key)
 	}
+	if rec, p := metrics.From(ctx), pendingOf(ctx); rec != nil && p != nil {
+		var files []rootedPath
+		nodes, reached := traceShape(t, 0, root, &files)
+		baseB, baseC := metrics.Baseline(max(reached, 1), fileSizes(files))
+		dur := time.Since(started)
+		p.add(func(outB int64, by string) {
+			rec.Command(metrics.Cmd{Op: "trace", N: nodes, Dur: dur, Saving: metrics.Savings{OutB: outB, BaseB: baseB, BaseC: baseC, By: by}})
+		})
+	}
 	return t, nil
+}
+
+// traceShape counts the nodes of the answer, lists the documents they are in
+// in answer order and returns the deepest level reached below the start.
+func traceShape(t TraceNode, level int, root string, files *[]rootedPath) (nodes, reached int) {
+	nodes, reached = 1, level
+	if t.Path != "" {
+		*files = append(*files, rootedPath{root, t.Path})
+	}
+	for _, c := range t.Children {
+		n, r := traceShape(c, level+1, root, files)
+		nodes += n
+		reached = max(reached, r)
+	}
+	return nodes, reached
 }
 
 func locateTree(at places, t *TraceNode) error {

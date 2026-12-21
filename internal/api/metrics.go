@@ -110,7 +110,26 @@ func logSearch(ctx context.Context, root string, o SearchOptions, res SearchResu
 		}
 		s.IDs = append(s.IDs, id)
 	}
-	rec.Search(s)
+	p := pendingOf(ctx)
+	if p == nil {
+		rec.Search(s)
+		return
+	}
+	// the baseline is fixed now, from the files as they are; the event waits
+	// for the byte count of the output
+	var files []rootedPath
+	for _, h := range res.Hits {
+		r := root
+		if h.ProjectRoot != "" {
+			r = h.ProjectRoot
+		}
+		files = append(files, rootedPath{r, h.Path})
+	}
+	baseB, baseC := metrics.Baseline(1, fileSizes(files))
+	p.add(func(outB int64, by string) {
+		s.Saving = &metrics.Savings{OutB: outB, BaseB: baseB, BaseC: baseC, By: by}
+		rec.Search(s)
+	})
 }
 
 // searchRoute is the route that answered a search of the given mode: the mode

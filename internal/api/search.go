@@ -386,7 +386,15 @@ type ShowResult struct {
 func Show(ctx context.Context, st *store.Store, root, key string) (ShowResult, error) {
 	r, err := show(ctx, st, root, key)
 	if err == nil {
-		metrics.From(ctx).Opened(r.Key)
+		rec, p := metrics.From(ctx), pendingOf(ctx)
+		switch {
+		case rec == nil:
+		case p == nil:
+			rec.Opened(r.Key)
+		default:
+			key := r.Key
+			p.add(func(outB int64, by string) { rec.OpenedSaving(metrics.Savings{OutB: outB, By: by}, key) })
+		}
 	}
 	return r, err
 }

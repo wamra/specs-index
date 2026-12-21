@@ -78,7 +78,9 @@ func cmdSearch(args []string, out, errw io.Writer) int {
 		}
 		return printJSON(out, r)
 	}
-	r, err := api.SearchProjects(withMetrics(context.Background(), st, errw), st, root, query, cfg, o, roots)
+	ctx, out, flush := counted(withMetrics(context.Background(), st, errw), root, out)
+	defer flush()
+	r, err := api.SearchProjects(ctx, st, root, query, cfg, o, roots)
 	if err != nil {
 		return fail(errw, err)
 	}
@@ -136,7 +138,9 @@ func cmdShow(args []string, out, errw io.Writer) int {
 		return fail(errw, err)
 	}
 	defer st.Close()
-	r, err := api.Show(withMetrics(context.Background(), st, errw), st, root, pos[0])
+	ctx, out, flush := counted(withMetrics(context.Background(), st, errw), root, out)
+	defer flush()
+	r, err := api.Show(ctx, st, root, pos[0])
 	if err != nil {
 		return fail(errw, err)
 	}
