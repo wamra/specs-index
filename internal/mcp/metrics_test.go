@@ -63,3 +63,45 @@ func TestToolsWriteNoLogWhenSwitchedOff(t *testing.T) {
 		t.Fatal("a metrics log was written with SPECS_INDEX_METRICS=off")
 	}
 }
+
+// A tool call is one savings event whose out_b is the length of the result
+// text the server returned; the caller tag comes from the environment.
+func TestToolsCountTheirResultBytes(t *testing.T) {
+	t.Setenv("SPECS_INDEX_CALLER", "agent")
+	root := newRoot(t)
+	indexed(t, root)
+	dir := filepath.Dir(configtest.Get(t, "paths.db"))
+	msgs := serve(t, root,
+		call(1, "search", `{"query":"upload","mode":"fts"}`),
+		call(2, "show", `{"key":"BRD-004"}`),
+		call(3, "trace", `{"key":"BRD-004"}`),
+		call(4, "coverage", `{}`),
+		call(5, "status", `{}`))
+	want := []struct{ kind, op string }{{"search", "search"}, {"open", "open"}, {"call", "trace"}, {"call", "coverage"}}
+	var sizes []int64
+	for i := 1; i <= 5; i++ {
+		r := result(t, byID(t, msgs, string(rune('0'+i))))
+		if r.IsError {
+			t.Fatalf("call %d failed: %s", i, r.Content[0].Text)
+		}
+		sizes = append(sizes, int64(len(r.Content[0].Text)))
+	}
+	st, err := metrics.ReadSavings(dir)
+	if err != nil || st == nil {
+		t.Fatalf("%v %+v", err, st)
+	}
+	if len(st.Rows) != len(want) {
+		t.Fatalf("one row per tool (status records nothing): %+v", st.Rows)
+	}
+	for i, w := range want {
+		var row *metrics.SavingsRow
+		for j := range st.Rows {
+			if st.Rows[j].Kind == w.kind && st.Rows[j].Op == w.op {
+				row = &st.Rows[j]
+			}
+		}
+		if row == nil || row.Calls != 1 || row.OutB != sizes[i] || row.By != "agent" {
+			t.Fatalf("%s/%s: row %+v, want out_b %d", w.kind, w.op, row, sizes[i])
+		}
+	}
+}

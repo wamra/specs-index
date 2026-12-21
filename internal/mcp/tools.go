@@ -211,6 +211,8 @@ func (s *server) callTool(ctx context.Context, params json.RawMessage) (res map[
 			res, rerr = textResult(fmt.Sprintf("internal error in %s: %v", t.name, r), true), nil
 		}
 	}()
+	// the savings events of the call wait here until the result text is known
+	ctx, pending := api.WithPending(ctx, s.root)
 	v, err := t.run(ctx, s, p.Arguments)
 	if err != nil {
 		if ctx.Err() != nil {
@@ -225,7 +227,10 @@ func (s *server) callTool(ctx context.Context, params json.RawMessage) (res map[
 	if err := enc.Encode(v); err != nil {
 		return textResult("encode result: "+err.Error(), true), nil
 	}
-	return textResult(strings.TrimRight(b.String(), "\n"), false), nil
+	text := strings.TrimRight(b.String(), "\n")
+	// out_b is the length of the result text handed to the client
+	pending.Flush(int64(len(text)), metrics.Caller("SPECS_INDEX_CALLER", false))
+	return textResult(text, false), nil
 }
 
 func textResult(text string, isError bool) map[string]any {
@@ -565,7 +570,7 @@ func toolCoverage(ctx context.Context, s *server, raw json.RawMessage) (any, err
 		return nil, err
 	}
 	o := api.CoverageOptions{NoCandidates: a.NoCandidates, Types: cfg.Types, IncludeDetected: a.IncludeDetected}
-	return s.withRead(func(st *store.Store) (any, error) { return api.Coverage(ctx, st, o) })
+	return s.withRead(func(st *store.Store) (any, error) { return api.Coverage(s.measured(ctx, st), st, o) })
 }
 
 func toolStatus(ctx context.Context, s *server, raw json.RawMessage) (any, error) {
