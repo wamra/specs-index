@@ -58,7 +58,9 @@ type envIndex struct {
 	// Models and Search say how the index's models and its search perform (see status_models.go).
 	Models []statusModel        `json:"models,omitempty"`
 	Search *metrics.SearchStats `json:"search,omitempty"`
-	Detail map[string]any       `json:"detail,omitempty"`
+	// Savings is what the index's answers saved against grepping and reading files (see metrics.ReadSavings); omitted until a call recorded it.
+	Savings *metrics.SavingsStats `json:"savings,omitempty"`
+	Detail  map[string]any        `json:"detail,omitempty"`
 	// Running lists the jobs that hold the index's lock files right now; empty when idle.
 	Running []api.RunningJob `json:"running"`
 }
