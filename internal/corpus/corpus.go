@@ -68,6 +68,16 @@ func Dir() string {
 
 // Main is for TestMain: it runs the package's tests and removes the corpus copy.
 func Main(m interface{ Run() int }) int {
+	// No test may write into the real user config directory (the config file,
+	// repos.d): the tests and the binaries they start run under a temporary home.
+	home, err := os.MkdirTemp("", "specs-index-home-")
+	if err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(home)
+	os.Setenv("HOME", home)
+	os.Setenv("USERPROFILE", home)
+	os.Unsetenv("SPECS_INDEX_CONFIG")
 	code := m.Run()
 	if dir != "" {
 		os.RemoveAll(dir)

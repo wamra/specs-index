@@ -79,6 +79,7 @@ func cmdIndex(args []string, out, errw io.Writer) int {
 	if err != nil {
 		return fail(errw, err)
 	}
+	recordRepo(root, errw)
 	if c.json {
 		return printJSON(out, r)
 	}

@@ -45,6 +45,8 @@ claude plugin uninstall specs-index
 
 Run `specs-index config` in a Claude Code Bash session to see the effective settings, and `specs-index doctor` to check an index. Requirement identities live in their own file, `ledger.json`, beside the index database (with a `ledger.json.bak` copy): requirements keep their keys through edits, moves and file renames, and `specs-index ledger export` / `ledger import` back it up or move it to another machine. `specs-index config init` writes a commented config file (`~/.config/specs-index/config.json`, or the file `SPECS_INDEX_CONFIG` names; the only source of settings apart from `SPECS_INDEX_PEERS`): `paths.db` sets the name or location of the index database, `index.include` and `index.ignore` the file patterns, and `index.auto` (`off`, `session` or `edit`) the automatic runs, for all projects or one. `index.auto_steps` lists the follow-up steps the worker runs (`refine`, then `embed`; `index.auto_embed: false` takes embedding out). The questions to the model take at most three quarters of a worker run when embedding follows.
 
+**Indexed projects.** `specs-index repos [--json]` lists every project indexed on this machine, from any directory: its root, its index database and the time of its last indexing run (`--json`: `{"schema":"repos/1","repos":[{"root","db","indexed_at"}]}`, sorted by root). Each successful indexing run (`index`, the automatic run, `work` and the plugin's `index` tool) writes one small file into `repos.d` beside the config file; a project whose database is gone is left out. Projects indexed with an earlier release appear after their next run.
+
 ## How reads open the index
 
 Every command and plugin tool that only reads the index (`search`, `show`, `trace`, `coverage`, `status`, `sources`, `doctor`, `vectors`, and the plugin's `search`, `show`, `trace`, `coverage` and `status`) opens it read-only: SQLite `mode=ro` with `query_only`, no migration, no change to the journal, no directory or `.gitignore`, no move of an index from an earlier location and no owner claim. `search`, `show` and `trace` also append one line to the statistics file beside the database (see above), nothing else. Such a read leaves the database file byte for byte as it was and works while an index run holds a write transaction. Commands that write (`index`, `work`, `add`, `remove`, `embed` and the automatic index run) keep the read-write open, and they are the ones that migrate.
@@ -149,6 +151,7 @@ Uninstalling removes the plugin folder only. These remain until you delete them:
 
 - `<project>/.index/specs.db` (or the database you configured) and its `-wal`, `-shm`, `.lock`, `.auto.*` and `.work.*` files in each project that was indexed (earlier releases used `.Wammy/`), and the `.index/` line in `.git/info/exclude`. `.index/` may also hold other tools' files; delete only the specs files if so.
 - `~/.config/specs-index/config.json`, if you ran `specs-index config init` or added a pattern, and `locations.json` beside it, if you set a database location.
+- `~/.config/specs-index/repos.d/`, one small file per indexed project, read by `specs-index repos` (beside the file `SPECS_INDEX_CONFIG` names, when that is set).
 
 ## License
 

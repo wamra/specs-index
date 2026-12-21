@@ -79,7 +79,9 @@ func cmdWork(args []string, out, errw io.Writer) (code int) {
 	defer cancel()
 	// the worker runs the embedding and the model pass: their speed is measured
 	ctx = metrics.With(ctx, api.NewRecorderAt(workspace.DBPath(root), func(msg string) { fmt.Fprintf(errw, "work: %s\n", msg) }))
+	ran := false // false: no index, or another worker holds the project
 	err = api.Work(ctx, root, cfg, x.Steps, func(s api.StepResult) {
+		ran = true
 		if s.Outcome == api.StepFailed {
 			fmt.Fprintf(errw, "work: %s failed: %s\n", s.Name, s.Summary)
 		}
@@ -89,6 +91,9 @@ func cmdWork(args []string, out, errw io.Writer) (code int) {
 	})
 	if err != nil {
 		return note("%v", err)
+	}
+	if ran {
+		recordRepo(root, errw)
 	}
 	return 0
 }

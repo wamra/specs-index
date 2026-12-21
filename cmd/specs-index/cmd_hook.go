@@ -418,6 +418,7 @@ func cmdIndexHook(pos []string, stdinHook bool, event string, status bool, out, 
 	case err != nil:
 		return finish("failed", err.Error())
 	}
+	recordRepo(root, errw)
 	summary := fmt.Sprintf("indexed %d file(s), %d unchanged, %d removed, %d failed", parsed, r.Scanned-parsed-r.Failed, removed, r.Failed)
 	if passes > 1 {
 		summary += fmt.Sprintf(" (%d passes: files changed during the run)", passes)

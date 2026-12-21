@@ -14,6 +14,7 @@ import (
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/metrics"
 	"github.com/wamra/specs-index/internal/model"
+	"github.com/wamra/specs-index/internal/registry"
 	"github.com/wamra/specs-index/internal/store"
 	"github.com/wamra/specs-index/internal/workspace"
 )
@@ -454,7 +455,14 @@ func toolIndex(ctx context.Context, s *server, raw json.RawMessage) (any, error)
 			return nil, err
 		}
 		defer release()
-		return api.Index(s.measured(ctx, st), st, s.root, cfg, api.IndexOptions{Reembed: a.Reembed})
+		r, err := api.Index(s.measured(ctx, st), st, s.root, cfg, api.IndexOptions{Reembed: a.Reembed})
+		if err != nil {
+			return r, err
+		}
+		if err := registry.Record(s.root); err != nil { // only a warning: the index is current
+			fmt.Fprintf(s.log, "specs-index: warning: could not record the project for `repos`: %v\n", err)
+		}
+		return r, nil
 	})
 }
 

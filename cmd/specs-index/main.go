@@ -59,6 +59,7 @@ func init() {
 		"doctor":   {cmdDoctor, "doctor                      check the index and the embedder; exit 1 on a failure"},
 		"ledger":   {cmdLedger, "ledger export [--out FILE] | ledger import FILE    write the identity ledger to a file, or merge one in (conflicts are reported, never overwritten)"},
 		"work":     {cmdWork, "work                        run the follow-up steps of the automatic runs (index.auto_steps); started by index --hook"},
+		"repos":    {cmdRepos, "repos                       the projects indexed on this machine: root, last indexing run and database (needs no --root)"},
 		"mcp":      {cmdMCP, "mcp                         serve the tools over stdio for Claude Code (project: CLAUDE_PROJECT_DIR, else the working directory)"},
 		"config":   {cmdConfig, "config [init | set KEY=VALUE...]   show the effective configuration (--json lists the settable keys), write an example file, or change settable keys (an empty VALUE removes a key; SPECS_INDEX_CONFIG names another file)"},
 		"version":  {cmdVersion, "version"},

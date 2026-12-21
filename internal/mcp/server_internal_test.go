@@ -6,11 +6,14 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/wamra/specs-index/internal/api"
+	"github.com/wamra/specs-index/internal/registry"
 )
 
 func sourcesOf(t *testing.T, root string) int {
@@ -139,5 +142,25 @@ func TestStdoutWriteFailureStopsServer(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("server kept running after stdout failed")
+	}
+}
+
+func TestIndexToolRecordsTheProject(t *testing.T) {
+	root := newRoot(t)
+	var out bytes.Buffer
+	in := strings.NewReader(call(1, "add_source", `{"path":"docs"}`) + "\n" + call(2, "index", "") + "\n")
+	if err := Serve(context.Background(), in, &out, root); err != nil {
+		t.Fatal(err)
+	}
+	repos, err := registry.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(repos, func(r registry.Repo) bool { return r.Root == want }) {
+		t.Errorf("%s is not in the registry: %+v\n%s", want, repos, out.String())
 	}
 }
