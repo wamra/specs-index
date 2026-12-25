@@ -36,6 +36,10 @@ var spawnWork = func(root, dbPath string) error {
 	return cmd.Process.Release()
 }
 
+// workLimitSeen is called with the time limit a worker run is given; a test
+// replaces it.
+var workLimitSeen = func(time.Duration) {}
+
 // cmdWork is `work`: the background worker of the automatic runs. It runs the
 // follow-up steps of index.auto_steps on the project's index, one worker per
 // project, and runs them again when a new request arrived meanwhile. It
@@ -75,7 +79,9 @@ func cmdWork(args []string, out, errw io.Writer) (code int) {
 	}
 	bg, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	ctx, cancel := context.WithTimeout(bg, time.Duration(x.Work)*time.Second)
+	limit := time.Duration(x.Work) * time.Second
+	workLimitSeen(limit)
+	ctx, cancel := context.WithTimeout(bg, limit)
 	defer cancel()
 	// the worker runs the embedding and the model pass: their speed is measured
 	ctx = metrics.With(ctx, api.NewRecorderAt(workspace.DBPath(root), func(msg string) { fmt.Fprintf(errw, "work: %s\n", msg) }))

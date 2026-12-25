@@ -53,6 +53,29 @@ func TestConfigTextShowsEachConfiguredSetting(t *testing.T) {
 			want: []string{"model pass:  ollama qwen3:8b, up to 2 loop(s) per document; not run automatically: index.auto_steps leaves out refine", "auto steps:  embed"},
 		},
 		{
+			name: "worker limit default",
+			body: `{"provider":{"embed":"none"},"refine":{"provider":"off"},"index":{"include":[]}}`,
+			want: []string{"(worker limit 600 s, default)"},
+		},
+		{
+			name: "worker limit from the plugin setting",
+			body: `{"provider":{"embed":"none"},"refine":{"provider":"off"},"index":{"include":[]}}`,
+			env:  map[string]string{"CLAUDE_PLUGIN_OPTION_AUTO_TIME_LIMIT_MINUTES": "3"},
+			want: []string{"(worker limit 180 s, plugin setting)"},
+		},
+		{
+			name: "worker limit key wins over the plugin setting",
+			body: `{"provider":{"embed":"none"},"refine":{"provider":"off"},"index":{"include":[],"auto_work_s":67}}`,
+			env:  map[string]string{"CLAUDE_PLUGIN_OPTION_AUTO_TIME_LIMIT_MINUTES": "3"},
+			want: []string{"(worker limit 67 s, file)"},
+		},
+		{
+			name: "worker limit ignores a bad plugin setting",
+			body: `{"provider":{"embed":"none"},"refine":{"provider":"off"},"index":{"include":[]}}`,
+			env:  map[string]string{"CLAUDE_PLUGIN_OPTION_AUTO_TIME_LIMIT_MINUTES": "999"},
+			want: []string{"(worker limit 600 s, default)"},
+		},
+		{
 			name: "model pass default when the file names no provider",
 			body: `{"provider":{"embed":"none"},"index":{"include":[]}}`,
 			want: []string{"(default)"},
@@ -68,6 +91,7 @@ func TestConfigTextShowsEachConfiguredSetting(t *testing.T) {
 			} else {
 				writeConfig(t, home, tc.body)
 			}
+			t.Setenv("CLAUDE_PLUGIN_OPTION_AUTO_TIME_LIMIT_MINUTES", "")
 			for k, v := range tc.env {
 				t.Setenv(k, v)
 			}

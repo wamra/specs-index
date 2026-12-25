@@ -48,7 +48,7 @@ var Settable = []Key{
 	{Name: "index.auto_deadline_s", Type: TypeInt, Help: "time limit of one automatic run, in seconds (0 = default)"},
 	{Name: "index.auto_embed", Type: TypeBool, Help: "false takes the embed step out of the automatic runs"},
 	{Name: "index.auto_steps", Type: TypeList, Enum: KnownSteps, Help: "follow-up steps the background worker runs (convert, refine, embed); removed = all of them"},
-	{Name: "index.auto_work_s", Type: TypeInt, Help: "time limit of one worker run, in seconds (0 = default)"},
+	{Name: "index.auto_work_s", Type: TypeInt, Help: "time limit of one worker run, in seconds (0 = default 10 minutes; unset, the plugin option auto_time_limit_minutes applies)"},
 	{Name: "refine.model", Type: TypeString, Help: "model of the requirement model pass (refine.provider chooses where it runs)"},
 	{Name: "refine.concurrency", Type: TypeInt, Help: "most requests the model pass has open at once (0 = automatic, up to 16)"},
 }
@@ -59,7 +59,8 @@ type KeyInfo struct {
 	Value   any `json:"value"`
 	Default any `json:"default"`
 	// Source says where Value comes from: "file" (the key is in the config
-	// file), "env" (SPECS_INDEX_PEERS replaces paths.peers) or "default".
+	// file), "env" (SPECS_INDEX_PEERS replaces paths.peers), "plugin setting"
+	// (index.auto_work_s only: the plugin option sets it) or "default".
 	Source string `json:"source"`
 }
 
@@ -73,6 +74,7 @@ func (c Config) SettableInfo() []KeyInfo {
 		}
 		return append([]string{}, v...)
 	}
+	workS, workSrc := c.workLimit()
 	val := map[string][2]any{
 		"model":                  {c.Model, DefaultModel},
 		"search.include_peers":   {c.Search.IncludePeersOn(), false},
@@ -84,7 +86,7 @@ func (c Config) SettableInfo() []KeyInfo {
 		"index.auto_deadline_s":  {orInt(x.AutoDeadlineS, DefaultAutoDeadlineS), DefaultAutoDeadlineS},
 		"index.auto_embed":       {x.AutoEmbed == nil || *x.AutoEmbed, true},
 		"index.auto_steps":       {list(x.AutoSteps, KnownSteps), KnownSteps},
-		"index.auto_work_s":      {orInt(x.AutoWorkS, DefaultAutoWorkS), DefaultAutoWorkS},
+		"index.auto_work_s":      {workS, DefaultAutoWorkS},
 		"refine.model":           {c.Refine.Model, ""},
 		"refine.concurrency":     {c.Refine.Concurrency, 0},
 	}
@@ -102,6 +104,9 @@ func (c Config) SettableInfo() []KeyInfo {
 		}
 		if k.Name == "paths.peers" && os.Getenv(PeersEnv) != "" {
 			src = "env"
+		}
+		if k.Name == "index.auto_work_s" {
+			src = workSrc
 		}
 		out[i] = KeyInfo{Key: k, Value: val[k.Name][0], Default: val[k.Name][1], Source: src}
 	}

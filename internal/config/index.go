@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"math"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -25,7 +27,7 @@ const (
 	DefaultAuto           = AutoEdit
 	DefaultAutoDebounceMS = 10000
 	DefaultAutoDeadlineS  = 120
-	DefaultAutoWorkS      = 900
+	DefaultAutoWorkS      = 600
 )
 
 // RegexPrefix marks an include or ignore pattern as a regular expression.
@@ -95,6 +97,7 @@ type IndexSettings struct {
 	Embed, Create   bool
 	Steps           []string // follow-up steps, in running order
 	Work            int      // seconds one worker run may take
+	WorkSource      string   // where Work comes from: WorkFromFile, WorkFromPlugin or WorkFromDefault
 }
 
 // ValidPattern checks one include or ignore pattern. A glob uses forward
@@ -223,9 +226,7 @@ func (c Config) IndexFor(root string) IndexSettings {
 	if x.AutoCreate != nil {
 		s.Create = *x.AutoCreate
 	}
-	if s.Work = x.AutoWorkS; s.Work == 0 {
-		s.Work = DefaultAutoWorkS
-	}
+	s.Work, s.WorkSource = c.workLimit()
 	// The steps run in the order of KnownSteps, whatever order the file lists.
 	for _, k := range KnownSteps {
 		listed := x.AutoSteps == nil || slices.Contains(x.AutoSteps, k) || k != StepEmbed && c.stepsPredateRefine
@@ -362,4 +363,44 @@ func EditRepoInclude(root string, add, remove []string) (changed []string, err e
 		return nil, err
 	}
 	return changed, nil
+}
+
+// Sources of the worker time limit.
+const (
+	WorkFromFile    = "file"           // index.auto_work_s in the config file
+	WorkFromPlugin  = "plugin setting" // the plugin option auto_time_limit_minutes
+	WorkFromDefault = "default"
+)
+
+// WorkMinutesEnv is the variable Claude Code sets from the plugin option
+// auto_time_limit_minutes; the worker the hook starts inherits it.
+const WorkMinutesEnv = "CLAUDE_PLUGIN_OPTION_AUTO_TIME_LIMIT_MINUTES"
+
+// Bounds of the plugin option, in minutes.
+const (
+	minWorkMinutes = 1
+	maxWorkMinutes = 240
+)
+
+// workLimit resolves the worker time limit in seconds and says where it
+// comes from: a non-zero index.auto_work_s wins over the plugin option, which
+// wins over the default.
+func (c Config) workLimit() (int, string) {
+	if c.Index.AutoWorkS != 0 {
+		return c.Index.AutoWorkS, WorkFromFile
+	}
+	if s, ok := workMinutesFromEnv(os.Getenv(WorkMinutesEnv)); ok {
+		return s, WorkFromPlugin
+	}
+	return DefaultAutoWorkS, WorkFromDefault
+}
+
+// workMinutesFromEnv reads minutes ("10", "10.0", "2.5") and returns seconds,
+// rounded; a value outside 1 to 240 or one that is not a number is ignored.
+func workMinutesFromEnv(v string) (int, bool) {
+	m, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+	if err != nil || math.IsNaN(m) || m < minWorkMinutes || m > maxWorkMinutes {
+		return 0, false
+	}
+	return int(math.Round(m * 60)), true
 }

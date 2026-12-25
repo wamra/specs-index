@@ -7,8 +7,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/configtest"
@@ -385,5 +387,35 @@ func TestHookRunLooksAgainWhenAFileChangesDuringIt(t *testing.T) {
 	out, _ = hook(t, sessionStart(root))
 	if strings.Contains(out, "passes") {
 		t.Errorf("a run with no change during it made more than one pass: %s", out)
+	}
+}
+
+// A worker run takes its time limit from the plugin setting that the hook's
+// environment carries, and the file key wins over it.
+func TestWorkUsesThePluginTimeLimit(t *testing.T) {
+	root := hookRepo(t)
+	srv := embedtest.New(16, "fake")
+	defer srv.Close()
+	configtest.Set(t, "provider.embed", "ollama")
+	configtest.Set(t, "model", "fake")
+	configtest.Set(t, "dims", 16)
+	configtest.Set(t, "base_url", srv.URL)
+	spawnWork = func(root, dbPath string) error { return nil }
+	hook(t, sessionStart(root))
+
+	var seen []time.Duration
+	old := workLimitSeen
+	workLimitSeen = func(d time.Duration) { seen = append(seen, d) }
+	t.Cleanup(func() { workLimitSeen = old })
+
+	t.Setenv("CLAUDE_PLUGIN_OPTION_AUTO_TIME_LIMIT_MINUTES", "")
+	mustOK(t, "work", "--root", root, "--status")
+	t.Setenv("CLAUDE_PLUGIN_OPTION_AUTO_TIME_LIMIT_MINUTES", "2.5")
+	mustOK(t, "work", "--root", root, "--status")
+	configtest.Set(t, "index", map[string]any{"auto_debounce_ms": 1, "auto_work_s": 67})
+	mustOK(t, "work", "--root", root, "--status")
+	want := []time.Duration{600 * time.Second, 150 * time.Second, 67 * time.Second}
+	if !slices.Equal(seen, want) {
+		t.Errorf("worker limits = %v, want %v", seen, want)
 	}
 }

@@ -78,6 +78,7 @@ type IndexInfo struct {
 	AutoCreate     bool     `json:"auto_create"`
 	AutoSteps      []string `json:"auto_steps"`
 	AutoWorkS      int      `json:"auto_work_s"`
+	AutoWorkSource string   `json:"auto_work_source"`
 }
 
 // RedactURL hides any password in a URL shown to the user; see
@@ -129,7 +130,7 @@ func Config(cfg config.Config, root string) (ConfigResult, error) {
 	r.Peers, r.IncludePeers = nonNil(r.Peers), cfg.Search.IncludePeersOn()
 	x := cfg.IndexFor(root)
 	r.Index = IndexInfo{Include: nonNil(x.Include), Ignore: nonNil(x.Ignore), Auto: x.Auto,
-		AutoDebounceMS: x.Debounce, AutoDeadlineS: x.Deadline, AutoEmbed: x.Embed, AutoCreate: x.Create, AutoSteps: nonNil(x.Steps), AutoWorkS: x.Work}
+		AutoDebounceMS: x.Debounce, AutoDeadlineS: x.Deadline, AutoEmbed: x.Embed, AutoCreate: x.Create, AutoSteps: nonNil(x.Steps), AutoWorkS: x.Work, AutoWorkSource: x.WorkSource}
 	r.Settable = cfg.SettableInfo()
 	r.Effective = map[string]any{"provider": map[string]any{"embed": cfg.Provider.Embed}, "dims": cfg.Dims, "allow_cloud": cfg.AllowCloud}
 	for _, k := range r.Settable {
@@ -243,8 +244,8 @@ func exampleConfig() string {
 		{"search", map[string]any{"include_peers": false}},
 		{"_comment_search", "include_peers: true makes `specs-index search` also search the peer projects of paths.peers without --peers; --peers=false switches it off for one call. Peers are read-only: their indexes are never created, migrated or changed."},
 		{"index", map[string]any{"include": config.DefaultInclude, "ignore": config.DefaultIgnore, "auto": config.DefaultAuto,
-			"auto_debounce_ms": config.DefaultAutoDebounceMS, "auto_deadline_s": config.DefaultAutoDeadlineS, "auto_embed": true, "auto_create": true, "auto_steps": nil, "auto_work_s": config.DefaultAutoWorkS}},
-		{"_comment_index", "include: files of a project that are indexed without `add`, as patterns relative to the project root (** matches any number of directories, matching is case-sensitive); a pattern starting with re: is a regular expression searched for in the path, for example \"re:(?i)(brd|fds).*\\\\.md$\"; ignore: files and directories left out. A missing key means these defaults, an empty list means none. auto: off, session (index when a Claude Code session starts) or edit (also after a file edit); only changed files are parsed. auto_debounce_ms: least gap between automatic runs of one project. auto_deadline_s: time limit of one automatic run. auto_steps: the follow-up steps a background worker runs after the text index is current, null for all of them (convert: run the converter of the convert section on the files that wait for it; refine: ask the model of the refine section, unless it is off; embed: embed the chunks that wait for a vector; a run that stops early continues next time). auto_work_s: time limit of one worker run. auto_embed: false takes the embed step out. auto_create: an automatic run may build the first index of a git repository."},
+			"auto_debounce_ms": config.DefaultAutoDebounceMS, "auto_deadline_s": config.DefaultAutoDeadlineS, "auto_embed": true, "auto_create": true, "auto_steps": nil, "auto_work_s": 0}},
+		{"_comment_index", "include: files of a project that are indexed without `add`, as patterns relative to the project root (** matches any number of directories, matching is case-sensitive); a pattern starting with re: is a regular expression searched for in the path, for example \"re:(?i)(brd|fds).*\\\\.md$\"; ignore: files and directories left out. A missing key means these defaults, an empty list means none. auto: off, session (index when a Claude Code session starts) or edit (also after a file edit); only changed files are parsed. auto_debounce_ms: least gap between automatic runs of one project. auto_deadline_s: time limit of one automatic run. auto_steps: the follow-up steps a background worker runs after the text index is current, null for all of them (convert: run the converter of the convert section on the files that wait for it; refine: ask the model of the refine section, unless it is off; embed: embed the chunks that wait for a vector; a run that stops early continues next time). auto_work_s: time limit of one worker run in seconds; 0 means the plugin option auto_time_limit_minutes, else 10 minutes. auto_embed: false takes the embed step out. auto_create: an automatic run may build the first index of a git repository."},
 		{"repos", map[string]any{}},
 		{"_comment_repos", "Per-project settings, keyed by the project root. paths.db replaces the top-level one; index.include and index.ignore are added to the top-level ones (`specs-index add PATTERN` writes index.include here). Example: {\"~/work/portal\": {\"paths\": {\"db\": \"~/indexes/portal.sqlite\"}, \"index\": {\"include\": [\"specs/**/*SRS*.md\"]}}}."},
 		{"types", map[string]string{}},

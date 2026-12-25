@@ -135,7 +135,7 @@ func TestRegexPatternsAndStepsAreValidated(t *testing.T) {
 	}
 	// the refine step runs unless the model pass is off
 	writeConfig(t, home, `{"refine":{"provider":"off"}}`)
-	if c, _ = Load(); !slices.Equal(c.IndexFor(home).Steps, []string{StepEmbed}) || c.IndexFor(home).Work != DefaultAutoWorkS {
+	if c, _ = Load(); !slices.Equal(c.IndexFor(home).Steps, []string{StepEmbed}) || c.IndexFor(home).Work != 600 {
 		t.Errorf("off: %+v", c.IndexFor(home))
 	}
 	writeConfig(t, home, `{"refine":{"provider":"auto"}}`)
@@ -246,6 +246,52 @@ func TestRefineMaxLoops(t *testing.T) {
 		writeConfig(t, home, bad)
 		if _, err := Load(); err == nil {
 			t.Errorf("%s accepted", bad)
+		}
+	}
+}
+
+func TestWorkLimitResolution(t *testing.T) {
+	home := isolate(t)
+	t.Setenv(WorkMinutesEnv, "")
+	work := func() (int, string) {
+		c, err := Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		x := c.IndexFor(home)
+		return x.Work, x.WorkSource
+	}
+	if DefaultAutoWorkS != 600 {
+		t.Fatalf("DefaultAutoWorkS = %d, want 600", DefaultAutoWorkS)
+	}
+	if w, s := work(); w != 600 || s != WorkFromDefault {
+		t.Errorf("default: %d %q", w, s)
+	}
+	for env, want := range map[string]int{"3": 180, "10": 600, "10.0": 600, "2.5": 150, "1": 60, "240": 14400, " 4 ": 240} {
+		t.Setenv(WorkMinutesEnv, env)
+		if w, s := work(); w != want || s != WorkFromPlugin {
+			t.Errorf("env %q: %d %q, want %d plugin", env, w, s, want)
+		}
+	}
+	for _, bad := range []string{"0", "0.5", "-3", "abc", "999", "240.5", "NaN", "Inf", "10m"} {
+		t.Setenv(WorkMinutesEnv, bad)
+		if w, s := work(); w != 600 || s != WorkFromDefault {
+			t.Errorf("env %q: %d %q, want the default", bad, w, s)
+		}
+	}
+	t.Setenv(WorkMinutesEnv, "3")
+	writeConfig(t, home, `{"index":{"auto_work_s":67}}`)
+	if w, s := work(); w != 67 || s != WorkFromFile {
+		t.Errorf("key and option: %d %q, want the key", w, s)
+	}
+	writeConfig(t, home, `{"index":{"auto_work_s":0}}`)
+	if w, s := work(); w != 180 || s != WorkFromPlugin {
+		t.Errorf("key 0 and option: %d %q, want the option", w, s)
+	}
+	c, _ := Load()
+	for _, k := range c.SettableInfo() {
+		if k.Name == "index.auto_work_s" && (k.Value != 180 || k.Source != WorkFromPlugin) {
+			t.Errorf("settable: %v %q", k.Value, k.Source)
 		}
 	}
 }
