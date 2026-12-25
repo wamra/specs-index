@@ -272,6 +272,7 @@ func TestSettableKeysAreAllInTheConfigStruct(t *testing.T) {
 		"model": "m", "search.include_peers": "true", "paths.peers": "~/a", "index.include": "docs/**/*.md", "index.ignore": "tmp",
 		"index.auto": "off", "index.auto_debounce_ms": "123", "index.auto_deadline_s": "45", "index.auto_embed": "false",
 		"index.auto_steps": "embed", "index.auto_work_s": "67", "refine.model": "rm", "refine.concurrency": "2",
+		"warmup.mode": "off", "warmup.timeout_s": "45",
 	}
 	if len(valid) != len(config.Settable) {
 		t.Fatalf("the test knows %d keys, Settable has %d: %v", len(valid), len(config.Settable), settableKeys())

@@ -137,6 +137,7 @@ func cmdConfig(args []string, out, errw io.Writer) int {
 	fmt.Fprintf(out, "include:     %s\n", strings.Join(r.Index.Include, "  "))
 	fmt.Fprintf(out, "ignore:      %s\n", strings.Join(r.Index.Ignore, "  "))
 	fmt.Fprintf(out, "auto:        %s (debounce %d ms, deadline %d s, embed %t, create %t)\n", r.Index.Auto, r.Index.AutoDebounceMS, r.Index.AutoDeadlineS, r.Index.AutoEmbed, r.Index.AutoCreate)
+	fmt.Fprintf(out, "warm-up:     %s (%s), load limit %d s (%s)\n", r.Warmup.Mode, r.Warmup.ModeSource, r.Warmup.TimeoutS, r.Warmup.TimeoutSource)
 	fmt.Fprintf(out, "auto steps:  %s (worker limit %d s, %s)\n", strings.Join(r.Index.AutoSteps, ", "), r.Index.AutoWorkS, r.Index.AutoWorkSource)
 	return 0
 }

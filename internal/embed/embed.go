@@ -480,3 +480,20 @@ func Reembed(ctx context.Context, st Store, vs vector.Store) error {
 	}
 	return st.SetMeta(metaDims, "")
 }
+
+// Ready and Warm pass the driver's pre-check on: see provider.Readier. A
+// driver that has none is Ready. Neither sends document text, so the cloud gate
+// does not apply.
+func (e *embedder) Ready(ctx context.Context) (provider.State, error) {
+	if r, ok := e.p.(provider.Readier); ok {
+		return r.Ready(ctx)
+	}
+	return provider.Ready, nil
+}
+
+func (e *embedder) Warm(ctx context.Context) error {
+	if r, ok := e.p.(provider.Readier); ok {
+		return r.Warm(ctx)
+	}
+	return nil
+}

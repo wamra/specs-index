@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -59,6 +60,7 @@ const (
 	maxGenResponse    = 1 << 20 // bytes of a response that are read
 	genSeed           = 7
 	ollamaContext     = 8192
+	ollamaKeepAlive   = "5m" // how long Ollama keeps the model loaded after a generate request
 )
 
 // Resolved fills the unset fields: provider ollama, its default base URL and
@@ -145,6 +147,8 @@ type OllamaGenerator struct {
 
 	mu   sync.Mutex
 	size int // the context window once it is known
+
+	hosted atomic.Bool // Ready found the model runs on another machine: never warmed
 }
 
 // ContextWindow reads the context length of the model from the server (POST
@@ -183,7 +187,7 @@ func (g *OllamaGenerator) Generate(ctx context.Context, q GenRequest) (GenResult
 		numCtx = q.Context
 	}
 	body := map[string]any{
-		"model": g.Model, "stream": false, "think": false, "keep_alive": "5m",
+		"model": g.Model, "stream": false, "think": false, "keep_alive": ollamaKeepAlive,
 		"messages": []map[string]string{{"role": "system", "content": q.System}, {"role": "user", "content": q.User}},
 		"options":  map[string]any{"temperature": 0, "seed": genSeed, "num_predict": q.MaxTokens, "num_ctx": numCtx},
 	}
@@ -292,6 +296,8 @@ type OpenAIGenerator struct {
 	BaseURL, Model, APIKeyEnv string
 	HTTP                      *http.Client
 	Timeout                   time.Duration
+
+	lms atomic.Bool // the server answered LM Studio's model list: it can load the model
 }
 
 // Generate asks for a chat completion with the schema as response format.

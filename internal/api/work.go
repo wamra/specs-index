@@ -125,7 +125,14 @@ func stepEmbed(ctx context.Context, st *store.Store, root string, cfg config.Con
 	case state == EmbedCloudBlocked:
 		return StepSkipped, note
 	}
-	n, err := embed.Pending(ctx, st, emb, vector.NewVec1(st.DB()))
+	vs := vector.NewVec1(st.DB())
+	if ok, _, note := prepareEmbedder(ctx, emb, cfg, st.DB(), vs); !ok {
+		if ctx.Err() != nil {
+			return StepPending, "stopped at the time limit before the embedding model was checked"
+		}
+		return StepPending, note
+	}
+	n, err := embed.Pending(ctx, st, emb, vs)
 	switch {
 	case errors.Is(err, embed.ErrCloudNotAllowed):
 		return StepSkipped, err.Error()

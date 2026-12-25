@@ -108,6 +108,10 @@ func Drain(ctx context.Context, db *sql.DB, m *Model) (Drained, error) {
 	// is never lost to the time limit
 	wctx := context.WithoutCancel(ctx)
 	p := m.settle(runCtx, jobs)
+	if err := m.prepare(runCtx, p); err != nil {
+		d.Left = len(jobs)
+		return d, err
+	}
 	resc := make(chan resolved)
 	sc := newScaler(min(m.concurrency(), len(jobs)), p.maxItems, time.Now())
 	next, inflight := 0, 0

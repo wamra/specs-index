@@ -34,6 +34,12 @@ type fakeOllama struct {
 	slowVerify   time.Duration  // how long a verify question takes
 	brokenVerify bool           // verify answers judge no item at all
 	counts       map[string]int // statements asked per role
+	// what the pre-check sees: the models loaded, the empty chat requests that
+	// load one (with the num_ctx they asked for) and the num_ctx of each question
+	loaded  []string
+	warms   []int
+	chatCtx []int
+	events  []string
 }
 
 func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -52,16 +58,35 @@ func (f *fakeOllama) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]any{"models": ms})
 	case "/api/show":
 		json.NewEncoder(w).Encode(map[string]any{"model_info": map[string]any{"gemma4.context_length": 131072}})
+	case "/api/ps":
+		var ms []map[string]string
+		for _, n := range f.loaded {
+			ms = append(ms, map[string]string{"name": n, "model": n})
+		}
+		json.NewEncoder(w).Encode(map[string]any{"models": ms})
 	case "/api/chat":
-		f.chats++
 		var q struct {
+			Model    string `json:"model"`
 			Messages []struct {
 				Role    string `json:"role"`
 				Content string `json:"content"`
 			} `json:"messages"`
+			Options struct {
+				NumCtx int `json:"num_ctx"`
+			} `json:"options"`
 		}
 		b, _ := io.ReadAll(r.Body)
 		json.Unmarshal(b, &q)
+		if len(q.Messages) == 0 { // the request that only loads the model
+			f.warms = append(f.warms, q.Options.NumCtx)
+			f.loaded = append(f.loaded, q.Model)
+			f.events = append(f.events, "warm")
+			json.NewEncoder(w).Encode(map[string]any{"message": map[string]string{"content": ""}, "done": true, "done_reason": "load"})
+			return
+		}
+		f.chats++
+		f.chatCtx = append(f.chatCtx, q.Options.NumCtx)
+		f.events = append(f.events, "chat")
 		type unitsOf struct {
 			Units []struct {
 				N    int    `json:"n"`
@@ -369,7 +394,7 @@ func TestModelPassIsCachedAndStable(t *testing.T) {
 		t.Errorf("on again:\n%q\n%q", refined, got)
 	}
 	for _, path := range f.paths {
-		if path != "/api/tags" && path != "/api/chat" && path != "/api/show" {
+		if path != "/api/tags" && path != "/api/ps" && path != "/api/chat" && path != "/api/show" {
 			t.Errorf("unexpected request %s", path)
 		}
 	}

@@ -51,6 +51,8 @@ var Settable = []Key{
 	{Name: "index.auto_work_s", Type: TypeInt, Help: "time limit of one worker run, in seconds (0 = default 10 minutes; unset, the plugin option auto_time_limit_minutes applies)"},
 	{Name: "refine.model", Type: TypeString, Help: "model of the requirement model pass (refine.provider chooses where it runs)"},
 	{Name: "refine.concurrency", Type: TypeInt, Help: "most requests the model pass has open at once (0 = automatic, up to 16)"},
+	{Name: "warmup.mode", Type: TypeEnum, Enum: WarmupModes, Help: "load a local model before an automatic run uses it: auto = only when it is installed but not loaded, on = always, off = never (unset, the plugin option model_warmup applies)"},
+	{Name: "warmup.timeout_s", Type: TypeInt, Help: "seconds loading a model may take before the run leaves its items pending, 10 to 900 (0 = default 120; unset, the plugin option model_warmup_timeout_seconds applies)"},
 }
 
 // KeyInfo is a settable key with its current and default value.
@@ -60,7 +62,7 @@ type KeyInfo struct {
 	Default any `json:"default"`
 	// Source says where Value comes from: "file" (the key is in the config
 	// file), "env" (SPECS_INDEX_PEERS replaces paths.peers), "plugin setting"
-	// (index.auto_work_s only: the plugin option sets it) or "default".
+	// (index.auto_work_s and the warmup keys: the plugin option sets it) or "default".
 	Source string `json:"source"`
 }
 
@@ -75,6 +77,9 @@ func (c Config) SettableInfo() []KeyInfo {
 		return append([]string{}, v...)
 	}
 	workS, workSrc := c.workLimit()
+	warmMode, _ := c.warmupMode()
+	warmTimeout, _ := c.warmupTimeout()
+	warmModeSrc, warmTimeoutSrc := c.WarmupSources()
 	val := map[string][2]any{
 		"model":                  {c.Model, DefaultModel},
 		"search.include_peers":   {c.Search.IncludePeersOn(), false},
@@ -89,6 +94,8 @@ func (c Config) SettableInfo() []KeyInfo {
 		"index.auto_work_s":      {workS, DefaultAutoWorkS},
 		"refine.model":           {c.Refine.Model, ""},
 		"refine.concurrency":     {c.Refine.Concurrency, 0},
+		"warmup.mode":            {warmMode, DefaultWarmupMode},
+		"warmup.timeout_s":       {warmTimeout, DefaultWarmupTimeoutS},
 	}
 	doc := map[string]any{}
 	if p, err := Path(); err == nil {
@@ -107,6 +114,12 @@ func (c Config) SettableInfo() []KeyInfo {
 		}
 		if k.Name == "index.auto_work_s" {
 			src = workSrc
+		}
+		switch k.Name {
+		case "warmup.mode":
+			src = warmModeSrc
+		case "warmup.timeout_s":
+			src = warmTimeoutSrc
 		}
 		out[i] = KeyInfo{Key: k, Value: val[k.Name][0], Default: val[k.Name][1], Source: src}
 	}
@@ -199,6 +212,9 @@ func typed(k Key, v string) (any, error) {
 		}
 		if k.Name == "refine.concurrency" && n > MaxRefineConcurrency {
 			return bad("want 0 to %d, got %d", MaxRefineConcurrency, n)
+		}
+		if k.Name == "warmup.timeout_s" && n != 0 && (n < MinWarmupTimeoutS || n > MaxWarmupTimeoutS) {
+			return bad("want 0 (default) or %d to %d, got %d", MinWarmupTimeoutS, MaxWarmupTimeoutS, n)
 		}
 		return n, nil
 	case TypeEnum:

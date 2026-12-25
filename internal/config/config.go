@@ -164,6 +164,8 @@ type Config struct {
 	// Index chooses the files indexed by pattern and steers the automatic
 	// runs; see Index.
 	Index Index `json:"index"`
+	// Warmup steers loading a model before a run uses it; see Warmup.
+	Warmup Warmup `json:"warmup"`
 	// stepsPredateRefine: see Load.
 	stepsPredateRefine bool
 }
@@ -335,6 +337,10 @@ func parse(b []byte, p string) (Config, error) {
 		if len(r.Paths.Peers) > 0 {
 			return c, fmt.Errorf("repos[%q].paths.peers: peers are set in the top-level paths section only", k)
 		}
+	}
+	c.Warmup.Mode = strings.ToLower(strings.TrimSpace(c.Warmup.Mode))
+	if err := c.validateWarmup(); err != nil {
+		return c, err
 	}
 	if c.Dims < 0 {
 		return c, fmt.Errorf("dims %d: want a positive integer", c.Dims)
@@ -530,6 +536,12 @@ func merge(c *Config, o Config) {
 	}
 	if o.Refine.BatchItems != 0 {
 		c.Refine.BatchItems = o.Refine.BatchItems
+	}
+	if o.Warmup.Mode != "" {
+		c.Warmup.Mode = o.Warmup.Mode
+	}
+	if o.Warmup.TimeoutS != 0 {
+		c.Warmup.TimeoutS = o.Warmup.TimeoutS
 	}
 	c.Index, c.Repos, c.Paths = o.Index, o.Repos, o.Paths
 	if o.Search.IncludePeers != nil {

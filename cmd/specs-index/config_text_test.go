@@ -76,6 +76,29 @@ func TestConfigTextShowsEachConfiguredSetting(t *testing.T) {
 			want: []string{"(worker limit 600 s, default)"},
 		},
 		{
+			name: "warm-up default",
+			body: `{"provider":{"embed":"none"},"refine":{"provider":"off"},"index":{"include":[]}}`,
+			want: []string{"warm-up:     auto (default), load limit 120 s (default)"},
+		},
+		{
+			name: "warm-up from the plugin settings",
+			body: `{"provider":{"embed":"none"},"refine":{"provider":"off"},"index":{"include":[]}}`,
+			env:  map[string]string{"CLAUDE_PLUGIN_OPTION_MODEL_WARMUP": "on", "CLAUDE_PLUGIN_OPTION_MODEL_WARMUP_TIMEOUT_SECONDS": "30"},
+			want: []string{"warm-up:     on (plugin setting), load limit 30 s (plugin setting)"},
+		},
+		{
+			name: "warm-up keys win over the plugin settings",
+			body: `{"provider":{"embed":"none"},"refine":{"provider":"off"},"index":{"include":[]},"warmup":{"mode":"off","timeout_s":45}}`,
+			env:  map[string]string{"CLAUDE_PLUGIN_OPTION_MODEL_WARMUP": "on", "CLAUDE_PLUGIN_OPTION_MODEL_WARMUP_TIMEOUT_SECONDS": "30"},
+			want: []string{"warm-up:     off (file), load limit 45 s (file)"},
+		},
+		{
+			name: "warm-up ignores bad plugin settings",
+			body: `{"provider":{"embed":"none"},"refine":{"provider":"off"},"index":{"include":[]}}`,
+			env:  map[string]string{"CLAUDE_PLUGIN_OPTION_MODEL_WARMUP": "sometimes", "CLAUDE_PLUGIN_OPTION_MODEL_WARMUP_TIMEOUT_SECONDS": "5"},
+			want: []string{"warm-up:     auto (default), load limit 120 s (default)"},
+		},
+		{
 			name: "model pass default when the file names no provider",
 			body: `{"provider":{"embed":"none"},"index":{"include":[]}}`,
 			want: []string{"(default)"},
@@ -92,6 +115,8 @@ func TestConfigTextShowsEachConfiguredSetting(t *testing.T) {
 				writeConfig(t, home, tc.body)
 			}
 			t.Setenv("CLAUDE_PLUGIN_OPTION_AUTO_TIME_LIMIT_MINUTES", "")
+			t.Setenv("CLAUDE_PLUGIN_OPTION_MODEL_WARMUP", "")
+			t.Setenv("CLAUDE_PLUGIN_OPTION_MODEL_WARMUP_TIMEOUT_SECONDS", "")
 			for k, v := range tc.env {
 				t.Setenv(k, v)
 			}

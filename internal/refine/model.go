@@ -88,7 +88,10 @@ type Model struct {
 	ContextTokens int
 	// BatchItems is the most questions in one request; 0 is automatic.
 	BatchItems int
-	gen        provider.Generator
+	// Warmup, when set, makes a drain check that the model is up and load it
+	// when it is cold before the first question; nil asks without a check.
+	Warmup *Warmup
+	gen    provider.Generator
 }
 
 func (m *Model) concurrency() int { return config.RefineWorkers(m.Concurrency) }
@@ -157,6 +160,8 @@ func Connect(ctx context.Context, cfg config.Config, pinned string) (m *Model, n
 	model := NewModel(g.Provider, g.Model, gen)
 	model.Concurrency = config.RefineWorkers(c.workers)
 	model.ContextTokens, model.BatchItems = c.contextTokens, c.batchItems
+	mode, limit := cfg.WarmupSettings()
+	model.Warmup = &Warmup{Mode: mode, Timeout: limit}
 	return model, "", nil
 }
 

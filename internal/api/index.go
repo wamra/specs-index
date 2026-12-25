@@ -183,6 +183,14 @@ func Index(ctx context.Context, st *store.Store, root string, cfg config.Config,
 			return res, err
 		}
 	}
+	if ok, _, pnote := prepareEmbedder(ctx, emb, cfg, st.DB(), vs); !ok {
+		if ctx.Err() != nil {
+			return res, ctx.Err()
+		}
+		res.Embedding.State = EmbedUnreachable
+		res.Embedding.Note = "text-only index: " + pnote + "; run `specs-index index` again when it is ready"
+		return res, nil
+	}
 	n, err := embed.Pending(ctx, st, emb, vs)
 	switch {
 	case errors.Is(err, embed.ErrCloudNotAllowed): // a hosted model, or a redirect off this machine

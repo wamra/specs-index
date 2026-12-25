@@ -8,6 +8,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -39,6 +40,7 @@ type OpenAIEmbedder struct {
 	docPrefix, queryPrefix    string
 	dims                      dimTracker
 	guard                     remoteGuard
+	lms                       atomic.Bool // the server answered LM Studio's model list
 }
 
 func newOpenAIEmbedder(c EmbedConfig) *OpenAIEmbedder {

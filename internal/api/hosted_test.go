@@ -40,7 +40,10 @@ func newRemoteOllama(t *testing.T) (*remoteOllama, string) {
 			json.NewEncoder(w).Encode(map[string]any{"models": ms})
 			return
 		}
-		r.sent.Add(1)
+		// the pre-check reads model lists and sends no text
+		if q.Method != http.MethodGet {
+			r.sent.Add(1)
+		}
 		req, _ := http.NewRequest(q.Method, r.fake.URL+q.URL.Path, q.Body)
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {

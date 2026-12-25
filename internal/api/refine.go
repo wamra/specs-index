@@ -168,6 +168,7 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 	// up, so what a loop answered stays applied and the next run continues.
 	var d refine.Drained
 	var derr error
+	var notReady *refine.NotReadyError
 	for round := 0; round <= config.MaxRefineLoops; round++ {
 		var r refine.Drained
 		r, derr = refine.Drain(dctx, st.DB(), m)
@@ -198,6 +199,8 @@ func stepRefine(ctx context.Context, st *store.Store, root string, cfg config.Co
 		summary += "; " + ls.String()
 	}
 	switch {
+	case errors.As(derr, &notReady):
+		return StepPending, summary + "; " + notReady.Error() + "; the questions wait for the next run"
 	case errors.Is(derr, provider.ErrDown):
 		return StepPending, summary + "; the model server is unreachable"
 	case errors.Is(derr, provider.ErrItem), errors.Is(derr, context.DeadlineExceeded), errors.Is(derr, context.Canceled):
