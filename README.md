@@ -7,7 +7,7 @@ A Claude Code plugin that indexes a project's requirement and design documents (
 - **Searches the whole text.** Each requirement is indexed with its document title and headings, long ones in overlapping windows and long tables with the header row repeated, and prose that belongs to no requirement is searchable too, as hits of type `section` (they never count as requirements). Search still returns one hit per requirement. After an upgrade that changes how text is cut up, unchanged documents are read again and the stored vectors are replaced by the next index run, without any action on your part.
 - **Coverage counts what the author declared.** Field lines, table columns, trace matrices and Gherkin tags mark a requirement implemented or verified. A link said in an ordinary sentence ("this satisfies BRD-4", a mention) is kept with its evidence for `show`, `search` and `trace`, and is not counted by `coverage`, the `has:` filters or the `no_verification` hint.
 - **Every answer cites its source:** file and line numbers for each hit.
-- **Read-only on your documents.** The only writes are `<project>/.index/`, one `.index/` line in `.git/info/exclude`, and the config file when you add a pattern.
+- **Read-only on your documents.** The only writes are `<project>/.index/`, one `.index/` line in `.git/info/exclude`, the config file when you add a pattern, and, for automatic runs, the job library's shared file (`wammy-jobs/machine.db` in your user config folder).
 - **One SQLite file per project,** with the binaries for macOS, Linux and Windows (amd64 and arm64) bundled in the plugin. Nothing to put on `PATH`.
 - **Indexes by itself.** Hooks index a git repository when a session starts and after each edit; only changed files are parsed. Embedding and later steps run in a detached worker afterwards and pick up where they stopped. Files are chosen by wildcard or regular-expression pattern (`**/*.md`, `**/*.feature` by default); add your own with `/specs-index:add '**/*SRS*.md'` or `'re:(?i)srs.*\.md$'`. Word (`.docx`) and PDF files are matched by default when their name holds `BRD` or `FDS` in capitals.
 - **Eight tools (`mcp__specs-index__<name>`), a `/specs` command, nine skills and two agents:** `/specs-index:add`, `index`, `search`, `trace`, `coverage`, `status`, the `specs-search` skill, the `linking-code-to-requirements` and `writing-gherkin-scenarios` skills and the `link-auditor` and `gherkin-author` agents (see below).
@@ -151,8 +151,9 @@ Document text stays on this machine unless you set `allow_cloud` (or pass `--all
 
 Uninstalling removes the plugin folder only. These remain until you delete them:
 
-- `<project>/.index/specs.db` (or the database you configured) and its `-wal`, `-shm`, `.lock`, `.auto.*` and `.work.*` files in each project that was indexed (earlier releases used `.Wammy/`), and the `.index/` line in `.git/info/exclude`. `.index/` may also hold other tools' files; delete only the specs files if so.
+- `<project>/.index/specs.db` (or the database you configured) and its `-wal`, `-shm`, `.lock`, `.auto.*`, `.work.*` and `.jobs*` files (the job queue of the automatic runs, with its `.jobs.workers/` folder) in each project that was indexed (earlier releases used `.Wammy/`), and the `.index/` line in `.git/info/exclude`. `.index/` may also hold other tools' files; delete only the specs files if so.
 - `~/.config/specs-index/config.json`, if you ran `specs-index config init` or added a pattern, and `locations.json` beside it, if you set a database location.
+- `wammy-jobs/machine.db` in your user config folder (`~/Library/Application Support` on macOS, `~/.config` on Linux, `%AppData%` on Windows): the limit that makes programs take turns on a local model. Other programs that use the same job library share it.
 - `~/.config/specs-index/repos.d/`, one small file per indexed project, read by `specs-index repos` (beside the file `SPECS_INDEX_CONFIG` names, when that is set).
 
 ## License

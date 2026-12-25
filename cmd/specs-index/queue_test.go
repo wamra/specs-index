@@ -47,6 +47,7 @@ func queued(t *testing.T, db string) []jobs.Job {
 	return list
 }
 
+// S-queue-01
 func TestHookQueuesARunAndTheQueueWorkerDoesIt(t *testing.T) {
 	root, db := queueRepo(t)
 	out, errw := hook(t, sessionStart(root))
@@ -70,6 +71,7 @@ func TestHookQueuesARunAndTheQueueWorkerDoesIt(t *testing.T) {
 	}
 }
 
+// S-queue-02
 func TestRequestsBeforeTheWorkerRunsBecomeOneJob(t *testing.T) {
 	root, db := queueRepo(t)
 	hook(t, sessionStart(root))
@@ -83,6 +85,7 @@ func TestRequestsBeforeTheWorkerRunsBecomeOneJob(t *testing.T) {
 	}
 }
 
+// S-queue-03 and S-queue-04
 func TestAJobWithNoNewRequestDoesNotRunTheStepsAgain(t *testing.T) {
 	root, db := queueRepo(t)
 	hook(t, sessionStart(root))
@@ -114,6 +117,7 @@ func TestAJobWithNoNewRequestDoesNotRunTheStepsAgain(t *testing.T) {
 	}
 }
 
+// S-queue-05
 func TestWorkerIsStartedDirectlyWhenTheQueueCannotBeUsed(t *testing.T) {
 	root, db := queueRepo(t)
 	hook(t, sessionStart(root)) // builds the index
@@ -138,6 +142,7 @@ func TestWorkerIsStartedDirectlyWhenTheQueueCannotBeUsed(t *testing.T) {
 	}
 }
 
+// S-queue-08
 func TestOnlyRunsThatMayUseALocalModelTakeTurns(t *testing.T) {
 	local, hosted, none, compatible, automatic := config.Config{}, config.Config{}, config.Config{}, config.Config{}, config.Config{}
 	none.Provider.Embed, none.Refine.Provider = config.None, config.RefineOff
@@ -193,6 +198,7 @@ func holdModel(t *testing.T) (release func()) {
 	}
 }
 
+// S-queue-06
 func TestARunThatMayUseALocalModelWaitsItsTurn(t *testing.T) {
 	root, db := queueRepo(t)
 	configtest.Set(t, "provider", map[string]any{"embed": "ollama"})
@@ -217,6 +223,7 @@ func TestARunThatMayUseALocalModelWaitsItsTurn(t *testing.T) {
 	}
 }
 
+// S-queue-07
 func TestARunWithoutAModelDoesNotWait(t *testing.T) {
 	root, db := queueRepo(t)
 	// the embedder is off in this configuration: the step uses no model
