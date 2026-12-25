@@ -27,10 +27,13 @@ import (
 //	<db>.work.lock  held by the one worker of the project
 //	<db>.work.json  what the last worker run did, per step
 //	<db>.work.log   stderr of the last worker
+//	<db>.jobs       the project's job queue: one job per request for a run,
+//	                with its -wal and -shm files and the <db>.jobs.workers folder
 func WorkReqPath(dbPath string) string   { return dbPath + ".work.req" }
 func WorkLockPath(dbPath string) string  { return dbPath + ".work.lock" }
 func WorkStatePath(dbPath string) string { return dbPath + ".work.json" }
 func WorkLogPath(dbPath string) string   { return dbPath + ".work.log" }
+func WorkQueuePath(dbPath string) string { return dbPath + ".jobs" }
 
 // Step outcomes.
 const (
@@ -52,6 +55,9 @@ type WorkState struct {
 	StartedMS  int64        `json:"started_ms"`
 	FinishedMS int64        `json:"finished_ms"`
 	Steps      []StepResult `json:"steps"`
+	// Request is the request token this run answered: a later run with the
+	// same token has nothing new to do.
+	Request string `json:"request,omitempty"`
 }
 
 // StepFunc does one follow-up step on the index of root. It must be safe to
@@ -233,7 +239,7 @@ func Work(ctx context.Context, root string, cfg config.Config, names []string, r
 				}
 				return err
 			}
-			state := WorkState{StartedMS: time.Now().UnixMilli()}
+			state := WorkState{StartedMS: time.Now().UnixMilli(), Request: seen}
 			state.Steps = RunSteps(ctx, st, root, cfg, names)
 			st.Close()
 			state.FinishedMS = time.Now().UnixMilli()

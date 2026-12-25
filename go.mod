@@ -9,6 +9,7 @@ require (
 	github.com/aws/smithy-go v1.28.9
 	github.com/ledongthuc/pdf v0.0.0-20261125152515-e8918f005efa
 	github.com/ncruces/go-sqlite3 v0.38.2
+	github.com/wamra/wammy-jobs v0.3.0
 	golang.org/x/sys v0.50.0
 )
 
