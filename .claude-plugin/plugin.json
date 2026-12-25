@@ -1,0 +1,62 @@
+{
+  "name": "specs-index",
+  "description": "Search, trace and check coverage over a project's requirement and design documents (Markdown, Word, PDF) and Gherkin feature files: eight tools, a /specs command, nine skills (six /specs-index:<name> actions, specs-search, linking-code-to-requirements and writing-gherkin-scenarios), an audit agent, a scenario-writing agent and hooks that keep the index current after edits. The binaries for macOS, Linux and Windows are bundled.",
+  "userConfig": {
+    "binary": {
+      "type": "string",
+      "title": "specs-index binary",
+      "description": "Command or absolute path of the specs-index executable.",
+      "default": "specs-index"
+    },
+    "guidance": {
+      "type": "boolean",
+      "title": "Tell the model about the index",
+      "description": "Add one short paragraph to the system prompt, in a project that has a specs index or will get one automatically, saying what the tools are for. Turn off to keep the system prompt unchanged.",
+      "default": true
+    },
+    "nudge": {
+      "type": "boolean",
+      "title": "Hint when Grep, Glob or a Bash search is used for a lookup",
+      "description": "In a project that has a specs index, when the model calls Grep or Glob, or runs grep, rg, ag, ack, git grep or find -name in Bash, with one identifier as the pattern, the call runs unchanged and one short line after its result names the specs-index search tool. Never blocks or rewrites the call; not shown for subagents; at most nudge_cap times per session. Turn off for no hints.",
+      "default": true
+    },
+    "nudge_cap": {
+      "type": "number",
+      "title": "Most hints per session",
+      "description": "How many Grep/Glob/Bash search hints one session gets before they stop (0 gives none). Only used when nudge is on.",
+      "default": 3
+    },
+    "auto_time_limit_minutes": {
+      "type": "number",
+      "title": "Automatic run time limit (minutes)",
+      "description": "How long one automatic background run may spend on the model pass and embedding before it stops. Unfinished items stay pending for the next run.",
+      "default": 10,
+      "min": 1,
+      "max": 240
+    },
+    "model_warmup": {
+      "type": "string",
+      "title": "Model warm-up",
+      "description": "Load a local model before an automatic run uses it. auto: only when the model is installed but not loaded. on: always. off: never.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "on",
+        "off"
+      ]
+    },
+    "model_warmup_timeout_seconds": {
+      "type": "number",
+      "title": "Model warm-up time limit (seconds)",
+      "description": "How long loading the model may take before the run gives up and leaves its items pending.",
+      "default": 120,
+      "min": 10,
+      "max": 900
+    }
+  },
+  "license": "MIT",
+  "author": {
+    "name": "wamra"
+  },
+  "version": "2.9.0"
+}
