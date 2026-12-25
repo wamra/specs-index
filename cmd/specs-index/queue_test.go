@@ -3,12 +3,15 @@ package main
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"testing"
+	"time"
 
 	jobs "github.com/wamra/wammy-jobs"
 
 	"github.com/wamra/specs-index/internal/api"
 	"github.com/wamra/specs-index/internal/config"
+	"github.com/wamra/specs-index/internal/configtest"
 	"github.com/wamra/specs-index/internal/workspace"
 )
 
@@ -136,7 +139,10 @@ func TestWorkerIsStartedDirectlyWhenTheQueueCannotBeUsed(t *testing.T) {
 }
 
 func TestOnlyRunsThatMayUseALocalModelTakeTurns(t *testing.T) {
-	local, hosted := config.Config{}, config.Config{}
+	local, hosted, none, compatible, automatic := config.Config{}, config.Config{}, config.Config{}, config.Config{}, config.Config{}
+	none.Provider.Embed, none.Refine.Provider = config.None, config.RefineOff
+	compatible.Provider.Embed = config.OpenAI
+	automatic.Refine.Provider = config.RefineAuto
 	local.Provider.Embed, local.Refine.Provider = config.Ollama, config.Ollama
 	hosted.Provider.Embed, hosted.Refine.Provider = config.Bedrock, config.Bedrock
 	for _, c := range []struct {
@@ -148,9 +154,80 @@ func TestOnlyRunsThatMayUseALocalModelTakeTurns(t *testing.T) {
 		{local, []string{config.StepConvert, config.StepEmbed}, true},
 		{local, []string{config.StepRefine}, true},
 		{hosted, []string{config.StepConvert, config.StepRefine, config.StepEmbed}, false},
+		{none, []string{config.StepConvert, config.StepRefine, config.StepEmbed}, false},
+		{compatible, []string{config.StepEmbed}, true},
+		{automatic, []string{config.StepRefine}, true},
 	} {
 		if got := usesLocalModel(c.cfg, c.steps); got != c.want {
 			t.Errorf("steps %v, embed %q, refine %q: %v, want %v", c.steps, c.cfg.Provider.Embed, c.cfg.Refine.Provider, got, c.want)
 		}
+	}
+}
+
+// holdModel takes the shared model limit as another program would, and
+// returns what frees it.
+func holdModel(t *testing.T) (release func()) {
+	t.Helper()
+	other, err := jobs.Open(filepath.Join(t.TempDir(), "other.jobs"), jobs.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	held, free := make(chan struct{}), make(chan struct{})
+	jobs.Handle(other, "hold", func(context.Context, *jobs.Run[struct{}]) error {
+		close(held)
+		<-free
+		return nil
+	}, jobs.Kind{Limit: modelLimit})
+	if _, _, err := other.Add(context.Background(), "hold", struct{}{}); err != nil {
+		t.Fatal(err)
+	}
+	finished := make(chan error)
+	go func() { finished <- other.Work(context.Background(), jobs.WorkOptions{}) }()
+	<-held
+	return func() {
+		close(free)
+		if err := <-finished; err != nil {
+			t.Error(err)
+		}
+		other.Close()
+	}
+}
+
+func TestARunThatMayUseALocalModelWaitsItsTurn(t *testing.T) {
+	root, db := queueRepo(t)
+	configtest.Set(t, "provider", map[string]any{"embed": "ollama"})
+	configtest.Set(t, "index.auto_steps", []string{"embed"})
+	hook(t, sessionStart(root))
+	release := holdModel(t)
+	finished := make(chan int)
+	go func() {
+		code, _, _ := cli(t, "work", "--root", root, "--queue")
+		finished <- code
+	}()
+	time.Sleep(time.Second)
+	if _, ok := api.ReadWorkState(db); ok {
+		t.Fatal("the steps ran while another program held the model")
+	}
+	release()
+	if code := <-finished; code != 0 {
+		t.Fatalf("work --queue: exit %d", code)
+	}
+	if _, ok := api.ReadWorkState(db); !ok {
+		t.Fatal("the steps did not run once the model was free")
+	}
+}
+
+func TestARunWithoutAModelDoesNotWait(t *testing.T) {
+	root, db := queueRepo(t)
+	// the embedder is off in this configuration: the step uses no model
+	configtest.Set(t, "index.auto_steps", []string{"embed"})
+	hook(t, sessionStart(root))
+	release := holdModel(t)
+	defer release()
+	if code, _, errw := cli(t, "work", "--root", root, "--queue"); code != 0 {
+		t.Fatalf("work --queue: exit %d: %s", code, errw)
+	}
+	if _, ok := api.ReadWorkState(db); !ok {
+		t.Fatal("a run that uses no model waited for the model limit")
 	}
 }

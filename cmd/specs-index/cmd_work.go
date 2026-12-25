@@ -61,10 +61,12 @@ func openQueue(root, dbPath string, limit string, run func(context.Context) erro
 }
 
 // usesLocalModel reports whether the steps may call a model server on this
-// machine: such runs take turns across projects.
+// machine: such runs take turns across projects. An OpenAI-compatible server
+// counts, since it is usually a local one; Bedrock, "none" and "off" do not.
 func usesLocalModel(cfg config.Config, steps []string) bool {
-	return (slices.Contains(steps, config.StepEmbed) && cfg.Provider.Embed != config.Bedrock) ||
-		(slices.Contains(steps, config.StepRefine) && cfg.Refine.Provider != config.Bedrock)
+	embed := cfg.Provider.Embed == config.Ollama || cfg.Provider.Embed == config.OpenAI
+	refine := cfg.Refine.Provider == config.RefineAuto || cfg.Refine.Provider == config.Ollama || cfg.Refine.Provider == config.OpenAI
+	return (slices.Contains(steps, config.StepEmbed) && embed) || (slices.Contains(steps, config.StepRefine) && refine)
 }
 
 // queueWorker is the command the queue starts as its worker. Tests replace it.
