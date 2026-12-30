@@ -82,7 +82,7 @@ func vectorsOracle(c matrixtest.Combo) vectorsOutcome {
 	return o
 }
 
-// Full: 3 x 3 x 4 x 4 = 144 combinations, less the 24 in which an index
+// Full: 3 x 3 x 4 x 4 = 144 combinations, less the 36 in which an index
 // without vectors would need a cached basis.
 func TestVectorsMatrix(t *testing.T) {
 	m := matrixtest.Matrix{

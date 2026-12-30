@@ -48,8 +48,8 @@ type savingsEvent struct {
 //   - with a Pending the savings events wait for Flush, which adds out_b, by
 //     and rv; the open of trace is written at once, as without savings;
 //   - the baseline is one grep step and the first file of the answer; show
-//     records no baseline of its own (pinned, as the CLI tests have it: the
-//     open follows the search that already counted it).
+//     records no baseline of its own: pinned, not specified (the README lists
+//     show among the commands that record one; the CLI tests pin 0).
 func savingsOracle(c matrixtest.Combo, fileSize int64) []savingsEvent {
 	ctx, cmd := c.Get("context"), c.Get("command")
 	if ctx == "none" || ctx == "metrics_off" {

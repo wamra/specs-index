@@ -79,7 +79,8 @@ func explainOracle(c matrixtest.Combo) explainOutcome {
 }
 
 // Full: 72 combinations of the mode, the embedder, a query of words or a
-// bare key, and the extras (--explain-terms, a vector map made first).
+// bare key, and the extras (--explain-terms, a vector map made first), less
+// the 8 in which there are no vectors to map.
 func TestSearchExplainedMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "api-search-explain",
@@ -90,11 +91,15 @@ func TestSearchExplainedMatrix(t *testing.T) {
 			{Name: "extra", Levels: []string{"none", "terms", "map"}},
 		},
 		Strategy: matrixtest.Full,
+		Exclude: []matrixtest.Exclusion{{
+			Reason: "an index without vectors never gets a projection basis, so a vector map made first is the same as none",
+			Match:  func(c matrixtest.Combo) bool { return c.Is("embedder", "none") && c.Is("extra", "map") },
+		}},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		root, query := givenExplainProject(t, c.Get("embedder"), c.Get("query"))
 		ctx := context.Background()
-		if c.Is("extra", "map") && !c.Is("embedder", "none") {
+		if c.Is("extra", "map") {
 			givenVectorMap(t, root)
 		}
 		cfg := whenConfigLoaded(t)

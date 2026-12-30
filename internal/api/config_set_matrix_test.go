@@ -30,7 +30,8 @@ func configSetOracle(c matrixtest.Combo) (invalid, fails bool) {
 }
 
 // Full: 3 x 4 x 3 = 36 combinations of the form of the argument, the key and
-// its value, and the config file.
+// its value, and the config file, less the 18 in which a malformed argument
+// makes the key level irrelevant.
 func TestConfigSetMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "api-config-set",
@@ -40,6 +41,10 @@ func TestConfigSetMatrix(t *testing.T) {
 			{Name: "file", Levels: []string{"absent", "present", "broken"}},
 		},
 		Strategy: matrixtest.Full,
+		Exclude: []matrixtest.Exclusion{{
+			Reason: "an argument without a well-formed KEY=VALUE is refused before its key or value is read, so one key level stands for all",
+			Match:  func(c matrixtest.Combo) bool { return !c.Is("form", "key_value") && !c.Is("key", "string") },
+		}},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		home := configtest.Home(t) // writes a config file of its own

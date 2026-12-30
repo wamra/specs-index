@@ -28,13 +28,17 @@ Set-up, actions and checks shared by the matrices and the plain tests of a packa
 
 ### api-config-set
 
-Test: `TestConfigSetMatrix`. Strategy: full factorial. Combinations run: 36 of 36 possible (36 after exclusions).
+Test: `TestConfigSetMatrix`. Strategy: full factorial. Combinations run: 18 of 36 possible (18 after exclusions).
 
 | Dimension | Levels |
 |---|---|
 | form | key_value, no_equals, empty_key |
 | key | string, value_with_equals, unknown, bad_value |
 | file | absent, present, broken |
+
+| Excluded | Combinations removed |
+|---|---|
+| an argument without a well-formed KEY=VALUE is refused before its key or value is read, so one key level stands for all | 18 |
 
 Combinations:
 
@@ -53,27 +57,9 @@ Combinations:
 - form=no_equals,key=string,file=absent
 - form=no_equals,key=string,file=present
 - form=no_equals,key=string,file=broken
-- form=no_equals,key=value_with_equals,file=absent
-- form=no_equals,key=value_with_equals,file=present
-- form=no_equals,key=value_with_equals,file=broken
-- form=no_equals,key=unknown,file=absent
-- form=no_equals,key=unknown,file=present
-- form=no_equals,key=unknown,file=broken
-- form=no_equals,key=bad_value,file=absent
-- form=no_equals,key=bad_value,file=present
-- form=no_equals,key=bad_value,file=broken
 - form=empty_key,key=string,file=absent
 - form=empty_key,key=string,file=present
 - form=empty_key,key=string,file=broken
-- form=empty_key,key=value_with_equals,file=absent
-- form=empty_key,key=value_with_equals,file=present
-- form=empty_key,key=value_with_equals,file=broken
-- form=empty_key,key=unknown,file=absent
-- form=empty_key,key=unknown,file=present
-- form=empty_key,key=unknown,file=broken
-- form=empty_key,key=bad_value,file=absent
-- form=empty_key,key=bad_value,file=present
-- form=empty_key,key=bad_value,file=broken
 
 ### api-operation-by-embedder-state
 
@@ -335,7 +321,7 @@ Combinations:
 
 ### api-search-explain
 
-Test: `TestSearchExplainedMatrix`. Strategy: full factorial. Combinations run: 72 of 72 possible (72 after exclusions).
+Test: `TestSearchExplainedMatrix`. Strategy: full factorial. Combinations run: 64 of 72 possible (64 after exclusions).
 
 | Dimension | Levels |
 |---|---|
@@ -344,14 +330,16 @@ Test: `TestSearchExplainedMatrix`. Strategy: full factorial. Combinations run: 7
 | query | words, key |
 | extra | none, terms, map |
 
+| Excluded | Combinations removed |
+|---|---|
+| an index without vectors never gets a projection basis, so a vector map made first is the same as none | 8 |
+
 Combinations:
 
 - mode=auto,embedder=none,query=words,extra=none
 - mode=auto,embedder=none,query=words,extra=terms
-- mode=auto,embedder=none,query=words,extra=map
 - mode=auto,embedder=none,query=key,extra=none
 - mode=auto,embedder=none,query=key,extra=terms
-- mode=auto,embedder=none,query=key,extra=map
 - mode=auto,embedder=ok,query=words,extra=none
 - mode=auto,embedder=ok,query=words,extra=terms
 - mode=auto,embedder=ok,query=words,extra=map
@@ -366,10 +354,8 @@ Combinations:
 - mode=auto,embedder=down,query=key,extra=map
 - mode=fts,embedder=none,query=words,extra=none
 - mode=fts,embedder=none,query=words,extra=terms
-- mode=fts,embedder=none,query=words,extra=map
 - mode=fts,embedder=none,query=key,extra=none
 - mode=fts,embedder=none,query=key,extra=terms
-- mode=fts,embedder=none,query=key,extra=map
 - mode=fts,embedder=ok,query=words,extra=none
 - mode=fts,embedder=ok,query=words,extra=terms
 - mode=fts,embedder=ok,query=words,extra=map
@@ -384,10 +370,8 @@ Combinations:
 - mode=fts,embedder=down,query=key,extra=map
 - mode=vector,embedder=none,query=words,extra=none
 - mode=vector,embedder=none,query=words,extra=terms
-- mode=vector,embedder=none,query=words,extra=map
 - mode=vector,embedder=none,query=key,extra=none
 - mode=vector,embedder=none,query=key,extra=terms
-- mode=vector,embedder=none,query=key,extra=map
 - mode=vector,embedder=ok,query=words,extra=none
 - mode=vector,embedder=ok,query=words,extra=terms
 - mode=vector,embedder=ok,query=words,extra=map
@@ -402,10 +386,8 @@ Combinations:
 - mode=vector,embedder=down,query=key,extra=map
 - mode=hybrid,embedder=none,query=words,extra=none
 - mode=hybrid,embedder=none,query=words,extra=terms
-- mode=hybrid,embedder=none,query=words,extra=map
 - mode=hybrid,embedder=none,query=key,extra=none
 - mode=hybrid,embedder=none,query=key,extra=terms
-- mode=hybrid,embedder=none,query=key,extra=map
 - mode=hybrid,embedder=ok,query=words,extra=none
 - mode=hybrid,embedder=ok,query=words,extra=terms
 - mode=hybrid,embedder=ok,query=words,extra=map
