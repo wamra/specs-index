@@ -15,6 +15,7 @@ import (
 	"github.com/wamra/specs-index/internal/config"
 	"github.com/wamra/specs-index/internal/configtest"
 	"github.com/wamra/specs-index/internal/embedtest"
+	"github.com/wamra/specs-index/internal/pca"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -220,6 +221,20 @@ func givenVectorMap(t *testing.T, root string) {
 	}
 	defer st.Close()
 	if _, err := Vectors(context.Background(), st, VectorsOptions{}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// givenBasisOf rewrites the projection basis beside the database at dbPath
+// as if it had been fitted for the embedder with the given fingerprint.
+func givenBasisOf(t *testing.T, dbPath, fingerprint string) {
+	t.Helper()
+	b, ok := pca.Load(dbPath)
+	if !ok {
+		t.Fatal("no basis to rewrite")
+	}
+	b.Fingerprint = fingerprint
+	if err := pca.Save(dbPath, b); err != nil {
 		t.Fatal(err)
 	}
 }

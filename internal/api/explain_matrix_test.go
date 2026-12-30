@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"math"
 	"os"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/wamra/specs-index/internal/matrixtest"
 	"github.com/wamra/specs-index/internal/metrics"
+	"github.com/wamra/specs-index/internal/provider"
 	"github.com/wamra/specs-index/internal/workspace"
 )
 
@@ -22,6 +24,7 @@ var explainStageIDs = []string{"route", "leg:exact", "embed", "leg:vector", "leg
 // explainOutcome is what an explained search is documented to give.
 type explainOutcome struct {
 	fails      bool
+	down       bool // the failure is the embedder being unreachable (provider.ErrDown)
 	route      string
 	vectorLeg  bool // the query was embedded and the vector leg ran
 	exactStage bool // the whole query was looked up as a key and found
@@ -42,7 +45,9 @@ type explainOutcome struct {
 //     mode, which looks up nothing), and the leg:exact stage says so;
 //   - normalized is present only when the index holds vectors;
 //   - --explain-terms needs the cosine block, which needs an embedded query;
-//   - xy positions exist only once `vectors` has made a basis for the index.
+//   - xy positions exist only once `vectors` has made a basis for the index as
+//     it is now: a basis of another embedder gives none;
+//   - an explicit vector mode without any embedder says it needs one.
 //
 // Two things are pinned, not specified: a query that is only an entity key
 // has no free words, so it is never embedded (search.ParseQuery turns it into
@@ -52,8 +57,8 @@ func explainOracle(c matrixtest.Combo) explainOutcome {
 	mode, emb := c.Get("mode"), c.Get("embedder")
 	words := c.Is("query", "words")
 	var o explainOutcome
-	if (mode == "vector" || mode == "hybrid") && emb != "ok" && words {
-		return explainOutcome{fails: true}
+	if (mode == "vector" || mode == "hybrid") && emb == "down" && words {
+		return explainOutcome{fails: true, down: true}
 	}
 	if (mode == "vector" || mode == "hybrid") && emb == "none" {
 		// no embedder at all: the explicit vector modes cannot run, key or not
@@ -78,9 +83,10 @@ func explainOracle(c matrixtest.Combo) explainOutcome {
 	return o
 }
 
-// Full: 72 combinations of the mode, the embedder, a query of words or a
-// bare key, and the extras (--explain-terms, a vector map made first), less
-// the 8 in which there are no vectors to map.
+// Full: 96 combinations of the mode, the embedder, a query of words or a
+// bare key, and the extras (--explain-terms, a vector map made first, a map
+// made for another embedder), less the 16 in which there are no vectors to
+// map and the 13 in which a stale map cannot differ from a fresh one.
 func TestSearchExplainedMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "api-search-explain",
@@ -88,19 +94,30 @@ func TestSearchExplainedMatrix(t *testing.T) {
 			{Name: "mode", Levels: []string{"auto", "fts", "vector", "hybrid"}},
 			{Name: "embedder", Levels: []string{"none", "ok", "down"}},
 			{Name: "query", Levels: []string{"words", "key"}},
-			{Name: "extra", Levels: []string{"none", "terms", "map"}},
+			{Name: "extra", Levels: []string{"none", "terms", "map", "stale_map"}},
 		},
 		Strategy: matrixtest.Full,
 		Exclude: []matrixtest.Exclusion{{
 			Reason: "an index without vectors never gets a projection basis, so a vector map made first is the same as none",
-			Match:  func(c matrixtest.Combo) bool { return c.Is("embedder", "none") && c.Is("extra", "map") },
+			Match: func(c matrixtest.Combo) bool {
+				return c.Is("embedder", "none") && (c.Is("extra", "map") || c.Is("extra", "stale_map"))
+			},
+		}, {
+			Reason: "positions need an embedded query, so a stale map is the same as a fresh one when the vector leg cannot run",
+			Match: func(c matrixtest.Combo) bool {
+				return c.Is("extra", "stale_map") && !c.Is("embedder", "none") && (c.Is("mode", "fts") || c.Is("query", "key") || c.Is("embedder", "down"))
+			},
 		}},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		root, query := givenExplainProject(t, c.Get("embedder"), c.Get("query"))
 		ctx := context.Background()
-		if c.Is("extra", "map") {
+		switch c.Get("extra") {
+		case "map":
 			givenVectorMap(t, root)
+		case "stale_map":
+			givenVectorMap(t, root)
+			givenBasisOf(t, workspace.DBPath(root), "ollama|other|8")
 		}
 		cfg := whenConfigLoaded(t)
 		st, err := whenOpenedReadOnly(t, root)
@@ -114,8 +131,15 @@ func TestSearchExplainedMatrix(t *testing.T) {
 		res, err := SearchExplained(rctx, st, root, query, cfg, SearchOptions{Mode: c.Get("mode"), ExplainTerms: c.Is("extra", "terms")})
 		want := explainOracle(c)
 		if want.fails {
-			if err == nil || plainErr == nil {
-				t.Fatalf("errors = %v and %v (plain search), want both to fail", err, plainErr)
+			if err == nil || plainErr == nil || err.Error() != plainErr.Error() {
+				t.Fatalf("errors = %v and %v (plain search), want the same failure from both", err, plainErr)
+			}
+			if want.down {
+				if !errors.Is(err, provider.ErrDown) {
+					t.Errorf("error = %v, want provider.ErrDown", err)
+				}
+			} else if !strings.Contains(err.Error(), c.Get("mode")+" search needs an embedder") {
+				t.Errorf("error = %v, want it to say %s search needs an embedder", err, c.Get("mode"))
 			}
 			return
 		}
@@ -316,6 +340,13 @@ func thenCosineBlock(t *testing.T, x *SearchExplain) {
 		t.Fatalf("cosine block %+v is not square over its keys", c)
 	}
 	thenCosines(t, c.Query)
+	// the cosine of the query to a hit is the one its vector leg reported
+	for _, h := range x.Hits {
+		l, ok := h.Legs["vector"]
+		if i := slices.Index(c.Keys, h.Key); ok && i >= 0 && math.Abs(c.Query[i]-*l.Cosine) > 2e-6 {
+			t.Errorf("cosine of %s to the query = %v, the vector leg says %v", h.Key, c.Query[i], *l.Cosine)
+		}
+	}
 	for i := range c.Matrix {
 		thenCosines(t, c.Matrix[i])
 		if math.Abs(c.Matrix[i][i]-1) > 1e-5 {

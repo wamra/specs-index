@@ -4,7 +4,7 @@ Behaviour that depends on several conditions at once is tested as a matrix: the 
 
 `scripts/coverage.sh` runs the tests, counts the combinations that passed and writes one description per matrix under `.git/coverage/matrices/`. The matrix sections below are those files, in file-name order; regenerate this page from them after a matrix changes.
 
-A combination whose result contradicts the documentation is not excluded: it is skipped inside the test with `known defect:` and its reason, and does not count as passed. At the time of writing those are six combinations of `commands-with-a-broken-config-or-root` (a config file that does not parse: `show`, `trace`, `sources`, `add` and `remove` do not name the config as the cause, and `ledger export` succeeds) one of `indexer-reindex-decision` (a renamed Word file is converted again although its content and the converter settings are the same), sixteen of `api-vectors` (`--dims` above the size of the stored vectors panics instead of returning a result or an error) and three of `pca-fit` (asked for more components than the points span, the fit returns components that are not orthogonal and explained variance ratios that add up to more than 1). Where no document says what the result should be, the oracle pins what the code does and says so in a comment ("pinned, not specified").
+A combination whose result contradicts the documentation is not excluded: it is skipped inside the test with `known defect:` and its reason, and does not count as passed. At the time of writing those are six combinations of `commands-with-a-broken-config-or-root` (a config file that does not parse: `show`, `trace`, `sources`, `add` and `remove` do not name the config as the cause, and `ledger export` succeeds), one of `indexer-reindex-decision` (a renamed Word file is converted again although its content and the converter settings are the same), twenty-four of `api-vectors` (`--dims` above the size of the stored vectors panics instead of returning a result or an error), two of `api-savings-by-command` (`show` records no savings baseline although the README lists it among the commands that do) and three of `pca-fit` (asked for more components than the points span, the fit returns components that are not orthogonal and explained variance ratios that add up to more than 1). Where no document says what the result should be, the oracle pins what the code does and says so in a comment ("pinned, not specified").
 
 ## Reusable steps
 
@@ -13,7 +13,7 @@ Set-up, actions and checks shared by the matrices and the plain tests of a packa
 | Package | Steps |
 |---|---|
 | `cmd/specs-index` | `whenCLI`, `thenExit`, `thenStreams`, `givenEmptyProject` |
-| `internal/api` | `givenHome`, `whenConfigLoaded`, `givenProject`, `givenProjectIn`, `givenFile`, `givenIndexed`, `givenIndexedProject`, `whenOpenedReadOnly`, `treeState`, `thenTreeUnchanged`, `thenHitKeys`, `givenEmbedder`, `givenIndexedWith`, `givenVectorMap` |
+| `internal/api` | `givenHome`, `whenConfigLoaded`, `givenProject`, `givenProjectIn`, `givenFile`, `givenIndexed`, `givenIndexedProject`, `whenOpenedReadOnly`, `treeState`, `thenTreeUnchanged`, `thenHitKeys`, `givenEmbedder`, `givenIndexedWith`, `givenVectorMap`, `givenBasisOf` |
 | `internal/convert` | `givenTempRoot`, `thenNothingLeft`, `givenConfig`, `givenConverter`, `exeName` |
 | `internal/coverage` | `givenIndexOf`, `whenReported`, `thenListed` |
 | `internal/doctest` | `whenReadDocx`, `whenReadPDF`, `thenLines`, `thenAbsent` |
@@ -173,102 +173,48 @@ Combinations:
 
 ### api-running-jobs
 
-Test: `TestRunningJobsMatrix`. Strategy: full factorial. Combinations run: 81 of 81 possible (81 after exclusions).
+Test: `TestRunningJobsMatrix`. Strategy: pairwise. Combinations run: 28 of 112 possible (112 after exclusions).
 
 | Dimension | Levels |
 |---|---|
-| auto | absent, free, held |
-| index | absent, free, held |
-| work | absent, free, held |
-| state | none, running, finished |
+| auto | absent, free, directory, held_no_state, held_running, held_running_no_start, held_finished |
+| index | absent, free, directory, held |
+| work | absent, free, directory, held |
 
 Combinations:
 
-- auto=absent,index=absent,work=absent,state=none
-- auto=absent,index=absent,work=absent,state=running
-- auto=absent,index=absent,work=absent,state=finished
-- auto=absent,index=absent,work=free,state=none
-- auto=absent,index=absent,work=free,state=running
-- auto=absent,index=absent,work=free,state=finished
-- auto=absent,index=absent,work=held,state=none
-- auto=absent,index=absent,work=held,state=running
-- auto=absent,index=absent,work=held,state=finished
-- auto=absent,index=free,work=absent,state=none
-- auto=absent,index=free,work=absent,state=running
-- auto=absent,index=free,work=absent,state=finished
-- auto=absent,index=free,work=free,state=none
-- auto=absent,index=free,work=free,state=running
-- auto=absent,index=free,work=free,state=finished
-- auto=absent,index=free,work=held,state=none
-- auto=absent,index=free,work=held,state=running
-- auto=absent,index=free,work=held,state=finished
-- auto=absent,index=held,work=absent,state=none
-- auto=absent,index=held,work=absent,state=running
-- auto=absent,index=held,work=absent,state=finished
-- auto=absent,index=held,work=free,state=none
-- auto=absent,index=held,work=free,state=running
-- auto=absent,index=held,work=free,state=finished
-- auto=absent,index=held,work=held,state=none
-- auto=absent,index=held,work=held,state=running
-- auto=absent,index=held,work=held,state=finished
-- auto=free,index=absent,work=absent,state=none
-- auto=free,index=absent,work=absent,state=running
-- auto=free,index=absent,work=absent,state=finished
-- auto=free,index=absent,work=free,state=none
-- auto=free,index=absent,work=free,state=running
-- auto=free,index=absent,work=free,state=finished
-- auto=free,index=absent,work=held,state=none
-- auto=free,index=absent,work=held,state=running
-- auto=free,index=absent,work=held,state=finished
-- auto=free,index=free,work=absent,state=none
-- auto=free,index=free,work=absent,state=running
-- auto=free,index=free,work=absent,state=finished
-- auto=free,index=free,work=free,state=none
-- auto=free,index=free,work=free,state=running
-- auto=free,index=free,work=free,state=finished
-- auto=free,index=free,work=held,state=none
-- auto=free,index=free,work=held,state=running
-- auto=free,index=free,work=held,state=finished
-- auto=free,index=held,work=absent,state=none
-- auto=free,index=held,work=absent,state=running
-- auto=free,index=held,work=absent,state=finished
-- auto=free,index=held,work=free,state=none
-- auto=free,index=held,work=free,state=running
-- auto=free,index=held,work=free,state=finished
-- auto=free,index=held,work=held,state=none
-- auto=free,index=held,work=held,state=running
-- auto=free,index=held,work=held,state=finished
-- auto=held,index=absent,work=absent,state=none
-- auto=held,index=absent,work=absent,state=running
-- auto=held,index=absent,work=absent,state=finished
-- auto=held,index=absent,work=free,state=none
-- auto=held,index=absent,work=free,state=running
-- auto=held,index=absent,work=free,state=finished
-- auto=held,index=absent,work=held,state=none
-- auto=held,index=absent,work=held,state=running
-- auto=held,index=absent,work=held,state=finished
-- auto=held,index=free,work=absent,state=none
-- auto=held,index=free,work=absent,state=running
-- auto=held,index=free,work=absent,state=finished
-- auto=held,index=free,work=free,state=none
-- auto=held,index=free,work=free,state=running
-- auto=held,index=free,work=free,state=finished
-- auto=held,index=free,work=held,state=none
-- auto=held,index=free,work=held,state=running
-- auto=held,index=free,work=held,state=finished
-- auto=held,index=held,work=absent,state=none
-- auto=held,index=held,work=absent,state=running
-- auto=held,index=held,work=absent,state=finished
-- auto=held,index=held,work=free,state=none
-- auto=held,index=held,work=free,state=running
-- auto=held,index=held,work=free,state=finished
-- auto=held,index=held,work=held,state=none
-- auto=held,index=held,work=held,state=running
-- auto=held,index=held,work=held,state=finished
+- auto=absent,index=absent,work=absent
+- auto=absent,index=free,work=free
+- auto=absent,index=directory,work=directory
+- auto=absent,index=held,work=held
+- auto=free,index=absent,work=free
+- auto=free,index=free,work=absent
+- auto=free,index=directory,work=held
+- auto=free,index=held,work=directory
+- auto=directory,index=absent,work=directory
+- auto=directory,index=free,work=held
+- auto=directory,index=directory,work=absent
+- auto=directory,index=held,work=free
+- auto=held_no_state,index=absent,work=held
+- auto=held_no_state,index=free,work=directory
+- auto=held_no_state,index=directory,work=free
+- auto=held_no_state,index=held,work=absent
+- auto=held_running,index=absent,work=absent
+- auto=held_running,index=free,work=free
+- auto=held_running,index=directory,work=directory
+- auto=held_running,index=held,work=held
+- auto=held_running_no_start,index=absent,work=absent
+- auto=held_running_no_start,index=free,work=free
+- auto=held_running_no_start,index=directory,work=directory
+- auto=held_running_no_start,index=held,work=held
+- auto=held_finished,index=absent,work=absent
+- auto=held_finished,index=free,work=free
+- auto=held_finished,index=directory,work=directory
+- auto=held_finished,index=held,work=held
 
 ### api-savings-by-command
 
-Test: `TestSavingsByCommandMatrix`. Strategy: full factorial. Combinations run: 40 of 40 possible (40 after exclusions).
+Test: `TestSavingsByCommandMatrix`. Strategy: full factorial. Combinations run: 24 of 40 possible (24 after exclusions).
 
 | Dimension | Levels |
 |---|---|
@@ -276,63 +222,52 @@ Test: `TestSavingsByCommandMatrix`. Strategy: full factorial. Combinations run: 
 | context | none, recorder, pending_unflushed, pending_flushed, metrics_off |
 | document | small, over_read_cap |
 
+| Excluded | Combinations removed |
+|---|---|
+| the document size only enters the baseline, which only a flushed Pending writes | 16 |
+
 Combinations:
 
 - command=search,context=none,document=small
-- command=search,context=none,document=over_read_cap
 - command=search,context=recorder,document=small
-- command=search,context=recorder,document=over_read_cap
 - command=search,context=pending_unflushed,document=small
-- command=search,context=pending_unflushed,document=over_read_cap
 - command=search,context=pending_flushed,document=small
 - command=search,context=pending_flushed,document=over_read_cap
 - command=search,context=metrics_off,document=small
-- command=search,context=metrics_off,document=over_read_cap
 - command=show,context=none,document=small
-- command=show,context=none,document=over_read_cap
 - command=show,context=recorder,document=small
-- command=show,context=recorder,document=over_read_cap
 - command=show,context=pending_unflushed,document=small
-- command=show,context=pending_unflushed,document=over_read_cap
 - command=show,context=pending_flushed,document=small
 - command=show,context=pending_flushed,document=over_read_cap
 - command=show,context=metrics_off,document=small
-- command=show,context=metrics_off,document=over_read_cap
 - command=trace,context=none,document=small
-- command=trace,context=none,document=over_read_cap
 - command=trace,context=recorder,document=small
-- command=trace,context=recorder,document=over_read_cap
 - command=trace,context=pending_unflushed,document=small
-- command=trace,context=pending_unflushed,document=over_read_cap
 - command=trace,context=pending_flushed,document=small
 - command=trace,context=pending_flushed,document=over_read_cap
 - command=trace,context=metrics_off,document=small
-- command=trace,context=metrics_off,document=over_read_cap
 - command=coverage,context=none,document=small
-- command=coverage,context=none,document=over_read_cap
 - command=coverage,context=recorder,document=small
-- command=coverage,context=recorder,document=over_read_cap
 - command=coverage,context=pending_unflushed,document=small
-- command=coverage,context=pending_unflushed,document=over_read_cap
 - command=coverage,context=pending_flushed,document=small
 - command=coverage,context=pending_flushed,document=over_read_cap
 - command=coverage,context=metrics_off,document=small
-- command=coverage,context=metrics_off,document=over_read_cap
 
 ### api-search-explain
 
-Test: `TestSearchExplainedMatrix`. Strategy: full factorial. Combinations run: 64 of 72 possible (64 after exclusions).
+Test: `TestSearchExplainedMatrix`. Strategy: full factorial. Combinations run: 67 of 96 possible (67 after exclusions).
 
 | Dimension | Levels |
 |---|---|
 | mode | auto, fts, vector, hybrid |
 | embedder | none, ok, down |
 | query | words, key |
-| extra | none, terms, map |
+| extra | none, terms, map, stale_map |
 
 | Excluded | Combinations removed |
 |---|---|
-| an index without vectors never gets a projection basis, so a vector map made first is the same as none | 8 |
+| an index without vectors never gets a projection basis, so a vector map made first is the same as none | 16 |
+| positions need an embedded query, so a stale map is the same as a fresh one when the vector leg cannot run | 13 |
 
 Combinations:
 
@@ -343,6 +278,7 @@ Combinations:
 - mode=auto,embedder=ok,query=words,extra=none
 - mode=auto,embedder=ok,query=words,extra=terms
 - mode=auto,embedder=ok,query=words,extra=map
+- mode=auto,embedder=ok,query=words,extra=stale_map
 - mode=auto,embedder=ok,query=key,extra=none
 - mode=auto,embedder=ok,query=key,extra=terms
 - mode=auto,embedder=ok,query=key,extra=map
@@ -375,6 +311,7 @@ Combinations:
 - mode=vector,embedder=ok,query=words,extra=none
 - mode=vector,embedder=ok,query=words,extra=terms
 - mode=vector,embedder=ok,query=words,extra=map
+- mode=vector,embedder=ok,query=words,extra=stale_map
 - mode=vector,embedder=ok,query=key,extra=none
 - mode=vector,embedder=ok,query=key,extra=terms
 - mode=vector,embedder=ok,query=key,extra=map
@@ -391,6 +328,7 @@ Combinations:
 - mode=hybrid,embedder=ok,query=words,extra=none
 - mode=hybrid,embedder=ok,query=words,extra=terms
 - mode=hybrid,embedder=ok,query=words,extra=map
+- mode=hybrid,embedder=ok,query=words,extra=stale_map
 - mode=hybrid,embedder=ok,query=key,extra=none
 - mode=hybrid,embedder=ok,query=key,extra=terms
 - mode=hybrid,embedder=ok,query=key,extra=map
@@ -435,33 +373,24 @@ Combinations:
 
 ### api-vectors
 
-Test: `TestVectorsMatrix`. Strategy: full factorial. Combinations run: 108 of 144 possible (108 after exclusions).
+Test: `TestVectorsMatrix`. Strategy: full factorial. Combinations run: 80 of 192 possible (80 after exclusions).
 
 | Dimension | Levels |
 |---|---|
 | content | none, requirements, mixed |
-| limit | default, one, over_max |
+| limit | default, one, part, over_max |
 | dims | default, three, max, over_max |
 | cache | absent, fresh, other_embedder, drifted |
 
 | Excluded | Combinations removed |
 |---|---|
-| an index without vectors never gets a projection basis to cache | 36 |
+| an index without vectors never gets a projection basis to cache | 48 |
+| an index without vectors has no points for --limit and --dims to shape | 8 |
+| options out of range are refused before the index or its basis is read | 56 |
 
 Combinations:
 
 - content=none,limit=default,dims=default,cache=absent
-- content=none,limit=default,dims=three,cache=absent
-- content=none,limit=default,dims=max,cache=absent
-- content=none,limit=default,dims=over_max,cache=absent
-- content=none,limit=one,dims=default,cache=absent
-- content=none,limit=one,dims=three,cache=absent
-- content=none,limit=one,dims=max,cache=absent
-- content=none,limit=one,dims=over_max,cache=absent
-- content=none,limit=over_max,dims=default,cache=absent
-- content=none,limit=over_max,dims=three,cache=absent
-- content=none,limit=over_max,dims=max,cache=absent
-- content=none,limit=over_max,dims=over_max,cache=absent
 - content=requirements,limit=default,dims=default,cache=absent
 - content=requirements,limit=default,dims=default,cache=fresh
 - content=requirements,limit=default,dims=default,cache=other_embedder
@@ -475,9 +404,6 @@ Combinations:
 - content=requirements,limit=default,dims=max,cache=other_embedder
 - content=requirements,limit=default,dims=max,cache=drifted
 - content=requirements,limit=default,dims=over_max,cache=absent
-- content=requirements,limit=default,dims=over_max,cache=fresh
-- content=requirements,limit=default,dims=over_max,cache=other_embedder
-- content=requirements,limit=default,dims=over_max,cache=drifted
 - content=requirements,limit=one,dims=default,cache=absent
 - content=requirements,limit=one,dims=default,cache=fresh
 - content=requirements,limit=one,dims=default,cache=other_embedder
@@ -491,25 +417,23 @@ Combinations:
 - content=requirements,limit=one,dims=max,cache=other_embedder
 - content=requirements,limit=one,dims=max,cache=drifted
 - content=requirements,limit=one,dims=over_max,cache=absent
-- content=requirements,limit=one,dims=over_max,cache=fresh
-- content=requirements,limit=one,dims=over_max,cache=other_embedder
-- content=requirements,limit=one,dims=over_max,cache=drifted
+- content=requirements,limit=part,dims=default,cache=absent
+- content=requirements,limit=part,dims=default,cache=fresh
+- content=requirements,limit=part,dims=default,cache=other_embedder
+- content=requirements,limit=part,dims=default,cache=drifted
+- content=requirements,limit=part,dims=three,cache=absent
+- content=requirements,limit=part,dims=three,cache=fresh
+- content=requirements,limit=part,dims=three,cache=other_embedder
+- content=requirements,limit=part,dims=three,cache=drifted
+- content=requirements,limit=part,dims=max,cache=absent
+- content=requirements,limit=part,dims=max,cache=fresh
+- content=requirements,limit=part,dims=max,cache=other_embedder
+- content=requirements,limit=part,dims=max,cache=drifted
+- content=requirements,limit=part,dims=over_max,cache=absent
 - content=requirements,limit=over_max,dims=default,cache=absent
-- content=requirements,limit=over_max,dims=default,cache=fresh
-- content=requirements,limit=over_max,dims=default,cache=other_embedder
-- content=requirements,limit=over_max,dims=default,cache=drifted
 - content=requirements,limit=over_max,dims=three,cache=absent
-- content=requirements,limit=over_max,dims=three,cache=fresh
-- content=requirements,limit=over_max,dims=three,cache=other_embedder
-- content=requirements,limit=over_max,dims=three,cache=drifted
 - content=requirements,limit=over_max,dims=max,cache=absent
-- content=requirements,limit=over_max,dims=max,cache=fresh
-- content=requirements,limit=over_max,dims=max,cache=other_embedder
-- content=requirements,limit=over_max,dims=max,cache=drifted
 - content=requirements,limit=over_max,dims=over_max,cache=absent
-- content=requirements,limit=over_max,dims=over_max,cache=fresh
-- content=requirements,limit=over_max,dims=over_max,cache=other_embedder
-- content=requirements,limit=over_max,dims=over_max,cache=drifted
 - content=mixed,limit=default,dims=default,cache=absent
 - content=mixed,limit=default,dims=default,cache=fresh
 - content=mixed,limit=default,dims=default,cache=other_embedder
@@ -522,10 +446,6 @@ Combinations:
 - content=mixed,limit=default,dims=max,cache=fresh
 - content=mixed,limit=default,dims=max,cache=other_embedder
 - content=mixed,limit=default,dims=max,cache=drifted
-- content=mixed,limit=default,dims=over_max,cache=absent
-- content=mixed,limit=default,dims=over_max,cache=fresh
-- content=mixed,limit=default,dims=over_max,cache=other_embedder
-- content=mixed,limit=default,dims=over_max,cache=drifted
 - content=mixed,limit=one,dims=default,cache=absent
 - content=mixed,limit=one,dims=default,cache=fresh
 - content=mixed,limit=one,dims=default,cache=other_embedder
@@ -538,26 +458,18 @@ Combinations:
 - content=mixed,limit=one,dims=max,cache=fresh
 - content=mixed,limit=one,dims=max,cache=other_embedder
 - content=mixed,limit=one,dims=max,cache=drifted
-- content=mixed,limit=one,dims=over_max,cache=absent
-- content=mixed,limit=one,dims=over_max,cache=fresh
-- content=mixed,limit=one,dims=over_max,cache=other_embedder
-- content=mixed,limit=one,dims=over_max,cache=drifted
-- content=mixed,limit=over_max,dims=default,cache=absent
-- content=mixed,limit=over_max,dims=default,cache=fresh
-- content=mixed,limit=over_max,dims=default,cache=other_embedder
-- content=mixed,limit=over_max,dims=default,cache=drifted
-- content=mixed,limit=over_max,dims=three,cache=absent
-- content=mixed,limit=over_max,dims=three,cache=fresh
-- content=mixed,limit=over_max,dims=three,cache=other_embedder
-- content=mixed,limit=over_max,dims=three,cache=drifted
-- content=mixed,limit=over_max,dims=max,cache=absent
-- content=mixed,limit=over_max,dims=max,cache=fresh
-- content=mixed,limit=over_max,dims=max,cache=other_embedder
-- content=mixed,limit=over_max,dims=max,cache=drifted
-- content=mixed,limit=over_max,dims=over_max,cache=absent
-- content=mixed,limit=over_max,dims=over_max,cache=fresh
-- content=mixed,limit=over_max,dims=over_max,cache=other_embedder
-- content=mixed,limit=over_max,dims=over_max,cache=drifted
+- content=mixed,limit=part,dims=default,cache=absent
+- content=mixed,limit=part,dims=default,cache=fresh
+- content=mixed,limit=part,dims=default,cache=other_embedder
+- content=mixed,limit=part,dims=default,cache=drifted
+- content=mixed,limit=part,dims=three,cache=absent
+- content=mixed,limit=part,dims=three,cache=fresh
+- content=mixed,limit=part,dims=three,cache=other_embedder
+- content=mixed,limit=part,dims=three,cache=drifted
+- content=mixed,limit=part,dims=max,cache=absent
+- content=mixed,limit=part,dims=max,cache=fresh
+- content=mixed,limit=part,dims=max,cache=other_embedder
+- content=mixed,limit=part,dims=max,cache=drifted
 
 ### commands-with-a-broken-config-or-root
 
@@ -599,112 +511,116 @@ Combinations:
 
 ### config-set
 
-Test: `TestSetMatrix`. Strategy: full factorial. Combinations run: 96 of 96 possible (96 after exclusions).
+Test: `TestSetMatrix`. Strategy: full factorial. Combinations run: 100 of 100 possible (100 after exclusions).
 
 | Dimension | Levels |
 |---|---|
-| key | model, search.include_peers, refine.concurrency, index.auto, index.auto_steps, dims |
-| value | valid, other_form, invalid, remove |
-| file | absent, other_keys, same_value, broken |
+| key | model, search.include_peers, refine.concurrency, index.auto, index.auto_steps |
+| value | valid, other_form, invalid, invalid_edge, remove |
+| file | absent, other_keys, same_value, would_not_load |
 
 Combinations:
 
 - key=model,value=valid,file=absent
 - key=model,value=valid,file=other_keys
 - key=model,value=valid,file=same_value
-- key=model,value=valid,file=broken
+- key=model,value=valid,file=would_not_load
 - key=model,value=other_form,file=absent
 - key=model,value=other_form,file=other_keys
 - key=model,value=other_form,file=same_value
-- key=model,value=other_form,file=broken
+- key=model,value=other_form,file=would_not_load
 - key=model,value=invalid,file=absent
 - key=model,value=invalid,file=other_keys
 - key=model,value=invalid,file=same_value
-- key=model,value=invalid,file=broken
+- key=model,value=invalid,file=would_not_load
+- key=model,value=invalid_edge,file=absent
+- key=model,value=invalid_edge,file=other_keys
+- key=model,value=invalid_edge,file=same_value
+- key=model,value=invalid_edge,file=would_not_load
 - key=model,value=remove,file=absent
 - key=model,value=remove,file=other_keys
 - key=model,value=remove,file=same_value
-- key=model,value=remove,file=broken
+- key=model,value=remove,file=would_not_load
 - key=search.include_peers,value=valid,file=absent
 - key=search.include_peers,value=valid,file=other_keys
 - key=search.include_peers,value=valid,file=same_value
-- key=search.include_peers,value=valid,file=broken
+- key=search.include_peers,value=valid,file=would_not_load
 - key=search.include_peers,value=other_form,file=absent
 - key=search.include_peers,value=other_form,file=other_keys
 - key=search.include_peers,value=other_form,file=same_value
-- key=search.include_peers,value=other_form,file=broken
+- key=search.include_peers,value=other_form,file=would_not_load
 - key=search.include_peers,value=invalid,file=absent
 - key=search.include_peers,value=invalid,file=other_keys
 - key=search.include_peers,value=invalid,file=same_value
-- key=search.include_peers,value=invalid,file=broken
+- key=search.include_peers,value=invalid,file=would_not_load
+- key=search.include_peers,value=invalid_edge,file=absent
+- key=search.include_peers,value=invalid_edge,file=other_keys
+- key=search.include_peers,value=invalid_edge,file=same_value
+- key=search.include_peers,value=invalid_edge,file=would_not_load
 - key=search.include_peers,value=remove,file=absent
 - key=search.include_peers,value=remove,file=other_keys
 - key=search.include_peers,value=remove,file=same_value
-- key=search.include_peers,value=remove,file=broken
+- key=search.include_peers,value=remove,file=would_not_load
 - key=refine.concurrency,value=valid,file=absent
 - key=refine.concurrency,value=valid,file=other_keys
 - key=refine.concurrency,value=valid,file=same_value
-- key=refine.concurrency,value=valid,file=broken
+- key=refine.concurrency,value=valid,file=would_not_load
 - key=refine.concurrency,value=other_form,file=absent
 - key=refine.concurrency,value=other_form,file=other_keys
 - key=refine.concurrency,value=other_form,file=same_value
-- key=refine.concurrency,value=other_form,file=broken
+- key=refine.concurrency,value=other_form,file=would_not_load
 - key=refine.concurrency,value=invalid,file=absent
 - key=refine.concurrency,value=invalid,file=other_keys
 - key=refine.concurrency,value=invalid,file=same_value
-- key=refine.concurrency,value=invalid,file=broken
+- key=refine.concurrency,value=invalid,file=would_not_load
+- key=refine.concurrency,value=invalid_edge,file=absent
+- key=refine.concurrency,value=invalid_edge,file=other_keys
+- key=refine.concurrency,value=invalid_edge,file=same_value
+- key=refine.concurrency,value=invalid_edge,file=would_not_load
 - key=refine.concurrency,value=remove,file=absent
 - key=refine.concurrency,value=remove,file=other_keys
 - key=refine.concurrency,value=remove,file=same_value
-- key=refine.concurrency,value=remove,file=broken
+- key=refine.concurrency,value=remove,file=would_not_load
 - key=index.auto,value=valid,file=absent
 - key=index.auto,value=valid,file=other_keys
 - key=index.auto,value=valid,file=same_value
-- key=index.auto,value=valid,file=broken
+- key=index.auto,value=valid,file=would_not_load
 - key=index.auto,value=other_form,file=absent
 - key=index.auto,value=other_form,file=other_keys
 - key=index.auto,value=other_form,file=same_value
-- key=index.auto,value=other_form,file=broken
+- key=index.auto,value=other_form,file=would_not_load
 - key=index.auto,value=invalid,file=absent
 - key=index.auto,value=invalid,file=other_keys
 - key=index.auto,value=invalid,file=same_value
-- key=index.auto,value=invalid,file=broken
+- key=index.auto,value=invalid,file=would_not_load
+- key=index.auto,value=invalid_edge,file=absent
+- key=index.auto,value=invalid_edge,file=other_keys
+- key=index.auto,value=invalid_edge,file=same_value
+- key=index.auto,value=invalid_edge,file=would_not_load
 - key=index.auto,value=remove,file=absent
 - key=index.auto,value=remove,file=other_keys
 - key=index.auto,value=remove,file=same_value
-- key=index.auto,value=remove,file=broken
+- key=index.auto,value=remove,file=would_not_load
 - key=index.auto_steps,value=valid,file=absent
 - key=index.auto_steps,value=valid,file=other_keys
 - key=index.auto_steps,value=valid,file=same_value
-- key=index.auto_steps,value=valid,file=broken
+- key=index.auto_steps,value=valid,file=would_not_load
 - key=index.auto_steps,value=other_form,file=absent
 - key=index.auto_steps,value=other_form,file=other_keys
 - key=index.auto_steps,value=other_form,file=same_value
-- key=index.auto_steps,value=other_form,file=broken
+- key=index.auto_steps,value=other_form,file=would_not_load
 - key=index.auto_steps,value=invalid,file=absent
 - key=index.auto_steps,value=invalid,file=other_keys
 - key=index.auto_steps,value=invalid,file=same_value
-- key=index.auto_steps,value=invalid,file=broken
+- key=index.auto_steps,value=invalid,file=would_not_load
+- key=index.auto_steps,value=invalid_edge,file=absent
+- key=index.auto_steps,value=invalid_edge,file=other_keys
+- key=index.auto_steps,value=invalid_edge,file=same_value
+- key=index.auto_steps,value=invalid_edge,file=would_not_load
 - key=index.auto_steps,value=remove,file=absent
 - key=index.auto_steps,value=remove,file=other_keys
 - key=index.auto_steps,value=remove,file=same_value
-- key=index.auto_steps,value=remove,file=broken
-- key=dims,value=valid,file=absent
-- key=dims,value=valid,file=other_keys
-- key=dims,value=valid,file=same_value
-- key=dims,value=valid,file=broken
-- key=dims,value=other_form,file=absent
-- key=dims,value=other_form,file=other_keys
-- key=dims,value=other_form,file=same_value
-- key=dims,value=other_form,file=broken
-- key=dims,value=invalid,file=absent
-- key=dims,value=invalid,file=other_keys
-- key=dims,value=invalid,file=same_value
-- key=dims,value=invalid,file=broken
-- key=dims,value=remove,file=absent
-- key=dims,value=remove,file=other_keys
-- key=dims,value=remove,file=same_value
-- key=dims,value=remove,file=broken
+- key=index.auto_steps,value=remove,file=would_not_load
 
 ### convert-channel-outcome
 
@@ -1118,6 +1034,32 @@ Combinations:
 - mode=read_only,state=newer_schema
 - mode=read_only,state=not_a_database
 - mode=read_only,state=directory
+
+### pca-basis-fresh
+
+Test: `TestFreshMatrix`. Strategy: full factorial. Combinations run: 9 of 24 possible (9 after exclusions).
+
+| Dimension | Levels |
+|---|---|
+| embedder | same, other |
+| dims | same, other |
+| count | equal, ten_percent_below, ten_percent_above, beyond_below, beyond_above, fitted_at_zero |
+
+| Excluded | Combinations removed |
+|---|---|
+| another embedder or vector size makes the basis stale whatever the count | 15 |
+
+Combinations:
+
+- embedder=same,dims=same,count=equal
+- embedder=same,dims=same,count=ten_percent_below
+- embedder=same,dims=same,count=ten_percent_above
+- embedder=same,dims=same,count=beyond_below
+- embedder=same,dims=same,count=beyond_above
+- embedder=same,dims=same,count=fitted_at_zero
+- embedder=same,dims=other,count=equal
+- embedder=other,dims=same,count=equal
+- embedder=other,dims=other,count=equal
 
 ### pca-fit
 

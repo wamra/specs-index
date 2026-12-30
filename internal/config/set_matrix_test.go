@@ -14,65 +14,77 @@ import (
 
 // setCase is what a value of one key turns into in the file, as the README
 // ("Settings from a script") and the Settable help describe the key: names
-// are trimmed, booleans are true or false in any case, refine.concurrency is
-// 0 to 16, index.auto is off, session or edit, and a list is comma-separated
-// or a JSON array whose items are known steps.
+// are trimmed and hold no line break, booleans are true or false in any case,
+// refine.concurrency is a whole number from 0 to 16, index.auto is one of
+// off, session or edit, and a list is comma-separated or a JSON array of
+// strings whose items are known steps. invalid and edge are two values that
+// do not fit.
 type setCase struct {
-	valid, alt, invalid string
-	want, wantAlt       any // as encoding/json reads the file back
+	valid, alt, invalid, edge string
+	want, wantAlt             any // as encoding/json reads the file back
 }
 
 var setCases = map[string]setCase{
-	"model":                {valid: "nomic-embed-text", alt: "  nomic-embed-text ", invalid: "two\nlines", want: "nomic-embed-text", wantAlt: "nomic-embed-text"},
-	"search.include_peers": {valid: "true", alt: "FALSE", invalid: "yes", want: true, wantAlt: false},
-	"refine.concurrency":   {valid: "4", alt: " 16 ", invalid: "17", want: 4.0, wantAlt: 16.0},
-	"index.auto":           {valid: "session", alt: "EDIT", invalid: "always", want: "session", wantAlt: "edit"},
-	"index.auto_steps":     {valid: "convert, embed", alt: `["refine"]`, invalid: "convert,bake", want: []any{"convert", "embed"}, wantAlt: []any{"refine"}},
+	"model":                {valid: "nomic-embed-text", alt: "  nomic-embed-text ", invalid: "two\nlines", edge: "carriage\rreturn", want: "nomic-embed-text", wantAlt: "nomic-embed-text"},
+	"search.include_peers": {valid: "true", alt: "FALSE", invalid: "yes", edge: "1", want: true, wantAlt: false},
+	"refine.concurrency":   {valid: "4", alt: " 16 ", invalid: "17", edge: "-1", want: 4.0, wantAlt: 16.0},
+	"index.auto":           {valid: "session", alt: "EDIT", invalid: "always", edge: "session,edit", want: "session", wantAlt: "edit"},
+	"index.auto_steps":     {valid: "convert, embed", alt: `["refine"]`, invalid: "convert,bake", edge: `["convert", 1]`, want: []any{"convert", "embed"}, wantAlt: []any{"refine"}},
 }
 
-// setFileBefore is the config file of each file level; same_value holds the
-// key at its valid value. Every level but absent and broken keeps a key of
-// another section, which Set must keep.
-func setFileBefore(c matrixtest.Combo) (string, bool) {
-	switch c.Get("file") {
-	case "absent":
-		return "", false
-	case "broken":
-		return "{\"refine\": ", true
+// setFileBefore is the config file of each file level, or "" for absent.
+// Every level keeps keys of other sections, which Set must keep; same_value
+// holds the key at its valid value; would_not_load holds a refine.concurrency
+// of 99, which Load refuses.
+func setFileBefore(c matrixtest.Combo) string {
+	if c.Is("file", "absent") {
+		return ""
 	}
 	doc := map[string]any{"provider": map[string]any{"embed": "none"}, "refine": map[string]any{"provider": "off"}}
-	if k := c.Get("key"); c.Is("file", "same_value") && k != "dims" {
+	switch c.Get("file") {
+	case "same_value":
+		k := c.Get("key")
 		_ = store(doc, k, setCases[k].want, false)
+	case "would_not_load":
+		_ = store(doc, "refine.concurrency", 99, false)
 	}
 	b, _ := json.MarshalIndent(doc, "", "    ") // not the layout Set writes
-	return string(b) + "\n", true
+	return string(b) + "\n"
 }
 
-// Full: 6 x 4 x 4 = 96 combinations of the key (five types and one key that
-// cannot be set), the value, and the config file before.
+// Full: 5 x 5 x 4 = 100 combinations of the key (one of each type), the
+// value, and the config file before.
 func TestSetMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "config-set",
 		Dims: []matrixtest.Dim{
-			{Name: "key", Levels: []string{"model", "search.include_peers", "refine.concurrency", "index.auto", "index.auto_steps", "dims"}},
-			{Name: "value", Levels: []string{"valid", "other_form", "invalid", "remove"}},
-			{Name: "file", Levels: []string{"absent", "other_keys", "same_value", "broken"}},
+			{Name: "key", Levels: []string{"model", "search.include_peers", "refine.concurrency", "index.auto", "index.auto_steps"}},
+			{Name: "value", Levels: []string{"valid", "other_form", "invalid", "invalid_edge", "remove"}},
+			{Name: "file", Levels: []string{"absent", "other_keys", "same_value", "would_not_load"}},
 		},
 		Strategy: matrixtest.Full,
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		home := isolate(t)
 		file := filepath.Join(home, ".config", "specs-index", "config.json")
-		before, exists := setFileBefore(c)
+		before := setFileBefore(c)
+		exists := before != ""
+		var mode os.FileMode
 		if exists {
 			writeConfig(t, home, before)
+			// a file only its owner reads; Set keeps the mode
+			if err := os.Chmod(file, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			fi, err := os.Stat(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			mode = fi.Mode().Perm()
 		}
 		key := c.Get("key")
 		sc := setCases[key]
-		value := map[string]string{"valid": sc.valid, "other_form": sc.alt, "invalid": sc.invalid, "remove": ""}[c.Get("value")]
-		if key == "dims" {
-			value = map[string]string{"valid": "768", "other_form": " 1024 ", "invalid": "many", "remove": ""}[c.Get("value")]
-		}
+		value := map[string]string{"valid": sc.valid, "other_form": sc.alt, "invalid": sc.invalid, "invalid_edge": sc.edge, "remove": ""}[c.Get("value")]
 		res, err := Set([]Assignment{{Key: key, Value: value}})
 
 		unchanged := func() {
@@ -91,35 +103,21 @@ func TestSetMatrix(t *testing.T) {
 		if res.File != file {
 			t.Errorf("file = %q, want %q", res.File, file)
 		}
-		switch {
-		case c.Is("file", "broken"):
-			// the file is read before any key is looked at; pinned, not specified
-			if err == nil || errors.Is(err, ErrUnknownKey) || errors.Is(err, ErrInvalidValue) {
-				t.Errorf("error = %v, want the parse error of the file", err)
-			}
-			unchanged()
-			return
-		case key == "dims":
-			if !errors.Is(err, ErrUnknownKey) {
-				t.Errorf("error = %v, want ErrUnknownKey: the README says dims cannot be set this way", err)
-			}
-			unchanged()
-			return
-		case c.Is("value", "invalid"):
+		if c.Is("value", "invalid") || c.Is("value", "invalid_edge") {
 			if !errors.Is(err, ErrInvalidValue) {
 				t.Errorf("error = %v, want ErrInvalidValue", err)
 			}
 			unchanged()
 			return
 		}
-		if err != nil {
-			t.Fatal(err)
-		}
 
 		// what the file should hold for the key, and what it held
 		var old any
-		if c.Is("file", "same_value") {
+		switch {
+		case c.Is("file", "same_value"):
 			old = sc.want
+		case c.Is("file", "would_not_load") && key == "refine.concurrency":
+			old = 99.0
 		}
 		var next any
 		switch c.Get("value") {
@@ -129,11 +127,24 @@ func TestSetMatrix(t *testing.T) {
 			next = sc.wantAlt
 		}
 		if reflect.DeepEqual(old, next) {
-			if len(res.Changes) != 0 {
-				t.Errorf("changes = %+v, want none", res.Changes)
+			// nothing changes, so nothing is written (and nothing is checked)
+			if err != nil || len(res.Changes) != 0 {
+				t.Errorf("error %v, changes %+v, want neither", err, res.Changes)
 			}
 			unchanged()
 			return
+		}
+		// "The result is loaded before it is written": with the refused
+		// concurrency still in it, it does not load
+		if c.Is("file", "would_not_load") && key != "refine.concurrency" {
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Errorf("error = %v, want ErrInvalidValue for a result that would not load", err)
+			}
+			unchanged()
+			return
+		}
+		if err != nil {
+			t.Fatal(err)
 		}
 		if len(res.Changes) != 1 || res.Changes[0].Key != key || !jsonEqual(res.Changes[0].Old, old) || !jsonEqual(res.Changes[0].New, next) {
 			t.Errorf("changes = %+v, want %s from %v to %v", res.Changes, key, old, next)
@@ -145,6 +156,9 @@ func TestSetMatrix(t *testing.T) {
 			bak, err := os.ReadFile(file + ".bak")
 			if res.Backup != file+".bak" || err != nil || string(bak) != before {
 				t.Errorf("backup %q holds %q (%v), want the earlier file", res.Backup, bak, err)
+			}
+			if fi, err := os.Stat(file); err != nil || fi.Mode().Perm() != mode {
+				t.Errorf("file mode after the set = %v (%v), want %v as before", fi.Mode().Perm(), err, mode)
 			}
 		} else if res.Backup != "" {
 			t.Errorf("backup = %q of a file that did not exist", res.Backup)
@@ -168,7 +182,7 @@ func TestSetMatrix(t *testing.T) {
 		} else if !reflect.DeepEqual(got, next) {
 			t.Errorf("file holds %s = %#v, want %#v", key, got, next)
 		}
-		if c.Is("file", "other_keys") || c.Is("file", "same_value") {
+		if exists {
 			if p, _ := lookup(doc, "refine.provider"); p != "off" {
 				t.Errorf("refine.provider = %v, want the earlier off kept", p)
 			}

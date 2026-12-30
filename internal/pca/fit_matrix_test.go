@@ -101,5 +101,61 @@ func TestFitMatrix(t *testing.T) {
 		if keep == rank && math.Abs(sum-1) > 1e-4 {
 			t.Errorf("ratios %v of all %d directions add up to %v, want 1", b.Variance, rank, sum)
 		}
+		// spread gives axis j the standard deviation d-j: with many points the k-th
+		// component is the k-th axis
+		if c.Is("points", "many") {
+			for k := 0; k < min(keep, 4); k++ {
+				if a := math.Abs(b.Components[k][k]); a < 0.9 {
+					t.Errorf("component %d = %v, want it along axis %d", k, b.Components[k], k)
+				}
+			}
+		}
+	})
+}
+
+// freshOracle follows the README ("Vector map": the basis is "refitted only
+// when the embedder changes or the vector count moves by more than 10% from
+// the count it was fitted at") and the doc comment of Fresh, which adds the
+// vector size. A basis that records no count is never fresh (pinned, not
+// specified: a fit always records the count it was made at).
+func freshOracle(c matrixtest.Combo) bool {
+	return c.Is("embedder", "same") && c.Is("dims", "same") && !c.Is("count", "fitted_at_zero") &&
+		!c.Is("count", "beyond_below") && !c.Is("count", "beyond_above")
+}
+
+// Full: 2 x 2 x 6 = 24 combinations, less the 15 in which another embedder
+// or vector size already makes the basis stale whatever the count.
+func TestFreshMatrix(t *testing.T) {
+	m := matrixtest.Matrix{
+		Name: "pca-basis-fresh",
+		Dims: []matrixtest.Dim{
+			{Name: "embedder", Levels: []string{"same", "other"}},
+			{Name: "dims", Levels: []string{"same", "other"}},
+			{Name: "count", Levels: []string{"equal", "ten_percent_below", "ten_percent_above", "beyond_below", "beyond_above", "fitted_at_zero"}},
+		},
+		Strategy: matrixtest.Full,
+		Exclude: []matrixtest.Exclusion{{
+			Reason: "another embedder or vector size makes the basis stale whatever the count",
+			Match: func(c matrixtest.Combo) bool {
+				return (c.Is("embedder", "other") || c.Is("dims", "other")) && !c.Is("count", "equal")
+			},
+		}},
+	}
+	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
+		b := Basis{Fingerprint: "ollama|m|8", Dims: 8, Count: 1000}
+		fp, dims := "ollama|m|8", 8
+		if c.Is("embedder", "other") {
+			fp = "ollama|other|8"
+		}
+		if c.Is("dims", "other") {
+			dims = 16
+		}
+		count := map[string]int{"equal": 1000, "ten_percent_below": 900, "ten_percent_above": 1100, "beyond_below": 899, "beyond_above": 1101, "fitted_at_zero": 0}[c.Get("count")]
+		if c.Is("count", "fitted_at_zero") {
+			b.Count = 0
+		}
+		if got, want := b.Fresh(fp, dims, count), freshOracle(c); got != want {
+			t.Errorf("Fresh(%q, %d, %d) of a basis fitted at %d = %v, want %v", fp, dims, count, b.Count, got, want)
+		}
 	})
 }

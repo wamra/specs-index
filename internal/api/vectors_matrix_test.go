@@ -16,6 +16,7 @@ import (
 	"github.com/wamra/specs-index/internal/matrixtest"
 	"github.com/wamra/specs-index/internal/pca"
 	"github.com/wamra/specs-index/internal/store"
+	"github.com/wamra/specs-index/internal/vector"
 	"github.com/wamra/specs-index/internal/workspace"
 )
 
@@ -50,16 +51,21 @@ type vectorsOutcome struct {
 	cached  bool // the basis came from the file beside the database
 }
 
+// vectorsPartLimit is a --limit between 1 and the vectors of either fixture.
+const vectorsPartLimit = 3
+
 // vectorsOracle is written from the README ("Vector map") and the doc comment
 // of Vectors: --limit is 1 to 200000 (default 20000), --dims 1 to 32 (default
-// 2); the sample is at most --limit points; the basis is reused while it was
-// fitted for this embedder at a vector count within 10% of the current one,
-// and fitted again otherwise.
+// 2); the sample is at most --limit points, evenly spread over the vectors in
+// chunk-id order; the basis is reused while it was fitted for this embedder
+// at a vector count within 10% of the current one, and fitted again otherwise.
 func vectorsOracle(c matrixtest.Combo) vectorsOutcome {
 	o := vectorsOutcome{limit: DefaultVectorsLimit, dims: DefaultVectorsDims}
 	switch c.Get("limit") {
 	case "one":
 		o.limit = 1
+	case "part":
+		o.limit = vectorsPartLimit
 	case "over_max":
 		o.invalid = true
 	}
@@ -82,14 +88,20 @@ func vectorsOracle(c matrixtest.Combo) vectorsOutcome {
 	return o
 }
 
-// Full: 3 x 3 x 4 x 4 = 144 combinations, less the 36 in which an index
-// without vectors would need a cached basis.
+func vectorsInvalid(c matrixtest.Combo) bool {
+	return c.Is("limit", "over_max") || c.Is("dims", "over_max")
+}
+
+// Full: 3 x 4 x 4 x 4 = 192 combinations, less those that repeat another:
+// an index without vectors has no basis to cache and no points for --limit
+// and --dims to shape, and options out of range are refused before the index
+// is read, so they run once, on one index without a basis.
 func TestVectorsMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name: "api-vectors",
 		Dims: []matrixtest.Dim{
 			{Name: "content", Levels: []string{"none", "requirements", "mixed"}},
-			{Name: "limit", Levels: []string{"default", "one", "over_max"}},
+			{Name: "limit", Levels: []string{"default", "one", "part", "over_max"}},
 			{Name: "dims", Levels: []string{"default", "three", "max", "over_max"}},
 			{Name: "cache", Levels: []string{"absent", "fresh", "other_embedder", "drifted"}},
 		},
@@ -97,6 +109,16 @@ func TestVectorsMatrix(t *testing.T) {
 		Exclude: []matrixtest.Exclusion{{
 			Reason: "an index without vectors never gets a projection basis to cache",
 			Match:  func(c matrixtest.Combo) bool { return c.Is("content", "none") && !c.Is("cache", "absent") },
+		}, {
+			Reason: "an index without vectors has no points for --limit and --dims to shape",
+			Match: func(c matrixtest.Combo) bool {
+				return c.Is("content", "none") && !vectorsInvalid(c) && !(c.Is("limit", "default") && c.Is("dims", "default"))
+			},
+		}, {
+			Reason: "options out of range are refused before the index or its basis is read",
+			Match: func(c matrixtest.Combo) bool {
+				return vectorsInvalid(c) && !(c.Is("content", "requirements") && c.Is("cache", "absent"))
+			},
 		}},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
@@ -111,12 +133,18 @@ func TestVectorsMatrix(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		total := vectorRows(t, st, !c.Is("content", "none"))
+		stored := storedVectors(t, st)
+		total := len(stored)
+		if c.Is("content", "none") != (total == 0) {
+			t.Fatalf("%d stored vectors for content %s", total, c.Get("content"))
+		}
 		givenBasis(t, root, dbPath, c.Get("cache"), total)
 		o := VectorsOptions{}
 		switch c.Get("limit") {
 		case "one":
 			o.Limit = 1
+		case "part":
+			o.Limit = vectorsPartLimit
 		case "over_max":
 			o.Limit = MaxVectorsLimit + 1
 		}
@@ -155,38 +183,144 @@ func TestVectorsMatrix(t *testing.T) {
 			return
 		}
 		thenVectorsResult(t, res, want, c.Get("content"))
+		thenEvenSample(t, res, stored)
 		// the basis is in the file now, made for this embedder and count
 		b, ok := pca.Load(dbPath)
 		fp, _ := st.Meta("embed_fingerprint")
 		if !ok || !b.Fresh(fp, 8, total) || len(b.Components) != 8 {
 			t.Errorf("basis file %v %+v, want one of 8 components fresh for %q at %d vectors", ok, b.Fingerprint, fp, total)
 		}
-		// whatever --limit and --dims were, coordinates are those of the
-		// default export: one basis, fitted on the same sample
-		again, err := Vectors(ctx, st, VectorsOptions{Dims: 3})
-		if err != nil {
+		thenPrincipalCoordinates(t, res, b, stored)
+	})
+}
+
+// storedVector is one stored vector with what the index says of its chunk,
+// read with queries of the test's own.
+type storedVector struct {
+	key, typ, status string
+	v                []float32
+}
+
+// storedVectors lists the stored vectors in chunk-id order.
+func storedVectors(t *testing.T, st *store.Store) []storedVector {
+	t.Helper()
+	db := st.DB()
+	var out []storedVector
+	var ids []int64
+	err := vector.ScanAll(context.Background(), db, func(id int64, v []float32, _, _ string) bool {
+		ids = append(ids, id)
+		out = append(out, storedVector{v: v})
+		return true
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, id := range ids {
+		var kind string
+		if err := db.QueryRow(`SELECT kind FROM chunks WHERE id = ?`, id).Scan(&kind); err != nil {
 			t.Fatal(err)
 		}
-		if !again.Cached {
-			t.Error("a second export did not reuse the basis the first one left")
-		}
-		ref := map[string][]float64{}
-		for _, p := range again.Points {
-			ref[p.Key] = p.V
-		}
-		for _, p := range res.Points {
-			r, ok := ref[p.Key]
-			if !ok {
-				t.Errorf("point %s is missing from the default export", p.Key)
-				continue
+		s := &out[i]
+		if kind == "section" {
+			var path string
+			var line int
+			if err := db.QueryRow(`SELECT d.path, s.start_line FROM chunks c JOIN documents d ON d.id = c.doc_id
+				JOIN sections s ON s.doc_id = c.doc_id AND s.seq = c.section_seq WHERE c.id = ?`, id).Scan(&path, &line); err != nil {
+				t.Fatal(err)
 			}
-			for i := 0; i < min(len(p.V), len(r)); i++ {
-				if math.Abs(p.V[i]-r[i]) > 1e-6 {
-					t.Errorf("point %s coordinate %d = %v, want %v as in the default export", p.Key, i, p.V[i], r[i])
-				}
+			s.key, s.typ = fmt.Sprintf("section:%s:%d", path, line), "section"
+			continue
+		}
+		if err := db.QueryRow(`SELECT e.key, e.type, COALESCE(e.status, '') FROM chunks c JOIN entities e ON e.id = c.entity_id WHERE c.id = ?`, id).
+			Scan(&s.key, &s.typ, &s.status); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return out
+}
+
+// thenEvenSample checks that the points are the vectors at the evenly spread
+// positions floor(j * total / count) for j = 0..count-1, in that order, and
+// that each point's group and kind are the type and status of its chunk.
+func thenEvenSample(t *testing.T, res VectorsResult, stored []storedVector) {
+	t.Helper()
+	n, cnt := len(stored), len(res.Points)
+	for j, p := range res.Points {
+		s := stored[j*n/cnt]
+		if p.Key != s.key {
+			t.Errorf("point %d = %s, want %s, the vector at position %d of %d", j, p.Key, s.key, j*n/cnt, n)
+			continue
+		}
+		if res.Groups[p.G] != s.typ || res.Kinds[p.K] != s.status {
+			t.Errorf("point %s is in group %q kind %q, want %q and %q", p.Key, res.Groups[p.G], res.Kinds[p.K], s.typ, s.status)
+		}
+	}
+}
+
+// thenPrincipalCoordinates checks the export against a projection the test
+// works out itself: the basis is centred on the mean of all stored vectors
+// (the fixtures are far below pca.MaxFit, so the fit sample is all of them),
+// its components are orthonormal eigenvectors of their covariance, in falling
+// order of eigenvalue, and each coordinate is the dot product of a point's
+// centred vector with a component.
+func thenPrincipalCoordinates(t *testing.T, res VectorsResult, b pca.Basis, stored []storedVector) {
+	t.Helper()
+	n, d := len(stored), len(stored[0].v)
+	mean := make([]float64, d)
+	for _, s := range stored {
+		for j, x := range s.v {
+			mean[j] += float64(x) / float64(n)
+		}
+	}
+	cov := make([][]float64, d)
+	for i := range cov {
+		cov[i] = make([]float64, d)
+		for _, s := range stored {
+			for j := range cov[i] {
+				cov[i][j] += (float64(s.v[i]) - mean[i]) * (float64(s.v[j]) - mean[j]) / float64(n)
 			}
 		}
-	})
+	}
+	prev := math.Inf(1)
+	for k := 0; k < res.OutDims; k++ {
+		c := b.Components[k]
+		// C c = lambda c, lambda = c' C c
+		cc := make([]float64, d)
+		var lambda, norm float64
+		for i := range cc {
+			for j := range cc {
+				cc[i] += cov[i][j] * c[j]
+			}
+			lambda += c[i] * cc[i]
+			norm += c[i] * c[i]
+		}
+		for i := range cc {
+			if math.Abs(cc[i]-lambda*c[i]) > 1e-4 {
+				t.Errorf("component %d is not an eigenvector of the covariance (row %d: %v vs %v)", k, i, cc[i], lambda*c[i])
+				break
+			}
+		}
+		if math.Abs(norm-1) > 1e-6 || lambda > prev+1e-6 {
+			t.Errorf("component %d: length %v, eigenvalue %v after %v", k, math.Sqrt(norm), lambda, prev)
+		}
+		prev = lambda
+	}
+	byKey := map[string][]float32{}
+	for _, s := range stored {
+		byKey[s.key] = s.v
+	}
+	for _, p := range res.Points {
+		v := byKey[p.Key]
+		for k := range p.V {
+			var want float64
+			for j := range v {
+				want += (float64(v[j]) - mean[j]) * b.Components[k][j]
+			}
+			if math.Abs(p.V[k]-want) > 1e-5 {
+				t.Errorf("point %s coordinate %d = %v, want %v", p.Key, k, p.V[k], want)
+			}
+		}
+	}
 }
 
 // givenVectorsProject indexes a project with the fake embedder; content none
@@ -206,23 +340,11 @@ func givenVectorsProject(t *testing.T, content string) string {
 	return root
 }
 
-// vectorRows is the number of vectors the index should hold: one per chunk
-// when it was embedded, none otherwise. It counts the chunks, not the vectors.
-func vectorRows(t *testing.T, st *store.Store, embedded bool) int {
-	t.Helper()
-	if !embedded {
-		return 0
-	}
-	var n int
-	if err := st.DB().QueryRow(`SELECT count(*) FROM chunks`).Scan(&n); err != nil {
-		t.Fatal(err)
-	}
-	return n
-}
-
 // givenBasis puts a basis file beside the database: fresh is the one a first
 // export leaves; other_embedder was fitted for another model; drifted was
 // fitted when the index held twice as many vectors (beyond the 10% allowed).
+// A stale basis has its components turned around, so coordinates made with it
+// would differ from those of a new fit.
 func givenBasis(t *testing.T, root, dbPath, cache string, total int) {
 	t.Helper()
 	if cache == "absent" {
@@ -238,6 +360,13 @@ func givenBasis(t *testing.T, root, dbPath, cache string, total int) {
 		b.Fingerprint = "ollama|other|8"
 	case "drifted":
 		b.Count = 2 * total
+	}
+	if cache != "fresh" {
+		for _, c := range b.Components {
+			for j := range c {
+				c[j] = -c[j]
+			}
+		}
 	}
 	if err := pca.Save(dbPath, b); err != nil {
 		t.Fatal(err)
