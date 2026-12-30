@@ -209,3 +209,17 @@ func givenIndexedWith(t *testing.T, root string, o IndexOptions) IndexResult {
 	}
 	return res
 }
+
+// givenVectorMap runs vectors once, which leaves the projection basis beside
+// the database.
+func givenVectorMap(t *testing.T, root string) {
+	t.Helper()
+	st, err := OpenExistingReadOnly(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	if _, err := Vectors(context.Background(), st, VectorsOptions{}); err != nil {
+		t.Fatal(err)
+	}
+}
