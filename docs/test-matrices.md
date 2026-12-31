@@ -105,6 +105,28 @@ Combinations:
 - answer=slow,operation=search_auto
 - answer=slow,operation=search_vector
 
+### api-journey-document-saved-oddly
+
+Test: `TestOddInputJourneyMatrix`. Strategy: full factorial. Combinations run: 6 of 10 possible (6 after exclusions).
+
+| Dimension | Levels |
+|---|---|
+| saved_as | emptied, latin1, crlf_bom, heading_only, upper_case_extension |
+| reached_by | source, pattern |
+
+| Excluded | Combinations removed |
+|---|---|
+| only the file name decides whether a pattern still reaches the file; for the other changes a source and a pattern read the same bytes (the reached_by=source rows) | 4 |
+
+Combinations:
+
+- saved_as=emptied,reached_by=source
+- saved_as=latin1,reached_by=source
+- saved_as=crlf_bom,reached_by=source
+- saved_as=heading_only,reached_by=source
+- saved_as=upper_case_extension,reached_by=source
+- saved_as=upper_case_extension,reached_by=pattern
+
 ### api-journey-edit-then-reindex
 
 Test: `TestEditJourneyMatrix`. Strategy: full factorial. Combinations run: 14 of 14 possible (14 after exclusions).
