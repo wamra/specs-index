@@ -4,7 +4,7 @@ Behaviour that depends on several conditions at once is tested as a matrix: the 
 
 `scripts/coverage.sh` runs the tests, counts the combinations that passed and writes one description per matrix under `.git/coverage/matrices/`. The matrix sections below are those files, in file-name order; regenerate this page from them after a matrix changes.
 
-A combination whose result contradicts the documentation is not excluded: it is skipped inside the test with `known defect:` and its reason, and does not count as passed. At the time of writing those are six combinations of `commands-with-a-broken-config-or-root` (a config file that does not parse: `show`, `trace`, `sources`, `add` and `remove` do not name the config as the cause, and `ledger export` succeeds), one of `indexer-reindex-decision` (a renamed Word file is converted again although its content and the converter settings are the same), twenty-four of `api-vectors` (`--dims` above the size of the stored vectors panics instead of returning a result or an error), two of `api-savings-by-command` (`show` records no savings baseline although the README lists it among the commands that do) and three of `pca-fit` (asked for more components than the points span, the fit returns components that are not orthogonal and explained variance ratios that add up to more than 1). Where no document says what the result should be, the oracle pins what the code does and says so in a comment ("pinned, not specified").
+A combination whose result contradicts the documentation is not excluded: it is skipped inside the test with `known defect:` and its reason, and does not count as passed. At the time of writing those are six combinations of `commands-with-a-broken-config-or-root` (a config file that does not parse: `show`, `trace`, `sources`, `add` and `remove` do not name the config as the cause, and `ledger export` succeeds), one of `indexer-reindex-decision` (a renamed Word file is converted again although its content and the converter settings are the same), twenty-four of `api-vectors` (`--dims` above the size of the stored vectors panics instead of returning a result or an error), two of `api-savings-by-command` (`show` records no savings baseline although the README lists it among the commands that do), three of `pca-fit` (asked for more components than the points span, the fit returns components that are not orthogonal and explained variance ratios that add up to more than 1), one of `api-embedder-answers-wrongly` (auto search with an embedder whose vectors changed size fails instead of falling back to full text with a notice, although the doc comment of Search names an embedder that differs from the one the index was built with among the cases that fall back) and two of `api-ledger-damaged-between-runs` (a `ledger.json` of a newer format with a backup beside it is reported as unreadable, the backup is used and the next index run overwrites the newer file). Where no document says what the result should be, the oracle pins what the code does and says so in a comment ("pinned, not specified").
 
 ## Reusable steps
 
@@ -13,7 +13,7 @@ Set-up, actions and checks shared by the matrices and the plain tests of a packa
 | Package | Steps |
 |---|---|
 | `cmd/specs-index` | `whenCLI`, `thenExit`, `thenStreams`, `givenEmptyProject` |
-| `internal/api` | `givenHome`, `whenConfigLoaded`, `givenProject`, `givenProjectIn`, `givenFile`, `givenIndexed`, `givenIndexedProject`, `whenOpenedReadOnly`, `treeState`, `thenTreeUnchanged`, `thenHitKeys`, `givenEmbedder`, `givenIndexedWith`, `givenVectorMap`, `givenBasisOf` |
+| `internal/api` | `givenHome`, `whenConfigLoaded`, `givenProject`, `givenProjectIn`, `givenFile`, `givenIndexed`, `givenIndexedProject`, `whenOpenedReadOnly`, `treeState`, `thenTreeUnchanged`, `thenHitKeys`, `givenEmbedder`, `givenIndexedWith`, `givenVectorMap`, `givenBasisOf`, `whenSearched`, `thenChunksWithoutVectors` |
 | `internal/convert` | `givenTempRoot`, `thenNothingLeft`, `givenConfig`, `givenConverter`, `exeName` |
 | `internal/coverage` | `givenIndexOf`, `whenReported`, `thenListed` |
 | `internal/doctest` | `whenReadDocx`, `whenReadPDF`, `thenLines`, `thenAbsent` |
@@ -60,6 +60,170 @@ Combinations:
 - form=empty_key,key=string,file=absent
 - form=empty_key,key=string,file=present
 - form=empty_key,key=string,file=broken
+
+### api-embedder-answers-wrongly
+
+Test: `TestEmbedderAnswersWronglyMatrix`. Strategy: full factorial. Combinations run: 32 of 32 possible (32 after exclusions).
+
+| Dimension | Levels |
+|---|---|
+| answer | bad_json, wrong_count, wrong_dims, empty_vector, http_400, http_401, http_500, slow |
+| operation | index, embed_step, search_auto, search_vector |
+
+Combinations:
+
+- answer=bad_json,operation=index
+- answer=bad_json,operation=embed_step
+- answer=bad_json,operation=search_auto
+- answer=bad_json,operation=search_vector
+- answer=wrong_count,operation=index
+- answer=wrong_count,operation=embed_step
+- answer=wrong_count,operation=search_auto
+- answer=wrong_count,operation=search_vector
+- answer=wrong_dims,operation=index
+- answer=wrong_dims,operation=embed_step
+- answer=wrong_dims,operation=search_auto
+- answer=wrong_dims,operation=search_vector
+- answer=empty_vector,operation=index
+- answer=empty_vector,operation=embed_step
+- answer=empty_vector,operation=search_auto
+- answer=empty_vector,operation=search_vector
+- answer=http_400,operation=index
+- answer=http_400,operation=embed_step
+- answer=http_400,operation=search_auto
+- answer=http_400,operation=search_vector
+- answer=http_401,operation=index
+- answer=http_401,operation=embed_step
+- answer=http_401,operation=search_auto
+- answer=http_401,operation=search_vector
+- answer=http_500,operation=index
+- answer=http_500,operation=embed_step
+- answer=http_500,operation=search_auto
+- answer=http_500,operation=search_vector
+- answer=slow,operation=index
+- answer=slow,operation=embed_step
+- answer=slow,operation=search_auto
+- answer=slow,operation=search_vector
+
+### api-journey-edit-then-reindex
+
+Test: `TestEditJourneyMatrix`. Strategy: full factorial. Combinations run: 14 of 14 possible (14 after exclusions).
+
+| Dimension | Levels |
+|---|---|
+| edit | design_deleted, design_moved, link_added, link_removed, none, requirement_deleted, requirement_moved, requirement_renumbered, requirement_reworded, rule_requirement_moved, scenario_deleted, scenario_moved_and_renamed, scenario_retagged, scenario_untagged |
+
+Combinations:
+
+- edit=design_deleted
+- edit=design_moved
+- edit=link_added
+- edit=link_removed
+- edit=none
+- edit=requirement_deleted
+- edit=requirement_moved
+- edit=requirement_renumbered
+- edit=requirement_reworded
+- edit=rule_requirement_moved
+- edit=scenario_deleted
+- edit=scenario_moved_and_renamed
+- edit=scenario_retagged
+- edit=scenario_untagged
+
+### api-journey-sources
+
+Test: `TestSourcesJourneyMatrix`. Strategy: full factorial. Combinations run: 15 of 18 possible (15 after exclusions).
+
+| Dimension | Levels |
+|---|---|
+| registered | folder, file, pattern |
+| change | none, sibling_added, file_deleted, moved_into_ignored, folder_deleted, unregistered |
+
+| Excluded | Combinations removed |
+|---|---|
+| a registered file that is no longer at its path is missing whatever moved or removed it (the change=file_deleted row) | 2 |
+| a pattern registers no path, so a removed folder is only the removed file under it (the change=file_deleted row) | 1 |
+
+Combinations:
+
+- registered=folder,change=none
+- registered=folder,change=sibling_added
+- registered=folder,change=file_deleted
+- registered=folder,change=moved_into_ignored
+- registered=folder,change=folder_deleted
+- registered=folder,change=unregistered
+- registered=file,change=none
+- registered=file,change=sibling_added
+- registered=file,change=file_deleted
+- registered=file,change=unregistered
+- registered=pattern,change=none
+- registered=pattern,change=sibling_added
+- registered=pattern,change=file_deleted
+- registered=pattern,change=moved_into_ignored
+- registered=pattern,change=unregistered
+
+### api-journey-stale-then-reindex
+
+Test: `TestStaleJourneyMatrix`. Strategy: full factorial. Combinations run: 18 of 24 possible (18 after exclusions).
+
+| Dimension | Levels |
+|---|---|
+| change | none, touched, edited_above, edited_this, deleted, moved |
+| read | search, show |
+| reindexed | no, yes |
+
+| Excluded | Combinations removed |
+|---|---|
+| after an index run an unchanged or only touched file reads as before any change (the change=none, reindexed=no rows) | 4 |
+| until the next index run a moved file is, for the index, a deleted one (the change=deleted rows) | 2 |
+
+Combinations:
+
+- change=none,read=search,reindexed=no
+- change=none,read=show,reindexed=no
+- change=touched,read=search,reindexed=no
+- change=touched,read=show,reindexed=no
+- change=edited_above,read=search,reindexed=no
+- change=edited_above,read=search,reindexed=yes
+- change=edited_above,read=show,reindexed=no
+- change=edited_above,read=show,reindexed=yes
+- change=edited_this,read=search,reindexed=no
+- change=edited_this,read=search,reindexed=yes
+- change=edited_this,read=show,reindexed=no
+- change=edited_this,read=show,reindexed=yes
+- change=deleted,read=search,reindexed=no
+- change=deleted,read=search,reindexed=yes
+- change=deleted,read=show,reindexed=no
+- change=deleted,read=show,reindexed=yes
+- change=moved,read=search,reindexed=yes
+- change=moved,read=show,reindexed=yes
+
+### api-ledger-damaged-between-runs
+
+Test: `TestLedgerDamageMatrix`. Strategy: full factorial. Combinations run: 11 of 12 possible (11 after exclusions).
+
+| Dimension | Levels |
+|---|---|
+| ledger | intact, main_unreadable, main_missing, both_unreadable, main_newer, main_newer_no_backup |
+| then | doctor, index_after_an_edit |
+
+| Excluded | Combinations removed |
+|---|---|
+| a missing ledger.json with a good backup is read like an unreadable one; only the doctor's reason differs (the main_unreadable row) | 1 |
+
+Combinations:
+
+- ledger=intact,then=doctor
+- ledger=intact,then=index_after_an_edit
+- ledger=main_unreadable,then=doctor
+- ledger=main_unreadable,then=index_after_an_edit
+- ledger=main_missing,then=doctor
+- ledger=both_unreadable,then=doctor
+- ledger=both_unreadable,then=index_after_an_edit
+- ledger=main_newer,then=doctor
+- ledger=main_newer,then=index_after_an_edit
+- ledger=main_newer_no_backup,then=doctor
+- ledger=main_newer_no_backup,then=index_after_an_edit
 
 ### api-operation-by-embedder-state
 

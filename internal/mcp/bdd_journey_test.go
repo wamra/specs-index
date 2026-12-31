@@ -54,8 +54,8 @@ func TestBDDToolJourney(t *testing.T) {
 			t.Errorf("search after remove_source: %+v, want nothing (the Remove doc comment: it drops the documents no remaining source covers)", hits.Hits)
 		}
 		var status struct {
-			Sources   int   `json:"sources"`
-			Documents int   `json:"documents"`
+			Sources   int `json:"sources"`
+			Documents int `json:"documents"`
 		}
 		if err := json.Unmarshal([]byte(result(t, byID(t, msgs, "7")).Content[0].Text), &status); err != nil {
 			t.Fatal(err)

@@ -102,7 +102,9 @@ func TestSourcesJourneyMatrix(t *testing.T) {
 					return c.Is("registered", "file") && (c.Is("change", "moved_into_ignored") || c.Is("change", "folder_deleted"))
 				}},
 			{Reason: "a pattern registers no path, so a removed folder is only the removed file under it (the change=file_deleted row)",
-				Match: func(c matrixtest.Combo) bool { return c.Is("registered", "pattern") && c.Is("change", "folder_deleted") }},
+				Match: func(c matrixtest.Combo) bool {
+					return c.Is("registered", "pattern") && c.Is("change", "folder_deleted")
+				}},
 		},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {

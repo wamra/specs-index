@@ -10,7 +10,6 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/wamra/specs-index/internal/configtest"
 	"github.com/wamra/specs-index/internal/store"
 )
 
@@ -89,7 +88,7 @@ func givenOlderRelease(t *testing.T, db string) {
 	}
 }
 
-// entityKeys lists every key coverage and search can reach: the hits of an
+// allKeys lists every key coverage and search can reach: the hits of an
 // fts search for a word every document of the journeys holds.
 func allKeys(t *testing.T, root string) []string {
 	t.Helper()
@@ -389,5 +388,3 @@ func TestBDDJourneys(t *testing.T) {
 		}
 	})
 }
-
-var _ = configtest.Get
