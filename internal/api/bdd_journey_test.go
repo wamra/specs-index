@@ -3,17 +3,10 @@ package api
 import (
 	"context"
 	"fmt"
-	"net/http"
-	"net/http/httptest"
-	"net/http/httputil"
-	"net/url"
 	"strings"
-	"sync/atomic"
 	"testing"
 
 	"github.com/wamra/specs-index/internal/config"
-	"github.com/wamra/specs-index/internal/configtest"
-	"github.com/wamra/specs-index/internal/embedtest"
 )
 
 // Scenario of features/journeys.feature about a run stopped while it embeds.
@@ -31,38 +24,13 @@ func TestBDDInterruptedEmbedding(t *testing.T) {
 		}
 		root := givenProject(t, "cur", map[string]string{"docs/brd.md": doc.String()})
 
-		real := embedtest.New(8, "fake")
-		t.Cleanup(real.Close)
-		u, _ := url.Parse(real.URL)
-		proxy := httputil.NewSingleHostReverseProxy(u)
-		var requests atomic.Int64
-		var block atomic.Bool
-		block.Store(true)
-		waiting := make(chan struct{}, 1)
-		release := make(chan struct{})
-		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == "/api/embed" && requests.Add(1) >= 2 && block.Load() {
-				select {
-				case waiting <- struct{}{}:
-				default:
-				}
-				select { // the second request is never answered
-				case <-r.Context().Done():
-				case <-release:
-				}
-				return
-			}
-			proxy.ServeHTTP(w, r)
-		}))
-		t.Cleanup(srv.Close)
-		t.Cleanup(func() { close(release) })
-		configtest.Set(t, "provider.embed", "ollama")
-		configtest.Set(t, "model", "fake")
-		configtest.Set(t, "dims", 8)
-		configtest.Set(t, "base_url", srv.URL)
-
+		// the first embedding request is answered, the second never is
+		f := givenFaultyEmbedder(t, "fake")
+		f.pass.Store(1)
+		f.fault.Store("slow")
 		ctx, cancel := context.WithCancel(context.Background())
-		go func() { <-waiting; cancel() }()
+		defer cancel()
+		go func() { <-f.reached; cancel() }()
 		st, err := OpenForWrite(root)
 		if err != nil {
 			t.Fatal(err)
@@ -71,13 +39,12 @@ func TestBDDInterruptedEmbedding(t *testing.T) {
 			t.Fatal(err)
 		}
 		_, ierr := Index(ctx, st, root, whenConfigLoaded(t), IndexOptions{})
-		cancel()
 		st.Close()
 		if ierr == nil {
 			t.Fatal("the stopped index run reported no error")
 		}
 		total := countChunks(t, root)
-		first := real.Texts.Load()
+		first := f.Real.Texts.Load()
 		left := thenChunksWithoutVectors(t, root)
 		if first == 0 || int64(left) != int64(total)-first {
 			t.Fatalf("after the stop: %d of %d chunk(s) embedded, %d without a vector", first, total, left)
@@ -90,7 +57,7 @@ func TestBDDInterruptedEmbedding(t *testing.T) {
 		}
 
 		// the next run sends only what is left
-		block.Store(false)
+		f.fault.Store("")
 		st, err = OpenForWrite(root)
 		if err != nil {
 			t.Fatal(err)
@@ -99,7 +66,7 @@ func TestBDDInterruptedEmbedding(t *testing.T) {
 		if s := RunSteps(context.Background(), st, root, whenConfigLoaded(t), []string{config.StepEmbed})[0]; s.Outcome != StepOK {
 			t.Fatalf("embed step: %+v", s)
 		}
-		if sent := real.Texts.Load() - first; sent != int64(left) {
+		if sent := f.Real.Texts.Load() - first; sent != int64(left) {
 			t.Errorf("the next run sent %d text(s), want the %d left", sent, left)
 		}
 		if k := thenChunksWithoutVectors(t, root); k != 0 {

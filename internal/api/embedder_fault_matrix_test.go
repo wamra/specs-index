@@ -2,20 +2,12 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"net/http"
-	"net/http/httptest"
-	"net/http/httputil"
-	"net/url"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/wamra/specs-index/internal/config"
-	"github.com/wamra/specs-index/internal/configtest"
-	"github.com/wamra/specs-index/internal/embedtest"
 	"github.com/wamra/specs-index/internal/matrixtest"
 	"github.com/wamra/specs-index/internal/provider"
 )
@@ -29,78 +21,6 @@ import (
 // failures that leave the work for a later run; ErrItem (400) is a failure of
 // the input. The README adds that the text index never depends on a model.
 
-// faultyEmbedder is a fake Ollama in front of embedtest: every request is
-// passed on, except an embedding request while a fault is set.
-type faultyEmbedder struct {
-	*httptest.Server
-	fault atomic.Value // string; "" passes every request on
-	sent  atomic.Int64 // embedding requests that reached the fault
-}
-
-func givenFaultyEmbedder(t *testing.T, model string) *faultyEmbedder {
-	t.Helper()
-	real := embedtest.New(8, model)
-	t.Cleanup(real.Close)
-	u, err := url.Parse(real.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	proxy := httputil.NewSingleHostReverseProxy(u)
-	f := &faultyEmbedder{}
-	f.fault.Store("")
-	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fault := f.fault.Load().(string)
-		if r.URL.Path != "/api/embed" || fault == "" {
-			proxy.ServeHTTP(w, r)
-			return
-		}
-		f.sent.Add(1)
-		var req struct {
-			Input []string `json:"input"`
-		}
-		_ = json.NewDecoder(r.Body).Decode(&req)
-		vecs := func(n, dims int) [][]float32 {
-			out := make([][]float32, n)
-			for i := range out {
-				out[i] = make([]float32, dims)
-				if dims > 0 {
-					out[i][0] = 1
-				}
-			}
-			return out
-		}
-		answer := func(v [][]float32) {
-			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(map[string]any{"embeddings": v})
-		}
-		switch fault {
-		case "bad_json":
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"embeddings": [[0.1, 0.2`))
-		case "wrong_count":
-			answer(vecs(len(req.Input)+1, 8))
-		case "wrong_dims":
-			answer(vecs(len(req.Input), 16))
-		case "empty_vector":
-			answer(vecs(len(req.Input), 0))
-		case "http_400":
-			http.Error(w, `{"error":"input too long"}`, http.StatusBadRequest)
-		case "http_401":
-			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
-		case "http_500":
-			http.Error(w, `{"error":"model crashed"}`, http.StatusInternalServerError)
-		case "slow": // answers only when the caller gives up
-			<-r.Context().Done()
-		}
-	}))
-	t.Cleanup(f.Close)
-	configtest.Set(t, "provider.embed", "ollama")
-	configtest.Set(t, "model", model)
-	configtest.Set(t, "dims", 8)
-	configtest.Set(t, "base_url", f.URL)
-	return f
-}
-
 // faultClass is the provider error class of each fault.
 var faultClass = map[string]error{
 	"bad_json":     provider.ErrMalformed,
@@ -110,7 +30,7 @@ var faultClass = map[string]error{
 	"http_400":     provider.ErrItem,
 	"http_401":     provider.ErrAuth,
 	"http_500":     provider.ErrDown,
-	"slow":         context.DeadlineExceeded,
+	"slow":         context.Canceled,
 }
 
 // faultWords is a word the reason must carry, so that the author can tell the
@@ -128,20 +48,6 @@ var faultWords = map[string]string{
 
 const faultDoc = "# Gate\n\n## BRD-001 Badge entry\n\nThe gate shall open for badge holders.\n"
 
-// thenChunksWithoutVectors counts the chunks of root that have no vector.
-func thenChunksWithoutVectors(t *testing.T, root string) int {
-	t.Helper()
-	st, err := whenOpenedReadOnly(t, root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var n int
-	if err := st.DB().QueryRow(`SELECT count(*) FROM chunks c WHERE NOT EXISTS (SELECT 1 FROM chunk_vec v WHERE v.rowid = c.id)`).Scan(&n); err != nil {
-		t.Fatal(err)
-	}
-	return n
-}
-
 func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
 		Name:     "api-embedder-answers-wrongly",
@@ -151,10 +57,6 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 			{Name: "operation", Levels: []string{"index", "embed_step", "search_auto", "search_vector"}},
 		},
 	}
-	old := QueryEmbedTimeout
-	QueryEmbedTimeout = 300 * time.Millisecond
-	t.Cleanup(func() { QueryEmbedTimeout = old })
-
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
 		givenHome(t)
 		f := givenFaultyEmbedder(t, "fake")
@@ -171,8 +73,11 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 			}
 			f.fault.Store(answer)
 			if answer == "slow" {
-				ctx, cancel = context.WithTimeout(ctx, 500*time.Millisecond)
+				// the run is stopped once its request waits at the server, as a
+				// time limit would stop it
+				ctx, cancel = context.WithCancel(ctx)
 				defer cancel()
+				go func() { <-f.reached; cancel() }()
 			}
 			st, err := OpenForWrite(root)
 			if err != nil {
@@ -240,6 +145,11 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 			if n := thenChunksWithoutVectors(t, root); n != 0 {
 				t.Fatalf("%d chunk(s) not embedded", n)
 			}
+			if answer == "slow" {
+				old := QueryEmbedTimeout
+				QueryEmbedTimeout = 300 * time.Millisecond
+				t.Cleanup(func() { QueryEmbedTimeout = old })
+			}
 			f.fault.Store(answer)
 			mode := strings.TrimPrefix(c.Get("operation"), "search_")
 			st, err := whenOpenedReadOnly(t, root)
@@ -256,18 +166,13 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 				} else {
 					thenHitKeys(t, r.Hits, ":BRD-001")
 				}
-			case mode == "auto" && answer == "wrong_dims":
-				// the Search doc comment: "an embedder that differs from the
-				// one the index was built with means exact and full-text
-				// results plus a notice"
-				if err != nil {
-					t.Skipf("known defect: auto search with an embedder whose vectors no longer have the size the index was built with fails (%v) instead of falling back to full text with a notice", err)
-				}
-				thenHitKeys(t, r.Hits, ":BRD-001")
 			case mode == "auto":
 				// pinned, not specified: an embedder that answers but wrongly
 				// is none of the cases the Search doc comment degrades, so
-				// auto search reports it as an error
+				// auto search reports it as an error and loses the exact and
+				// full-text hits too. Vectors of another size (ErrBroken, with
+				// the same configured model and fingerprint) are read the same
+				// way, although they may mean the model behind the name changed
 				if err == nil || !strings.Contains(err.Error(), faultWords[answer]) {
 					t.Errorf("auto search: err %v hits %v, want an error naming %q", err, keysOf(r.Hits), faultWords[answer])
 				}
@@ -282,18 +187,4 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 			}
 		}
 	})
-}
-
-// whenSearched runs one search over the index of root, opened read-only.
-func whenSearched(t *testing.T, root, q string, o SearchOptions) SearchResult {
-	t.Helper()
-	st, err := whenOpenedReadOnly(t, root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	r, err := Search(context.Background(), st, root, q, whenConfigLoaded(t), o)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return r
 }

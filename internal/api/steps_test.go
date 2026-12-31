@@ -4,12 +4,18 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io/fs"
+	"net/http"
+	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/wamra/specs-index/internal/config"
@@ -237,4 +243,127 @@ func givenBasisOf(t *testing.T, dbPath, fingerprint string) {
 	if err := pca.Save(dbPath, b); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// faultyEmbedder is a fake Ollama in front of embedtest: every request is
+// passed on, except an embedding request while a fault is set and the first
+// pass embedding requests have been answered. Real is the server behind it
+// (its Texts count what was embedded); reached gets a signal each time a
+// request meets the fault.
+type faultyEmbedder struct {
+	*httptest.Server
+	Real    *embedtest.Server
+	fault   atomic.Value // string; "" passes every request on
+	pass    atomic.Int64 // embedding requests answered before the fault applies
+	seen    atomic.Int64 // embedding requests so far
+	sent    atomic.Int64 // embedding requests that met the fault
+	reached chan struct{}
+}
+
+// givenFaultyEmbedder configures a local embedder of the named model behind
+// a faultyEmbedder whose fault is off.
+func givenFaultyEmbedder(t *testing.T, model string) *faultyEmbedder {
+	t.Helper()
+	real := embedtest.New(8, model)
+	t.Cleanup(real.Close)
+	u, err := url.Parse(real.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy := httputil.NewSingleHostReverseProxy(u)
+	f := &faultyEmbedder{Real: real, reached: make(chan struct{}, 1)}
+	f.fault.Store("")
+	release := make(chan struct{})
+	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/embed" {
+			proxy.ServeHTTP(w, r)
+			return
+		}
+		n := f.seen.Add(1)
+		fault := f.fault.Load().(string)
+		if fault == "" || n <= f.pass.Load() {
+			proxy.ServeHTTP(w, r)
+			return
+		}
+		f.sent.Add(1)
+		select {
+		case f.reached <- struct{}{}:
+		default:
+		}
+		var req struct {
+			Input []string `json:"input"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		vecs := func(n, dims int) [][]float32 {
+			out := make([][]float32, n)
+			for i := range out {
+				out[i] = make([]float32, dims)
+				if dims > 0 {
+					out[i][0] = 1
+				}
+			}
+			return out
+		}
+		answer := func(v [][]float32) {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"embeddings": v})
+		}
+		switch fault {
+		case "bad_json":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"embeddings": [[0.1, 0.2`))
+		case "wrong_count":
+			answer(vecs(len(req.Input)+1, 8))
+		case "wrong_dims":
+			answer(vecs(len(req.Input), 16))
+		case "empty_vector":
+			answer(vecs(len(req.Input), 0))
+		case "http_400":
+			http.Error(w, `{"error":"input too long"}`, http.StatusBadRequest)
+		case "http_401":
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+		case "http_500":
+			http.Error(w, `{"error":"model crashed"}`, http.StatusInternalServerError)
+		case "slow": // answers only when the caller gives up
+			select {
+			case <-r.Context().Done():
+			case <-release:
+			}
+		}
+	}))
+	t.Cleanup(f.Close)
+	t.Cleanup(func() { close(release) })
+	configtest.Set(t, "provider.embed", "ollama")
+	configtest.Set(t, "model", model)
+	configtest.Set(t, "dims", 8)
+	configtest.Set(t, "base_url", f.URL)
+	return f
+}
+
+// whenSearched runs one search over the index of root, opened read-only.
+func whenSearched(t *testing.T, root, q string, o SearchOptions) SearchResult {
+	t.Helper()
+	st, err := whenOpenedReadOnly(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Search(context.Background(), st, root, q, whenConfigLoaded(t), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+// thenChunksWithoutVectors counts the chunks of root that have no vector.
+func thenChunksWithoutVectors(t *testing.T, root string) int {
+	t.Helper()
+	st, err := whenOpenedReadOnly(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	if err := st.DB().QueryRow(`SELECT count(*) FROM chunks c WHERE NOT EXISTS (SELECT 1 FROM chunk_vec v WHERE v.rowid = c.id)`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
 }

@@ -32,7 +32,7 @@ Feature: An author's journeys through the index, from the first run to a moved o
     Given an indexed project with a requirement that has no author ID
     And its ledger exported to a file
     When the index folder is deleted and the requirement is reworded
-    And the ledger is imported and the project indexed
+    And the folder is registered again, the ledger imported and the project indexed
     Then the reworded requirement has the key it had before
     And without the import the reworded requirement would get another key
 
@@ -55,9 +55,9 @@ Feature: An author's journeys through the index, from the first run to a moved o
   @S-journey-07
   Scenario: A peer that is edited and indexed again between two searches is searched with its new text
     Given a project and an indexed peer
-    And a search that finds the peer's requirement by a word of it
-    When the peer's requirement is reworded and the peer is indexed again
-    Then the same search finds nothing in the peer for the old word
+    And a search that finds the peer's requirement
+    When a word of the peer's requirement is replaced and the peer is indexed again
+    Then a search for the removed word finds nothing in the peer
     And a search for the new word finds the requirement in the peer, not stale
 
   @S-journey-08
@@ -92,3 +92,10 @@ Feature: An author's journeys through the index, from the first run to a moved o
     When two index runs of it start at the same time
     Then both finish without an error
     And the entities, links and coverage equal those of one run of the same files
+
+  @S-journey-12
+  Scenario: A ledger can be imported into a project that has no index yet
+    Given a ledger exported from an indexed project
+    And a copy of the project on another machine, never indexed, with one requirement reworded
+    When the ledger is imported and the project indexed
+    Then the reworded requirement has the key the ledger gave it

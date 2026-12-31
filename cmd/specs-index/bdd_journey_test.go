@@ -4,16 +4,27 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/wamra/specs-index/internal/store"
 )
 
 // Scenarios of features/journeys.feature that run through the command line.
+
+// runAsCommandEnv makes the test binary run the command line with its
+// arguments instead of the tests, so that a scenario can start real
+// processes of the command.
+const runAsCommandEnv = "SPECS_INDEX_TEST_RUN_AS_COMMAND"
+
+func init() {
+	if os.Getenv(runAsCommandEnv) == "1" {
+		os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	}
+}
 
 const (
 	jVault  = "# Vault\n\nThe vault shall encrypt every file at rest.\n"
@@ -197,27 +208,44 @@ func TestBDDJourneys(t *testing.T) {
 			t.Fatalf("without a ledger the reworded requirement kept %s: the import would prove nothing", key)
 		}
 
-		// the journey: export, lose the index, edit, import, index
+		// the journey: export, lose the index, edit, register the folder
+		// again (which makes the index folder), import, index
 		root := givenJourneyProject(t, filepath.Join(tmp, "moved"), map[string]string{"docs/vault.md": jVault})
 		mustOK(t, "index", "--root", root)
 		mustOK(t, "ledger", "export", "--root", root, "--out", ledger)
 		lose(root)
 		reworded(root)
+		mustOK(t, "add", "--root", root, filepath.Join(root, "docs"))
+		mustOK(t, "ledger", "import", "--root", root, ledger)
+		mustOK(t, "index", "--root", root)
+		if got := thenRuleKey(t, root); got != key {
+			t.Errorf("with the imported ledger the reworded requirement has key %s, want %s", got, key)
+		}
+	})
+
+	t.Run("S-journey-12 A ledger can be imported into a project that has no index yet", func(t *testing.T) {
+		givenDefaultPatterns(t)
+		tmp := t.TempDir()
+		ledger := filepath.Join(tmp, "ledger.json")
+		src := givenJourneyProject(t, filepath.Join(tmp, "a"), map[string]string{"docs/vault.md": jVault})
+		mustOK(t, "index", "--root", src)
+		key := thenRuleKey(t, src)
+		mustOK(t, "ledger", "export", "--root", src, "--out", ledger)
+		root := givenJourneyProject(t, filepath.Join(tmp, "b"), map[string]string{"docs/vault.md": jVault2})
 		code, out, errw := cli(t, "ledger", "import", "--root", root, ledger)
 		if code != 0 && strings.Contains(errw, "index lock") {
-			// README: "ledger export / ledger import back it up or move it to
-			// another machine"; on a machine with no index yet the import is
-			// the first thing to run, and importing after the first index
-			// run is too late for a reworded requirement (it already has a
-			// new key)
-			t.Skipf("known defect: ledger import into a project that has no index folder yet fails (%s) instead of creating it, so an exported ledger cannot keep the keys of requirements edited meanwhile", strings.TrimSpace(errw))
+			// README: "ledger export / ledger import back it up or move it
+			// to another machine"; on a machine with no index yet the import
+			// comes first, since an index run before it mints new keys for
+			// what was edited meanwhile
+			t.Skipf("known defect: ledger import into a project with no index folder fails on the lock file (%s) instead of creating the folder", strings.TrimSpace(errw))
 		}
 		if code != 0 {
 			t.Fatalf("ledger import: exit %d\n%s%s", code, out, errw)
 		}
 		mustOK(t, "index", "--root", root)
 		if got := thenRuleKey(t, root); got != key {
-			t.Errorf("with the imported ledger the reworded requirement has key %s, want %s", got, key)
+			t.Errorf("the reworded requirement has key %s, want %s from the imported ledger", got, key)
 		}
 	})
 
@@ -356,22 +384,28 @@ func TestBDDJourneys(t *testing.T) {
 		}
 		tmp := t.TempDir()
 		root := givenJourneyProject(t, filepath.Join(tmp, "a"), files)
-		var wg sync.WaitGroup
-		codes := make([]int, 2)
-		errs := make([]string, 2)
-		for i := range codes {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
-				var out, errw bytes.Buffer
-				codes[i] = run([]string{"index", "--root", root}, &out, &errw)
-				errs[i] = errw.String()
-			}()
+		// two processes, as two sessions or a hook and a person would start
+		// them: the test binary runs the command line (see init above)
+		self, err := os.Executable()
+		if err != nil {
+			t.Fatal(err)
 		}
-		wg.Wait()
-		for i, c := range codes {
-			if c != 0 {
-				t.Errorf("index run %d: exit %d\n%s", i+1, c, errs[i])
+		cmds := make([]*exec.Cmd, 2)
+		outs := make([]*bytes.Buffer, 2)
+		for i := range cmds {
+			outs[i] = &bytes.Buffer{}
+			cmds[i] = exec.Command(self, "index", "--root", root)
+			cmds[i].Env = append(os.Environ(), runAsCommandEnv+"=1")
+			cmds[i].Stdout, cmds[i].Stderr = outs[i], outs[i]
+		}
+		for i, c := range cmds {
+			if err := c.Start(); err != nil {
+				t.Fatalf("start run %d: %v", i+1, err)
+			}
+		}
+		for i, c := range cmds {
+			if err := c.Wait(); err != nil {
+				t.Errorf("index run %d: %v\n%s", i+1, err, outs[i])
 			}
 		}
 		single := givenJourneyProject(t, filepath.Join(tmp, "b"), files)

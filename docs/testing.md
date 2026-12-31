@@ -16,7 +16,7 @@ There is no Gherkin runner. Each scenario has a tag `@S-<area>-<nn>` (`S-limit-0
 
 `@gap` marks a scenario for behaviour that is not built yet. Its subtest calls `t.Skip("gap: ...")` with the reason, and the assertions under the skip are the acceptance test: delete the skip when the behaviour exists.
 
-A scenario whose result contradicts the documentation is not marked `@gap`: its subtest calls `t.Skip("known defect: ...")` at the step that goes wrong, after the steps before it have passed. At the time of writing that is `S-journey-04` (`ledger import` into a project with no index folder yet fails on the index lock file).
+A scenario whose result contradicts the documentation is not marked `@gap`: its subtest calls `t.Skip("known defect: ...")` at the step that goes wrong, after the steps before it have passed. At the time of writing that is `S-journey-12` (`ledger import` into a project with no index folder yet fails on the index lock file).
 
 `features/features_test.go` keeps the two sides together. It fails when an id is used twice, a scenario has no id, an id has no Go subtest, or a Go test names an id that no feature file has. It logs the `@gap` scenarios (`go test -v ./features`).
 

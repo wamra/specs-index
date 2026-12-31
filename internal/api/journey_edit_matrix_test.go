@@ -107,10 +107,13 @@ func journeyOracle(edit string) journeyGaps {
 		// verify the design
 		base.noScenario = []string{"FDS-001", "FDS-002"}
 	case "requirement_renumbered":
-		// requirements keep their identity through edits (README) and a
-		// former author ID still resolves to the entity (show: aliases), so
-		// FDS-001's field line naming BRD-001 reaches the renumbered
-		// requirement: no new gap
+		// pinned, not specified: requirements keep their identity through
+		// edits (README) and a former author ID still resolves to the
+		// entity (show: aliases), and the index goes one step further than
+		// the documents say: FDS-001's field line, which still names
+		// BRD-001, reaches the renumbered requirement, so no gap and no
+		// dangling reference is reported although the text names an ID no
+		// document defines any more (a fresh index reports both)
 	}
 	return base
 }
