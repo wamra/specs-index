@@ -4,7 +4,7 @@ Behaviour that depends on several conditions at once is tested as a matrix: the 
 
 `scripts/coverage.sh` runs the tests, counts the combinations that passed and writes one description per matrix under `.git/coverage/matrices/`. The matrix sections below are those files, in file-name order; regenerate this page from them after a matrix changes.
 
-A combination whose result contradicts the documentation is not excluded: it is skipped inside the test with `known defect:` and its reason, and does not count as passed. At the time of writing those are six combinations of `commands-with-a-broken-config-or-root` (a config file that does not parse: `show`, `trace`, `sources`, `add` and `remove` do not name the config as the cause, and `ledger export` succeeds), one of `indexer-reindex-decision` (a renamed Word file is converted again although its content and the converter settings are the same), twenty-four of `api-vectors` (`--dims` above the size of the stored vectors panics instead of returning a result or an error), two of `api-savings-by-command` (`show` records no savings baseline although the README lists it among the commands that do), three of `pca-fit` (asked for more components than the points span, the fit returns components that are not orthogonal and explained variance ratios that add up to more than 1) and two of `api-ledger-damaged-between-runs` (a `ledger.json` of a newer format with a backup beside it is reported as unreadable, the backup is used and the next index run overwrites the newer file). Where no document says what the result should be, the oracle pins what the code does and says so in a comment ("pinned, not specified").
+A combination whose result contradicts the documentation is not excluded: it is skipped inside the test with `known defect:` and its reason, and does not count as passed. At the time of writing those are six combinations of `commands-with-a-broken-config-or-root` (a config file that does not parse: `show`, `trace`, `sources`, `add` and `remove` do not name the config as the cause, and `ledger export` succeeds), one of `indexer-reindex-decision` (a renamed Word file is converted again although its content and the converter settings are the same), twenty-four of `api-vectors` (`--dims` above the size of the stored vectors panics instead of returning a result or an error), two of `api-savings-by-command` (`show` records no savings baseline although the README lists it among the commands that do), three of `pca-fit` (asked for more components than the points span, the fit returns components that are not orthogonal and explained variance ratios that add up to more than 1), four of `api-ledger-damaged-between-runs` (a `ledger.json` of a newer format with a backup beside it is reported as unreadable, the backup is used and the next index run overwrites the newer file; an unreadable or missing `ledger.json` is not rewritten by an index run that has nothing to parse, although the doctor says the next index run rewrites it) and one of `api-journey-edit-then-reindex` (after BRD-001 is renumbered BRD-004, a field line that still names BRD-001 reaches the requirement through the alias, so coverage reports neither the gap nor the dangling reference a clean run of the same files reports). Where no document says what the result should be, the oracle pins what the code does and says so in a comment ("pinned, not specified").
 
 ## Reusable steps
 
@@ -63,12 +63,16 @@ Combinations:
 
 ### api-embedder-answers-wrongly
 
-Test: `TestEmbedderAnswersWronglyMatrix`. Strategy: full factorial. Combinations run: 32 of 32 possible (32 after exclusions).
+Test: `TestEmbedderAnswersWronglyMatrix`. Strategy: full factorial. Combinations run: 26 of 32 possible (26 after exclusions).
 
 | Dimension | Levels |
 |---|---|
 | answer | bad_json, wrong_count, wrong_dims, empty_vector, http_400, http_401, http_500, slow |
 | operation | index, embed_step, search_auto, search_vector |
+
+| Excluded | Combinations removed |
+|---|---|
+| a wrong number of vectors and an empty vector are the malformed-answer class of bad_json (provider.ErrMalformed), handled alike once the driver has refused them: they are kept at index, where the reason names each, and the other operations are the bad_json rows | 6 |
 
 Combinations:
 
@@ -77,17 +81,11 @@ Combinations:
 - answer=bad_json,operation=search_auto
 - answer=bad_json,operation=search_vector
 - answer=wrong_count,operation=index
-- answer=wrong_count,operation=embed_step
-- answer=wrong_count,operation=search_auto
-- answer=wrong_count,operation=search_vector
 - answer=wrong_dims,operation=index
 - answer=wrong_dims,operation=embed_step
 - answer=wrong_dims,operation=search_auto
 - answer=wrong_dims,operation=search_vector
 - answer=empty_vector,operation=index
-- answer=empty_vector,operation=embed_step
-- answer=empty_vector,operation=search_auto
-- answer=empty_vector,operation=search_vector
 - answer=http_400,operation=index
 - answer=http_400,operation=embed_step
 - answer=http_400,operation=search_auto
@@ -186,17 +184,18 @@ Combinations:
 
 ### api-journey-stale-then-reindex
 
-Test: `TestStaleJourneyMatrix`. Strategy: full factorial. Combinations run: 18 of 24 possible (18 after exclusions).
+Test: `TestStaleJourneyMatrix`. Strategy: full factorial. Combinations run: 20 of 28 possible (20 after exclusions).
 
 | Dimension | Levels |
 |---|---|
-| change | none, touched, edited_above, edited_this, deleted, moved |
+| change | none, touched, edited_above, edited_same_size, edited_this, deleted, moved |
 | read | search, show |
 | reindexed | no, yes |
 
 | Excluded | Combinations removed |
 |---|---|
 | after an index run an unchanged or only touched file reads as before any change (the change=none, reindexed=no rows) | 4 |
+| after an index run a file edited to the same size reads as any edited one (the change=edited_this rows) | 2 |
 | until the next index run a moved file is, for the index, a deleted one (the change=deleted rows) | 2 |
 
 Combinations:
@@ -209,6 +208,8 @@ Combinations:
 - change=edited_above,read=search,reindexed=yes
 - change=edited_above,read=show,reindexed=no
 - change=edited_above,read=show,reindexed=yes
+- change=edited_same_size,read=search,reindexed=no
+- change=edited_same_size,read=show,reindexed=no
 - change=edited_this,read=search,reindexed=no
 - change=edited_this,read=search,reindexed=yes
 - change=edited_this,read=show,reindexed=no
@@ -222,16 +223,17 @@ Combinations:
 
 ### api-ledger-damaged-between-runs
 
-Test: `TestLedgerDamageMatrix`. Strategy: full factorial. Combinations run: 11 of 12 possible (11 after exclusions).
+Test: `TestLedgerDamageMatrix`. Strategy: full factorial. Combinations run: 13 of 18 possible (13 after exclusions).
 
 | Dimension | Levels |
 |---|---|
 | ledger | intact, main_unreadable, main_missing, both_unreadable, main_newer, main_newer_no_backup |
-| then | doctor, index_after_an_edit |
+| then | doctor, index_after_an_edit, index_without_an_edit |
 
 | Excluded | Combinations removed |
 |---|---|
 | a missing ledger.json with a good backup is read like an unreadable one; only the doctor's reason differs (the main_unreadable row) | 1 |
+| an index run with nothing edited is asked only where the doctor promises that it rewrites ledger.json (a backup in use); elsewhere it does what the index_after_an_edit row does | 4 |
 
 Combinations:
 
@@ -239,7 +241,9 @@ Combinations:
 - ledger=intact,then=index_after_an_edit
 - ledger=main_unreadable,then=doctor
 - ledger=main_unreadable,then=index_after_an_edit
+- ledger=main_unreadable,then=index_without_an_edit
 - ledger=main_missing,then=doctor
+- ledger=main_missing,then=index_without_an_edit
 - ledger=both_unreadable,then=doctor
 - ledger=both_unreadable,then=index_after_an_edit
 - ledger=main_newer,then=doctor
