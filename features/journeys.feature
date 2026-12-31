@@ -13,19 +13,20 @@ Feature: An author's journeys through the index, from the first run to a moved o
 
   @S-journey-02
   Scenario: An index from an older release is refused by reads, upgraded by the next index run, and then answers with the same keys
-    Given an indexed project whose index was made by an older release
+    Given an indexed project with a reworded requirement whose key only its ledger keeps
+    And its index marked as made by an older release
     When the author searches
     Then the search is refused with a message to run "specs-index index"
     When the project is indexed
-    Then the search answers again, with the keys the index had before
+    Then the search answers again, with the keys the index had before, the ledger-held one included
 
   @S-journey-03
-  Scenario: After the index folder is deleted, reads say there is no index, and the next run gives unchanged requirements their keys again
+  Scenario: After the index folder is deleted, reads say there is no index, and the next run mints the same key for an unchanged requirement
     Given an indexed project with a requirement that has no author ID
     When the index folder is deleted
     Then search, show and coverage say there is no index and create nothing
     When the project is indexed
-    Then the requirement without an author ID has the key it had before
+    Then the unchanged requirement without an author ID is minted the key it had before
 
   @S-journey-04
   Scenario: An exported ledger keeps the key of a requirement that was edited while its index was lost
@@ -39,18 +40,19 @@ Feature: An author's journeys through the index, from the first run to a moved o
   @S-journey-05
   Scenario: Narrowing the include patterns drops documents at the next index run, and widening them again brings the same keys back
     Given a project indexed through the patterns "docs/**/*.md" and "specs/**/*.md"
+    And a reworded requirement in "specs/" whose key only its ledger keeps
     When "config set index.include" keeps only "docs/**/*.md" and the project is indexed
     Then the requirements of "specs/" are gone from search and coverage
     When the pattern of "specs/" is set again and the project is indexed
-    Then they are back with the keys they had
+    Then they are back with the keys they had, the ledger-held one included
 
   @S-journey-06
   Scenario: A moved project is listed by repos under its new root after its next index run, and its old root is left out
-    Given an indexed project whose index lives inside it
+    Given an indexed project whose index lives inside it, with a reworded requirement whose key only its ledger keeps
     When the project folder is moved
     Then repos no longer lists the old root
     When the project is indexed in its new place
-    Then repos lists the new root, and the keys are the ones it had
+    Then repos lists the new root, and the reworded requirement keeps its ledger-held key
 
   @S-journey-07
   Scenario: A peer that is edited and indexed again between two searches is searched with its new text
@@ -76,7 +78,7 @@ Feature: An author's journeys through the index, from the first run to a moved o
     Then full-text search finds every requirement at once
     When the embedder answers again and the embed step runs
     Then only the chunks that were not embedded are sent
-    And every chunk has a vector, as after one uninterrupted run
+    And every chunk has a vector
 
   @S-journey-10
   Scenario: Through the plugin tools a folder is added, indexed, searched and removed again
@@ -91,6 +93,7 @@ Feature: An author's journeys through the index, from the first run to a moved o
     Given a project with requirements, designs and scenarios
     When two index runs of it start at the same time
     Then both finish without an error
+    And coverage lists BRD-002 without a design and nothing else, and BRD-001 traces to FDS-001 and its scenario
     And the entities, links and coverage equal those of one run of the same files
 
   @S-journey-12
@@ -99,3 +102,11 @@ Feature: An author's journeys through the index, from the first run to a moved o
     And a copy of the project on another machine, never indexed, with one requirement reworded
     When the ledger is imported and the project indexed
     Then the reworded requirement has the key the ledger gave it
+
+  @S-journey-13
+  Scenario: An edited requirement is embedded again, and only it
+    Given a project indexed with an embedder
+    When one requirement is reworded and the project is indexed again
+    Then each chunk of that requirement holds the vector of its new text
+    And the other requirement keeps its vectors
+    And only the chunks of the reworded requirement were sent to the embedder

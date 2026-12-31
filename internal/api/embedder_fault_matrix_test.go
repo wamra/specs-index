@@ -43,10 +43,12 @@ var faultWords = map[string]string{
 	"http_400":     "400",
 	"http_401":     "401",
 	"http_500":     "500",
-	"slow":         "",
+	"slow":         "canceled",
 }
 
-const faultDoc = "# Gate\n\n## BRD-001 Badge entry\n\nThe gate shall open for badge holders.\n"
+const faultDoc = "# Gate\n\n## BRD-001 Badge entry\n\nThe gate shall open for badge holders.\n\n" +
+	"## BRD-002 Entry log\n\nThe gate shall log every opening.\n\n" +
+	"## BRD-003 Auto close\n\nThe gate shall close after ten seconds.\n"
 
 func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 	m := matrixtest.Matrix{
@@ -55,6 +57,12 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 		Dims: []matrixtest.Dim{
 			{Name: "answer", Levels: []string{"bad_json", "wrong_count", "wrong_dims", "empty_vector", "http_400", "http_401", "http_500", "slow"}},
 			{Name: "operation", Levels: []string{"index", "embed_step", "search_auto", "search_vector"}},
+		},
+		Exclude: []matrixtest.Exclusion{
+			{Reason: "a wrong number of vectors and an empty vector are the malformed-answer class of bad_json (provider.ErrMalformed), handled alike once the driver has refused them: they are kept at index, where the reason names each, and the other operations are the bad_json rows",
+				Match: func(c matrixtest.Combo) bool {
+					return (c.Is("answer", "wrong_count") || c.Is("answer", "empty_vector")) && !c.Is("operation", "index")
+				}},
 		},
 	}
 	matrixtest.Run(t, m, func(t *testing.T, c matrixtest.Combo) {
@@ -108,8 +116,11 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 					want = StepPending // the rest waits for the next run
 				}
 				word := faultWords[answer]
-				if down {
+				switch {
+				case down:
 					word = "unreachable"
+				case answer == "slow":
+					word = "stopped at the time limit"
 				}
 				if s.Outcome != want || !strings.Contains(s.Summary, word) {
 					t.Errorf("embed step: %+v, want %s naming %q", s, want, word)
@@ -122,8 +133,8 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 
 			// nothing was half embedded, the text index answers, and once the
 			// server answers well the next run embeds everything
-			if n := thenChunksWithoutVectors(t, root); n == 0 {
-				t.Errorf("a vector was stored from a wrong answer")
+			if n, total := thenChunksWithoutVectors(t, root), countChunks(t, root); total < 3 || n != total {
+				t.Errorf("%d of %d chunk(s) without a vector, want all: a wrong answer stores nothing", n, total)
 			}
 			r := whenSearched(t, root, "badge", SearchOptions{Mode: "fts"})
 			thenHitKeys(t, r.Hits, ":BRD-001")
@@ -178,8 +189,12 @@ func TestEmbedderAnswersWronglyMatrix(t *testing.T) {
 				}
 			default:
 				// "vector and hybrid modes report the problem as an error"
-				if err == nil || (faultWords[answer] != "" && !strings.Contains(err.Error(), faultWords[answer])) {
-					t.Errorf("vector search: err %v hits %v, want an error naming %q", err, keysOf(r.Hits), faultWords[answer])
+				word := faultWords[answer]
+				if answer == "slow" {
+					word = "unresponsive"
+				}
+				if err == nil || !strings.Contains(err.Error(), word) {
+					t.Errorf("vector search: err %v hits %v, want an error naming %q", err, keysOf(r.Hits), word)
 				}
 			}
 			if f.sent.Load() == 0 {

@@ -40,6 +40,8 @@ func staleChange(t *testing.T, root, change string) {
 		}
 	case "edited_above": // one more line in the requirement above BRD-001
 		givenFile(t, root, staleRel, strings.Replace(staleDoc, "every opening.\n", "every opening.\nEach line holds the badge number.\n", 1))
+	case "edited_same_size": // other bytes, the same length
+		givenFile(t, root, staleRel, strings.Replace(staleDoc, "shall open for", "shall shut for", 1))
 	case "edited_this":
 		givenFile(t, root, staleRel, strings.Replace(staleDoc, "open for badge holders", "open for badge holders and guests", 1))
 	case "deleted":
@@ -104,7 +106,7 @@ func TestStaleJourneyMatrix(t *testing.T) {
 		Name:     "api-journey-stale-then-reindex",
 		Strategy: matrixtest.Full,
 		Dims: []matrixtest.Dim{
-			{Name: "change", Levels: []string{"none", "touched", "edited_above", "edited_this", "deleted", "moved"}},
+			{Name: "change", Levels: []string{"none", "touched", "edited_above", "edited_same_size", "edited_this", "deleted", "moved"}},
 			{Name: "read", Levels: []string{"search", "show"}},
 			{Name: "reindexed", Levels: []string{"no", "yes"}},
 		},
@@ -113,6 +115,8 @@ func TestStaleJourneyMatrix(t *testing.T) {
 				Match: func(c matrixtest.Combo) bool {
 					return c.Is("reindexed", "yes") && (c.Is("change", "none") || c.Is("change", "touched"))
 				}},
+			{Reason: "after an index run a file edited to the same size reads as any edited one (the change=edited_this rows)",
+				Match: func(c matrixtest.Combo) bool { return c.Is("change", "edited_same_size") && c.Is("reindexed", "yes") }},
 			{Reason: "until the next index run a moved file is, for the index, a deleted one (the change=deleted rows)",
 				Match: func(c matrixtest.Combo) bool { return c.Is("change", "moved") && c.Is("reindexed", "no") }},
 		},
@@ -142,6 +146,8 @@ func TestStaleJourneyMatrix(t *testing.T) {
 					wantText = "" // checked below
 				case "edited_this":
 					wantText = "open for badge holders and guests."
+				case "edited_same_size":
+					wantText = "shut for badge holders."
 				case "deleted":
 					wantText = "" // checked below
 				}

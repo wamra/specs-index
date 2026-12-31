@@ -108,6 +108,28 @@ func allKeys(t *testing.T, root string) []string {
 	return keys
 }
 
+// givenLedgerHeldKey rewords the vault requirement at rel of an indexed
+// project and indexes it again: the requirement keeps its key only because
+// the ledger remembers it, which a project indexed from the reworded text
+// alone shows by minting another key. It returns the key.
+func givenLedgerHeldKey(t *testing.T, root, rel string) string {
+	t.Helper()
+	key := thenRuleKey(t, root)
+	if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(rel)), []byte(jVault2), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mustOK(t, "index", "--root", root)
+	if got := thenRuleKey(t, root); got != key {
+		t.Fatalf("the reworded requirement got %s, had %s", got, key)
+	}
+	bare := givenJourneyProject(t, t.TempDir(), map[string]string{"docs/vault.md": jVault2})
+	mustOK(t, "index", "--root", bare)
+	if thenRuleKey(t, bare) == key {
+		t.Fatalf("the reworded text mints %s by itself: the ledger would not matter", key)
+	}
+	return key
+}
+
 func TestBDDJourneys(t *testing.T) {
 	t.Run("S-journey-01 A project with Markdown files is searchable after one index run, with nothing added", func(t *testing.T) {
 		givenDefaultPatterns(t)
@@ -133,6 +155,7 @@ func TestBDDJourneys(t *testing.T) {
 		givenDefaultPatterns(t)
 		root := givenJourneyProject(t, t.TempDir(), map[string]string{"docs/brd.md": jGate, "docs/vault.md": jVault})
 		mustOK(t, "index", "--root", root)
+		held := givenLedgerHeldKey(t, root, "docs/vault.md")
 		before := allKeys(t, root)
 		givenOlderRelease(t, filepath.Join(root, ".index", "specs.db"))
 		code, out, errw := cli(t, "search", "--root", root, "BRD-001")
@@ -142,6 +165,9 @@ func TestBDDJourneys(t *testing.T) {
 		mustOK(t, "index", "--root", root)
 		if after := allKeys(t, root); strings.Join(after, ",") != strings.Join(before, ",") {
 			t.Errorf("keys after the upgrade %v, want %v", after, before)
+		}
+		if k := thenRuleKey(t, root); k != held {
+			t.Errorf("the reworded requirement has key %s after the upgrade, the ledger held %s", k, held)
 		}
 	})
 
@@ -254,6 +280,7 @@ func TestBDDJourneys(t *testing.T) {
 		root := givenJourneyProject(t, t.TempDir(), map[string]string{"docs/brd.md": jGate, "specs/close.md": jSpecs, "specs/vault.md": jVault})
 		mustOK(t, "config", "set", "index.include=docs/**/*.md,specs/**/*.md")
 		mustOK(t, "index", "--root", root)
+		held := givenLedgerHeldKey(t, root, "specs/vault.md")
 		before := allKeys(t, root)
 		if len(before) != 3 {
 			t.Fatalf("keys %v, want BRD-001, BRD-020 and the vault requirement", before)
@@ -279,6 +306,9 @@ func TestBDDJourneys(t *testing.T) {
 		if got := allKeys(t, root); strings.Join(got, ",") != strings.Join(before, ",") {
 			t.Errorf("keys after widening %v, want %v", got, before)
 		}
+		if k := thenRuleKey(t, root); k != held {
+			t.Errorf("the reworded requirement came back as %s, the ledger held %s", k, held)
+		}
 	})
 
 	t.Run("S-journey-06 A moved project is listed by repos under its new root after its next index run, and its old root is left out", func(t *testing.T) {
@@ -286,7 +316,8 @@ func TestBDDJourneys(t *testing.T) {
 		tmp := t.TempDir()
 		root := givenJourneyProject(t, filepath.Join(tmp, "a"), map[string]string{"docs/vault.md": jVault})
 		mustOK(t, "index", "--root", root)
-		key := thenRuleKey(t, root)
+		tmpReal, _ := filepath.EvalSymlinks(tmp)
+		key := givenLedgerHeldKey(t, root, "docs/vault.md")
 		roots := func() []string {
 			var r struct {
 				Repos []struct{ Root string } `json:"repos"`
@@ -296,7 +327,10 @@ func TestBDDJourneys(t *testing.T) {
 			}
 			var out []string
 			for _, x := range r.Repos {
-				out = append(out, x.Root)
+				// the project of givenLedgerHeldKey lives elsewhere
+				if strings.HasPrefix(x.Root, tmpReal) {
+					out = append(out, x.Root)
+				}
 			}
 			return out
 		}
@@ -406,6 +440,25 @@ func TestBDDJourneys(t *testing.T) {
 		for i, c := range cmds {
 			if err := c.Wait(); err != nil {
 				t.Errorf("index run %d: %v\n%s", i+1, err, outs[i])
+			}
+		}
+		// what the files say, written out: BRD-002 has no design, FDS-001
+		// implements BRD-001 and is verified by the one scenario
+		var cov struct {
+			Req    []struct{ Key string } `json:"requirements_without_design"`
+			Design []struct{ Key string } `json:"designs_without_verification"`
+			Scen   []struct{ Key string } `json:"unlinked_scenarios"`
+		}
+		if err := json.Unmarshal([]byte(mustOK(t, "coverage", "--root", root, "--json", "--no-candidates")), &cov); err != nil {
+			t.Fatal(err)
+		}
+		if len(cov.Req) != 1 || cov.Req[0].Key != "BRD-002" || len(cov.Design) != 0 || len(cov.Scen) != 0 {
+			t.Errorf("coverage after two runs at once: %+v, want BRD-002 without design and nothing else", cov)
+		}
+		tr := mustOK(t, "trace", "--root", root, "--json", "BRD-001")
+		for _, want := range []string{`"key": "FDS-001"`, `"key": "features/gate.feature#Badge opens the gate"`} {
+			if !strings.Contains(tr, want) {
+				t.Errorf("trace BRD-001 lacks %s:\n%s", want, tr)
 			}
 		}
 		single := givenJourneyProject(t, filepath.Join(tmp, "b"), files)

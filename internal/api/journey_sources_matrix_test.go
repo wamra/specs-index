@@ -159,6 +159,12 @@ func TestSourcesJourneyMatrix(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			// "drops the documents no remaining source covers": at once, not
+			// at the next index run
+			var n int
+			if err := st.DB().QueryRow(`SELECT count(*) FROM documents`).Scan(&n); err != nil || n != 0 {
+				t.Errorf("documents straight after the removal: %d (%v), want none", n, err)
+			}
 		}
 		st.Close()
 		got := whenSourcesRead(t, root, whenIndexedAgain(t, root))
