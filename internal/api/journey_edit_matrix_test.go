@@ -29,6 +29,7 @@ const (
 	jFDS2    = "# Log design\n\n## FDS-002 Log writer\nImplements: BRD-002\n\nThe writer appends one line per opening.\n"
 	jFeature = "Feature: Gate\n\n  @FDS-001\n  Scenario: Badge opens the gate\n    Given a badge holder\n    When the badge is read\n    Then the gate opens\n"
 	jScen    = "features/gate.feature#Badge opens the gate"
+	jKeep    = "# Retention\n\nThe entry log shall be kept for one year.\n"
 )
 
 func journeyFiles() map[string]string {
@@ -37,6 +38,7 @@ func journeyFiles() map[string]string {
 		"docs/fds.md":           jFDS1,
 		"docs/fds2.md":          jFDS2,
 		"features/gate.feature": jFeature,
+		"docs/retention.md":     jKeep,
 	}
 }
 
@@ -64,6 +66,12 @@ var journeyEdits = map[string]journeyEdit{
 	"scenario_untagged":      {put: map[string]string{"features/gate.feature": strings.Replace(jFeature, "  @FDS-001\n", "", 1)}},
 	"scenario_deleted":       {del: []string{"features/gate.feature"}},
 	"scenario_retagged":      {put: map[string]string{"features/gate.feature": strings.Replace(jFeature, "@FDS-001", "@BRD-001", 1)}},
+	// a requirement without an author ID cut from its document and pasted
+	// into another one
+	"rule_requirement_moved": {del: []string{"docs/retention.md"}, put: map[string]string{"docs/brd.md": jBRD + "\n## Retention\n\nThe entry log shall be kept for one year.\n"}},
+	// the feature file moved to another folder and the scenario retitled in
+	// the same change
+	"scenario_moved_and_renamed": {del: []string{"features/gate.feature"}, put: map[string]string{"features/access/entry.feature": strings.Replace(jFeature, "Scenario: Badge opens the gate", "Scenario: A badge opens the gate", 1)}},
 }
 
 // journeyGaps is what coverage lists after the edit: requirements without a
@@ -200,6 +208,14 @@ func TestEditJourneyMatrix(t *testing.T) {
 		givenHome(t)
 		edit := journeyEdits[c.Get("edit")]
 		root := givenIndexedProject(t, "cur", journeyFiles())
+		keepKey := func() (key, path string) {
+			r := whenSearched(t, root, "entry log kept one year", SearchOptions{Mode: "fts"})
+			if len(r.Hits) == 0 {
+				t.Fatal("the retention requirement is not found")
+			}
+			return r.Hits[0].Key, r.Hits[0].Path
+		}
+		keep, _ := keepKey()
 		whenEdited(t, root, edit)
 		givenIndexed(t, root, ".")
 
@@ -277,6 +293,17 @@ func TestEditJourneyMatrix(t *testing.T) {
 			r, err := Show(ctx, st, root, "BRD-001")
 			if err != nil || !strings.Contains(r.Source, "within one second") {
 				t.Errorf("reworded requirement: source %q err %v", r.Source, err)
+			}
+		case "rule_requirement_moved":
+			// "requirements keep their keys through edits, moves and file
+			// renames" (README), also those without an author ID
+			if key, path := keepKey(); key != keep || path != "docs/brd.md" {
+				t.Errorf("moved requirement without an ID: key %s at %s, want %s at docs/brd.md", key, path, keep)
+			}
+		case "scenario_moved_and_renamed":
+			r, err := Show(ctx, st, root, jScen)
+			if err != nil || r.Path != "features/access/entry.feature" || r.Title != "A badge opens the gate" {
+				t.Errorf("moved and retitled scenario: path %q title %q err %v, want its key with the new place and title", r.Path, r.Title, err)
 			}
 		}
 	})
